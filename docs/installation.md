@@ -22,7 +22,7 @@ npm run build:chrome
 
 This generates the ready-to-load extension inside `dist/chrome/`.
 
-> **Other Browsers:** Replace `build:chrome` with `build:edge`, `build:brave`, `build:opera`, `build:vivaldi`, `build:firefox`, or `build:safari-source` (note: non-Chrome manifests currently target LeetCode until aligned with `manifest.chrome.json`).
+> **Other Browsers:** Replace `build:chrome` with `build:edge`, `build:brave`, `build:opera`, `build:vivaldi`, `build:comet`, `build:arc`, `build:uc`, `build:chromium`, `build:firefox`, or `build:safari-source` (run `npm run build` to build all 11 targets at once). Aqua runs natively on **Windows, macOS, Linux, and ChromeOS (Chromebook)**. Note: **Samsung Internet** and **DuckDuckGo Browser** do not support general third-party WebExtensions.
 
 ---
 
