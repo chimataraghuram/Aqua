@@ -466,7 +466,8 @@ function App() {
                 set('duplicateBehavior', e.target.value as Settings['duplicateBehavior'])
               }
             >
-              <option value="update">Update existing</option>
+              <option value="update">Update existing (Auto default)</option>
+              <option value="version">Save as new version / optimal (-v2, -v3)</option>
               <option value="skip">Skip</option>
               <option value="ask">Ask before updating</option>
             </select>
