@@ -35,6 +35,8 @@ function mountAquaPushPill(onManualPush?: () => void) {
   document.body.appendChild(pill);
 }
 
+let lastCommitUrl = '';
+
 function setAquaPushState(
   state: 'syncing' | 'done' | 'error' | 'idle',
   message?: string
@@ -47,6 +49,7 @@ function setAquaPushState(
   pill.title = message || '';
 
   if (state === 'syncing') {
+    lastCommitUrl = '';
     const spinner = document.createElement('span');
     spinner.style.cssText =
       'width:14px;height:14px;border:2px solid rgba(255,255,255,0.25);border-top-color:#38bdf8;border-radius:50%;display:inline-block;animation:aquaSpin 0.8s linear infinite';
@@ -58,8 +61,13 @@ function setAquaPushState(
     check.textContent = '✓';
     status.replaceChildren(check);
     label.textContent = 'Synced';
-    setTimeout(() => setAquaPushState('idle'), 3000);
+    if (lastCommitUrl) pill.title = 'Click to view on GitHub';
+    setTimeout(() => {
+      lastCommitUrl = '';
+      setAquaPushState('idle');
+    }, 3500);
   } else if (state === 'error') {
+    lastCommitUrl = '';
     const cross = document.createElement('span');
     cross.style.cssText = 'color:#ef4444;font-weight:800;font-size:15px';
     cross.textContent = '✕';
@@ -67,6 +75,7 @@ function setAquaPushState(
     label.textContent = message || 'Failed';
     setTimeout(() => setAquaPushState('idle'), 3500);
   } else {
+    lastCommitUrl = '';
     status.replaceChildren();
     label.textContent = 'Push';
   }
@@ -74,20 +83,23 @@ function setAquaPushState(
 
 function sendToBackground(
   payload: unknown,
-  onSuccess: () => void,
+  onSuccess: (commitUrl?: string) => void,
   onError: (msg: string) => void
 ) {
   if (!chrome?.runtime?.id) {
     onError('Reload page');
     return;
   }
-  chrome.runtime.sendMessage(payload, (res?: { error?: string }) => {
-    if (chrome.runtime.lastError || res?.error) {
-      onError(res?.error ? 'Sync failed' : 'Reload page');
-      return;
+  chrome.runtime.sendMessage(
+    payload,
+    (res?: { error?: string; commitUrl?: string }) => {
+      if (chrome.runtime.lastError || res?.error) {
+        onError(res?.error ? 'Sync failed' : 'Reload page');
+        return;
+      }
+      onSuccess(res?.commitUrl);
     }
-    onSuccess();
-  });
+  );
 }
 
 const adapters: PlatformAdapter[] = [
@@ -100,6 +112,10 @@ const adapters: PlatformAdapter[] = [
 const active = adapters.find((adapter) => adapter.isPage());
 if (active) {
   mountAquaPushPill(() => {
+    if (lastCommitUrl) {
+      window.open(lastCommitUrl, '_blank', 'noopener');
+      return;
+    }
     const submission = active.submission();
     if (!submission) {
       setAquaPushState('error', 'No accepted code');
@@ -108,7 +124,10 @@ if (active) {
     setAquaPushState('syncing');
     sendToBackground(
       { type: 'SYNC', submission },
-      () => setAquaPushState('done'),
+      (url) => {
+        lastCommitUrl = url || '';
+        setAquaPushState('done');
+      },
       (msg) => setAquaPushState('error', msg)
     );
   });
@@ -117,7 +136,10 @@ if (active) {
     setAquaPushState('syncing');
     sendToBackground(
       { type: 'SUBMISSION_ACCEPTED', submission },
-      () => setAquaPushState('done'),
+      (url) => {
+        lastCommitUrl = url || '';
+        setAquaPushState('done');
+      },
       (msg) => setAquaPushState('error', msg)
     );
   });
