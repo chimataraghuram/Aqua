@@ -269,6 +269,19 @@ function App() {
 
           <div className="actions">
             <button
+              onClick={async () => {
+                setError('');
+                const res = await msg({ type: 'SYNC_FROM_GITHUB' });
+                if (res?.error) {
+                  setError(res.error);
+                  return;
+                }
+                await load();
+              }}
+            >
+              Sync from GitHub
+            </button>
+            <button
               className="secondary"
               onClick={() => chrome.runtime.openOptionsPage()}
             >

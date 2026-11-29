@@ -40,6 +40,7 @@ export interface SyncRecord {
   status: 'success' | 'failed' | 'pending' | 'skipped';
   path?: string;
   commitSha?: string;
+  commitUrl?: string;
   error?: string;
   timestamp: number;
 }
@@ -82,6 +83,7 @@ export type Message =
   | { type: 'GET_BRANCHES'; repository: string }
   | { type: 'SYNC'; submission: Submission }
   | { type: 'RETRY'; id: string }
+  | { type: 'SYNC_FROM_GITHUB' }
   | { type: 'SUBMISSION_ACCEPTED'; submission: Submission }
   | { type: 'LEETCODE_ACCEPTED'; submission: Submission };
 
@@ -100,6 +102,7 @@ export const isMessage = (x: unknown): x is Message =>
     'GET_BRANCHES',
     'SYNC',
     'RETRY',
+    'SYNC_FROM_GITHUB',
     'SUBMISSION_ACCEPTED',
     'LEETCODE_ACCEPTED',
   ].includes((x as { type: string }).type);
