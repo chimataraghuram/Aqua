@@ -1,0 +1,15 @@
+# Permissions Explained (Beginner Guide)
+
+When you install a browser extension, the browser warns you about the permissions it requests. Here is exactly what **Aqua** asks for in Chrome (`manifest/manifest.chrome.json`) and why:
+
+---
+
+## Summary
+
+- **`storage`**: Saves your Settings, GitHub connection, recent sync history, and retry queue locally on your computer.
+- **`notifications`**: Shows a small desktop notification when a solution finishes syncing (you can turn this off in Settings).
+- **`activeTab`**: Checks the URL of your active tab only to show your coding stats on coding sites and **Privacy Zone** everywhere else.
+- **Coding Sites (`leetcode.com`, `geeksforgeeks.org`, `codechef.com`, `hackerrank.com`)**: Reads the problem title, verdict, and your code when you solve a problem.
+- **GitHub (`api.github.com`, `github.com`)**: Sends your code directly to your GitHub repository.
+
+Aqua **never** requests `<all_urls>` and **cannot** read your emails, banking sites, or unrelated browsing history. For full technical details, see [PERMISSIONS.md](../PERMISSIONS.md).

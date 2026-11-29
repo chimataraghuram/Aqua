@@ -59,7 +59,7 @@ Most extensions only support a single coding site or clutter your browser with u
 - **Local-Only Storage**: Your GitHub token, settings, and sync history stay strictly inside your browser's local storage (`chrome.storage`).
 - **Direct to GitHub**: Your code goes directly from your browser to GitHub's official REST API—nowhere else.
 
-See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md) for full details.
+See [PRIVACY.md](PRIVACY.md), [PERMISSIONS.md](PERMISSIONS.md), [SECURITY.md](SECURITY.md), and [Privacy & Data Guide](docs/privacy-and-data.md) for full details.
 
 ---
 
@@ -117,19 +117,32 @@ your-repo/
 
 ---
 
+## Documentation & Support
+
+- [Installation Guide](docs/installation.md) — Build from source and load in Chrome/Edge/Brave
+- [Getting Started](docs/getting-started.md) — Connect GitHub and sync your first solution
+- [GitHub Setup](docs/github-setup.md) — Personal Access Token, OAuth Device Flow, and Auto-PR
+- [Supported Platforms](docs/supported-platforms.md) — URL patterns and detection details
+- [Troubleshooting](docs/troubleshooting.md) & [FAQ](docs/faq.md) — Common fixes and answers
+- [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
+
+---
+
 ## Contributing
 
 **Everyone is welcome to improve this project — let's grow together!**  
 If **Aqua** saves you time, please consider giving this repository a **⭐ Star** on GitHub!
 
 - Found a bug or have a feature request? [Open an Issue](https://github.com/chimataraghuram/Aqua/issues)
-- Want to contribute (fixing a selector, adding a new platform adapter, or improving the UI)? Fork the repo and submit a [Pull Request](https://github.com/chimataraghuram/Aqua/pulls) — see [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+- Want to contribute (fixing a selector, adding a new platform adapter, or improving the UI)? Fork the repo and submit a [Pull Request](https://github.com/chimataraghuram/Aqua/pulls) — see [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) to get started.
 
 ---
 
-## License
+## License & Legal
 
-Contributions to this repository are warmly welcomed. However, **copying, rebranding, or redistributing this extension as your own project is strictly not allowed.**
+Licensed under the [MIT License](LICENSE). Contributions to this repository are warmly welcomed. However, **copying, rebranding, or redistributing this extension as your own project is strictly not allowed.**
+
+See [DISCLAIMER.md](DISCLAIMER.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for platform disclaimers and open-source notices.
 
 ---
 
