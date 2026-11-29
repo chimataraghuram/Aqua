@@ -78,13 +78,29 @@ See [PRIVACY.md](PRIVACY.md), [PERMISSIONS.md](PERMISSIONS.md), [SECURITY.md](SE
 
 | Browser | Status | Notes |
 | :--- | :---: | :--- |
-| **Google Chrome** | ✅ | Native MV3 build |
-| **Microsoft Edge** | ✅ | Native MV3 build |
-| **Brave** | ✅ | Native MV3 build |
-| **Opera** | ✅ | Native MV3 build |
-| **Vivaldi** | ✅ | Native MV3 build |
-| **Mozilla Firefox** | ✅ | Native MV3 build |
-| **Apple Safari** | ✅ | Safari source packaging |
+| **Google Chrome** | ✅ | Native MV3 build (`build:chrome`) |
+| **Microsoft Edge** | ✅ | Native MV3 build (`build:edge`) |
+| **Brave** | ✅ | Native MV3 build (`build:brave`) |
+| **Opera** | ✅ | Native MV3 build (`build:opera`) |
+| **Vivaldi** | ✅ | Native MV3 build (`build:vivaldi`) |
+| **Perplexity Comet** | ✅ | Native MV3 build (`build:comet`) |
+| **Arc** | ✅ | Native MV3 build (`build:arc`) |
+| **UC Browser (Desktop)** | ✅ | Native MV3 build (`build:uc`) |
+| **Chromium** | ✅ | Native MV3 build (`build:chromium`) |
+| **Mozilla Firefox** | ✅ | Native MV3 build (`build:firefox`) |
+| **Apple Safari** | ✅ | Safari WebExtension source (`build:safari-source` + Xcode) |
+| **Samsung Internet / DuckDuckGo** | ❌ | Not supported — browsers do not allow general third-party WebExtensions |
+
+---
+
+## Supported Operating Systems
+
+Aqua is a pure Manifest V3 WebExtension with zero native OS binaries, so it runs natively on every desktop OS that supports the browsers above:
+
+- **Windows** (10 / 11)
+- **macOS** (Intel & Apple Silicon, including Safari WebExtension packaging via Xcode)
+- **Linux** (Ubuntu, Fedora, Arch, etc.)
+- **ChromeOS / Chromebook** (Google Chromebook OS)
 
 ---
 
