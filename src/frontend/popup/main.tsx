@@ -267,6 +267,61 @@ function App() {
             CC: {countPlat('codechef')} · HR: {countPlat('hackerrank')}
           </p>
 
+          {solvedList.length > 0 && (
+            <div style={{ textAlign: 'left', marginBottom: '12px' }}>
+              <p className="subtitle" style={{ fontSize: '11px', fontWeight: 700, marginBottom: '6px' }}>
+                Recent Syncs
+              </p>
+              {solvedList.slice(0, 5).map((rec) => (
+                <div
+                  key={rec.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '6px',
+                    fontSize: '12px',
+                    padding: '4px 0',
+                  }}
+                >
+                  <a
+                    href={rec.commitUrl || rec.submission.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      color: '#0284c7',
+                      textDecoration: 'none',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {rec.submission.title}
+                  </a>
+                  <button
+                    type="button"
+                    className="secondary"
+                    style={{ padding: '2px 8px', fontSize: '11px', flexShrink: 0 }}
+                    onClick={async () => {
+                      setError('');
+                      const res = await msg({
+                        type: 'CREATE_GIST',
+                        submission: rec.submission,
+                      });
+                      if (res?.error) {
+                        setError(res.error);
+                        return;
+                      }
+                      if (res?.url) window.open(res.url, '_blank', 'noopener');
+                    }}
+                  >
+                    Gist
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="actions">
             <button
               onClick={async () => {

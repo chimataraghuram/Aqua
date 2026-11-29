@@ -1,5 +1,5 @@
 export type Platform = 'leetcode' | 'geeksforgeeks' | 'codechef' | 'hackerrank';
-export type DuplicateBehavior = 'update' | 'skip' | 'ask';
+export type DuplicateBehavior = 'update' | 'skip' | 'version' | 'ask';
 
 export interface Settings {
   githubClientId: string;
@@ -84,6 +84,7 @@ export type Message =
   | { type: 'SYNC'; submission: Submission }
   | { type: 'RETRY'; id: string }
   | { type: 'SYNC_FROM_GITHUB' }
+  | { type: 'CREATE_GIST'; submission: Submission }
   | { type: 'SUBMISSION_ACCEPTED'; submission: Submission }
   | { type: 'LEETCODE_ACCEPTED'; submission: Submission };
 
@@ -103,6 +104,7 @@ export const isMessage = (x: unknown): x is Message =>
     'SYNC',
     'RETRY',
     'SYNC_FROM_GITHUB',
+    'CREATE_GIST',
     'SUBMISSION_ACCEPTED',
     'LEETCODE_ACCEPTED',
   ].includes((x as { type: string }).type);
