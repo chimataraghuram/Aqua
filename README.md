@@ -50,7 +50,7 @@ Most extensions only support a single coding site or clutter your browser with u
 
 ## Privacy & Security
 
-> **Built by an Indian student developer.**  
+> **Built by an 🇮🇳 Indian student developer.**  
 > **Aqua is a 100% secure extension — a student never wants your data.**
 
 - **Privacy Zone Protection**: On all non-coding websites (banking, social media, email, etc.), Aqua automatically enters **Privacy Zone**, greys out its interface with a lock icon, and stays completely inactive—it only activates on **LeetCode, GeeksforGeeks, CodeChef, and HackerRank** (Settings remain accessible anytime).
@@ -97,10 +97,10 @@ See [PRIVACY.md](PRIVACY.md), [PERMISSIONS.md](PERMISSIONS.md), [SECURITY.md](SE
 
 Aqua is a pure Manifest V3 WebExtension with zero native OS binaries, so it runs natively on every desktop OS that supports the browsers above:
 
-- **Windows** (10 / 11)
+- **Windows** (7 / 8 / 10 / 11 — via any supported MV3 browser)
 - **macOS** (Intel & Apple Silicon, including Safari WebExtension packaging via Xcode)
 - **Linux** (Ubuntu, Fedora, Arch, etc.)
-- **ChromeOS / Chromebook** (Google Chromebook OS)
+- **ChromeOS / Googlebook OS** (Chromebook)
 
 ---
 
@@ -170,7 +170,7 @@ See [DISCLAIMER.md](DISCLAIMER.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTI
 
 ### CHIMATA RAGHURAM (TECHBOY)
 
-*Indian Student Developer · Full-Stack Developer & AI Enthusiast*  
+*🇮🇳 Indian Student Developer · Full-Stack Developer & AI Enthusiast*  
 *Secure extension — a student never wants your data.*
 
 <table>
