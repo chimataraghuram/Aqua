@@ -63,15 +63,6 @@ See [PRIVACY.md](PRIVACY.md), [PERMISSIONS.md](PERMISSIONS.md), [SECURITY.md](SE
 
 ---
 
-## Future Roadmap
-
-- Official **Chrome Web Store** launch with custom PNG branding
-- Additional coding platforms (Codeforces, AtCoder, InterviewBit)
-- Richer conflict-resolution UI for duplicate submissions
-- Multi-repository routing per platform
-
----
-
 ## Supported Platforms
 
 | Platform | Auto-Sync | Floating Push Pill | Problem `README.md` |
@@ -143,6 +134,15 @@ If **Aqua** saves you time, please consider giving this repository a **⭐ Star*
 Licensed under the [MIT License](LICENSE). Contributions to this repository are warmly welcomed. However, **copying, rebranding, or redistributing this extension as your own project is strictly not allowed.**
 
 See [DISCLAIMER.md](DISCLAIMER.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for platform disclaimers and open-source notices.
+
+---
+
+## Future Roadmap
+
+- Official **Chrome Web Store** launch with custom PNG branding
+- Additional coding platforms (Codeforces, AtCoder, InterviewBit)
+- Richer conflict-resolution UI for duplicate submissions
+- Multi-repository routing per platform
 
 ---
 
