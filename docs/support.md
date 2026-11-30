@@ -6,12 +6,12 @@ Need help setting up or troubleshooting **Aqua**? Start here:
 
 ## Documentation Guides
 
-- [Installation Guide](docs/installation.md) — Load Aqua locally or build from source
-- [Getting Started](docs/getting-started.md) — Connect GitHub and sync your first problem
-- [GitHub Setup](docs/github-setup.md) — Personal Access Token vs. OAuth Device Flow
-- [Supported Platforms](docs/supported-platforms.md) — LeetCode, GeeksforGeeks, CodeChef & HackerRank
-- [Troubleshooting](docs/troubleshooting.md) — Fix common sync, selector, and reload issues
-- [FAQ](docs/faq.md) — Frequently asked questions
+- [Installation Guide](installation.md) — Load Aqua locally or build from source
+- [Getting Started](getting-started.md) — Connect GitHub and sync your first problem
+- [GitHub Setup](github-setup.md) — Personal Access Token vs. OAuth Device Flow
+- [Supported Platforms](supported-platforms.md) — LeetCode, GeeksforGeeks, CodeChef & HackerRank
+- [Troubleshooting](troubleshooting.md) — Fix common sync, selector, and reload issues
+- [FAQ](faq.md) — Frequently asked questions
 
 ---
 
