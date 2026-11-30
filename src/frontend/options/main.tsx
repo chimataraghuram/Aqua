@@ -531,17 +531,20 @@ function App() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <img
             src="/icon128.png"
-            alt="TechBoy"
-            width={40}
-            height={40}
+            alt="CHIMATA RAGHURAM (TechBoy)"
+            width={48}
+            height={48}
             style={{ borderRadius: '10px', objectFit: 'cover' }}
           />
           <div>
-            <div style={{ fontWeight: 700, fontSize: '13px' }}>
-              Developed by TechBoy
+            <div style={{ fontWeight: 700, fontSize: '13px', letterSpacing: '0.03em' }}>
+              CHIMATA RAGHURAM (TECHBOY)
             </div>
-            <div className="subtitle" style={{ fontSize: '11px' }}>
-              Build. Learn. Grow.
+            <div className="subtitle" style={{ fontSize: '11px', fontStyle: 'italic' }}>
+              🇮🇳 Indian Student Developer · Full-Stack Developer &amp; AI Enthusiast
+            </div>
+            <div className="subtitle" style={{ fontSize: '10px', fontStyle: 'italic', marginTop: '2px' }}>
+              Secure extension — a student never wants your data.
             </div>
           </div>
         </div>
