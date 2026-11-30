@@ -24,6 +24,17 @@ const PREVIEW_STATE = {
         difficulty: 'Easy',
       },
     },
+    {
+      id: 'preview-2',
+      status: 'success',
+      timestamp: Date.now() - 86400000,
+      submission: {
+        platform: 'geeksforgeeks',
+        title: 'Longest Common Subsequence',
+        slug: 'longest-common-subsequence',
+        difficulty: 'Medium',
+      },
+    },
   ],
   pending: [],
 };
@@ -41,6 +52,13 @@ const CODING_HOSTS = [
   'codechef.com',
   'hackerrank.com',
 ];
+
+const PLATFORM_META: Record<string, { color: string; icon: string }> = {
+  leetcode: { color: '#f59e0b', icon: 'LC' },
+  geeksforgeeks: { color: '#16a34a', icon: 'GG' },
+  codechef: { color: '#92400e', icon: '</>' },
+  hackerrank: { color: '#10b981', icon: 'H' },
+};
 
 const isCodingUrl = (url?: string): boolean => {
   if (!url) return false;
@@ -74,10 +92,20 @@ const computeStreak = (records: SyncRecord[]): number => {
   return streak;
 };
 
+const fmtTime = (ts: number): string => {
+  const diff = Date.now() - ts;
+  if (diff < 60000) return 'just now';
+  if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+  if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+  return `${Math.floor(diff / 86400000)}d ago`;
+};
+
 function App() {
   const [data, setData] = useState<any>();
   const [onCodingSite, setOnCodingSite] = useState<boolean>(true);
   const [error, setError] = useState('');
+  const [syncing, setSyncing] = useState(false);
+
   const load = () =>
     msg({ type: 'GET_STATE' }).then((d) => {
       document.body.classList.toggle('dark', Boolean(d?.settings?.darkMode));
@@ -95,74 +123,56 @@ function App() {
     }
   }, []);
 
-  if (!data) return <main>Loading Aqua…</main>;
+  if (!data)
+    return (
+      <main>
+        <div className="glass-loader">
+          <div className="loader-ring" />
+          <p className="subtitle" style={{ marginTop: '12px' }}>Loading Aqua…</p>
+        </div>
+      </main>
+    );
 
+  /* ── Not on a coding site ───────────────────────────────── */
   if (!onCodingSite) {
     return (
       <main>
-        <div
-          style={{
-            position: 'relative',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '76px',
-            height: '76px',
-            borderRadius: '20px',
-            background: '#e2e8f0',
-            margin: '8px auto 14px',
-          }}
-        >
+        <div className="privacy-zone-icon">
           <img
             src="/icon128.png"
             alt="Aqua"
-            width={56}
-            height={56}
-            style={{ borderRadius: '12px', filter: 'grayscale(100%)', opacity: 0.65 }}
+            width={52}
+            height={52}
+            style={{ borderRadius: '12px', filter: 'grayscale(100%)', opacity: 0.6 }}
           />
-          <span
-            style={{
-              position: 'absolute',
-              right: '-6px',
-              bottom: '-6px',
-              width: '28px',
-              height: '28px',
-              borderRadius: '999px',
-              background: '#475569',
-              color: '#ffffff',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
-            }}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <span className="privacy-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
               <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
             </svg>
           </span>
         </div>
 
-        <h1 className="brand" style={{ fontSize: '20px', marginBottom: '6px' }}>
-          Privacy Zone
-        </h1>
-        <p className="subtitle" style={{ lineHeight: 1.5, marginBottom: '16px' }}>
-          <strong>Aqua</strong> works only on coding sites
-          <br />
-          <small>LeetCode · GeeksforGeeks · CodeChef · HackerRank</small>
+        <h1 className="brand popup-brand">Privacy Zone</h1>
+        <p className="subtitle" style={{ lineHeight: 1.6, marginBottom: '18px' }}>
+          <strong>Aqua</strong> works only on coding platforms
         </p>
 
-        <div className="actions">
-          <button
-            className="secondary"
-            onClick={() => chrome.runtime.openOptionsPage()}
-          >
-            Settings
+        <div className="platform-chips">
+          {['LeetCode', 'GeeksforGeeks', 'CodeChef', 'HackerRank'].map((p) => (
+            <span key={p} className="platform-chip">{p}</span>
+          ))}
+        </div>
+
+        <div className="actions" style={{ marginTop: '18px' }}>
+          <button className="secondary" onClick={() => chrome.runtime.openOptionsPage()}>
+            ⚙ Settings
           </button>
         </div>
       </main>
     );
   }
 
+  /* ── Stats ─────────────────────────────────────────────── */
   const history = (data.history || []) as SyncRecord[];
   const solved = new Map<string, SyncRecord>();
   const todaySolved = new Set<string>();
@@ -179,192 +189,187 @@ function App() {
   const solvedList = Array.from(solved.values());
   const streak = computeStreak(history);
   const countDiff = (d: string) =>
-    solvedList.filter((r) =>
-      (r.submission.difficulty || '').toLowerCase().includes(d)
-    ).length;
-
+    solvedList.filter((r) => (r.submission.difficulty || '').toLowerCase().includes(d)).length;
   const countPlat = (p: string) =>
     solvedList.filter((r) => (r.submission.platform || 'leetcode') === p).length;
-
   const repo = data.settings?.repository as string | undefined;
 
   return (
     <main>
-      <img
-        src="/icon128.png"
-        alt="Aqua"
-        width={40}
-        height={40}
-        style={{ marginBottom: '4px' }}
-      />
-      <h1 className="brand" style={{ fontSize: '20px', marginBottom: '2px' }}>
-        <span>Aqua</span>
-      </h1>
-      <p className="subtitle" style={{ fontSize: '12px', marginBottom: '8px' }}>
-        Code More. Manage Less. ⚡
-      </p>
+      {/* ── Header ── */}
+      <div className="popup-header">
+        <img src="/icon128.png" alt="Aqua" width={36} height={36} className="popup-logo" />
+        <div>
+          <h1 className="brand popup-brand"><span>Aqua</span></h1>
+          <p className="subtitle" style={{ fontSize: '11px' }}>Code More. Manage Less. ⚡</p>
+        </div>
+      </div>
 
       {data.auth ? (
         <>
-          <div className="streak-box">
-            <svg
-              className="streak-svg"
-              width="52"
-              height="58"
-              viewBox="0 0 64 72"
-              fill="none"
-            >
-              <ellipse cx="32" cy="64" rx="18" ry="5" fill="rgba(245, 158, 11, 0.28)" />
-              <path
-                d="M34 4C34 4 49 18 49 36C49 48.5 41.5 58 32 58C22.5 58 15 48.5 15 36C15 26 20 18 20 18C20 18 22 25 26 26C25 16 34 4 34 4Z"
-                fill="#f59e0b"
-              />
-              <path
-                d="M33 28C33 28 40 35 40 43C40 48.5 36.5 53 32 53C27.5 53 24 48.5 24 43C24 37 28.5 31 33 28Z"
-                fill="#fde047"
-              />
-            </svg>
-            <div className="streak-num">{streak}</div>
-            <div className="streak-label">day streak</div>
-          </div>
-
-          <div>
-            {repo ? (
-              <a
-                className="repo-link"
-                href={`https://github.com/${repo}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {repo}
-              </a>
-            ) : (
-              <p className="subtitle">No repository selected</p>
-            )}
-          </div>
-
-          <hr />
-          <p className="solved-total" style={{ marginBottom: '4px' }}>
-            Total Solved: {solvedList.length}
-          </p>
-          <p className="subtitle" style={{ marginBottom: '10px', fontSize: '12px' }}>
-            Solved Today: <strong>{todaySolved.size}</strong>
-          </p>
-
-          <div className="diff-row">
-            <div className="diff-easy">
-              Easy: <span>{countDiff('easy')}</span>
+          {/* ── Streak + repo pill ── */}
+          <div className="glass-panel streak-panel">
+            <div className="streak-box">
+              <svg className="streak-svg" width="44" height="50" viewBox="0 0 64 72" fill="none">
+                <ellipse cx="32" cy="64" rx="18" ry="5" fill="rgba(245,158,11,0.28)" />
+                <path
+                  d="M34 4C34 4 49 18 49 36C49 48.5 41.5 58 32 58C22.5 58 15 48.5 15 36C15 26 20 18 20 18C20 18 22 25 26 26C25 16 34 4 34 4Z"
+                  fill="#f59e0b"
+                />
+                <path
+                  d="M33 28C33 28 40 35 40 43C40 48.5 36.5 53 32 53C27.5 53 24 48.5 24 43C24 37 28.5 31 33 28Z"
+                  fill="#fde047"
+                />
+              </svg>
+              <div className="streak-num">{streak}</div>
+              <div className="streak-label">day streak</div>
             </div>
-            <div className="diff-medium">
-              Medium: <span>{countDiff('medium')}</span>
-            </div>
-            <div className="diff-hard">
-              Hard: <span>{countDiff('hard')}</span>
-            </div>
-          </div>
-          <p className="subtitle" style={{ marginBottom: '12px' }}>
-            LC: {countPlat('leetcode')} · GfG: {countPlat('geeksforgeeks')} ·
-            CC: {countPlat('codechef')} · HR: {countPlat('hackerrank')}
-          </p>
 
-          {solvedList.length > 0 && (
-            <div style={{ textAlign: 'left', marginBottom: '12px' }}>
-              <p className="subtitle" style={{ fontSize: '11px', fontWeight: 700, marginBottom: '6px' }}>
-                Recent Syncs
-              </p>
-              {solvedList.slice(0, 5).map((rec) => (
-                <div
-                  key={rec.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '6px',
-                    fontSize: '12px',
-                    padding: '4px 0',
-                  }}
+            <div className="streak-right">
+              {repo ? (
+                <a
+                  className="repo-pill"
+                  href={`https://github.com/${repo}`}
+                  target="_blank"
+                  rel="noreferrer"
                 >
-                  <a
-                    href={rec.commitUrl || rec.submission.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{
-                      color: '#0284c7',
-                      textDecoration: 'none',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {rec.submission.title}
-                  </a>
-                  <button
-                    type="button"
-                    className="secondary"
-                    style={{ padding: '2px 8px', fontSize: '11px', flexShrink: 0 }}
-                    onClick={async () => {
-                      setError('');
-                      const res = await msg({
-                        type: 'CREATE_GIST',
-                        submission: rec.submission,
-                      });
-                      if (res?.error) {
-                        setError(res.error);
-                        return;
-                      }
-                      if (res?.url) window.open(res.url, '_blank', 'noopener');
-                    }}
-                  >
-                    Gist
-                  </button>
-                </div>
-              ))}
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+                  </svg>
+                  {repo}
+                </a>
+              ) : (
+                <span className="subtitle" style={{ fontSize: '11px' }}>No repo set</span>
+              )}
+
+              <div className="today-pill">
+                <span style={{ opacity: 0.7, fontSize: '10px' }}>Today</span>
+                <strong style={{ fontSize: '16px', color: '#0284c7' }}>{todaySolved.size}</strong>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Stat chips ── */}
+          <div className="stat-row">
+            <div className="stat-chip">
+              <span className="stat-num">{solvedList.length}</span>
+              <span className="stat-label">Total</span>
+            </div>
+            <div className="stat-chip diff-easy-chip">
+              <span className="stat-num">{countDiff('easy')}</span>
+              <span className="stat-label">Easy</span>
+            </div>
+            <div className="stat-chip diff-medium-chip">
+              <span className="stat-num">{countDiff('medium')}</span>
+              <span className="stat-label">Med</span>
+            </div>
+            <div className="stat-chip diff-hard-chip">
+              <span className="stat-num">{countDiff('hard')}</span>
+              <span className="stat-label">Hard</span>
+            </div>
+          </div>
+
+          {/* ── Platform row ── */}
+          <div className="plat-row">
+            {Object.entries(PLATFORM_META).map(([id, meta]) => (
+              <div key={id} className="plat-chip" style={{ '--plat-color': meta.color } as any}>
+                <span className="plat-tag">{meta.icon}</span>
+                <span className="plat-count">{countPlat(id)}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* ── Recent syncs ── */}
+          {solvedList.length > 0 && (
+            <div className="recent-panel">
+              <p className="section-label">Recent Syncs</p>
+              {solvedList.slice(0, 4).map((rec) => {
+                const meta = PLATFORM_META[rec.submission.platform || 'leetcode'];
+                return (
+                  <div key={rec.id} className="sync-row">
+                    <span
+                      className="sync-plat-dot"
+                      style={{ background: meta?.color || '#94a3b8' }}
+                    />
+                    <a
+                      href={rec.commitUrl || rec.submission.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="sync-title"
+                    >
+                      {rec.submission.title}
+                    </a>
+                    <span className="sync-time">{fmtTime(rec.timestamp)}</span>
+                    <button
+                      type="button"
+                      className="secondary sync-gist-btn"
+                      onClick={async () => {
+                        setError('');
+                        const res = await msg({ type: 'CREATE_GIST', submission: rec.submission });
+                        if (res?.error) { setError(res.error); return; }
+                        if (res?.url) window.open(res.url, '_blank', 'noopener');
+                      }}
+                    >
+                      Gist
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           )}
 
-          <div className="actions">
+          {/* ── Actions ── */}
+          <div className="actions" style={{ marginTop: '12px' }}>
             <button
               onClick={async () => {
+                setSyncing(true);
                 setError('');
                 const res = await msg({ type: 'SYNC_FROM_GITHUB' });
-                if (res?.error) {
-                  setError(res.error);
-                  return;
-                }
+                setSyncing(false);
+                if (res?.error) { setError(res.error); return; }
                 await load();
               }}
+              disabled={syncing}
+              style={{ flex: 1 }}
             >
-              Sync from GitHub
+              {syncing ? '⟳ Syncing…' : '↓ Sync from GitHub'}
             </button>
             <button
               className="secondary"
               onClick={() => chrome.runtime.openOptionsPage()}
             >
-              Settings
+              ⚙
             </button>
           </div>
         </>
       ) : (
+        /* ── Onboarding / not connected ── */
         <>
-          <hr />
-          <p className="subtitle" style={{ fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
-            Solve. Flow. Sync.
-          </p>
-          <p className="subtitle" style={{ fontSize: '12px', lineHeight: 1.5, marginBottom: '16px' }}>
-            LeetCode · GeeksforGeeks · CodeChef · HackerRank → GitHub
-          </p>
-          <div className="actions">
-            <button
-              style={{ width: '100%' }}
-              onClick={() => chrome.runtime.openOptionsPage()}
-            >
+          <div className="onboard-panel">
+            <div className="onboard-icon">🔗</div>
+            <p className="onboard-title">Connect GitHub</p>
+            <p className="subtitle" style={{ fontSize: '12px', lineHeight: 1.6 }}>
+              Solve. Flow. Sync.
+            </p>
+          </div>
+
+          <div className="platform-chips" style={{ marginBottom: '16px' }}>
+            {['LeetCode', 'GeeksforGeeks', 'CodeChef', 'HackerRank'].map((p) => (
+              <span key={p} className="platform-chip">{p}</span>
+            ))}
+          </div>
+
+          <div className="flow-arrow">→ GitHub</div>
+
+          <div className="actions" style={{ marginTop: '14px' }}>
+            <button style={{ width: '100%' }} onClick={() => chrome.runtime.openOptionsPage()}>
               Get Started — Setup GitHub →
             </button>
           </div>
         </>
       )}
 
-      {error && <p className="bad">{error}</p>}
+      {error && <p className="bad" style={{ marginTop: '8px', textAlign: 'center' }}>{error}</p>}
     </main>
   );
 }

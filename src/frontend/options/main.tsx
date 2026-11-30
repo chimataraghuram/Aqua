@@ -239,22 +239,10 @@ function App() {
             />
           </label>
           {authLogin && (
-            <div
-              style={{
-                marginTop: '14px',
-                padding: '10px 14px',
-                borderRadius: '10px',
-                background: 'rgba(220, 252, 231, 0.7)',
-                color: '#15803d',
-                fontSize: '13px',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <span>● Signed in as @{authLogin}</span>
-              <span style={{ fontSize: '12px', fontWeight: 500 }}>Ready to sync</span>
+            <div className="status-pill status-pill--green">
+              <span className="status-dot" />
+              <span>Signed in as @{authLogin}</span>
+              <span className="status-pill-sub">Ready to sync ✓</span>
             </div>
           )}
         </section>
@@ -388,24 +376,10 @@ function App() {
           </details>
 
           {s.repository && (
-            <div
-              style={{
-                marginTop: '14px',
-                padding: '10px 14px',
-                borderRadius: '10px',
-                background: 'rgba(220, 252, 231, 0.7)',
-                color: '#15803d',
-                fontSize: '13px',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <span>● Active: {s.repository}</span>
-              <span style={{ fontSize: '12px', fontWeight: 500 }}>
-                {s.branch || 'main'}
-              </span>
+            <div className="status-pill status-pill--green">
+              <span className="status-dot" />
+              <span>Active: {s.repository}</span>
+              <span className="status-pill-sub">{s.branch || 'main'}</span>
             </div>
           )}
         </section>
