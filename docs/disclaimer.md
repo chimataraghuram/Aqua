@@ -18,4 +18,4 @@ All product names, logos, and brands are the property of their respective owners
 
 - Aqua relies on DOM structure and page selectors on supported coding platforms. Platform UI updates may temporarily affect automatic detection until adapters are updated.
 - You are responsible for ensuring that syncing your own solutions to public or private GitHub repositories complies with the terms of service and honor codes of the coding platforms you use (for example, do not publish active contest solutions while a contest is still running).
-- The software is provided **"AS IS"**, without warranty of any kind, as stated in the [LICENSE](LICENSE).
+- The software is provided **"AS IS"**, without warranty of any kind, as stated in the [LICENSE](../LICENSE).

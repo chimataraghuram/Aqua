@@ -12,4 +12,4 @@ When you install a browser extension, the browser warns you about the permission
 - **Coding Sites (`leetcode.com`, `geeksforgeeks.org`, `codechef.com`, `hackerrank.com`)**: Reads the problem title, verdict, and your code when you solve a problem.
 - **GitHub (`api.github.com`, `github.com`)**: Sends your code directly to your GitHub repository.
 
-Aqua **never** requests `<all_urls>` and **cannot** read your emails, banking sites, or unrelated browsing history. For full technical details, see [PERMISSIONS.md](../PERMISSIONS.md).
+Aqua **never** requests `<all_urls>` and **cannot** read your emails, banking sites, or unrelated browsing history. For full technical details, see [Permissions Reference](permissions-reference.md).

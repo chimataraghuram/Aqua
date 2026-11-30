@@ -56,7 +56,7 @@ Aqua does **not** send your code, tokens, or browsing data to TechBoy or any thi
 
 ## 4. Browser Permissions Used
 
-See [PERMISSIONS.md](PERMISSIONS.md) and [docs/permissions.md](docs/permissions.md) for a detailed explanation of every requested permission (`storage`, `notifications`, `activeTab`, and host permissions).
+See [Permissions](docs/permissions-reference.md) and [docs/permissions.md](docs/permissions.md) for a detailed explanation of every requested permission (`storage`, `notifications`, `activeTab`, and host permissions).
 
 ---
 

@@ -59,7 +59,7 @@ Most extensions only support a single coding site or clutter your browser with u
 - **Local-Only Storage**: Your GitHub token, settings, and sync history stay strictly inside your browser's local storage (`chrome.storage`).
 - **Direct to GitHub**: Your code goes directly from your browser to GitHub's official REST API—nowhere else.
 
-See [PRIVACY.md](PRIVACY.md), [PERMISSIONS.md](PERMISSIONS.md), [SECURITY.md](SECURITY.md), and [Privacy & Data Guide](docs/privacy-and-data.md) for full details.
+See [PRIVACY.md](PRIVACY.md), [Permissions](docs/permissions-reference.md), [SECURITY.md](SECURITY.md), and [Privacy & Data Guide](docs/privacy-and-data.md) for full details.
 
 ---
 
@@ -131,7 +131,7 @@ your-repo/
 - [GitHub Setup](docs/github-setup.md) — Personal Access Token, OAuth Device Flow, and Auto-PR
 - [Supported Platforms](docs/supported-platforms.md) — URL patterns and detection details
 - [Troubleshooting](docs/troubleshooting.md) & [FAQ](docs/faq.md) — Common fixes and answers
-- [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
+- [Support](docs/support.md) · [Changelog](CHANGELOG.md)
 
 ---
 
@@ -149,7 +149,7 @@ If **Aqua** saves you time, please consider giving this repository a **⭐ Star*
 
 Licensed under the [MIT License](LICENSE). Contributions to this repository are warmly welcomed. However, **copying, rebranding, or redistributing this extension as your own project is strictly not allowed.**
 
-See [DISCLAIMER.md](DISCLAIMER.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for platform disclaimers and open-source notices.
+See [Disclaimer](docs/disclaimer.md) and [Third-Party Notices](docs/third-party-notices.md) for platform disclaimers and open-source notices.
 
 ---
 
