@@ -108,30 +108,45 @@ function App() {
           <img
             src="/icon128.png"
             alt="Aqua"
-            width={44}
-            height={44}
-            style={{ borderRadius: '10px', objectFit: 'cover' }}
+            width={42}
+            height={42}
+            style={{ borderRadius: '11px', objectFit: 'cover', boxShadow: '0 4px 14px rgba(37, 99, 235, 0.28)' }}
           />
           <h1 className="brand">
             <span>Aqua</span>
           </h1>
-          <span style={{ color: '#cbd5e1' }}>|</span>
-          <p className="subtitle">by TechBoy · Solve. Flow. Sync.</p>
+          <span className="topbar-sep">|</span>
+          <p className="subtitle">Code More. Manage Less. ⚡</p>
         </div>
         <div className="topbar-actions">
-          <button
-            type="button"
-            className="secondary"
-            onClick={async () => {
-              const next = !s.darkMode;
-              const updated = { ...s, darkMode: next };
-              setS(updated);
-              document.body.classList.toggle('dark', next);
-              await msg({ type: 'SAVE_SETTINGS', settings: updated });
-            }}
-          >
-            {s.darkMode ? '☀️ Light' : '🌙 Dark'}
-          </button>
+          <div className="theme-segmented" role="group" aria-label="Theme">
+            <button
+              type="button"
+              className={`theme-seg-btn ${!s.darkMode ? 'active' : ''}`}
+              onClick={async () => {
+                if (!s.darkMode) return;
+                const updated = { ...s, darkMode: false };
+                setS(updated);
+                document.body.classList.remove('dark');
+                await msg({ type: 'SAVE_SETTINGS', settings: updated });
+              }}
+            >
+              ☀️ Light
+            </button>
+            <button
+              type="button"
+              className={`theme-seg-btn ${s.darkMode ? 'active' : ''}`}
+              onClick={async () => {
+                if (s.darkMode) return;
+                const updated = { ...s, darkMode: true };
+                setS(updated);
+                document.body.classList.add('dark');
+                await msg({ type: 'SAVE_SETTINGS', settings: updated });
+              }}
+            >
+              🌙 Dark
+            </button>
+          </div>
           {authLogin && (
             <button
               type="button"
@@ -146,7 +161,7 @@ function App() {
                 setNotice('Logged out from GitHub.');
               }}
             >
-              Logout
+              Logout ↪
             </button>
           )}
         </div>
@@ -189,14 +204,34 @@ function App() {
       <div className="options-grid">
         <section className="card">
           <div className="card-head">
-            <h2 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
-              </svg>
-              GitHub Connection
-            </h2>
-            {authLogin && <span className="badge-ok">✓ Done</span>}
+            <div className="card-head-left">
+              <span className="card-icon-badge" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+                </svg>
+              </span>
+              <div>
+                <h2>GitHub Connection</h2>
+                <p className="card-sub">Connect your GitHub account to get started</p>
+              </div>
+            </div>
+            {authLogin && <span className="badge-ok">✓ Connected</span>}
           </div>
+          {authLogin && (
+            <a
+              className="profile-glass-card"
+              href={`https://github.com/${authLogin}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="profile-avatar-dot">👤</span>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 700, fontSize: '13px' }}>{authLogin}</div>
+                <div className="subtitle" style={{ fontSize: '11px' }}>@{authLogin}</div>
+              </div>
+              <span style={{ opacity: 0.7, fontSize: '13px' }}>↗</span>
+            </a>
+          )}
           <label>
             Personal Access Token (quick connect)
             <input
