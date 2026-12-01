@@ -224,198 +224,103 @@ function App() {
   const repo = data.settings?.repository as string | undefined;
 
   return (
-    <main>
+    <main className="popup-shell">
       {/* ── Header ── */}
-      <div className="popup-header">
-        <img src="/icon128.png" alt="Aqua" width={36} height={36} className="popup-logo" />
-        <div>
-          <h1 className="brand popup-brand"><span>Aqua</span></h1>
-          <p className="subtitle" style={{ fontSize: '11px' }}>Code More. Manage Less. ⚡</p>
+      <div className="popup-topbar">
+        <div className="popup-header" style={{ marginBottom: 0 }}>
+          <img src="/icon128.png" alt="Aqua" width={38} height={38} className="popup-logo" />
+          <div>
+            <h1 className="brand popup-brand"><span>Aqua</span></h1>
+            <p className="subtitle" style={{ fontSize: '11px' }}>Code More. Manage Less. ⚡</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="icon-circle-btn"
+          title="Settings"
+          onClick={() => chrome.runtime.openOptionsPage()}
+        >
+          ⚙
+        </button>
+      </div>
+
+      {/* ── Centered Hero Streak ── */}
+      <div className="hero-streak">
+        <div className="flame-orbit-wrap">
+          <span className="flame-orbit-ring" aria-hidden="true" />
+          <svg className="streak-svg" width="54" height="60" viewBox="0 0 64 72" fill="none">
+            <ellipse cx="32" cy="64" rx="18" ry="5" fill="rgba(245,158,11,0.32)" />
+            <path
+              d="M34 4C34 4 49 18 49 36C49 48.5 41.5 58 32 58C22.5 58 15 48.5 15 36C15 26 20 18 20 18C20 18 22 25 26 26C25 16 34 4 34 4Z"
+              fill="#f59e0b"
+            />
+            <path
+              d="M33 28C33 28 40 35 40 43C40 48.5 36.5 53 32 53C27.5 53 24 48.5 24 43C24 37 28.5 31 33 28Z"
+              fill="#fde047"
+            />
+          </svg>
+        </div>
+
+        <div className="hero-streak-num">{streak}</div>
+        <div className="hero-streak-title">
+          day <span>streak</span>
+        </div>
+        <p className="hero-streak-sub">Keep coding, keep growing! 🚀</p>
+      </div>
+
+      {/* ── Unified 3-column Glass Stats Bar ── */}
+      <div className="unified-stats-bar">
+        <div className="unified-stat">
+          <span className="ustat-icon ustat-icon--blue" aria-hidden="true">📅</span>
+          <div>
+            <div className="ustat-lbl">Today</div>
+            <div className="ustat-val">{todaySolved.size}</div>
+          </div>
+        </div>
+        <div className="unified-stat">
+          <span className="ustat-icon ustat-icon--purple" aria-hidden="true">📊</span>
+          <div>
+            <div className="ustat-lbl">Total</div>
+            <div className="ustat-val">{solvedList.length}</div>
+          </div>
+        </div>
+        <div className="unified-stat">
+          <span className="ustat-icon ustat-icon--green" aria-hidden="true">🏆</span>
+          <div>
+            <div className="ustat-lbl">Hard</div>
+            <div className="ustat-val">{countDiff('hard')}</div>
+          </div>
         </div>
       </div>
 
       {data.auth ? (
-        <>
-          {/* ── Streak + repo pill ── */}
-          <div className="glass-panel streak-panel">
-            <div className="streak-box">
-              <svg className="streak-svg" width="44" height="50" viewBox="0 0 64 72" fill="none">
-                <ellipse cx="32" cy="64" rx="18" ry="5" fill="rgba(245,158,11,0.28)" />
-                <path
-                  d="M34 4C34 4 49 18 49 36C49 48.5 41.5 58 32 58C22.5 58 15 48.5 15 36C15 26 20 18 20 18C20 18 22 25 26 26C25 16 34 4 34 4Z"
-                  fill="#f59e0b"
-                />
-                <path
-                  d="M33 28C33 28 40 35 40 43C40 48.5 36.5 53 32 53C27.5 53 24 48.5 24 43C24 37 28.5 31 33 28Z"
-                  fill="#fde047"
-                />
-              </svg>
-              <div className="streak-num">{streak}</div>
-              <div className="streak-label">day streak</div>
-            </div>
-
-            <div className="streak-right">
-              {repo ? (
-                <a
-                  className="repo-pill"
-                  href={`https://github.com/${repo}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
-                  </svg>
-                  {repo}
-                </a>
-              ) : (
-                <span className="subtitle" style={{ fontSize: '11px' }}>No repo set</span>
-              )}
-
-              <div className="today-pill">
-                <span style={{ opacity: 0.7, fontSize: '10px' }}>Today</span>
-                <strong style={{ fontSize: '16px', color: '#0284c7' }}>{todaySolved.size}</strong>
-              </div>
-            </div>
-          </div>
-
-          {/* ── Stat chips ── */}
-          <div className="stat-row">
-            <div className="stat-chip">
-              <span className="stat-num">{solvedList.length}</span>
-              <span className="stat-label">Total</span>
-            </div>
-            <div className="stat-chip diff-easy-chip">
-              <span className="stat-num">{countDiff('easy')}</span>
-              <span className="stat-label">Easy</span>
-            </div>
-            <div className="stat-chip diff-medium-chip">
-              <span className="stat-num">{countDiff('medium')}</span>
-              <span className="stat-label">Med</span>
-            </div>
-            <div className="stat-chip diff-hard-chip">
-              <span className="stat-num">{countDiff('hard')}</span>
-              <span className="stat-label">Hard</span>
-            </div>
-          </div>
-
-          {/* ── Platform row ── */}
-          <div className="plat-row">
-            {Object.entries(PLATFORM_META).map(([id, meta]) => (
-              <div key={id} className="plat-chip" style={{ '--plat-color': meta.color } as any}>
-                <span className="plat-tag">{meta.icon}</span>
-                <span className="plat-count">{countPlat(id)}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* ── Recent syncs ── */}
-          {solvedList.length > 0 && (
-            <div className="recent-panel">
-              <p className="section-label">Recent Syncs</p>
-              {solvedList.slice(0, 4).map((rec) => {
-                const meta = PLATFORM_META[rec.submission.platform || 'leetcode'];
-                return (
-                  <div key={rec.id} className="sync-row">
-                    <span
-                      className="sync-plat-dot"
-                      style={{ background: meta?.color || '#94a3b8' }}
-                    />
-                    <a
-                      href={rec.commitUrl || rec.submission.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="sync-title"
-                    >
-                      {rec.submission.title}
-                    </a>
-                    <span className="sync-time">{fmtTime(rec.timestamp)}</span>
-                    <button
-                      type="button"
-                      className="secondary sync-gist-btn"
-                      onClick={async () => {
-                        setError('');
-                        const res = await msg({ type: 'CREATE_GIST', submission: rec.submission });
-                        if (res?.error) { setError(res.error); return; }
-                        if (res?.url) window.open(res.url, '_blank', 'noopener');
-                      }}
-                    >
-                      Gist
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* ── Actions ── */}
-          <div className="actions" style={{ marginTop: '12px' }}>
-            <button
-              onClick={async () => {
-                setSyncing(true);
-                setError('');
-                const res = await msg({ type: 'SYNC_FROM_GITHUB' });
-                setSyncing(false);
-                if (res?.error) { setError(res.error); return; }
-                await load();
-              }}
-              disabled={syncing}
-              style={{ flex: 1 }}
-            >
-              {syncing ? '⟳ Syncing…' : '↓ Sync from GitHub'}
-            </button>
-            <button
-              className="secondary"
-              onClick={() => chrome.runtime.openOptionsPage()}
-            >
-              ⚙
-            </button>
-          </div>
-        </>
+        <div className="actions" style={{ marginTop: '14px' }}>
+          <button
+            className="cta-sync-btn"
+            onClick={async () => {
+              setSyncing(true);
+              setError('');
+              const res = await msg({ type: 'SYNC_FROM_GITHUB' });
+              setSyncing(false);
+              if (res?.error) { setError(res.error); return; }
+              await load();
+            }}
+            disabled={syncing}
+          >
+            <span>{syncing ? '⟳ Syncing…' : '⟳ Sync from GitHub'}</span>
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
       ) : (
-        /* ── Onboarding / not connected ── */
-        <>
-          <div className="glass-panel streak-panel">
-            <div className="streak-box">
-              <svg className="streak-svg" width="44" height="50" viewBox="0 0 64 72" fill="none">
-                <ellipse cx="32" cy="64" rx="18" ry="5" fill="rgba(245,158,11,0.28)" />
-                <path
-                  d="M34 4C34 4 49 18 49 36C49 48.5 41.5 58 32 58C22.5 58 15 48.5 15 36C15 26 20 18 20 18C20 18 22 25 26 26C25 16 34 4 34 4Z"
-                  fill="#f59e0b"
-                />
-                <path
-                  d="M33 28C33 28 40 35 40 43C40 48.5 36.5 53 32 53C27.5 53 24 48.5 24 43C24 37 28.5 31 33 28Z"
-                  fill="#fde047"
-                />
-              </svg>
-              <div className="streak-num">{streak}</div>
-              <div className="streak-label">day streak</div>
-            </div>
-
-            <div className="streak-right">
-              <div className="today-pill">
-                <span style={{ opacity: 0.7, fontSize: '10px' }}>Solved Today</span>
-                <strong style={{ fontSize: '16px', color: '#0284c7' }}>{todaySolved.size}</strong>
-              </div>
-              <div className="today-pill">
-                <span style={{ opacity: 0.7, fontSize: '10px' }}>Total Solved</span>
-                <strong style={{ fontSize: '16px', color: '#38bdf8' }}>{solvedList.length}</strong>
-              </div>
-            </div>
-          </div>
-
-          <div className="onboard-panel" style={{ padding: '14px 16px', marginBottom: '12px' }}>
-            <p className="onboard-title" style={{ fontSize: '15px' }}>🔗 Connect GitHub</p>
-            <p className="subtitle" style={{ fontSize: '11px', lineHeight: 1.5 }}>
-              Auto-sync accepted solutions · Solve. Flow. Sync.
-            </p>
-          </div>
-
-          <div className="actions">
-            <button style={{ width: '100%' }} onClick={() => chrome.runtime.openOptionsPage()}>
-              Get Started — Setup GitHub →
-            </button>
-          </div>
-        </>
+        <div className="actions" style={{ marginTop: '14px' }}>
+          <button
+            className="cta-sync-btn"
+            onClick={() => chrome.runtime.openOptionsPage()}
+          >
+            <span>Get Started — Setup GitHub</span>
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
       )}
 
       {error && <p className="bad" style={{ marginTop: '8px', textAlign: 'center' }}>{error}</p>}
