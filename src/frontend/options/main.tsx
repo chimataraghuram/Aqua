@@ -297,6 +297,8 @@ function App() {
               🔗 Connect with GitHub
             </button>
           </div>
+          {notice && <p className="ok" style={{ marginTop: '8px', fontSize: '12px' }}>{notice}</p>}
+          {error && <p className="bad" style={{ marginTop: '8px', fontSize: '12px' }}>{error}</p>}
           <label>
             Personal Access Token (quick connect)
             <input
