@@ -51,7 +51,7 @@ export interface Auth {
 }
 
 export const defaults: Settings = {
-  githubClientId: '',
+  githubClientId: 'Ov23lie7mYIZfnbEPDsK',
   rootFolder: '',
   platformFolders: true,
   enabledPlatforms: {
