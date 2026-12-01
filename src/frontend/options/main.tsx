@@ -282,7 +282,7 @@ function App() {
           <div className="actions">
             <button
               type="button"
-              className="btn-full"
+              className={`btn-full ${authLogin ? 'secondary' : ''}`}
               onClick={async () => {
                 setError('');
                 setNotice('');
@@ -298,7 +298,7 @@ function App() {
                 setNotice(`Connected as ${res.auth.login}.`);
               }}
             >
-              Connect with Token
+              {authLogin ? '↻ Update Token' : 'Connect with Token'}
             </button>
           </div>
           <label>
