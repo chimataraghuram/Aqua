@@ -1382,3 +1382,25 @@ body.dark .pz-site-card {
   transform: translate(1px, -1px);
   color: #0284c7;
 }
+
+.pz-shield-svg {
+  color: #0284c7;
+}
+
+body.dark .pz-shield-svg {
+  color: #38bdf8;
+}
+
+.pz-site-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
