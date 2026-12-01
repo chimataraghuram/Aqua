@@ -274,6 +274,11 @@ function App() {
               className="btn-full"
               onClick={async () => {
                 setError('');
+                if (!s.githubClientId) {
+                  const updated = { ...s, githubClientId: defaults.githubClientId };
+                  setS(updated);
+                  await msg({ type: 'SAVE_SETTINGS', settings: updated });
+                }
                 setNotice('Opening GitHub Device Flow…');
                 const res = await msg({ type: 'CONNECT_GITHUB' });
                 if (res?.error) {
