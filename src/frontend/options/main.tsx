@@ -268,6 +268,30 @@ function App() {
               <span style={{ opacity: 0.7, fontSize: '13px' }}>↗</span>
             </a>
           )}
+          <div className="actions" style={{ marginBottom: '10px' }}>
+            <button
+              type="button"
+              className="btn-full"
+              onClick={async () => {
+                setError('');
+                setNotice('Opening GitHub Device Flow…');
+                const res = await msg({ type: 'CONNECT_GITHUB' });
+                if (res?.error) {
+                  setNotice('');
+                  setError(res.error);
+                  return;
+                }
+                if (res?.auth?.login) {
+                  setAuthLogin(res.auth.login);
+                  const list = await msg({ type: 'GET_REPOS' });
+                  if (Array.isArray(list)) setRepos(list);
+                  setNotice(`Connected as ${res.auth.login}.`);
+                }
+              }}
+            >
+              🔗 Connect with GitHub
+            </button>
+          </div>
           <label>
             Personal Access Token (quick connect)
             <input
