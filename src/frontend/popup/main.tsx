@@ -236,10 +236,10 @@ function App() {
 
       {data.auth ? (
         <>
-          {/* ── Streak + repo pill ── */}
+          {/* ── Hero Streak + Today/Total ── */}
           <div className="glass-panel streak-panel">
-            <div className="streak-box">
-              <svg className="streak-svg" width="44" height="50" viewBox="0 0 64 72" fill="none">
+            <div className="streak-box" style={{ margin: 0 }}>
+              <svg className="streak-svg" width="46" height="52" viewBox="0 0 64 72" fill="none">
                 <ellipse cx="32" cy="64" rx="18" ry="5" fill="rgba(245,158,11,0.28)" />
                 <path
                   d="M34 4C34 4 49 18 49 36C49 48.5 41.5 58 32 58C22.5 58 15 48.5 15 36C15 26 20 18 20 18C20 18 22 25 26 26C25 16 34 4 34 4Z"
@@ -262,7 +262,7 @@ function App() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
                   </svg>
                   {repo}
@@ -271,30 +271,35 @@ function App() {
                 <span className="subtitle" style={{ fontSize: '11px' }}>No repo set</span>
               )}
 
-              <div className="today-pill">
-                <span style={{ opacity: 0.7, fontSize: '10px' }}>Today</span>
-                <strong style={{ fontSize: '16px', color: '#0284c7' }}>{todaySolved.size}</strong>
+              <div className="mini-stats-pair">
+                <div className="today-pill">
+                  <span className="mini-stat-lbl">Today</span>
+                  <strong className="mini-stat-val" style={{ color: '#0284c7' }}>{todaySolved.size}</strong>
+                </div>
+                <div className="today-pill">
+                  <span className="mini-stat-lbl">Total</span>
+                  <strong className="mini-stat-val" style={{ color: '#38bdf8' }}>{solvedList.length}</strong>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* ── Stat chips ── */}
-          <div className="stat-row">
-            <div className="stat-chip">
-              <span className="stat-num">{solvedList.length}</span>
-              <span className="stat-label">Total</span>
-            </div>
-            <div className="stat-chip diff-easy-chip">
-              <span className="stat-num">{countDiff('easy')}</span>
+          {/* ── Difficulty 3-col bar ── */}
+          <div className="diff-bar">
+            <div className="diff-bar-item diff-easy-chip">
+              <span className="diff-dot" style={{ background: '#16a34a' }} />
               <span className="stat-label">Easy</span>
+              <span className="diff-bar-num">{countDiff('easy')}</span>
             </div>
-            <div className="stat-chip diff-medium-chip">
-              <span className="stat-num">{countDiff('medium')}</span>
+            <div className="diff-bar-item diff-medium-chip">
+              <span className="diff-dot" style={{ background: '#d97706' }} />
               <span className="stat-label">Med</span>
+              <span className="diff-bar-num">{countDiff('medium')}</span>
             </div>
-            <div className="stat-chip diff-hard-chip">
-              <span className="stat-num">{countDiff('hard')}</span>
+            <div className="diff-bar-item diff-hard-chip">
+              <span className="diff-dot" style={{ background: '#dc2626' }} />
               <span className="stat-label">Hard</span>
+              <span className="diff-bar-num">{countDiff('hard')}</span>
             </div>
           </div>
 
