@@ -136,10 +136,10 @@ function App() {
   /* ── Not on a coding site ───────────────────────────────── */
   if (!onCodingSite) {
     const SITES = [
-      { name: 'LeetCode', url: 'https://leetcode.com', color: '#f59e0b' },
-      { name: 'GeeksforGeeks', url: 'https://www.geeksforgeeks.org', color: '#16a34a' },
-      { name: 'CodeChef', url: 'https://www.codechef.com', color: '#92400e' },
-      { name: 'HackerRank', url: 'https://www.hackerrank.com', color: '#10b981' },
+      { name: 'LeetCode', url: 'https://leetcode.com', color: '#f59e0b', tag: 'LC' },
+      { name: 'GeeksforGeeks', url: 'https://www.geeksforgeeks.org', color: '#16a34a', tag: 'GG' },
+      { name: 'CodeChef', url: 'https://www.codechef.com', color: '#92400e', tag: '</>' },
+      { name: 'HackerRank', url: 'https://www.hackerrank.com', color: '#10b981', tag: 'H' },
     ];
     return (
       <main>
@@ -155,13 +155,12 @@ function App() {
         </div>
 
         <div className="pz-hero-card">
-          <div className="pz-shield-wrap">
-            <img src="/icon128.png" alt="Aqua" width={46} height={46} className="pz-hero-img" />
-            <span className="pz-shield-badge" aria-hidden="true">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 6c1.4 0 2.8 1.1 2.8 2.5V11c.6 0 1.2.6 1.2 1.2v3.5c0 .7-.6 1.3-1.2 1.3H9.2c-.7 0-1.2-.6-1.2-1.2v-3.5c0-.7.5-1.3 1.2-1.3V9.5C9.2 8.1 10.6 7 12 7zm0 1.2c-.8 0-1.5.5-1.5 1.3V11h3V9.5c0-.8-.7-1.3-1.5-1.3z" />
-              </svg>
-            </span>
+          <div className="pz-shield-wrap" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="pz-shield-svg">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <rect x="9" y="10" width="6" height="5" rx="1" />
+              <path d="M10 10V8a2 2 0 1 1 4 0v2" />
+            </svg>
           </div>
 
           <h1 className="pz-title">Privacy Zone</h1>
@@ -180,7 +179,9 @@ function App() {
               rel="noreferrer"
               className="pz-site-card"
             >
-              <span className="pz-site-dot" style={{ background: site.color }} />
+              <span className="pz-site-badge" style={{ background: site.color }}>
+                {site.tag}
+              </span>
               <span className="pz-site-name">{site.name}</span>
               <span className="pz-site-arrow">↗</span>
             </a>
