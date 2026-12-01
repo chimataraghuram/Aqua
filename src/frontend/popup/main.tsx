@@ -135,37 +135,65 @@ function App() {
 
   /* ── Not on a coding site ───────────────────────────────── */
   if (!onCodingSite) {
+    const SITES = [
+      { name: 'LeetCode', url: 'https://leetcode.com', color: '#f59e0b' },
+      { name: 'GeeksforGeeks', url: 'https://www.geeksforgeeks.org', color: '#16a34a' },
+      { name: 'CodeChef', url: 'https://www.codechef.com', color: '#92400e' },
+      { name: 'HackerRank', url: 'https://www.hackerrank.com', color: '#10b981' },
+    ];
     return (
       <main>
-        <div className="privacy-zone-icon">
-          <img
-            src="/icon128.png"
-            alt="Aqua"
-            width={52}
-            height={52}
-            style={{ borderRadius: '12px', filter: 'grayscale(100%)', opacity: 0.6 }}
-          />
-          <span className="privacy-badge">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
-            </svg>
+        <div className="pz-topbar">
+          <div className="pz-brand">
+            <img src="/icon128.png" alt="Aqua" width={22} height={22} className="pz-mini-logo" />
+            <span>Aqua</span>
+          </div>
+          <span className="pz-status-pill">
+            <span className="pz-lock-dot" />
+            Paused
           </span>
         </div>
 
-        <h1 className="brand popup-brand">Privacy Zone</h1>
-        <p className="subtitle" style={{ lineHeight: 1.6, marginBottom: '18px' }}>
-          <strong>Aqua</strong> works only on coding platforms
-        </p>
+        <div className="pz-hero-card">
+          <div className="pz-shield-wrap">
+            <img src="/icon128.png" alt="Aqua" width={46} height={46} className="pz-hero-img" />
+            <span className="pz-shield-badge" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 6c1.4 0 2.8 1.1 2.8 2.5V11c.6 0 1.2.6 1.2 1.2v3.5c0 .7-.6 1.3-1.2 1.3H9.2c-.7 0-1.2-.6-1.2-1.2v-3.5c0-.7.5-1.3 1.2-1.3V9.5C9.2 8.1 10.6 7 12 7zm0 1.2c-.8 0-1.5.5-1.5 1.3V11h3V9.5c0-.8-.7-1.3-1.5-1.3z" />
+              </svg>
+            </span>
+          </div>
 
-        <div className="platform-chips">
-          {['LeetCode', 'GeeksforGeeks', 'CodeChef', 'HackerRank'].map((p) => (
-            <span key={p} className="platform-chip">{p}</span>
+          <h1 className="pz-title">Privacy Zone</h1>
+          <p className="pz-desc">
+            Aqua stays asleep here. Your browsing stays 100% private on non-coding sites.
+          </p>
+        </div>
+
+        <p className="pz-section-label">Supported Platforms</p>
+        <div className="pz-grid">
+          {SITES.map((site) => (
+            <a
+              key={site.name}
+              href={site.url}
+              target="_blank"
+              rel="noreferrer"
+              className="pz-site-card"
+            >
+              <span className="pz-site-dot" style={{ background: site.color }} />
+              <span className="pz-site-name">{site.name}</span>
+              <span className="pz-site-arrow">↗</span>
+            </a>
           ))}
         </div>
 
-        <div className="actions" style={{ marginTop: '18px' }}>
-          <button className="secondary" onClick={() => chrome.runtime.openOptionsPage()}>
-            ⚙ Settings
+        <div className="actions" style={{ marginTop: '14px' }}>
+          <button
+            className="secondary"
+            style={{ width: '100%' }}
+            onClick={() => chrome.runtime.openOptionsPage()}
+          >
+            ⚙ Open Settings
           </button>
         </div>
       </main>
