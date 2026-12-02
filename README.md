@@ -106,7 +106,7 @@ Aqua is a pure Manifest V3 WebExtension with zero native OS binaries, so it runs
 
 ## How It Works
 
-1. **Connect GitHub** — Sign in with a Personal Access Token (`repo` scope) or GitHub OAuth Device Flow.
+1. **Connect GitHub** — Click **Connect with GitHub** (1-click OAuth Device Flow) or sign in with a Personal Access Token (`repo` scope).
 2. **Solve a Problem** — Code as usual on LeetCode, GeeksforGeeks, CodeChef, or HackerRank.
 3. **Auto-Synced** — Aqua detects accepted submissions (or click the floating **Push** pill) and organizes your code into GitHub:
 
