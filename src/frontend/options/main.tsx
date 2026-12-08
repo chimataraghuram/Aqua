@@ -69,6 +69,19 @@ function App() {
   const [newRepoPrivate, setNewRepoPrivate] = useState(true);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [deviceCode, setDeviceCode] = useState('');
+
+  useEffect(() => {
+    if (!hasRuntime) return;
+    const onMsg = (m: { type?: string; userCode?: string }) => {
+      if (m?.type === 'DEVICE_CODE' && m.userCode) {
+        setDeviceCode(m.userCode);
+        navigator.clipboard?.writeText(m.userCode).catch(() => {});
+      }
+    };
+    chrome.runtime.onMessage.addListener(onMsg);
+    return () => chrome.runtime.onMessage.removeListener(onMsg);
+  }, []);
 
   useEffect(() => {
     msg({ type: 'GET_STATE' }).then(async (d) => {
@@ -287,6 +300,7 @@ function App() {
                   return;
                 }
                 if (res?.auth?.login) {
+                  setDeviceCode('');
                   setAuthLogin(res.auth.login);
                   const list = await msg({ type: 'GET_REPOS' });
                   if (Array.isArray(list)) setRepos(list);
@@ -297,6 +311,38 @@ function App() {
               🔗 Connect with GitHub
             </button>
           </div>
+          {deviceCode && (
+            <div
+              style={{
+                marginTop: '10px',
+                padding: '12px 14px',
+                borderRadius: '14px',
+                background: 'rgba(56, 189, 248, 0.14)',
+                border: '1px solid rgba(56, 189, 248, 0.35)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '11px', opacity: 0.8 }}>
+                  Enter this code on GitHub (copied!):
+                </div>
+                <div style={{ fontSize: '20px', fontWeight: 800, letterSpacing: '2px', color: '#38bdf8' }}>
+                  {deviceCode}
+                </div>
+              </div>
+              <button
+                type="button"
+                className="secondary"
+                style={{ padding: '6px 12px', fontSize: '12px' }}
+                onClick={() => navigator.clipboard?.writeText(deviceCode).catch(() => {})}
+              >
+                Copy
+              </button>
+            </div>
+          )}
           {notice && <p className="ok" style={{ marginTop: '8px', fontSize: '12px' }}>{notice}</p>}
           {error && <p className="bad" style={{ marginTop: '8px', fontSize: '12px' }}>{error}</p>}
           <label>
