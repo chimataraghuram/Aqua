@@ -36,6 +36,7 @@ function mountAquaPushPill(onManualPush?: () => void) {
 }
 
 let lastCommitUrl = '';
+let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
 function setAquaPushState(
   state: 'syncing' | 'done' | 'error' | 'idle',
@@ -73,7 +74,7 @@ function setAquaPushState(
     cross.textContent = '✕';
     status.replaceChildren(cross);
     label.textContent = message || 'Failed';
-    setTimeout(() => setAquaPushState('idle'), 3500);
+    resetTimer = setTimeout(() => setAquaPushState('idle'), 3500);
   } else {
     lastCommitUrl = '';
     status.replaceChildren();
@@ -94,7 +95,7 @@ function sendToBackground(
     payload,
     (res?: { error?: string; commitUrl?: string }) => {
       if (chrome.runtime.lastError || res?.error) {
-        onError(res?.error ? 'Sync failed' : 'Reload page');
+        onError(res?.error || 'Reload page');
         return;
       }
       onSuccess(res?.commitUrl);

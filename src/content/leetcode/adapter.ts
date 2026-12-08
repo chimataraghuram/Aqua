@@ -55,6 +55,7 @@ export class LeetCodeAdapter implements PlatformAdapter {
   }
 
   observe(send: (submission: Submission) => void): void {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const check = () => {
       const submission = this.submission();
       const key = submission ? `${submission.slug}:${submission.code}` : '';
@@ -63,8 +64,12 @@ export class LeetCodeAdapter implements PlatformAdapter {
         send(submission);
       }
     };
+    const debouncedCheck = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(check, 400);
+    };
     check();
-    new MutationObserver(check).observe(document.body, {
+    new MutationObserver(debouncedCheck).observe(document.body, {
       childList: true,
       subtree: true,
       characterData: true,

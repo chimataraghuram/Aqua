@@ -15,6 +15,7 @@
     {
       "matches": [
         "https://leetcode.com/problems/*",
+        "https://leetcode.com/problemset/*",
         "https://www.geeksforgeeks.org/problems/*",
         "https://practice.geeksforgeeks.org/problems/*",
         "https://www.codechef.com/problems/*",
