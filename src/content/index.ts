@@ -36,6 +36,7 @@ function mountAquaPushPill(onManualPush?: () => void) {
 }
 
 let lastCommitUrl = '';
+let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
 function setAquaPushState(
   state: 'syncing' | 'done' | 'error' | 'idle',
