@@ -323,6 +323,42 @@ function App() {
         </div>
       )}
 
+      {data.auth && Array.isArray(data.pending) && data.pending.length > 0 && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            marginTop: '10px',
+            padding: '8px 12px',
+            borderRadius: '12px',
+            background: 'rgba(245, 158, 11, 0.14)',
+            border: '1px solid rgba(245, 158, 11, 0.3)',
+            fontSize: '12px',
+          }}
+        >
+          <span>⚠ {data.pending.length} pending sync(s)</span>
+          <button
+            type="button"
+            className="secondary"
+            style={{ padding: '4px 10px', fontSize: '11px' }}
+            onClick={async () => {
+              setError('');
+              const first = data.pending[0];
+              const res = await msg({ type: 'RETRY', id: first.id });
+              if (res?.error) {
+                setError(res.error);
+                return;
+              }
+              await load();
+            }}
+          >
+            ↻ Retry
+          </button>
+        </div>
+      )}
+
       {error && <p className="bad" style={{ marginTop: '8px', textAlign: 'center' }}>{error}</p>}
     </main>
   );

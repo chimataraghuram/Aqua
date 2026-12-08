@@ -534,6 +534,22 @@ function App() {
             </div>
             <div>✓ Automatically sync accepted submissions</div>
           </div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '10px' }}>
+            <input
+              type="checkbox"
+              checked={s.autoSync ?? true}
+              onChange={(e) => set('autoSync', e.target.checked)}
+            />
+            <span>Auto-sync accepted submissions</span>
+          </label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={s.notifySuccess ?? true}
+              onChange={(e) => set('notifySuccess', e.target.checked)}
+            />
+            <span>Desktop notification on sync</span>
+          </label>
           <label>
             Duplicate behavior
             <select
@@ -579,6 +595,22 @@ function App() {
               {s.rootFolder ? `${s.rootFolder}/` : ''}LeetCode/0001-two-sum/solution.py
             </div>
           </div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '8px' }}>
+            <input
+              type="checkbox"
+              checked={s.includeId ?? true}
+              onChange={(e) => set('includeId', e.target.checked)}
+            />
+            <span>Include problem ID in folder name</span>
+          </label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={s.includeReadme ?? true}
+              onChange={(e) => set('includeReadme', e.target.checked)}
+            />
+            <span>Generate problem README.md</span>
+          </label>
           <label>
             Commit template
             <input
