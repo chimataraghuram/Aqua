@@ -323,6 +323,19 @@ function App() {
               {authLogin ? '↻ Switch GitHub Account' : '🔗 Connect with GitHub'}
             </button>
           </div>
+          {!authLogin && (
+            <div className="auto-box" style={{ marginTop: '14px', lineHeight: 1.7 }}>
+              <div style={{ fontWeight: 700, marginBottom: '6px' }}>
+                Quick, secure GitHub sign-in:
+              </div>
+              <div>1. Click <strong>Connect with GitHub</strong> above</div>
+              <div>2. Paste the auto-copied 8-character code on GitHub</div>
+              <div>3. Click <strong>Authorize</strong> — your solutions sync automatically</div>
+              <div style={{ marginTop: '8px', opacity: 0.8, fontSize: '11px' }}>
+                🔒 Your token stays locally in your browser. Aqua never stores passwords.
+              </div>
+            </div>
+          )}
           {deviceCode && (
             <div
               style={{
