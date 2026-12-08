@@ -350,13 +350,6 @@ function App() {
           )}
           {notice && <p className="ok" style={{ marginTop: '8px', fontSize: '12px' }}>{notice}</p>}
           {error && <p className="bad" style={{ marginTop: '8px', fontSize: '12px' }}>{error}</p>}
-          {authLogin && (
-            <div className="status-pill status-pill--green">
-              <span className="status-dot" />
-              <span>Signed in as @{authLogin}</span>
-              <span className="status-pill-sub">Ready to sync ✓</span>
-            </div>
-          )}
         </section>
 
         <section className="card">
