@@ -271,19 +271,26 @@ function App() {
               href={`https://github.com/${authLogin}`}
               target="_blank"
               rel="noreferrer"
+              style={{ padding: '18px 20px', gap: '16px', borderRadius: '18px' }}
             >
               <img
-                src={`https://github.com/${authLogin}.png?size=64`}
+                src={`https://github.com/${authLogin}.png?size=128`}
                 alt={authLogin}
-                width={36}
-                height={36}
-                style={{ borderRadius: '50%', objectFit: 'cover' }}
+                width={64}
+                height={64}
+                style={{
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                  boxShadow: '0 4px 14px rgba(37, 99, 235, 0.22)',
+                }}
               />
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 700, fontSize: '14px' }}>{authLogin}</div>
-                <div className="subtitle" style={{ fontSize: '11px' }}>@{authLogin} · Ready to sync ✓</div>
+                <div style={{ fontWeight: 800, fontSize: '16px' }}>{authLogin}</div>
+                <div className="subtitle" style={{ fontSize: '12px', marginTop: '2px' }}>
+                  @{authLogin} · Ready to sync ✓
+                </div>
               </div>
-              <span style={{ opacity: 0.7, fontSize: '13px' }}>↗</span>
+              <span style={{ opacity: 0.7, fontSize: '15px' }}>↗</span>
             </a>
           )}
           <div className="actions" style={{ marginBottom: '10px' }}>
