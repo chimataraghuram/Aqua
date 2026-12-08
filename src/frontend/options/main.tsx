@@ -345,47 +345,44 @@ function App() {
           )}
           {notice && <p className="ok" style={{ marginTop: '8px', fontSize: '12px' }}>{notice}</p>}
           {error && <p className="bad" style={{ marginTop: '8px', fontSize: '12px' }}>{error}</p>}
-          <label>
-            Personal Access Token (quick connect)
-            <input
-              type="password"
-              value={pat}
-              onChange={(e) => setPat(e.target.value)}
-              placeholder={
-                authLogin ? '•••••••••••••••••••• (token saved)' : 'ghp_... (repo scope)'
-              }
-            />
-          </label>
-          <div className="actions">
-            <button
-              type="button"
-              className={`btn-full ${authLogin ? 'secondary' : ''}`}
-              onClick={async () => {
-                setError('');
-                setNotice('');
-                const res = await msg({ type: 'CONNECT_PAT', token: pat });
-                if (res?.error) {
-                  setError(res.error);
-                  return;
+          <details style={{ marginTop: '12px' }}>
+            <summary style={{ cursor: 'pointer', fontSize: '12px', fontWeight: 600, opacity: 0.75 }}>
+              Advanced: Use Personal Access Token
+            </summary>
+            <label>
+              Personal Access Token
+              <input
+                type="password"
+                value={pat}
+                onChange={(e) => setPat(e.target.value)}
+                placeholder={
+                  authLogin ? '•••••••••••••••••••• (token saved)' : 'ghp_... (repo scope)'
                 }
-                setPat('');
-                setAuthLogin(res.auth.login);
-                const list = await msg({ type: 'GET_REPOS' });
-                if (Array.isArray(list)) setRepos(list);
-                setNotice(`Connected as ${res.auth.login}.`);
-              }}
-            >
-              {authLogin ? '↻ Update Token' : 'Connect with Token'}
-            </button>
-          </div>
-          <label>
-            OAuth client ID (optional, for Device Flow)
-            <input
-              value={s.githubClientId}
-              onChange={(e) => set('githubClientId', e.target.value)}
-              placeholder="GitHub OAuth client ID"
-            />
-          </label>
+              />
+            </label>
+            <div className="actions">
+              <button
+                type="button"
+                className="btn-full secondary"
+                onClick={async () => {
+                  setError('');
+                  setNotice('');
+                  const res = await msg({ type: 'CONNECT_PAT', token: pat });
+                  if (res?.error) {
+                    setError(res.error);
+                    return;
+                  }
+                  setPat('');
+                  setAuthLogin(res.auth.login);
+                  const list = await msg({ type: 'GET_REPOS' });
+                  if (Array.isArray(list)) setRepos(list);
+                  setNotice(`Connected as ${res.auth.login}.`);
+                }}
+              >
+                {authLogin ? '↻ Update Token' : 'Connect with Token'}
+              </button>
+            </div>
+          </details>
           {authLogin && (
             <div className="status-pill status-pill--green">
               <span className="status-dot" />
