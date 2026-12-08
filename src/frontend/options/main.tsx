@@ -273,10 +273,16 @@ function App() {
               target="_blank"
               rel="noreferrer"
             >
-              <span className="profile-avatar-dot">👤</span>
+              <img
+                src={`https://github.com/${authLogin}.png?size=64`}
+                alt={authLogin}
+                width={36}
+                height={36}
+                style={{ borderRadius: '50%', objectFit: 'cover' }}
+              />
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 700, fontSize: '13px' }}>{authLogin}</div>
-                <div className="subtitle" style={{ fontSize: '11px' }}>@{authLogin}</div>
+                <div style={{ fontWeight: 700, fontSize: '14px' }}>{authLogin}</div>
+                <div className="subtitle" style={{ fontSize: '11px' }}>@{authLogin} · Ready to sync ✓</div>
               </div>
               <span style={{ opacity: 0.7, fontSize: '13px' }}>↗</span>
             </a>
@@ -284,7 +290,7 @@ function App() {
           <div className="actions" style={{ marginBottom: '10px' }}>
             <button
               type="button"
-              className="btn-full"
+              className={`btn-full ${authLogin ? 'secondary' : ''}`}
               onClick={async () => {
                 setError('');
                 if (!s.githubClientId) {
@@ -308,7 +314,7 @@ function App() {
                 }
               }}
             >
-              🔗 Connect with GitHub
+              {authLogin ? '↻ Switch GitHub Account' : '🔗 Connect with GitHub'}
             </button>
           </div>
           {deviceCode && (
