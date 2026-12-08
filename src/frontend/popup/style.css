@@ -19,13 +19,25 @@ body {
 
 @keyframes floatParticles {
   0% {
-    transform: translateY(0) translateX(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translateY(-18px) translateX(10px);
+    transform: translate3d(18px, -28px, 0) scale(1.06);
   }
   100% {
-    transform: translateY(0) translateX(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes floatParticlesAlt {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-22px, 24px, 0) scale(0.95);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -56,13 +68,28 @@ body::before {
   pointer-events: none;
   z-index: 0;
   background-image:
-    radial-gradient(circle at 12% 20%, rgba(56, 189, 248, 0.32) 0, rgba(56, 189, 248, 0) 8px),
-    radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.24) 0, rgba(37, 99, 235, 0) 10px),
-    radial-gradient(circle at 28% 78%, rgba(56, 189, 248, 0.26) 0, rgba(56, 189, 248, 0) 9px),
-    radial-gradient(circle at 72% 68%, rgba(99, 102, 241, 0.24) 0, rgba(99, 102, 241, 0) 11px),
-    radial-gradient(circle at 50% 42%, rgba(14, 165, 233, 0.22) 0, rgba(14, 165, 233, 0) 7px),
-    radial-gradient(circle at 90% 85%, rgba(56, 189, 248, 0.28) 0, rgba(56, 189, 248, 0) 8px);
-  animation: floatParticles 9s ease-in-out infinite;
+    radial-gradient(circle at 12% 20%, rgba(56, 189, 248, 0.42) 0, rgba(56, 189, 248, 0) 10px),
+    radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.34) 0, rgba(37, 99, 235, 0) 12px),
+    radial-gradient(circle at 28% 78%, rgba(56, 189, 248, 0.36) 0, rgba(56, 189, 248, 0) 11px),
+    radial-gradient(circle at 72% 68%, rgba(99, 102, 241, 0.34) 0, rgba(99, 102, 241, 0) 13px),
+    radial-gradient(circle at 50% 42%, rgba(14, 165, 233, 0.32) 0, rgba(14, 165, 233, 0) 9px),
+    radial-gradient(circle at 90% 85%, rgba(56, 189, 248, 0.38) 0, rgba(56, 189, 248, 0) 10px);
+  animation: floatParticles 8s ease-in-out infinite;
+  will-change: transform;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle at 22% 35%, rgba(6, 182, 212, 0.35) 0, rgba(6, 182, 212, 0) 14px),
+    radial-gradient(circle at 65% 22%, rgba(59, 130, 246, 0.3) 0, rgba(59, 130, 246, 0) 16px),
+    radial-gradient(circle at 18% 88%, rgba(99, 102, 241, 0.3) 0, rgba(99, 102, 241, 0) 12px),
+    radial-gradient(circle at 82% 52%, rgba(56, 189, 248, 0.34) 0, rgba(56, 189, 248, 0) 15px);
+  animation: floatParticlesAlt 11s ease-in-out infinite;
   will-change: transform;
 }
 
