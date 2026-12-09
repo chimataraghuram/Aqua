@@ -32,8 +32,9 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; svg: ReactN
     label: 'GeeksforGeeks',
     color: '#16a34a',
     svg: (
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M21.45 14.315c-.143.28-.334.532-.565.745a3.691 3.691 0 0 1-1.104.695 4.51 4.51 0 0 1-3.116-.016 3.79 3.79 0 0 1-2.135-2.078 3.571 3.571 0 0 1-.13-.352H9.6a3.571 3.571 0 0 1-.13.352 3.79 3.79 0 0 1-2.135 2.078 4.51 4.51 0 0 1-3.116.016 3.691 3.691 0 0 1-1.104-.695 2.695 2.695 0 0 1-.565-.745A3.24 3.24 0 0 1 2.2 12.8c0-.56.125-1.073.35-1.515.225-.442.536-.81.918-1.087a4.06 4.06 0 0 1 1.335-.626 5.59 5.59 0 0 1 1.61-.217c.59 0 1.15.106 1.664.307.513.2.96.495 1.326.867l-1.34 1.325a2.35 2.35 0 0 0-.746-.49 2.29 2.29 0 0 0-.904-.175c-.62 0-1.132.192-1.522.57-.39.38-.586.885-.586 1.505 0 .62.196 1.125.586 1.505.39.378.902.57 1.522.57.47 0 .88-.117 1.22-.348.34-.232.57-.555.682-.96H5.7v-1.78h4.52v1.78h-.002zm10.35 0" />
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9.5 9.5A3.5 3.5 0 1 0 6 13h3.5v3" />
+        <path d="M18.5 9.5A3.5 3.5 0 1 0 15 13h3.5v3" />
       </svg>
     ),
   },
@@ -42,8 +43,9 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; svg: ReactN
     label: 'CodeChef',
     color: '#92400e',
     svg: (
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2C9.24 2 7 4.24 7 7c0 .34.04.67.1.99A3.5 3.5 0 0 0 4 11.45c0 1.52.97 2.81 2.32 3.3V19a2 2 0 0 0 2 2h7.36a2 2 0 0 0 2-2v-4.25A3.5 3.5 0 0 0 20 11.45a3.5 3.5 0 0 0-3.1-3.46c.06-.32.1-.65.1-.99 0-2.76-2.24-5-5-5zm-2 13h4v2h-4v-2z" />
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="16 18 22 12 16 6" />
+        <polyline points="8 6 2 12 8 18" />
       </svg>
     ),
   },
