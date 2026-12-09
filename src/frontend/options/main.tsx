@@ -395,131 +395,123 @@ function App() {
 
         <section className="card">
           <div className="card-head">
-            <h2 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-              </svg>
-              Repository
-            </h2>
+            <div className="card-head-left">
+              <span className="card-icon-badge" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                </svg>
+              </span>
+              <div>
+                <h2>Repository</h2>
+                <p className="card-sub">Choose or create a repository</p>
+              </div>
+            </div>
             {s.repository && <span className="badge-ok">✓ Done</span>}
           </div>
 
-          <details open={repoSection === 'create' || repoSection === 'both'}>
-            <summary
-              onClick={(e) => {
-                e.preventDefault();
-                setRepoSection(repoSection === 'create' ? 'existing' : 'create');
-              }}
-              style={{ cursor: 'pointer', fontWeight: 600, margin: '8px 0' }}
+          <div className="theme-segmented" style={{ width: '100%', marginBottom: '12px' }}>
+            <button
+              type="button"
+              className={`theme-seg-btn ${repoSection !== 'create' ? 'active' : ''}`}
+              style={{ flex: 1 }}
+              onClick={() => setRepoSection('existing')}
             >
-              Create a new repository
-            </summary>
-            <label>
-              Repository name
-              <input
-                value={newRepoName}
-                onChange={(e) => setNewRepoName(e.target.value)}
-                placeholder="e.g. dsa-solutions"
-              />
-            </label>
-            <label>
-              Visibility
-              <select
-                value={newRepoPrivate ? 'private' : 'public'}
-                onChange={(e) => setNewRepoPrivate(e.target.value === 'private')}
-              >
-                <option value="private">Private</option>
-                <option value="public">Public</option>
-              </select>
-            </label>
-            <button type="button" className="btn-full" onClick={handleCreateRepo}>
-              + Create &amp; select repository
+              Use existing
             </button>
-          </details>
-
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              margin: '12px 0',
-              color: '#64748b',
-              fontSize: '12px',
-              fontWeight: 600,
-            }}
-          >
-            <hr style={{ flex: 1, margin: 0 }} />
-            <span>OR</span>
-            <hr style={{ flex: 1, margin: 0 }} />
+            <button
+              type="button"
+              className={`theme-seg-btn ${repoSection === 'create' ? 'active' : ''}`}
+              style={{ flex: 1 }}
+              onClick={() => setRepoSection('create')}
+            >
+              + Create new
+            </button>
           </div>
 
-          <details open={repoSection === 'existing' || repoSection === 'both'}>
-            <summary
-              onClick={(e) => {
-                e.preventDefault();
-                setRepoSection(repoSection === 'existing' ? 'create' : 'existing');
-              }}
-              style={{ cursor: 'pointer', fontWeight: 600, margin: '8px 0' }}
-            >
-              Use existing repository
-            </summary>
-            <label>
-              Repository
-              <select
-                value={s.repository || ''}
-                onChange={async (e) => {
-                  const repo = e.target.value;
-                  set('repository', repo);
-                  if (repo) {
-                    setRepoSection('existing');
-                    const b = await msg({ type: 'GET_BRANCHES', repository: repo });
-                    if (Array.isArray(b)) {
-                      const names = b.map((x: any) => x.name);
-                      const nextBranch = names[0] || 'main';
-                      setBranches(names);
-                      set('branch', nextBranch);
-                      await msg({
-                        type: 'SAVE_SETTINGS',
-                        settings: { ...s, repository: repo, branch: nextBranch },
-                      });
-                      setNotice(`Selected ${repo} and updated README & platform folders.`);
-                    }
-                  } else {
-                    setBranches([]);
-                  }
-                }}
-              >
-                <option value="">Select repository</option>
-                {repos.map((r) => (
-                  <option key={r.full_name} value={r.full_name}>
-                    {r.full_name} ({r.private ? 'private' : 'public'})
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label>
-              Branch
-              {branches.length > 0 ? (
+          {repoSection === 'create' ? (
+            <div>
+              <label>
+                Repository name
+                <input
+                  value={newRepoName}
+                  onChange={(e) => setNewRepoName(e.target.value)}
+                  placeholder="e.g. dsa-solutions"
+                />
+              </label>
+              <label>
+                Visibility
                 <select
-                  value={s.branch || ''}
-                  onChange={(e) => set('branch', e.target.value)}
+                  value={newRepoPrivate ? 'private' : 'public'}
+                  onChange={(e) => setNewRepoPrivate(e.target.value === 'private')}
                 >
-                  {branches.map((b) => (
-                    <option key={b} value={b}>
-                      {b}
+                  <option value="private">Private</option>
+                  <option value="public">Public</option>
+                </select>
+              </label>
+              <button type="button" className="btn-full" onClick={handleCreateRepo}>
+                + Create &amp; select repository
+              </button>
+            </div>
+          ) : (
+            <div>
+              <label>
+                Repository
+                <select
+                  value={s.repository || ''}
+                  onChange={async (e) => {
+                    const repo = e.target.value;
+                    set('repository', repo);
+                    if (repo) {
+                      setRepoSection('existing');
+                      const b = await msg({ type: 'GET_BRANCHES', repository: repo });
+                      if (Array.isArray(b)) {
+                        const names = b.map((x: any) => x.name);
+                        const nextBranch = names[0] || 'main';
+                        setBranches(names);
+                        set('branch', nextBranch);
+                        await msg({
+                          type: 'SAVE_SETTINGS',
+                          settings: { ...s, repository: repo, branch: nextBranch },
+                        });
+                        setNotice(`Selected ${repo} and updated README & platform folders.`);
+                      }
+                    } else {
+                      setBranches([]);
+                    }
+                  }}
+                >
+                  <option value="">Select repository</option>
+                  {repos.map((r) => (
+                    <option key={r.full_name} value={r.full_name}>
+                      {r.full_name} ({r.private ? 'private' : 'public'})
                     </option>
                   ))}
                 </select>
-              ) : (
-                <input
-                  value={s.branch || ''}
-                  onChange={(e) => set('branch', e.target.value)}
-                  placeholder="main"
-                />
-              )}
-            </label>
-          </details>
+              </label>
+
+              <label>
+                Branch
+                {branches.length > 0 ? (
+                  <select
+                    value={s.branch || ''}
+                    onChange={(e) => set('branch', e.target.value)}
+                  >
+                    {branches.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    value={s.branch || ''}
+                    onChange={(e) => set('branch', e.target.value)}
+                    placeholder="main"
+                  />
+                )}
+              </label>
+            </div>
+          )}
 
           {s.repository && (
             <div className="status-pill status-pill--green">
