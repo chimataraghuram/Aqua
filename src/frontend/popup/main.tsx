@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import './style.css';
 import type { SyncRecord } from '../../shared/types';
 import { useEffect, useState } from 'react';
+import Particles from '../components/Particles';
 
 const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
@@ -224,7 +225,25 @@ function App() {
   const repo = data.settings?.repository as string | undefined;
 
   return (
-    <main className="popup-shell">
+    <>
+      <Particles
+        particleColors={['#0284c7', '#2563eb', '#38bdf8']}
+        particleCount={110}
+        particleSpread={10}
+        speed={0.12}
+        particleBaseSize={160}
+        glow={0.65}
+        twinkle={0.3}
+        moveParticlesOnHover
+        hoverEffect="parallax"
+        sizeRandomness={1}
+        shape="circle"
+        cameraDistance={18}
+        clickBurst
+        intro
+        lightMode={false}
+      />
+      <main className="popup-shell">
       {/* ── Header ── */}
       <div className="popup-topbar">
         <div className="popup-header" style={{ marginBottom: 0 }}>
@@ -361,6 +380,7 @@ function App() {
 
       {error && <p className="bad" style={{ marginTop: '8px', textAlign: 'center' }}>{error}</p>}
     </main>
+    </>
   );
 }
 
