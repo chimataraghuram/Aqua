@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
 import { defaults, type Platform, type Settings } from '../../shared/types';
 import { useEffect, useState, type ReactNode } from 'react';
+import Particles from '../components/Particles';
 
 const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
@@ -150,7 +151,25 @@ function App() {
   };
 
   return (
-    <main className="options">
+    <>
+      <Particles
+        particleColors={['#38bdf8', '#2563eb', '#818cf8']}
+        particleCount={140}
+        particleSpread={10}
+        speed={0.1}
+        particleBaseSize={100}
+        glow={0.5}
+        twinkle={0.3}
+        moveParticlesOnHover
+        hoverEffect="parallax"
+        sizeRandomness={1}
+        shape="circle"
+        cameraDistance={20}
+        clickBurst
+        intro
+        lightMode={!s.darkMode}
+      />
+      <main className="options">
       <header className="options-topbar">
         <div className="topbar-left">
           <img
@@ -749,6 +768,7 @@ function App() {
         </div>
       </footer>
     </main>
+    </>
   );
 }
 
