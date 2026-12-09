@@ -528,138 +528,93 @@ function App() {
           )}
         </section>
 
-        <section className="card">
+        <section className="card" style={{ gridColumn: '1 / -1' }}>
           <div className="card-head">
-            <h2 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2">
-                <path d="M23 4v6h-6M1 20v-6h6" />
-                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
-              </svg>
-              Platforms &amp; Sync
-            </h2>
-            {PLATFORMS.some((p) => s.enabledPlatforms?.[p.id] ?? true) && (
-              <span className="badge-ok">✓ Done</span>
-            )}
+            <div className="card-head-left">
+              <span className="card-icon-badge" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M23 4v6h-6M1 20v-6h6" />
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                </svg>
+              </span>
+              <div>
+                <h2>Sync &amp; Organization</h2>
+                <p className="card-sub">All platforms &amp; folder structure are configured automatically</p>
+              </div>
+            </div>
+            <span className="badge-ok">✓ Auto</span>
           </div>
-          {PLATFORMS.map((p) => (
-            <label
-              key={p.id}
-              style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
-            >
-              <input
-                type="checkbox"
-                checked={s.enabledPlatforms?.[p.id] ?? true}
-                onChange={(e) => togglePlatform(p.id, e.target.checked)}
-              />
-              <span
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+            {PLATFORMS.map((p) => (
+              <div
+                key={p.id}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '22px',
-                  height: '22px',
-                  borderRadius: '6px',
-                  background: p.color,
-                  color: '#ffffff',
-                  fontSize: '10px',
-                  fontWeight: 800,
+                  gap: '7px',
+                  padding: '6px 12px',
+                  borderRadius: '999px',
+                  background: 'rgba(255, 255, 255, 0.55)',
+                  border: '1px solid rgba(148, 163, 184, 0.28)',
+                  fontSize: '12px',
+                  fontWeight: 600,
                 }}
               >
-                {p.svg}
-              </span>
-              <span>{p.label}</span>
-            </label>
-          ))}
-          <div className="auto-box">
-            <div style={{ fontWeight: 700, marginBottom: '4px' }}>
-              Handled automatically for you:
-            </div>
-            <div>✓ Automatically sync accepted submissions</div>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: '20px',
+                    height: '20px',
+                    borderRadius: '6px',
+                    background: p.color,
+                    color: '#ffffff',
+                  }}
+                >
+                  {p.svg}
+                </span>
+                <span>{p.label}</span>
+              </div>
+            ))}
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '10px' }}>
-            <input
-              type="checkbox"
-              checked={s.autoSync ?? true}
-              onChange={(e) => set('autoSync', e.target.checked)}
-            />
-            <span>Auto-sync accepted submissions</span>
-          </label>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={s.notifySuccess ?? true}
-              onChange={(e) => set('notifySuccess', e.target.checked)}
-            />
-            <span>Desktop notification on sync</span>
-          </label>
-          <label>
-            Duplicate behavior
-            <select
-              value={s.duplicateBehavior}
-              onChange={(e) =>
-                set('duplicateBehavior', e.target.value as Settings['duplicateBehavior'])
-              }
-            >
-              <option value="update">Update existing (Auto default)</option>
-              <option value="version">Save as new version / optimal (-v2, -v3)</option>
-              <option value="skip">Skip</option>
-              <option value="ask">Ask before updating</option>
-            </select>
-          </label>
-        </section>
 
-        <section className="card">
-          <div className="card-head">
-            <h2 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-              </svg>
-              File Organization
-            </h2>
-            {s.rootFolder && <span className="badge-ok">✓ Done</span>}
-          </div>
-          <label>
-            Root folder (optional)
-            <input
-              value={s.rootFolder}
-              onChange={(e) => set('rootFolder', e.target.value)}
-              placeholder="Repository root (default) — or enter subfolder"
-            />
-          </label>
           <div className="auto-box">
             <div style={{ fontWeight: 700, marginBottom: '6px' }}>
               Handled automatically for you:
             </div>
-            <div>✓ Organized by platform folder</div>
-            <div>✓ Problem ID included in folder name</div>
-            <div>✓ Auto-generated README.md per problem</div>
+            <div>✓ Auto-sync accepted submissions across all 4 platforms</div>
+            <div>✓ Organized by platform folder + Problem ID + README.md</div>
             <div style={{ marginTop: '6px', opacity: 0.8, fontFamily: 'monospace' }}>
               {s.rootFolder ? `${s.rootFolder}/` : ''}LeetCode/0001-two-sum/solution.py
             </div>
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '8px' }}>
-            <input
-              type="checkbox"
-              checked={s.includeId ?? true}
-              onChange={(e) => set('includeId', e.target.checked)}
-            />
-            <span>Include problem ID in folder name</span>
-          </label>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={s.includeReadme ?? true}
-              onChange={(e) => set('includeReadme', e.target.checked)}
-            />
-            <span>Generate problem README.md</span>
-          </label>
-          <label>
-            Commit template
-            <input
-              value={s.commitTemplate}
-              onChange={(e) => set('commitTemplate', e.target.value)}
-            />
-          </label>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
+            <label style={{ margin: 0 }}>
+              Duplicate behavior
+              <select
+                value={s.duplicateBehavior}
+                onChange={(e) =>
+                  set('duplicateBehavior', e.target.value as Settings['duplicateBehavior'])
+                }
+              >
+                <option value="update">Update existing (Auto default)</option>
+                <option value="version">Save as new version / optimal (-v2, -v3)</option>
+                <option value="skip">Skip</option>
+                <option value="ask">Ask before updating</option>
+              </select>
+            </label>
+            <label style={{ margin: 0 }}>
+              Root folder (optional)
+              <input
+                value={s.rootFolder}
+                onChange={(e) => set('rootFolder', e.target.value)}
+                placeholder="Repository root (default) — or enter subfolder"
+              />
+            </label>
+          </div>
         </section>
       </div>
 
