@@ -182,16 +182,6 @@ function App() {
     ];
     return (
       <main>
-        <div className="pz-topbar">
-          <div className="pz-brand">
-            <span>Aqua</span>
-          </div>
-          <span className="pz-status-pill">
-            <span className="pz-lock-dot" />
-            Paused
-          </span>
-        </div>
-
         <div className="pz-hero-card">
           <div className="pz-shield-wrap">
             <img src="/icon128.png" alt="Aqua" width={54} height={54} className="pz-hero-img" style={{ opacity: 0.35 }} />
