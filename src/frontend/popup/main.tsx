@@ -204,7 +204,7 @@ function App() {
 
           <h1 className="pz-title">Privacy Zone</h1>
           <p className="pz-desc">
-            Aqua stays asleep here. Your browsing stays 100% private on non-coding sites.
+            Aqua only runs on coding sites — your browsing here stays private.
           </p>
 
           <hr style={{ margin: '14px 0 12px' }} />
