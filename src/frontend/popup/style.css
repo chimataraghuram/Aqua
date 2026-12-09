@@ -19,25 +19,31 @@ body {
 
 @keyframes floatParticles {
   0% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 40px, 0) scale(0.96);
+    opacity: 0.45;
   }
   50% {
-    transform: translate3d(18px, -28px, 0) scale(1.06);
+    transform: translate3d(14px, -20px, 0) scale(1.04);
+    opacity: 0.9;
   }
   100% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(-10px, -80px, 0) scale(0.98);
+    opacity: 0.45;
   }
 }
 
 @keyframes floatParticlesAlt {
   0% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 50px, 0) scale(1);
+    opacity: 0.4;
   }
   50% {
-    transform: translate3d(-22px, 24px, 0) scale(0.95);
+    transform: translate3d(-16px, -15px, 0) scale(1.06);
+    opacity: 0.85;
   }
   100% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(12px, -75px, 0) scale(0.95);
+    opacity: 0.4;
   }
 }
 
