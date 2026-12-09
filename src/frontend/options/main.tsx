@@ -545,20 +545,17 @@ function App() {
             <span className="badge-ok">✓ Auto</span>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', marginBottom: '14px' }}>
             {PLATFORMS.map((p) => (
               <div
                 key={p.id}
+                className="platform-chip"
                 style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '7px',
-                  padding: '6px 12px',
-                  borderRadius: '999px',
-                  background: 'rgba(255, 255, 255, 0.55)',
-                  border: '1px solid rgba(148, 163, 184, 0.28)',
-                  fontSize: '12px',
-                  fontWeight: 600,
+                  justifyContent: 'flex-start',
+                  gap: '10px',
+                  padding: '10px 14px',
+                  borderRadius: '14px',
+                  fontSize: '13px',
                 }}
               >
                 <span
@@ -566,11 +563,12 @@ function App() {
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    width: '20px',
-                    height: '20px',
-                    borderRadius: '6px',
+                    width: '26px',
+                    height: '26px',
+                    borderRadius: '8px',
                     background: p.color,
                     color: '#ffffff',
+                    flexShrink: 0,
                   }}
                 >
                   {p.svg}
@@ -594,19 +592,12 @@ function App() {
         </section>
       </div>
 
-      <div className="options-footer">
-        <button
-          onClick={async () => {
-            setError('');
-            await msg({ type: 'SAVE_SETTINGS', settings: s });
-            setNotice('Settings saved.');
-          }}
-        >
-          ✓ Save All Changes
-        </button>
-        {notice && <p className="ok">{notice}</p>}
-        {error && <p className="bad">{error}</p>}
-      </div>
+      {(notice || error) && (
+        <div className="options-footer">
+          {notice && <p className="ok">{notice}</p>}
+          {error && <p className="bad">{error}</p>}
+        </div>
+      )}
 
       <footer className="dev-footer">
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
