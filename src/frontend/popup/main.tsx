@@ -206,25 +206,27 @@ function App() {
           <p className="pz-desc">
             Aqua stays asleep here. Your browsing stays 100% private on non-coding sites.
           </p>
-        </div>
 
-        <p className="pz-section-label">Supported Platforms</p>
-        <div className="pz-grid">
-          {SITES.map((site) => (
-            <a
-              key={site.name}
-              href={site.url}
-              target="_blank"
-              rel="noreferrer"
-              className="pz-site-card"
-            >
-              <span className="pz-site-badge" style={{ background: site.color, boxShadow: `0 3px 10px ${site.color}44` }}>
-                {site.svg}
-              </span>
-              <span className="pz-site-name">{site.name}</span>
-              <span className="pz-site-arrow">↗</span>
-            </a>
-          ))}
+          <hr style={{ margin: '14px 0 12px' }} />
+
+          <p className="pz-section-label">Supported Platforms</p>
+          <div className="pz-grid">
+            {SITES.map((site) => (
+              <a
+                key={site.name}
+                href={site.url}
+                target="_blank"
+                rel="noreferrer"
+                className="pz-site-card"
+              >
+                <span className="pz-site-badge" style={{ background: site.color, boxShadow: `0 3px 10px ${site.color}44` }}>
+                  {site.svg}
+                </span>
+                <span className="pz-site-name">{site.name}</span>
+                <span className="pz-site-arrow">↗</span>
+              </a>
+            ))}
+          </div>
         </div>
 
         <div className="actions" style={{ marginTop: '14px' }}>
