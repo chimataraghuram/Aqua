@@ -223,7 +223,6 @@ function App() {
                   {site.svg}
                 </span>
                 <span className="pz-site-name">{site.name}</span>
-                <span className="pz-site-arrow">↗</span>
               </a>
             ))}
           </div>
