@@ -124,7 +124,7 @@ main.options {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   padding: 14px 20px;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.48) 100%);
   backdrop-filter: blur(22px) saturate(180%);
@@ -144,8 +144,6 @@ main.options {
 }
 
 .topbar-actions {
-  position: absolute;
-  right: 16px;
   display: flex;
   gap: 8px;
   align-items: center;
