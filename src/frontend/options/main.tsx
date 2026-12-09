@@ -153,21 +153,21 @@ function App() {
   return (
     <>
       <Particles
-        particleColors={['#38bdf8', '#2563eb', '#818cf8']}
-        particleCount={140}
+        particleColors={['#0284c7', '#2563eb', '#38bdf8']}
+        particleCount={180}
         particleSpread={10}
-        speed={0.1}
-        particleBaseSize={100}
-        glow={0.5}
+        speed={0.12}
+        particleBaseSize={180}
+        glow={0.65}
         twinkle={0.3}
         moveParticlesOnHover
         hoverEffect="parallax"
         sizeRandomness={1}
         shape="circle"
-        cameraDistance={20}
+        cameraDistance={18}
         clickBurst
         intro
-        lightMode={!s.darkMode}
+        lightMode={false}
       />
       <main className="options">
       <header className="options-topbar">
