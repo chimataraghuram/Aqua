@@ -185,7 +185,7 @@ function App() {
             <span>Aqua</span>
           </h1>
           <span className="topbar-sep">|</span>
-          <p className="subtitle">Code More. Manage Less. ⚡</p>
+          <p className="subtitle">⚡ Solve More. Code More. Manage Less ⚡</p>
         </div>
         <div className="topbar-actions">
           <div className="theme-segmented" role="group" aria-label="Theme">
