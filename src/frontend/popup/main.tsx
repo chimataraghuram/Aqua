@@ -184,7 +184,6 @@ function App() {
       <main>
         <div className="pz-topbar">
           <div className="pz-brand">
-            <img src="/icon128.png" alt="Aqua" width={24} height={24} className="pz-mini-logo" />
             <span>Aqua</span>
           </div>
           <span className="pz-status-pill">
@@ -194,12 +193,13 @@ function App() {
         </div>
 
         <div className="pz-hero-card">
-          <div className="pz-shield-wrap" aria-hidden="true">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="pz-shield-svg">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <rect x="9" y="10" width="6" height="5" rx="1" />
-              <path d="M10 10V8a2 2 0 1 1 4 0v2" />
-            </svg>
+          <div className="pz-shield-wrap">
+            <img src="/icon128.png" alt="Aqua" width={46} height={46} className="pz-hero-img" />
+            <span className="pz-shield-badge" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
+              </svg>
+            </span>
           </div>
 
           <h1 className="pz-title">Privacy Zone</h1>
