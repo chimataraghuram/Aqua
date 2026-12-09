@@ -345,15 +345,24 @@ function App() {
             </button>
           </div>
           {!authLogin && (
-            <div className="auto-box" style={{ marginTop: '14px', lineHeight: 1.7 }}>
-              <div style={{ fontWeight: 700, marginBottom: '6px' }}>
-                Quick, secure GitHub sign-in:
+            <div className="auto-box" style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ fontWeight: 700, fontSize: '12px' }}>
+                Quick, secure GitHub sign-in
               </div>
-              <div>1. Click <strong>Connect with GitHub</strong> above</div>
-              <div>2. Paste the auto-copied 8-character code on GitHub</div>
-              <div>3. Click <strong>Authorize</strong> — your solutions sync automatically</div>
-              <div style={{ marginTop: '8px', opacity: 0.8, fontSize: '11px' }}>
-                🔒 Your token stays locally in your browser. Aqua never stores passwords.
+              {[
+                ['1', 'Click Connect with GitHub above'],
+                ['2', 'Press Ctrl+V to paste the auto-copied code'],
+                ['3', 'Click Authorize — solutions sync automatically'],
+              ].map(([n, text]) => (
+                <div key={n} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span className="step-num" style={{ width: '22px', height: '22px', fontSize: '11px', flexShrink: 0 }}>
+                    {n}
+                  </span>
+                  <span style={{ fontSize: '12px' }}>{text}</span>
+                </div>
+              ))}
+              <div style={{ marginTop: '4px', opacity: 0.8, fontSize: '11px' }}>
+                🔒 Token stays locally in your browser · Never stores passwords
               </div>
             </div>
           )}
