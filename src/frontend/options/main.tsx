@@ -553,42 +553,82 @@ function App() {
                 key={p.id}
                 className="platform-chip"
                 style={{
-                  justifyContent: 'flex-start',
+                  justifyContent: 'space-between',
                   gap: '10px',
                   padding: '10px 14px',
                   borderRadius: '14px',
                   fontSize: '13px',
                 }}
               >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '8px',
+                      background: p.color,
+                      color: '#ffffff',
+                      flexShrink: 0,
+                      boxShadow: `0 4px 12px ${p.color}44`,
+                    }}
+                  >
+                    {p.svg}
+                  </span>
+                  <span>{p.label}</span>
+                </div>
                 <span
                   style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '8px',
-                    background: p.color,
-                    color: '#ffffff',
+                    width: '7px',
+                    height: '7px',
+                    borderRadius: '50%',
+                    background: '#22c55e',
+                    boxShadow: '0 0 6px #22c55e',
                     flexShrink: 0,
                   }}
-                >
-                  {p.svg}
-                </span>
-                <span>{p.label}</span>
+                />
               </div>
             ))}
           </div>
 
-          <div className="auto-box">
-            <div style={{ fontWeight: 700, marginBottom: '6px' }}>
-              Handled automatically for you:
+          <div
+            className="auto-box"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gap: '14px',
+              alignItems: 'center',
+              margin: 0,
+            }}
+          >
+            <div style={{ lineHeight: 1.7 }}>
+              <div style={{ fontWeight: 700, marginBottom: '4px' }}>
+                Handled automatically for you
+              </div>
+              <div>✓ Auto-sync accepted submissions</div>
+              <div>✓ Organized by platform + Problem ID</div>
+              <div>✓ Updates existing solutions automatically</div>
             </div>
-            <div>✓ Auto-sync accepted submissions across all 4 platforms</div>
-            <div>✓ Organized by platform folder + Problem ID + README.md</div>
-            <div>✓ Updates existing solutions automatically</div>
-            <div style={{ marginTop: '6px', opacity: 0.8, fontFamily: 'monospace' }}>
-              LeetCode/0001-two-sum/solution.py
+            <div
+              style={{
+                padding: '12px 14px',
+                borderRadius: '12px',
+                background: 'rgba(15, 23, 42, 0.85)',
+                color: '#e2e8f0',
+                fontFamily: 'monospace',
+                fontSize: '12px',
+                lineHeight: 1.6,
+                border: '1px solid rgba(148, 163, 184, 0.2)',
+              }}
+            >
+              <div style={{ opacity: 0.55, fontSize: '10px', marginBottom: '4px' }}>
+                REPO STRUCTURE
+              </div>
+              <div>📁 LeetCode/0001-two-sum/</div>
+              <div style={{ paddingLeft: '14px', color: '#38bdf8' }}>↳ solution.py</div>
+              <div style={{ paddingLeft: '14px', color: '#94a3b8' }}>↳ README.md</div>
             </div>
           </div>
         </section>
