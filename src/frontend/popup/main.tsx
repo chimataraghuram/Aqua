@@ -106,7 +106,6 @@ function App() {
   const [data, setData] = useState<any>();
   const [onCodingSite, setOnCodingSite] = useState<boolean>(true);
   const [error, setError] = useState('');
-  const [syncing, setSyncing] = useState(false);
 
   const load = () =>
     msg({ type: 'GET_STATE' }).then((d) => {
@@ -376,25 +375,7 @@ function App() {
         </div>
       </div>
 
-      {data.auth ? (
-        <div className="actions" style={{ marginTop: '14px' }}>
-          <button
-            className="cta-sync-btn"
-            onClick={async () => {
-              setSyncing(true);
-              setError('');
-              const res = await msg({ type: 'SYNC_FROM_GITHUB' });
-              setSyncing(false);
-              if (res?.error) { setError(res.error); return; }
-              await load();
-            }}
-            disabled={syncing}
-          >
-            <span>{syncing ? '⟳ Syncing…' : '⟳ Sync from GitHub'}</span>
-            <span aria-hidden="true">›</span>
-          </button>
-        </div>
-      ) : (
+      {!data.auth && (
         <div className="actions" style={{ marginTop: '14px' }}>
           <button
             className="cta-sync-btn"
