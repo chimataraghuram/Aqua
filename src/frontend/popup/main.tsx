@@ -52,6 +52,7 @@ const CODING_HOSTS = [
   'geeksforgeeks.org',
   'codechef.com',
   'hackerrank.com',
+  'github.com',
 ];
 
 const PLATFORM_META: Record<string, { color: string; icon: string }> = {
