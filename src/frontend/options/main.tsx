@@ -586,34 +586,10 @@ function App() {
             </div>
             <div>✓ Auto-sync accepted submissions across all 4 platforms</div>
             <div>✓ Organized by platform folder + Problem ID + README.md</div>
+            <div>✓ Updates existing solutions automatically</div>
             <div style={{ marginTop: '6px', opacity: 0.8, fontFamily: 'monospace' }}>
-              {s.rootFolder ? `${s.rootFolder}/` : ''}LeetCode/0001-two-sum/solution.py
+              LeetCode/0001-two-sum/solution.py
             </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
-            <label style={{ margin: 0 }}>
-              Duplicate behavior
-              <select
-                value={s.duplicateBehavior}
-                onChange={(e) =>
-                  set('duplicateBehavior', e.target.value as Settings['duplicateBehavior'])
-                }
-              >
-                <option value="update">Update existing (Auto default)</option>
-                <option value="version">Save as new version / optimal (-v2, -v3)</option>
-                <option value="skip">Skip</option>
-                <option value="ask">Ask before updating</option>
-              </select>
-            </label>
-            <label style={{ margin: 0 }}>
-              Root folder (optional)
-              <input
-                value={s.rootFolder}
-                onChange={(e) => set('rootFolder', e.target.value)}
-                placeholder="Repository root (default) — or enter subfolder"
-              />
-            </label>
           </div>
         </section>
       </div>
