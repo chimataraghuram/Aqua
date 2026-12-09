@@ -1796,6 +1796,8 @@ body.no-glass .pz-hero-card,
 body.no-glass .unified-stats-bar,
 body.no-glass .platform-chip,
 body.no-glass .pz-site-card,
+body.no-glass .profile-glass-card,
+body.no-glass .theme-segmented,
 body.no-glass .auto-box {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -1811,7 +1813,11 @@ body.dark.no-glass .pz-hero-card,
 body.dark.no-glass .unified-stats-bar,
 body.dark.no-glass .platform-chip,
 body.dark.no-glass .pz-site-card,
+body.dark.no-glass .profile-glass-card,
+body.dark.no-glass .theme-segmented,
 body.dark.no-glass .auto-box {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   background: #0f172a !important;
   border-color: #1e293b !important;
 }
