@@ -663,19 +663,19 @@ function App() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <a
-            className="repo-link"
-            style={{ margin: 0 }}
+            className="platform-chip"
+            style={{ textDecoration: 'none', padding: '6px 12px' }}
             href="https://github.com/chimataraghuram/Aqua"
             target="_blank"
             rel="noreferrer"
           >
-            GitHub Repository
+            GitHub Repo ↗
           </a>
           <a
-            className="badge-ok"
-            style={{ textDecoration: 'none', background: '#e2e8f0', color: '#0f172a' }}
+            className="platform-chip"
+            style={{ textDecoration: 'none', padding: '6px 12px', color: '#f59e0b' }}
             href="https://github.com/chimataraghuram/Aqua"
             target="_blank"
             rel="noreferrer"
@@ -683,8 +683,8 @@ function App() {
             ★ Star
           </a>
           <a
-            className="badge-ok"
-            style={{ textDecoration: 'none', background: '#dbeafe', color: '#1d4ed8' }}
+            className="platform-chip"
+            style={{ textDecoration: 'none', padding: '6px 12px', color: '#0284c7' }}
             href="https://github.com/chimataraghuram/Aqua/pulls"
             target="_blank"
             rel="noreferrer"
