@@ -110,6 +110,7 @@ function App() {
   const load = () =>
     msg({ type: 'GET_STATE' }).then((d) => {
       document.body.classList.toggle('dark', Boolean(d?.settings?.darkMode));
+      document.body.classList.toggle('no-glass', d?.settings?.liquidGlass === false);
       setData(d);
     });
 

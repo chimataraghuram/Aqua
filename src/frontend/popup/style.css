@@ -1786,3 +1786,32 @@ body.dark .profile-glass-card {
   background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(6, 182, 212, 0.22));
   font-size: 15px;
 }
+
+/* ── Solid Mode (Liquid Glass Off) ── */
+body.no-glass .options-topbar,
+body.no-glass .card,
+body.no-glass .dev-footer,
+body.no-glass .glass-panel,
+body.no-glass .pz-hero-card,
+body.no-glass .unified-stats-bar,
+body.no-glass .platform-chip,
+body.no-glass .pz-site-card,
+body.no-glass .auto-box {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+body.dark.no-glass .options-topbar,
+body.dark.no-glass .card,
+body.dark.no-glass .dev-footer,
+body.dark.no-glass .glass-panel,
+body.dark.no-glass .pz-hero-card,
+body.dark.no-glass .unified-stats-bar,
+body.dark.no-glass .platform-chip,
+body.dark.no-glass .pz-site-card,
+body.dark.no-glass .auto-box {
+  background: #0f172a !important;
+  border-color: #1e293b !important;
+}

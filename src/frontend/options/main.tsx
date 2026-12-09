@@ -89,6 +89,7 @@ function App() {
     msg({ type: 'GET_STATE' }).then(async (d) => {
       setS(d.settings);
       document.body.classList.toggle('dark', Boolean(d.settings?.darkMode));
+      document.body.classList.toggle('no-glass', d.settings?.liquidGlass === false);
       if (d.auth) {
         setAuthLogin(d.auth.login || '');
         const list = await msg({ type: 'GET_REPOS' });
@@ -216,6 +217,21 @@ function App() {
               🌙 Dark
             </button>
           </div>
+          <button
+            type="button"
+            className={s.liquidGlass === false ? 'secondary' : ''}
+            style={{ padding: '6px 12px', fontSize: '12px' }}
+            title="Toggle Liquid Glass effect"
+            onClick={async () => {
+              const nextGlass = s.liquidGlass === false;
+              const updated = { ...s, liquidGlass: nextGlass };
+              setS(updated);
+              document.body.classList.toggle('no-glass', !nextGlass);
+              await msg({ type: 'SAVE_SETTINGS', settings: updated });
+            }}
+          >
+            {s.liquidGlass === false ? '◻ Solid' : '💧 Glass'}
+          </button>
           {authLogin && (
             <button
               type="button"
