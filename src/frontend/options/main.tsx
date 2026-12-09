@@ -89,6 +89,7 @@ function App() {
     msg({ type: 'GET_STATE' }).then(async (d) => {
       setS(d.settings);
       document.body.classList.toggle('dark', Boolean(d.settings?.darkMode));
+      document.body.classList.toggle('no-glass', d.settings?.liquidGlass === false);
       if (d.auth) {
         setAuthLogin(d.auth.login || '');
         const list = await msg({ type: 'GET_REPOS' });
@@ -185,7 +186,7 @@ function App() {
             <span>Aqua</span>
           </h1>
           <span className="topbar-sep">|</span>
-          <p className="subtitle">Code More. Manage Less. ⚡</p>
+          <p className="subtitle">⚡ Solve More. Code More. Manage Less ⚡</p>
         </div>
         <div className="topbar-actions">
           <div className="theme-segmented" role="group" aria-label="Theme">
@@ -216,6 +217,21 @@ function App() {
               🌙 Dark
             </button>
           </div>
+          <button
+            type="button"
+            className={s.liquidGlass === false ? 'secondary' : ''}
+            style={{ padding: '6px 12px', fontSize: '12px' }}
+            title="Toggle Liquid Glass effect"
+            onClick={async () => {
+              const nextGlass = s.liquidGlass === false;
+              const updated = { ...s, liquidGlass: nextGlass };
+              setS(updated);
+              document.body.classList.toggle('no-glass', !nextGlass);
+              await msg({ type: 'SAVE_SETTINGS', settings: updated });
+            }}
+          >
+            {s.liquidGlass === false ? '◻ Solid' : '💧 Glass'}
+          </button>
           {authLogin && (
             <button
               type="button"
@@ -345,15 +361,24 @@ function App() {
             </button>
           </div>
           {!authLogin && (
-            <div className="auto-box" style={{ marginTop: '14px', lineHeight: 1.7 }}>
-              <div style={{ fontWeight: 700, marginBottom: '6px' }}>
-                Quick, secure GitHub sign-in:
+            <div className="auto-box" style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ fontWeight: 700, fontSize: '12px' }}>
+                Quick, secure GitHub sign-in
               </div>
-              <div>1. Click <strong>Connect with GitHub</strong> above</div>
-              <div>2. Paste the auto-copied 8-character code on GitHub</div>
-              <div>3. Click <strong>Authorize</strong> — your solutions sync automatically</div>
-              <div style={{ marginTop: '8px', opacity: 0.8, fontSize: '11px' }}>
-                🔒 Your token stays locally in your browser. Aqua never stores passwords.
+              {[
+                ['1', 'Click Connect with GitHub above'],
+                ['2', 'Press Ctrl+V to paste the auto-copied code'],
+                ['3', 'Click Authorize — solutions sync automatically'],
+              ].map(([n, text]) => (
+                <div key={n} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span className="step-num" style={{ width: '22px', height: '22px', fontSize: '11px', flexShrink: 0 }}>
+                    {n}
+                  </span>
+                  <span style={{ fontSize: '12px' }}>{text}</span>
+                </div>
+              ))}
+              <div style={{ marginTop: '4px', opacity: 0.8, fontSize: '11px' }}>
+                🔒 Token stays locally in your browser · Never stores passwords
               </div>
             </div>
           )}
@@ -395,131 +420,123 @@ function App() {
 
         <section className="card">
           <div className="card-head">
-            <h2 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-              </svg>
-              Repository
-            </h2>
+            <div className="card-head-left">
+              <span className="card-icon-badge" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                </svg>
+              </span>
+              <div>
+                <h2>Repository</h2>
+                <p className="card-sub">Choose or create a repository</p>
+              </div>
+            </div>
             {s.repository && <span className="badge-ok">✓ Done</span>}
           </div>
 
-          <details open={repoSection === 'create' || repoSection === 'both'}>
-            <summary
-              onClick={(e) => {
-                e.preventDefault();
-                setRepoSection(repoSection === 'create' ? 'existing' : 'create');
-              }}
-              style={{ cursor: 'pointer', fontWeight: 600, margin: '8px 0' }}
+          <div className="theme-segmented" style={{ width: '100%', marginBottom: '12px' }}>
+            <button
+              type="button"
+              className={`theme-seg-btn ${repoSection !== 'create' ? 'active' : ''}`}
+              style={{ flex: 1 }}
+              onClick={() => setRepoSection('existing')}
             >
-              Create a new repository
-            </summary>
-            <label>
-              Repository name
-              <input
-                value={newRepoName}
-                onChange={(e) => setNewRepoName(e.target.value)}
-                placeholder="e.g. dsa-solutions"
-              />
-            </label>
-            <label>
-              Visibility
-              <select
-                value={newRepoPrivate ? 'private' : 'public'}
-                onChange={(e) => setNewRepoPrivate(e.target.value === 'private')}
-              >
-                <option value="private">Private</option>
-                <option value="public">Public</option>
-              </select>
-            </label>
-            <button type="button" className="btn-full" onClick={handleCreateRepo}>
-              + Create &amp; select repository
+              Use existing
             </button>
-          </details>
-
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              margin: '12px 0',
-              color: '#64748b',
-              fontSize: '12px',
-              fontWeight: 600,
-            }}
-          >
-            <hr style={{ flex: 1, margin: 0 }} />
-            <span>OR</span>
-            <hr style={{ flex: 1, margin: 0 }} />
+            <button
+              type="button"
+              className={`theme-seg-btn ${repoSection === 'create' ? 'active' : ''}`}
+              style={{ flex: 1 }}
+              onClick={() => setRepoSection('create')}
+            >
+              + Create new
+            </button>
           </div>
 
-          <details open={repoSection === 'existing' || repoSection === 'both'}>
-            <summary
-              onClick={(e) => {
-                e.preventDefault();
-                setRepoSection(repoSection === 'existing' ? 'create' : 'existing');
-              }}
-              style={{ cursor: 'pointer', fontWeight: 600, margin: '8px 0' }}
-            >
-              Use existing repository
-            </summary>
-            <label>
-              Repository
-              <select
-                value={s.repository || ''}
-                onChange={async (e) => {
-                  const repo = e.target.value;
-                  set('repository', repo);
-                  if (repo) {
-                    setRepoSection('existing');
-                    const b = await msg({ type: 'GET_BRANCHES', repository: repo });
-                    if (Array.isArray(b)) {
-                      const names = b.map((x: any) => x.name);
-                      const nextBranch = names[0] || 'main';
-                      setBranches(names);
-                      set('branch', nextBranch);
-                      await msg({
-                        type: 'SAVE_SETTINGS',
-                        settings: { ...s, repository: repo, branch: nextBranch },
-                      });
-                      setNotice(`Selected ${repo} and updated README & platform folders.`);
-                    }
-                  } else {
-                    setBranches([]);
-                  }
-                }}
-              >
-                <option value="">Select repository</option>
-                {repos.map((r) => (
-                  <option key={r.full_name} value={r.full_name}>
-                    {r.full_name} ({r.private ? 'private' : 'public'})
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label>
-              Branch
-              {branches.length > 0 ? (
+          {repoSection === 'create' ? (
+            <div>
+              <label>
+                Repository name
+                <input
+                  value={newRepoName}
+                  onChange={(e) => setNewRepoName(e.target.value)}
+                  placeholder="e.g. dsa-solutions"
+                />
+              </label>
+              <label>
+                Visibility
                 <select
-                  value={s.branch || ''}
-                  onChange={(e) => set('branch', e.target.value)}
+                  value={newRepoPrivate ? 'private' : 'public'}
+                  onChange={(e) => setNewRepoPrivate(e.target.value === 'private')}
                 >
-                  {branches.map((b) => (
-                    <option key={b} value={b}>
-                      {b}
+                  <option value="private">Private</option>
+                  <option value="public">Public</option>
+                </select>
+              </label>
+              <button type="button" className="btn-full" onClick={handleCreateRepo}>
+                + Create &amp; select repository
+              </button>
+            </div>
+          ) : (
+            <div>
+              <label>
+                Repository
+                <select
+                  value={s.repository || ''}
+                  onChange={async (e) => {
+                    const repo = e.target.value;
+                    set('repository', repo);
+                    if (repo) {
+                      setRepoSection('existing');
+                      const b = await msg({ type: 'GET_BRANCHES', repository: repo });
+                      if (Array.isArray(b)) {
+                        const names = b.map((x: any) => x.name);
+                        const nextBranch = names[0] || 'main';
+                        setBranches(names);
+                        set('branch', nextBranch);
+                        await msg({
+                          type: 'SAVE_SETTINGS',
+                          settings: { ...s, repository: repo, branch: nextBranch },
+                        });
+                        setNotice(`Selected ${repo} and updated README & platform folders.`);
+                      }
+                    } else {
+                      setBranches([]);
+                    }
+                  }}
+                >
+                  <option value="">Select repository</option>
+                  {repos.map((r) => (
+                    <option key={r.full_name} value={r.full_name}>
+                      {r.full_name} ({r.private ? 'private' : 'public'})
                     </option>
                   ))}
                 </select>
-              ) : (
-                <input
-                  value={s.branch || ''}
-                  onChange={(e) => set('branch', e.target.value)}
-                  placeholder="main"
-                />
-              )}
-            </label>
-          </details>
+              </label>
+
+              <label>
+                Branch
+                {branches.length > 0 ? (
+                  <select
+                    value={s.branch || ''}
+                    onChange={(e) => set('branch', e.target.value)}
+                  >
+                    {branches.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    value={s.branch || ''}
+                    onChange={(e) => set('branch', e.target.value)}
+                    placeholder="main"
+                  />
+                )}
+              </label>
+            </div>
+          )}
 
           {s.repository && (
             <div className="status-pill status-pill--green">
@@ -553,42 +570,82 @@ function App() {
                 key={p.id}
                 className="platform-chip"
                 style={{
-                  justifyContent: 'flex-start',
+                  justifyContent: 'space-between',
                   gap: '10px',
                   padding: '10px 14px',
                   borderRadius: '14px',
                   fontSize: '13px',
                 }}
               >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '8px',
+                      background: p.color,
+                      color: '#ffffff',
+                      flexShrink: 0,
+                      boxShadow: `0 4px 12px ${p.color}44`,
+                    }}
+                  >
+                    {p.svg}
+                  </span>
+                  <span>{p.label}</span>
+                </div>
                 <span
                   style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '8px',
-                    background: p.color,
-                    color: '#ffffff',
+                    width: '7px',
+                    height: '7px',
+                    borderRadius: '50%',
+                    background: '#22c55e',
+                    boxShadow: '0 0 6px #22c55e',
                     flexShrink: 0,
                   }}
-                >
-                  {p.svg}
-                </span>
-                <span>{p.label}</span>
+                />
               </div>
             ))}
           </div>
 
-          <div className="auto-box">
-            <div style={{ fontWeight: 700, marginBottom: '6px' }}>
-              Handled automatically for you:
+          <div
+            className="auto-box"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gap: '14px',
+              alignItems: 'center',
+              margin: 0,
+            }}
+          >
+            <div style={{ lineHeight: 1.7 }}>
+              <div style={{ fontWeight: 700, marginBottom: '4px' }}>
+                Handled automatically for you
+              </div>
+              <div>✓ Auto-sync accepted submissions</div>
+              <div>✓ Organized by platform + Problem ID</div>
+              <div>✓ Updates existing solutions automatically</div>
             </div>
-            <div>✓ Auto-sync accepted submissions across all 4 platforms</div>
-            <div>✓ Organized by platform folder + Problem ID + README.md</div>
-            <div>✓ Updates existing solutions automatically</div>
-            <div style={{ marginTop: '6px', opacity: 0.8, fontFamily: 'monospace' }}>
-              LeetCode/0001-two-sum/solution.py
+            <div
+              style={{
+                padding: '12px 14px',
+                borderRadius: '12px',
+                background: 'rgba(15, 23, 42, 0.85)',
+                color: '#e2e8f0',
+                fontFamily: 'monospace',
+                fontSize: '12px',
+                lineHeight: 1.6,
+                border: '1px solid rgba(148, 163, 184, 0.2)',
+              }}
+            >
+              <div style={{ opacity: 0.55, fontSize: '10px', marginBottom: '4px' }}>
+                REPO STRUCTURE
+              </div>
+              <div>📁 LeetCode/0001-two-sum/</div>
+              <div style={{ paddingLeft: '14px', color: '#38bdf8' }}>↳ solution.py</div>
+              <div style={{ paddingLeft: '14px', color: '#94a3b8' }}>↳ README.md</div>
             </div>
           </div>
         </section>
@@ -623,19 +680,19 @@ function App() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <a
-            className="repo-link"
-            style={{ margin: 0 }}
+            className="platform-chip"
+            style={{ textDecoration: 'none', padding: '6px 12px' }}
             href="https://github.com/chimataraghuram/Aqua"
             target="_blank"
             rel="noreferrer"
           >
-            GitHub Repository
+            GitHub Repo ↗
           </a>
           <a
-            className="badge-ok"
-            style={{ textDecoration: 'none', background: '#e2e8f0', color: '#0f172a' }}
+            className="platform-chip"
+            style={{ textDecoration: 'none', padding: '6px 12px', color: '#f59e0b' }}
             href="https://github.com/chimataraghuram/Aqua"
             target="_blank"
             rel="noreferrer"
@@ -643,8 +700,8 @@ function App() {
             ★ Star
           </a>
           <a
-            className="badge-ok"
-            style={{ textDecoration: 'none', background: '#dbeafe', color: '#1d4ed8' }}
+            className="platform-chip"
+            style={{ textDecoration: 'none', padding: '6px 12px', color: '#0284c7' }}
             href="https://github.com/chimataraghuram/Aqua/pulls"
             target="_blank"
             rel="noreferrer"

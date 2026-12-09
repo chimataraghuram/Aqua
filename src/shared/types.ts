@@ -19,6 +19,7 @@ export interface Settings {
   notifyFailure: boolean;
   debug: boolean;
   darkMode?: boolean;
+  liquidGlass?: boolean;
 }
 
 export interface Submission {
