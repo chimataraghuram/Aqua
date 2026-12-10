@@ -48,9 +48,9 @@
     "https://github.com/*"
   ],
   "icons": {
-    "16": "icon16.png",
-    "48": "icon48.png",
-    "128": "icon128.png"
+    "16": "toolbar16.png",
+    "48": "toolbar48.png",
+    "128": "toolbar128.png"
   },
   "web_accessible_resources": [
     {
