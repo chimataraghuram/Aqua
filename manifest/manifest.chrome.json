@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Aqua by TechBoy",
   "version": "1.0.0",
-  "description": "Solve. Flow. Sync. Sync accepted LeetCode, GeeksforGeeks, CodeChef, and HackerRank solutions to GitHub.",
+  "description": "⚡ Solve More. Code More. Manage Less ⚡ Auto-sync accepted LeetCode, GeeksforGeeks, CodeChef & HackerRank solutions to GitHub.",
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
