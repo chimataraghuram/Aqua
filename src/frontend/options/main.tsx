@@ -178,9 +178,9 @@ function App() {
           <img
             src="/icon128.png"
             alt="Aqua"
-            width={42}
-            height={42}
-            style={{ borderRadius: '11px', objectFit: 'cover', boxShadow: '0 4px 14px rgba(37, 99, 235, 0.28)' }}
+            width={56}
+            height={56}
+            style={{ borderRadius: '14px', objectFit: 'cover', boxShadow: '0 4px 14px rgba(37, 99, 235, 0.28)' }}
           />
           <span className="topbar-sep">|</span>
           <p className="subtitle">⚡ Solve More. Code More. Manage Less ⚡</p>
