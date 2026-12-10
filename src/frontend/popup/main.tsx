@@ -289,7 +289,6 @@ function App() {
         <div className="popup-header" style={{ marginBottom: 0 }}>
           <img src="/icon128.png" alt="Aqua" width={38} height={38} className="popup-logo" />
           <div>
-            <h1 className="brand popup-brand"><span>Aqua</span></h1>
             <p className="subtitle" style={{ fontSize: '10px', whiteSpace: 'nowrap' }}>⚡ Solve More. Code More. Manage Less ⚡</p>
           </div>
         </div>
