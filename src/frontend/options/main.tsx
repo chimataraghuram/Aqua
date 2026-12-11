@@ -503,6 +503,9 @@ function App() {
                   }}
                 >
                   <option value="">Select repository</option>
+                  {s.repository && !repos.some((r) => r.full_name === s.repository) && (
+                    <option value={s.repository}>{s.repository}</option>
+                  )}
                   {repos.map((r) => (
                     <option key={r.full_name} value={r.full_name}>
                       {r.full_name} ({r.private ? 'private' : 'public'})
