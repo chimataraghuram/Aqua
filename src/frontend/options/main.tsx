@@ -672,10 +672,10 @@ function App() {
               CHIMATA RAGHURAM (TECHBOY)
             </div>
             <div className="subtitle" style={{ fontSize: '11px', fontStyle: 'italic' }}>
-              🇮🇳 Indian Student Developer · Full-Stack Developer &amp; AI Enthusiast
+              Aqua is a 100% secure extension
             </div>
             <div className="subtitle" style={{ fontSize: '10px', fontStyle: 'italic', marginTop: '2px' }}>
-              Aqua is a 100% secure extension — A student never wants your data 🔒
+              👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
             </div>
           </div>
         </div>
