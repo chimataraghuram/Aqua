@@ -191,13 +191,8 @@ function App() {
             </svg>
           </button>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '6px' }}>
-          <div className="pz-shield-wrap" style={{ margin: '0 auto', width: '76px', height: '76px', borderRadius: '20px', overflow: 'hidden' }}>
-            <img src="/privacy-lock.png" alt="Aqua Privacy Lock" width={76} height={76} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-          </div>
-
-          <div style={{ position: 'relative', zIndex: 2, display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 10px', borderRadius: '9999px', background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', fontSize: '10.5px', fontWeight: 700, marginTop: '-12px', marginBottom: '4px', boxShadow: '0 2px 8px rgba(16,185,129,0.18)' }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '9999px', background: '#10b981' }} />
-            <span>Lock Activated</span>
+          <div className="pz-shield-wrap" style={{ margin: '0 auto', width: '96px', height: '90px', borderRadius: '20px', overflow: 'hidden' }}>
+            <img src="/privacy-lock.png" alt="Aqua Privacy Lock" width={96} height={90} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           </div>
           </div>
 
