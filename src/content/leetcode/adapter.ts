@@ -4,6 +4,7 @@ import { queryText, readEditorCode, type PlatformAdapter } from '../types';
 export class LeetCodeAdapter implements PlatformAdapter {
   readonly platform = 'leetcode' as const;
   private last = '';
+  private armed = false;
 
   isPage(): boolean {
     return (
@@ -57,10 +58,12 @@ export class LeetCodeAdapter implements PlatformAdapter {
   observe(send: (submission: Submission) => void): void {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const check = () => {
+      if (!this.armed) return;
       const submission = this.submission();
       const key = submission ? `${submission.slug}:${submission.code}` : '';
       if (submission && key !== this.last) {
         this.last = key;
+        this.armed = false;
         send(submission);
       }
     };
@@ -77,13 +80,13 @@ export class LeetCodeAdapter implements PlatformAdapter {
           (btn.getAttribute('data-e2e-locator') === 'console-submit-button' ||
             /\bsubmit\b/i.test(btn.textContent || ''))
         ) {
+          this.armed = true;
           this.last = '';
           setTimeout(debouncedCheck, 1500);
         }
       },
       true
     );
-    check();
     new MutationObserver(debouncedCheck).observe(document.body, {
       childList: true,
       subtree: true,
