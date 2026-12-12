@@ -203,9 +203,17 @@ function App() {
             </span>
           </div>
 
-          <h1 className="pz-title">Privacy Zone</h1>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 10px', borderRadius: '9999px', background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', fontSize: '10.5px', fontWeight: 700, marginBottom: '8px' }}>
+            <span style={{ width: '6px', height: '6px', borderRadius: '9999px', background: '#10b981' }} />
+            <span>Lock Activated</span>
+          </div>
+
+          <h1 className="pz-title">Privacy Zone 🔒</h1>
           <p className="pz-desc">
-            Aqua only runs on coding sites — your browsing here stays private.
+            Aqua only runs on coding sites — your browsing stays private.
+          </p>
+          <p style={{ margin: '6px 0 0', fontSize: '11px', fontWeight: 600, color: '#64748b' }}>
+            🔒 Zero logs stored • 100% Private
           </p>
 
           <hr style={{ margin: '14px 0 12px' }} />
@@ -227,6 +235,9 @@ function App() {
               </a>
             ))}
           </div>
+          <p style={{ margin: '12px 0 0', fontSize: '9.5px', color: '#64748b', fontWeight: 500 }}>
+            👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
+          </p>
         </div>
 
         <div className="actions" style={{ marginTop: '14px' }}>
@@ -641,6 +652,9 @@ function App() {
             </span>
             <span style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>{solvedList.length}</span>
           </div>
+          <p style={{ margin: '12px 0 0', fontSize: '9.5px', color: '#64748b', fontWeight: 500 }}>
+            👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
+          </p>
         </div>
       </div>
 
@@ -745,6 +759,9 @@ function App() {
               ✕
             </button>
           </div>
+          <p style={{ margin: '12px 0 0', fontSize: '9.5px', color: '#64748b', fontWeight: 500 }}>
+            👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
+          </p>
         </div>
       )}
 
