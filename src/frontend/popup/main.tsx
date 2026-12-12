@@ -191,25 +191,8 @@ function App() {
             </svg>
           </button>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '6px' }}>
-          <div className="pz-shield-wrap" style={{ margin: '0 auto' }}>
-            <img src="/icon128.png" alt="Aqua" width={64} height={64} className="pz-hero-img" style={{ borderRadius: '16px' }} />
-            <span
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#38bdf8',
-                filter: 'drop-shadow(0 0 8px rgba(56,189,248,0.85))',
-              }}
-            >
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="4" y="10" width="16" height="11" rx="2.5" fill="rgba(14,165,233,0.18)" />
-                <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-              </svg>
-            </span>
+          <div className="pz-shield-wrap" style={{ margin: '0 auto', width: '76px', height: '76px', borderRadius: '20px', overflow: 'hidden' }}>
+            <img src="/privacy-lock.png" alt="Aqua Privacy Lock" width={76} height={76} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </div>
 
           <div style={{ position: 'relative', zIndex: 2, display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 10px', borderRadius: '9999px', background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', fontSize: '10.5px', fontWeight: 700, marginTop: '-12px', marginBottom: '4px', boxShadow: '0 2px 8px rgba(16,185,129,0.18)' }}>
