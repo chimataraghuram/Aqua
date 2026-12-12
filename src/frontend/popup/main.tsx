@@ -297,7 +297,7 @@ function App() {
         intro
         lightMode={false}
       />
-      <main className="popup-shell">
+      <main className="popup-shell" style={{ paddingBottom: '12px' }}>
       {/* ── Centered Header + Floating Settings ── */}
       <div style={{ position: 'relative', textAlign: 'center', marginBottom: '12px', paddingTop: '2px' }}>
         <img src="/icon128.png" alt="Aqua" width={112} height={64} className="popup-logo" style={{ width: '112px', height: '64px', objectFit: 'cover', borderRadius: '18px', margin: '0 auto 8px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
@@ -440,7 +440,7 @@ function App() {
       </div>
 
       {data.auth && (
-        <div className="actions" style={{ marginTop: '-20px', marginBottom: '10px', display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 2 }}>
+        <div className="actions" style={{ marginTop: '-20px', marginBottom: 0, display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 2 }}>
           <button
             type="button"
             className="cta-sync-btn"
