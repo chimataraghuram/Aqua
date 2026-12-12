@@ -153,12 +153,7 @@ function App() {
         url: 'https://www.geeksforgeeks.org',
         color: '#16a34a',
         svg: (
-          <svg width="16" height="11" viewBox="0 0 28 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="butt" strokeLinejoin="round">
-            <path d="M2 8h11a4.5 4.5 0 1 1-4.5-4.5" />
-            <path d="M13 8a4.5 4.5 0 1 1-4.5 4.5" />
-            <path d="M26 8H15a4.5 4.5 0 1 0 4.5-4.5" />
-            <path d="M15 8a4.5 4.5 0 1 0 4.5 4.5" />
-          </svg>
+          <span style={{ fontWeight: 900, fontSize: '10px', letterSpacing: '-0.8px', lineHeight: 1 }}>əG</span>
         ),
       },
       {
@@ -254,7 +249,7 @@ function App() {
               </a>
             ))}
           </div>
-          <p style={{ margin: '12px 0 0', fontSize: '8.5px', color: '#64748b', fontWeight: 500, whiteSpace: 'nowrap' }}>
+          <p style={{ margin: '12px 0 0', fontSize: '8px', color: '#64748b', fontWeight: 500, letterSpacing: '-0.01em' }}>
             👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
           </p>
         </div>
@@ -671,7 +666,7 @@ function App() {
             </span>
             <span style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>{solvedList.length}</span>
           </div>
-          <p style={{ margin: '12px 0 0', fontSize: '8.5px', color: '#64748b', fontWeight: 500, whiteSpace: 'nowrap' }}>
+          <p style={{ margin: '12px 0 0', fontSize: '8px', color: '#64748b', fontWeight: 500, letterSpacing: '-0.01em' }}>
             👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
           </p>
         </div>
@@ -778,7 +773,7 @@ function App() {
               ✕
             </button>
           </div>
-          <p style={{ margin: '12px 0 0', fontSize: '8.5px', color: '#64748b', fontWeight: 500, whiteSpace: 'nowrap' }}>
+          <p style={{ margin: '12px 0 0', fontSize: '8px', color: '#64748b', fontWeight: 500, letterSpacing: '-0.01em' }}>
             👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
           </p>
         </div>
