@@ -9,12 +9,13 @@ function mountAquaPushPill(onManualPush?: () => void) {
 
   const style = document.createElement('style');
   style.textContent =
-    '@keyframes aquaSpin{to{transform:rotate(360deg)}}@keyframes aquaPop{0%{transform:scale(0.4);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}#aqua-push-pill{position:fixed;top:6px;left:66%;transform:translateX(-50%);z-index:999999;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;backdrop-filter:blur(14px);border-radius:10px;background:rgba(10,15,28,0.92);color:#f8fafc;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;box-shadow:0 8px 24px rgba(2,132,199,0.35);border:1px solid rgba(56,189,248,0.4);cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease}#aqua-push-status:empty,#aqua-push-label:empty{display:none!important}#aqua-push-pill:hover{transform:translateX(-50%) translateY(-2px);box-shadow:0 10px 28px rgba(2,132,199,0.5)}';
+    '@keyframes aquaSpin{to{transform:rotate(360deg)}}@keyframes aquaPop{0%{transform:scale(0.4);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}@keyframes aquaPulse{0%,100%{box-shadow:0 0 0 1px rgba(56,189,248,0.55),0 0 16px rgba(56,189,248,0.4),0 8px 24px rgba(129,140,248,0.3)}50%{box-shadow:0 0 0 1.5px rgba(129,140,248,0.85),0 0 24px rgba(56,189,248,0.7),0 8px 28px rgba(129,140,248,0.5)}}#aqua-push-pill{position:fixed;top:6px;left:66%;transform:translateX(-50%);z-index:999999;display:flex;align-items:center;justify-content:center;gap:8px;height:36px;min-width:36px;padding:0 5px;backdrop-filter:blur(14px);border-radius:10px;background:linear-gradient(135deg,rgba(10,15,28,0.92),rgba(15,23,42,0.92)) padding-box,linear-gradient(135deg,rgba(56,189,248,0.45),rgba(129,140,248,0.45)) border-box;border:1.5px solid transparent;color:#f8fafc;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;box-shadow:0 8px 24px rgba(2,132,199,0.3);cursor:pointer;transition:transform 0.2s ease,box-shadow 0.25s ease,padding 0.25s cubic-bezier(0.34,1.56,0.64,1)}#aqua-push-pill[data-state="syncing"],#aqua-push-pill[data-state="done"],#aqua-push-pill[data-state="error"]{padding:0 12px}#aqua-push-pill[data-state="syncing"]{background:linear-gradient(135deg,rgba(10,15,28,0.95),rgba(15,23,42,0.95)) padding-box,linear-gradient(135deg,#38bdf8,#818cf8,#38bdf8) border-box;animation:aquaPulse 1.6s ease-in-out infinite}#aqua-push-pill[data-state="done"]{background:linear-gradient(135deg,rgba(10,15,28,0.95),rgba(15,23,42,0.95)) padding-box,linear-gradient(135deg,#22c55e,#10b981) border-box;box-shadow:0 0 0 1px rgba(34,197,94,0.45),0 8px 24px rgba(34,197,94,0.35)}#aqua-push-pill[data-state="error"]{background:linear-gradient(135deg,rgba(10,15,28,0.95),rgba(15,23,42,0.95)) padding-box,linear-gradient(135deg,#ef4444,#f97316) border-box;box-shadow:0 0 0 1px rgba(239,68,68,0.45),0 8px 24px rgba(239,68,68,0.35)}#aqua-push-status:empty,#aqua-push-label:empty{display:none!important}#aqua-push-pill:hover{transform:translateX(-50%) translateY(-2px);box-shadow:0 10px 28px rgba(2,132,199,0.5)}';
   document.head.appendChild(style);
 
   const pill = document.createElement('button');
   pill.id = 'aqua-push-pill';
   pill.type = 'button';
+  pill.dataset.state = 'idle';
 
   const status = document.createElement('span');
   status.id = 'aqua-push-status';
@@ -22,7 +23,7 @@ function mountAquaPushPill(onManualPush?: () => void) {
 
   const label = document.createElement('span');
   label.id = 'aqua-push-label';
-  label.textContent = 'Aqua';
+  label.textContent = '';
 
   const img = document.createElement('img');
   img.src = chrome.runtime.getURL('icon48.png');
@@ -47,6 +48,7 @@ function setAquaPushState(
   const label = document.getElementById('aqua-push-label');
   if (!pill || !status || !label) return;
 
+  pill.dataset.state = state;
   pill.title = message || '';
 
   if (state === 'syncing') {
@@ -78,7 +80,7 @@ function setAquaPushState(
   } else {
     lastCommitUrl = '';
     status.replaceChildren();
-    label.textContent = 'Aqua';
+    label.textContent = '';
   }
 }
 
