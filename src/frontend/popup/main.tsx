@@ -319,7 +319,7 @@ function App() {
       </div>
 
       {/* ── Centered Hero Streak + Weekly Tracker + Stats Card ── */}
-      <div className="glass-panel" style={{ padding: '16px 14px', marginBottom: '12px' }}>
+      <div className="glass-panel" style={{ padding: '16px 14px 28px', marginBottom: '12px' }}>
         <div className="hero-streak" style={{ padding: '2px 0 12px' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
             <svg className="streak-svg" width="68" height="72" viewBox="0 0 64 72" fill="none" style={{ filter: 'drop-shadow(0 8px 16px rgba(249,115,22,0.38))' }}>
@@ -440,7 +440,7 @@ function App() {
       </div>
 
       {data.auth && (
-        <div className="actions" style={{ marginTop: '-26px', marginBottom: '10px', display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 2 }}>
+        <div className="actions" style={{ marginTop: '-20px', marginBottom: '10px', display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 2 }}>
           <button
             type="button"
             className="cta-sync-btn"
