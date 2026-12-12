@@ -4,6 +4,7 @@ import { queryText, readEditorCode, type PlatformAdapter } from '../types';
 export class GeeksforGeeksAdapter implements PlatformAdapter {
   readonly platform = 'geeksforgeeks' as const;
   private last = '';
+  private armed = false;
 
   isPage(): boolean {
     return (
@@ -54,11 +55,26 @@ export class GeeksforGeeksAdapter implements PlatformAdapter {
   }
 
   observe(send: (submission: Submission) => void): void {
+    document.addEventListener(
+      'click',
+      (e) => {
+        const target = e.target as HTMLElement | null;
+        const btn = target?.closest('button, [role="button"]');
+        if (btn && /submit/i.test(btn.textContent || '')) {
+          this.armed = true;
+          this.last = '';
+        }
+      },
+      true
+    );
+
     new MutationObserver(() => {
+      if (!this.armed) return;
       const submission = this.submission();
       const key = submission ? `${submission.slug}:${submission.code}` : '';
       if (submission && key !== this.last) {
         this.last = key;
+        this.armed = false;
         send(submission);
       }
     }).observe(document.body, {

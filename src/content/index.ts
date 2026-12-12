@@ -4,17 +4,20 @@ import { HackerRankAdapter } from './hackerrank/adapter';
 import { LeetCodeAdapter } from './leetcode/adapter';
 import type { PlatformAdapter } from './types';
 
-function mountAquaPushPill(onManualPush?: () => void) {
+function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   if (!chrome?.runtime?.id || document.getElementById('aqua-push-pill')) return;
 
   const style = document.createElement('style');
   style.textContent =
-    '@keyframes aquaSpin{to{transform:rotate(360deg)}}@keyframes aquaPop{0%{transform:scale(0.4);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}#aqua-push-pill{position:fixed;top:6px;left:66%;transform:translateX(-50%);z-index:999999;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;backdrop-filter:blur(14px);border-radius:10px;background:rgba(10,15,28,0.92);color:#f8fafc;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;box-shadow:0 8px 24px rgba(2,132,199,0.35);border:1px solid rgba(56,189,248,0.4);cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease}#aqua-push-status:empty,#aqua-push-label:empty{display:none!important}#aqua-push-pill:hover{transform:translateX(-50%) translateY(-2px);box-shadow:0 10px 28px rgba(2,132,199,0.5)}';
+    '@keyframes aquaSpin{to{transform:rotate(360deg)}}@keyframes aquaPop{0%{transform:scale(0.4);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}@keyframes aquaJelly{0%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.05,0.95)}75%{transform:translateX(-50%) scale(0.98,1.02)}100%{transform:translateX(-50%) scale(1)}}@keyframes aquaPulse{0%,100%{box-shadow:inset 0 1px 1px rgba(255,255,255,0.45),0 0 0 1px rgba(56,189,248,0.6),0 0 16px rgba(56,189,248,0.45),0 6px 20px rgba(45,212,191,0.3)}50%{box-shadow:inset 0 1px 1px rgba(255,255,255,0.6),0 0 0 1.5px rgba(45,212,191,0.85),0 0 24px rgba(56,189,248,0.7),0 6px 24px rgba(129,140,248,0.45)}}#aqua-push-pill{position:fixed;top:6px;left:66%;transform:translateX(-50%);z-index:999999;display:flex;align-items:center;justify-content:center;gap:10px;height:40px;min-width:112px;padding:0 24px;overflow:hidden;backdrop-filter:blur(16px) saturate(160%);border-radius:9999px;background:linear-gradient(160deg,rgba(14,25,45,0.78),rgba(8,15,30,0.88)) padding-box,linear-gradient(135deg,rgba(45,212,191,0.75),rgba(56,189,248,0.8),rgba(129,140,248,0.7)) border-box;border:1.5px solid transparent;color:#f8fafc;font:700 15px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;letter-spacing:0.05em;white-space:nowrap;box-shadow:inset 0 1px 1px rgba(255,255,255,0.4),inset 0 -2px 6px rgba(56,189,248,0.2),0 6px 20px rgba(2,132,199,0.35);cursor:pointer;transition:transform 0.35s cubic-bezier(0.22,1,0.36,1),box-shadow 0.35s ease,padding 0.45s cubic-bezier(0.22,1,0.36,1),min-width 0.45s cubic-bezier(0.22,1,0.36,1)}#aqua-push-pill[data-state="syncing"],#aqua-push-pill[data-state="done"],#aqua-push-pill[data-state="error"]{padding:0 22px;min-width:150px;animation:aquaJelly 0.45s cubic-bezier(0.22,1,0.36,1)}#aqua-push-pill[data-state="syncing"]{background:linear-gradient(160deg,rgba(14,25,45,0.85),rgba(8,15,30,0.92)) padding-box,linear-gradient(135deg,#2dd4bf,#38bdf8,#818cf8) border-box;animation:aquaJelly 0.45s cubic-bezier(0.22,1,0.36,1),aquaPulse 1.6s ease-in-out infinite}#aqua-push-pill[data-state="done"]{background:linear-gradient(160deg,rgba(14,25,45,0.85),rgba(8,15,30,0.92)) padding-box,linear-gradient(135deg,#22c55e,#10b981) border-box;box-shadow:inset 0 1px 1px rgba(255,255,255,0.35),0 0 0 1px rgba(34,197,94,0.45),0 6px 20px rgba(34,197,94,0.35)}#aqua-push-pill[data-state="error"]{background:linear-gradient(160deg,rgba(14,25,45,0.85),rgba(8,15,30,0.92)) padding-box,linear-gradient(135deg,#ef4444,#f97316) border-box;box-shadow:inset 0 1px 1px rgba(255,255,255,0.35),0 0 0 1px rgba(239,68,68,0.45),0 6px 20px rgba(239,68,68,0.35)}#aqua-push-status:empty,#aqua-push-label:empty{display:none!important}#aqua-push-pill:hover{transform:translateX(-50%) translateY(-2px);box-shadow:inset 0 1px 1px rgba(255,255,255,0.5),0 8px 26px rgba(56,189,248,0.5)}';
   document.head.appendChild(style);
 
   const pill = document.createElement('button');
   pill.id = 'aqua-push-pill';
   pill.type = 'button';
+  pill.dataset.state = 'idle';
+  if (platform === 'codechef') pill.style.left = '35%';
+  if (platform === 'geeksforgeeks') pill.style.left = '75%';
 
   const status = document.createElement('span');
   status.id = 'aqua-push-status';
@@ -22,13 +25,14 @@ function mountAquaPushPill(onManualPush?: () => void) {
 
   const label = document.createElement('span');
   label.id = 'aqua-push-label';
-  label.textContent = 'Aqua';
+  label.textContent = '';
 
   const img = document.createElement('img');
   img.src = chrome.runtime.getURL('icon48.png');
-  img.width = 24;
-  img.height = 24;
-  img.style.borderRadius = '6px';
+  img.width = 48;
+  img.height = 48;
+  img.style.mixBlendMode = 'lighten';
+  img.style.transform = 'scaleX(1.85)';
 
   pill.append(status, label, img);
   if (onManualPush) pill.addEventListener('click', onManualPush);
@@ -47,6 +51,7 @@ function setAquaPushState(
   const label = document.getElementById('aqua-push-label');
   if (!pill || !status || !label) return;
 
+  pill.dataset.state = state;
   pill.title = message || '';
 
   if (state === 'syncing') {
@@ -78,7 +83,7 @@ function setAquaPushState(
   } else {
     lastCommitUrl = '';
     status.replaceChildren();
-    label.textContent = 'Aqua';
+    label.textContent = '';
   }
 }
 
@@ -110,27 +115,18 @@ const adapters: PlatformAdapter[] = [
   new HackerRankAdapter(),
 ];
 
-const active = adapters.find((adapter) => adapter.isPage());
-if (active) {
-  mountAquaPushPill(() => {
+let mounted = false;
+
+function tryMount() {
+  if (mounted) return;
+  const active = adapters.find((adapter) => adapter.isPage());
+  if (!active) return;
+  mounted = true;
+
+  mountAquaPushPill(active.platform, () => {
     if (lastCommitUrl) {
       window.open(lastCommitUrl, '_blank', 'noopener');
-      return;
     }
-    const submission = active.submission();
-    if (!submission) {
-      setAquaPushState('error', 'No accepted code');
-      return;
-    }
-    setAquaPushState('syncing');
-    sendToBackground(
-      { type: 'SYNC', submission },
-      (url) => {
-        lastCommitUrl = url || '';
-        setAquaPushState('done');
-      },
-      (msg) => setAquaPushState('error', msg)
-    );
   });
 
   active.observe((submission) => {
@@ -143,5 +139,21 @@ if (active) {
       },
       (msg) => setAquaPushState('error', msg)
     );
+  });
+}
+
+tryMount();
+if (!mounted) {
+  let lastHref = location.href;
+  const navObserver = new MutationObserver(() => {
+    if (location.href !== lastHref) {
+      lastHref = location.href;
+      tryMount();
+      if (mounted) navObserver.disconnect();
+    }
+  });
+  navObserver.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
   });
 }
