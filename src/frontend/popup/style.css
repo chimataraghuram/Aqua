@@ -102,7 +102,7 @@ body::after {
 main {
   position: relative;
   z-index: 1;
-  width: 332px;
+  width: 400px;
   max-width: 100%;
   margin: 0 auto;
   padding: 20px 18px;

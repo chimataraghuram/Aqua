@@ -297,10 +297,69 @@ function App() {
         intro
         lightMode={false}
       />
-      <main className="popup-shell">
-      {/* ── Centered Header + Floating Settings ── */}
+      {!data.auth ? (
+        <main className="popup-shell" style={{ paddingBottom: '16px' }}>
+          <div style={{ textAlign: 'center', marginBottom: '14px', paddingTop: '4px' }}>
+            <img src="/icon128.png" alt="Aqua" width={112} height={64} className="popup-logo" style={{ width: '112px', height: '64px', objectFit: 'cover', borderRadius: '18px', margin: '0 auto 8px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
+            <p className="subtitle" style={{ fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', margin: 0 }}>
+              ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
+            </p>
+          </div>
+          <div className="glass-panel" style={{ padding: '20px 18px', textAlign: 'center' }}>
+            <div style={{ width: '48px', height: '48px', borderRadius: '14px', margin: '0 auto 12px', background: 'linear-gradient(135deg, rgba(14,165,233,0.14), rgba(37,99,235,0.14))', border: '1px solid rgba(14,165,233,0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px' }}>
+              🚀
+            </div>
+            <h2 style={{ margin: '0 0 6px', fontSize: '17px', fontWeight: 800, color: '#0f172a' }}>Welcome to Aqua</h2>
+            <p style={{ margin: '0 0 16px', fontSize: '12.5px', color: '#475569', lineHeight: 1.45 }}>
+              Connect your GitHub account to automatically sync accepted solutions from LeetCode, GfG, CodeChef &amp; HackerRank.
+            </p>
+            <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '18px', padding: '12px', borderRadius: '12px', background: 'rgba(248,250,252,0.85)', border: '1px solid rgba(148,163,184,0.2)' }}>
+              <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>1. Connect GitHub (PAT or OAuth)</div>
+              <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>2. Pick or create a repository</div>
+              <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>3. Click Submit — Aqua syncs automatically</div>
+            </div>
+            <button
+              type="button"
+              className="cta-sync-btn"
+              style={{ width: '100%', padding: '11px 18px', borderRadius: '9999px', justifyContent: 'center', gap: '8px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', boxShadow: '0 8px 20px rgba(37, 99, 235, 0.3)' }}
+              onClick={() => chrome.runtime.openOptionsPage()}
+            >
+              <span>Get Started — Connect GitHub</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </main>
+      ) : (
+      <main className="popup-shell" style={{ paddingBottom: '12px' }}>
+      {/* ── Centered Header + Floating Settings & Pending Alert ── */}
       <div style={{ position: 'relative', textAlign: 'center', marginBottom: '12px', paddingTop: '2px' }}>
-        <img src="/icon128.png" alt="Aqua" width={54} height={54} className="popup-logo" style={{ borderRadius: '14px', margin: '0 auto 6px', display: 'block' }} />
+        {todaySolved.size === 0 && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '5px 10px',
+              borderRadius: '9999px',
+              background: 'rgba(255,255,255,0.9)',
+              border: '1px solid rgba(148,163,184,0.3)',
+              boxShadow: '0 4px 12px rgba(15,23,42,0.08)',
+              fontSize: '10.5px',
+              fontWeight: 700,
+              color: '#334155',
+            }}
+          >
+            <span style={{ position: 'relative', display: 'inline-flex' }}>
+              🔔
+              <span style={{ position: 'absolute', top: '-3px', right: '-4px', width: '11px', height: '11px', borderRadius: '9999px', background: '#ef4444', color: '#fff', fontSize: '8px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>1</span>
+            </span>
+            <span>1 Pending Alert</span>
+          </div>
+        )}
+        <img src="/icon128.png" alt="Aqua" width={112} height={64} className="popup-logo" style={{ width: '112px', height: '64px', objectFit: 'cover', borderRadius: '18px', margin: '0 auto 8px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
         <p className="subtitle" style={{ fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', margin: 0 }}>
           ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
         </p>
@@ -308,30 +367,92 @@ function App() {
           type="button"
           className="icon-circle-btn"
           title="Settings"
-          style={{ position: 'absolute', top: 0, right: 0 }}
+          style={{ position: 'absolute', top: 0, right: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
           onClick={() => chrome.runtime.openOptionsPage()}
         >
-          ⚙
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
         </button>
       </div>
 
       {/* ── Centered Hero Streak + Weekly Tracker + Stats Card ── */}
-      <div className="glass-panel" style={{ padding: '16px 14px', marginBottom: '12px' }}>
+      <div className="glass-panel" style={{ padding: todaySolved.size === 0 ? '0 14px 28px' : '16px 14px 28px', marginBottom: '12px', overflow: 'hidden', border: todaySolved.size === 0 ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}>
+        {todaySolved.size === 0 && (
+          <div
+            style={{
+              margin: '0 -14px 12px',
+              padding: '8px 12px',
+              background: 'linear-gradient(90deg, #f97316, #f59e0b)',
+              color: '#fff',
+              fontSize: '11px',
+              fontWeight: 800,
+              letterSpacing: '0.02em',
+              textAlign: 'center',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+            }}
+          >
+            <span aria-hidden="true">🔔</span>
+            <span>REMINDER: ACTION REQUIRED • Solve Today&apos;s Problem!</span>
+          </div>
+        )}
         <div className="hero-streak" style={{ padding: '2px 0 12px' }}>
-          <div className="flame-orbit-wrap">
-            <span className="flame-orbit-ring" aria-hidden="true" />
-            <svg className="streak-svg" width="54" height="60" viewBox="0 0 64 72" fill="none">
-              <ellipse cx="32" cy="64" rx="18" ry="5" fill="rgba(245,158,11,0.32)" />
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
+            <svg className="streak-svg" width="68" height="72" viewBox="0 0 64 72" fill="none" style={{ filter: 'drop-shadow(0 8px 16px rgba(249,115,22,0.38))' }}>
+              <defs>
+                <radialGradient id="aquaFlameRadial" cx="50%" cy="68%" r="60%">
+                  <stop offset="0%" stopColor="#fef9c3" />
+                  <stop offset="35%" stopColor="#fde047" />
+                  <stop offset="68%" stopColor="#f97316" />
+                  <stop offset="100%" stopColor="#ea580c" />
+                </radialGradient>
+                <linearGradient id="aquaFlameGloss" x1="20" y1="12" x2="40" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="rgba(255,255,255,0.5)" />
+                  <stop offset="50%" stopColor="rgba(255,255,255,0.08)" />
+                  <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+                </linearGradient>
+              </defs>
               <path
-                d="M34 4C34 4 49 18 49 36C49 48.5 41.5 58 32 58C22.5 58 15 48.5 15 36C15 26 20 18 20 18C20 18 22 25 26 26C25 16 34 4 34 4Z"
-                fill="#f59e0b"
+                d="M30 4C30 4 42 15 41 29C44 26 47 21 47 21C47 21 54 31 54 43C54 56 44 65 32 65C20 65 10 56 10 43C10 31 18 19 18 19C18 19 19 25 22 27C21 17 30 4 30 4Z"
+                fill="url(#aquaFlameRadial)"
               />
               <path
-                d="M33 28C33 28 40 35 40 43C40 48.5 36.5 53 32 53C27.5 53 24 48.5 24 43C24 37 28.5 31 33 28Z"
-                fill="#fde047"
+                d="M31 28C31 28 38 35 38 45C38 51.5 35.5 57 32 57C28.5 57 26 51.5 26 45C26 38 28.5 32 31 28Z"
+                fill="#fef9c3"
+                opacity="0.85"
+              />
+              <path
+                d="M18 22C14.5 29 13 37 15 45C13.5 37 15.5 29.5 19.5 24C19 23 18.5 22.4 18 22Z"
+                fill="url(#aquaFlameGloss)"
               />
             </svg>
           </div>
+
+          {todaySolved.size === 0 && (
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '5px 12px',
+                margin: '4px auto 6px',
+                borderRadius: '9999px',
+                background: '#fef3c7',
+                border: '1px solid #fcd34d',
+                color: '#92400e',
+                fontSize: '11px',
+                fontWeight: 700,
+                boxShadow: '0 2px 8px rgba(245,158,11,0.18)',
+              }}
+            >
+              <span aria-hidden="true">⚠️</span>
+              <span>Day ending soon! Don&apos;t lose your streak!</span>
+            </div>
+          )}
 
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '8px', marginTop: '4px' }}>
             <span className="hero-streak-num" style={{ fontSize: '34px', lineHeight: 1 }}>{streak}</span>
@@ -339,9 +460,10 @@ function App() {
           </div>
 
           {/* 7-Day Weekly Streak Tracker */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '10px 0 8px' }}>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '10px 0 8px' }}>
+            <span aria-hidden="true" style={{ position: 'absolute', bottom: '7px', left: '50%', transform: 'translateX(-50%)', width: '150px', height: '2px', background: 'rgba(148,163,184,0.28)', zIndex: 0 }} />
             {weekDays.map((d, i) => (
-              <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+              <div key={i} style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
                 <span style={{ fontSize: '10px', fontWeight: d.isToday ? 800 : 600, color: d.isToday ? '#0f172a' : '#64748b' }}>{d.lbl}</span>
                 <span
                   style={{
@@ -364,21 +486,23 @@ function App() {
             ))}
           </div>
 
-          <p className="hero-streak-sub" style={{ margin: 0 }}>Keep coding, keep growing! 🚀</p>
+          <p className="hero-streak-sub" style={{ margin: 0, color: todaySolved.size === 0 ? '#475569' : undefined, fontWeight: todaySolved.size === 0 ? 600 : undefined }}>
+            {todaySolved.size === 0 ? "⏰ Solve today's problem to maintain your streak!" : 'Keep coding, keep growing! 🚀'}
+          </p>
         </div>
 
         {/* ── Unified 3-column Glass Stats Bar + Total Row ── */}
         <div className="unified-stats-bar" style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', width: '100%' }}>
             <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" style={{ background: 'rgba(16,185,129,0.14)', color: '#16a34a', fontWeight: 800, fontSize: '11px' }}>&lt;/&gt;</span>
+              <span className="ustat-icon" style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.28)', color: '#16a34a', fontWeight: 800, fontSize: '12px' }}>&lt;/&gt;</span>
               <div>
                 <div className="ustat-lbl">Easy</div>
                 <div className="ustat-val" style={{ color: '#16a34a' }}>{countDiff('easy')}</div>
               </div>
             </div>
             <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" style={{ background: 'rgba(245,158,11,0.14)', color: '#d97706' }}>
+              <span className="ustat-icon" style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.28)', color: '#d97706' }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="20" x2="18" y2="10" />
                   <line x1="12" y1="20" x2="12" y2="4" />
@@ -391,7 +515,7 @@ function App() {
               </div>
             </div>
             <div className="unified-stat">
-              <span className="ustat-icon" style={{ background: 'rgba(239,68,68,0.14)', color: '#dc2626' }}>
+              <span className="ustat-icon" style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.28)', color: '#dc2626' }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
                   <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
@@ -408,7 +532,10 @@ function App() {
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', paddingTop: '8px', borderTop: '1px solid rgba(148,163,184,0.2)' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', fontWeight: 700, color: '#334155' }}>
-              <span aria-hidden="true" style={{ color: '#0284c7', fontSize: '14px' }}>✦</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="rgba(2,132,199,0.12)" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
               Total Problems Solved
             </span>
             <span style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>{solvedList.length}</span>
@@ -417,14 +544,41 @@ function App() {
       </div>
 
       {data.auth && (
-        <div className="actions" style={{ marginTop: '4px', marginBottom: '8px' }}>
+        <div className="actions" style={{ marginTop: '-20px', marginBottom: 0, display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 2 }}>
           <button
             type="button"
             className="cta-sync-btn"
-            style={{ borderRadius: '9999px', justifyContent: 'center', gap: '8px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)' }}
+            style={{
+              width: 'auto',
+              padding: '10px 22px',
+              borderRadius: '9999px',
+              justifyContent: 'center',
+              gap: '8px',
+              background: todaySolved.size > 0
+                ? 'linear-gradient(135deg, #0ea5e9, #2563eb)'
+                : 'linear-gradient(135deg, #f43f5e, #f97316)',
+              boxShadow: todaySolved.size > 0
+                ? '0 8px 20px rgba(37, 99, 235, 0.35)'
+                : '0 8px 20px rgba(249, 115, 22, 0.38)',
+            }}
             onClick={() => chrome.tabs.create({ url: 'https://leetcode.com/problemset/' })}
           >
-            <span>Solve Today&apos;s Problem</span>
+            <span>
+              {todaySolved.size > 0 ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9.5" />
+                    <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+                  </svg>
+                  Solved Today&apos;s Problem
+                </span>
+              ) : (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                  <span aria-hidden="true">🔔</span>
+                  Solve Today&apos;s Problem Now!
+                </span>
+              )}
+            </span>
             <span aria-hidden="true">→</span>
           </button>
         </div>
@@ -495,6 +649,7 @@ function App() {
 
       {error && <p className="bad" style={{ marginTop: '8px', textAlign: 'center' }}>{error}</p>}
     </main>
+      )}
     </>
   );
 }
