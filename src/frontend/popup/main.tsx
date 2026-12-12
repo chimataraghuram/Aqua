@@ -319,33 +319,32 @@ function App() {
       <div className="glass-panel" style={{ padding: '16px 14px', marginBottom: '12px' }}>
         <div className="hero-streak" style={{ padding: '2px 0 12px' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
-            <svg className="streak-svg" width="68" height="68" viewBox="0 0 64 72" fill="none" style={{ filter: 'drop-shadow(0 6px 14px rgba(249,115,22,0.4))' }}>
+            <svg className="streak-svg" width="68" height="72" viewBox="0 0 64 72" fill="none" style={{ filter: 'drop-shadow(0 8px 16px rgba(249,115,22,0.38))' }}>
               <defs>
-                <linearGradient id="aquaFlameOuter" x1="32" y1="4" x2="32" y2="62" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#fb923c" />
-                  <stop offset="55%" stopColor="#f97316" />
+                <radialGradient id="aquaFlameRadial" cx="50%" cy="68%" r="60%">
+                  <stop offset="0%" stopColor="#fef9c3" />
+                  <stop offset="35%" stopColor="#fde047" />
+                  <stop offset="68%" stopColor="#f97316" />
                   <stop offset="100%" stopColor="#ea580c" />
-                </linearGradient>
-                <linearGradient id="aquaFlameInner" x1="32" y1="26" x2="32" y2="58" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#fef08a" />
-                  <stop offset="100%" stopColor="#facc15" />
+                </radialGradient>
+                <linearGradient id="aquaFlameGloss" x1="20" y1="12" x2="40" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="rgba(255,255,255,0.5)" />
+                  <stop offset="50%" stopColor="rgba(255,255,255,0.08)" />
+                  <stop offset="100%" stopColor="rgba(255,255,255,0)" />
                 </linearGradient>
               </defs>
               <path
-                d="M34 4C34 4 51 19 51 38C51 50.5 42.5 60 32 60C21.5 60 13 50.5 13 38C13 27 19 18 19 18C19 18 21.5 25.5 26 26.5C24.5 16 34 4 34 4Z"
-                fill="url(#aquaFlameOuter)"
+                d="M30 4C30 4 42 15 41 29C44 26 47 21 47 21C47 21 54 31 54 43C54 56 44 65 32 65C20 65 10 56 10 43C10 31 18 19 18 19C18 19 19 25 22 27C21 17 30 4 30 4Z"
+                fill="url(#aquaFlameRadial)"
               />
               <path
-                d="M33 27C33 27 42 35 42 44.5C42 50.8 37.5 56 32 56C26.5 56 22 50.8 22 44.5C22 37.5 27.5 30.5 33 27Z"
-                fill="url(#aquaFlameInner)"
-              />
-              <path
-                d="M32.5 37C32.5 37 37.5 41.5 37.5 47C37.5 51 35 54.5 32 54.5C29 54.5 26.5 51 26.5 47C26.5 42.5 29.5 39 32.5 37Z"
+                d="M31 28C31 28 38 35 38 45C38 51.5 35.5 57 32 57C28.5 57 26 51.5 26 45C26 38 28.5 32 31 28Z"
                 fill="#fef9c3"
+                opacity="0.85"
               />
               <path
-                d="M21 25C18.5 30 17.5 36.5 19.5 42C18 36 19.5 30.5 22.5 26.5C22 25.8 21.5 25.3 21 25Z"
-                fill="rgba(255,255,255,0.45)"
+                d="M18 22C14.5 29 13 37 15 45C13.5 37 15.5 29.5 19.5 24C19 23 18.5 22.4 18 22Z"
+                fill="url(#aquaFlameGloss)"
               />
             </svg>
           </div>
