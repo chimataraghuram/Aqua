@@ -298,25 +298,34 @@ function App() {
         lightMode={false}
       />
       {!data.auth ? (
-        <main className="popup-shell" style={{ paddingBottom: '16px' }}>
-          <div style={{ textAlign: 'center', marginBottom: '14px', paddingTop: '4px' }}>
-            <img src="/icon128.png" alt="Aqua" width={112} height={64} className="popup-logo" style={{ width: '112px', height: '64px', objectFit: 'cover', borderRadius: '18px', margin: '0 auto 8px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
-            <p className="subtitle" style={{ fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', margin: 0 }}>
-              ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
-            </p>
-          </div>
-          <div className="glass-panel" style={{ padding: '20px 18px', textAlign: 'center' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '14px', margin: '0 auto 12px', background: 'linear-gradient(135deg, rgba(14,165,233,0.14), rgba(37,99,235,0.14))', border: '1px solid rgba(14,165,233,0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px' }}>
-              🚀
+        <main className="popup-shell" style={{ paddingTop: '28px', paddingBottom: '12px' }}>
+          <div className="glass-panel" style={{ padding: '44px 16px 16px', textAlign: 'center', position: 'relative' }}>
+            <div style={{ position: 'absolute', top: '-28px', left: '50%', transform: 'translateX(-50%)', width: '64px', height: '64px', borderRadius: '18px', background: '#fff', padding: '4px', boxShadow: '0 8px 20px rgba(2,132,199,0.2)', border: '1px solid rgba(148,163,184,0.2)' }}>
+              <img src="/icon128.png" alt="Aqua" width={56} height={56} style={{ width: '100%', height: '100%', borderRadius: '14px', objectFit: 'cover' }} />
             </div>
-            <h2 style={{ margin: '0 0 6px', fontSize: '17px', fontWeight: 800, color: '#0f172a' }}>Welcome to Aqua</h2>
-            <p style={{ margin: '0 0 16px', fontSize: '12.5px', color: '#475569', lineHeight: 1.45 }}>
-              Connect your GitHub account to automatically sync accepted solutions from LeetCode, GfG, CodeChef &amp; HackerRank.
+            <h2 style={{ margin: '0 0 4px', fontSize: '19px', fontWeight: 800, color: '#0f172a' }}>Welcome to Aqua</h2>
+            <p className="subtitle" style={{ margin: '0 0 14px', fontSize: '10px', letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
+              ⚡ Solve More. Code More. Manage Less ⚡
             </p>
-            <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '18px', padding: '12px', borderRadius: '12px', background: 'rgba(248,250,252,0.85)', border: '1px solid rgba(148,163,184,0.2)' }}>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>1. Connect GitHub (PAT or OAuth)</div>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>2. Pick or create a repository</div>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>3. Click Submit — Aqua syncs automatically</div>
+            <div style={{ position: 'relative', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '16px', padding: '14px 12px', borderRadius: '14px', background: 'rgba(248,250,252,0.9)', border: '1px solid rgba(148,163,184,0.22)' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                <span style={{ width: '22px', height: '22px', borderRadius: '9999px', background: 'rgba(14,165,233,0.14)', color: '#0284c7', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>1</span>
+                <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0f172a', paddingTop: '2px' }}>Connect your GitHub account</div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                <span style={{ width: '22px', height: '22px', borderRadius: '9999px', background: 'rgba(14,165,233,0.14)', color: '#0284c7', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>2</span>
+                <div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0f172a' }}>Pick or create a repository</div>
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Choose where your solutions are saved.</div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                <span style={{ width: '22px', height: '22px', borderRadius: '9999px', background: 'rgba(14,165,233,0.14)', color: '#0284c7', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>3</span>
+                <div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0f172a' }}>Solve &amp; Submit — Aqua does the rest</div>
+                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px', lineHeight: 1.35 }}>Sit back and let Aqua automatically sync your accepted solutions to GitHub.</div>
+                </div>
+              </div>
             </div>
             <button
               type="button"
@@ -324,9 +333,12 @@ function App() {
               style={{ width: '100%', padding: '11px 18px', borderRadius: '9999px', justifyContent: 'center', gap: '8px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', boxShadow: '0 8px 20px rgba(37, 99, 235, 0.3)' }}
               onClick={() => chrome.runtime.openOptionsPage()}
             >
-              <span>Get Started — Connect GitHub</span>
+              <span>Connect GitHub</span>
               <span aria-hidden="true">→</span>
             </button>
+            <p style={{ margin: '12px 0 0', fontSize: '10px', color: '#64748b', fontWeight: 500 }}>
+              👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
+            </p>
           </div>
         </main>
       ) : (
