@@ -22,7 +22,7 @@ function mountAquaPushPill(onManualPush?: () => void) {
 
   const label = document.createElement('span');
   label.id = 'aqua-push-label';
-  label.textContent = 'Aqua';
+  label.textContent = '';
 
   const img = document.createElement('img');
   img.src = chrome.runtime.getURL('icon48.png');
@@ -78,7 +78,7 @@ function setAquaPushState(
   } else {
     lastCommitUrl = '';
     status.replaceChildren();
-    label.textContent = 'Aqua';
+    label.textContent = '';
   }
 }
 
