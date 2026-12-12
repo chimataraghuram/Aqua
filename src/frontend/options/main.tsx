@@ -304,7 +304,7 @@ function App() {
               href={`https://github.com/${authLogin}`}
               target="_blank"
               rel="noreferrer"
-              style={{ padding: '18px 20px', gap: '16px', borderRadius: '18px' }}
+              style={{ padding: '18px 20px', gap: '16px', borderRadius: '18px', border: '1px solid rgba(148,163,184,0.22)', boxShadow: '0 6px 20px rgba(15,23,42,0.05)' }}
             >
               <img
                 src={`https://github.com/${authLogin}.png?size=128`}
@@ -314,6 +314,7 @@ function App() {
                 style={{
                   borderRadius: '50%',
                   objectFit: 'cover',
+                  border: '2px solid rgba(22,163,74,0.35)',
                   boxShadow: '0 4px 14px rgba(37, 99, 235, 0.22)',
                 }}
               />
@@ -341,8 +342,13 @@ function App() {
                     <span>Auto-sync ready</span>
                   </span>
                 </div>
-                <div className="subtitle" style={{ fontSize: '11px', marginTop: '6px', color: '#64748b' }}>
-                  🔑 Permissions: Read &amp; write access to selected repository
+                <div className="subtitle" style={{ fontSize: '11px', marginTop: '6px', color: '#64748b', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="7.5" cy="15.5" r="5.5" />
+                    <path d="m21 2-9.6 9.6" />
+                    <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                  </svg>
+                  <span>Permissions: Read &amp; write access to selected repository</span>
                 </div>
               </div>
               <span style={{ width: '32px', height: '32px', borderRadius: '9999px', border: '1px solid rgba(148,163,184,0.28)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', opacity: 0.75, fontSize: '14px', flexShrink: 0 }}>↗</span>
