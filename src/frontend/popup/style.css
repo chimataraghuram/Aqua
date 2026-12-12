@@ -1791,16 +1791,15 @@ body.dark .profile-glass-card {
   box-sizing: border-box;
   width: 100%;
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 18px;
+  flex-direction: column;
   margin-bottom: 14px;
-  border-radius: 18px;
+  border-radius: 16px;
+  overflow: hidden;
   text-decoration: none;
   color: inherit;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(248, 250, 252, 0.72));
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(241, 245, 249, 0.78));
   border: 1px solid rgba(148, 163, 184, 0.24);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
@@ -1809,11 +1808,11 @@ body.dark .profile-glass-card {
 .gh-profile-card:hover {
   transform: translateY(-1px);
   border-color: rgba(56, 189, 248, 0.55);
-  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 body.dark .gh-profile-card {
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.68));
+  background: linear-gradient(145deg, rgba(30, 41, 59, 0.75), rgba(15, 23, 42, 0.72));
   border-color: rgba(148, 163, 184, 0.2);
   box-shadow: 0 10px 26px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
@@ -1823,38 +1822,45 @@ body.dark .gh-profile-card:hover {
   box-shadow: 0 14px 30px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
+.gh-profile-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
 .gh-profile-avatar-wrap {
   position: relative;
-  width: 58px;
-  height: 58px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
 }
 
 .gh-profile-avatar {
-  width: 58px;
-  height: 58px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   object-fit: cover;
   display: block;
   border: 2px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.18);
+  box-shadow: 0 3px 12px rgba(37, 99, 235, 0.16);
 }
 
 body.dark .gh-profile-avatar {
   border-color: rgba(30, 41, 59, 0.95);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
 }
 
 .gh-profile-status-dot {
   position: absolute;
-  right: 1px;
-  bottom: 1px;
-  width: 13px;
-  height: 13px;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: #22c55e;
   border: 2.5px solid #ffffff;
-  box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.28);
+  box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.25);
 }
 
 body.dark .gh-profile-status-dot {
@@ -1866,14 +1872,14 @@ body.dark .gh-profile-status-dot {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .gh-profile-top {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .gh-profile-name {
@@ -1882,68 +1888,88 @@ body.dark .gh-profile-status-dot {
   letter-spacing: -0.015em;
   color: #0f172a;
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 body.dark .gh-profile-name {
   color: #f8fafc;
 }
 
-.gh-profile-handle {
-  font-size: 12px;
-  font-weight: 500;
-  color: #64748b;
-}
-
-body.dark .gh-profile-handle {
-  color: #94a3b8;
-}
-
 .gh-sync-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 9px;
+  padding: 2px 8px;
   border-radius: 9999px;
-  background: rgba(22, 163, 74, 0.12);
+  background: rgba(22, 163, 74, 0.11);
   border: 1px solid rgba(22, 163, 74, 0.24);
   color: #15803d;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.35;
+  flex-shrink: 0;
+}
+
+.gh-sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16a34a;
 }
 
 body.dark .gh-sync-pill {
-  background: rgba(34, 197, 94, 0.15);
+  background: rgba(34, 197, 94, 0.14);
   border-color: rgba(34, 197, 94, 0.3);
   color: #4ade80;
 }
 
-.gh-profile-meta {
+body.dark .gh-sync-dot {
+  background: #4ade80;
+}
+
+.gh-profile-sub {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  font-size: 11.5px;
-  color: #475569;
+  gap: 4px 7px;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.3;
 }
 
-body.dark .gh-profile-meta {
+body.dark .gh-profile-sub {
   color: #94a3b8;
 }
 
-.gh-profile-meta-item {
+.gh-profile-handle {
+  font-weight: 500;
+}
+
+.gh-profile-sep {
+  opacity: 0.5;
+}
+
+.gh-profile-ready {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  color: #475569;
+  font-weight: 500;
+}
+
+body.dark .gh-profile-ready {
+  color: #cbd5e1;
 }
 
 .gh-profile-ext-btn {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.26);
-  background: rgba(255, 255, 255, 0.72);
-  color: #475569;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(255, 255, 255, 0.78);
+  color: #64748b;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1953,20 +1979,46 @@ body.dark .gh-profile-meta {
 
 .gh-profile-card:hover .gh-profile-ext-btn {
   background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.4);
+  border-color: rgba(56, 189, 248, 0.42);
   color: #0284c7;
 }
 
 body.dark .gh-profile-ext-btn {
   background: rgba(15, 23, 42, 0.65);
-  border-color: rgba(148, 163, 184, 0.24);
-  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #94a3b8;
 }
 
 body.dark .gh-profile-card:hover .gh-profile-ext-btn {
   background: rgba(56, 189, 248, 0.16);
   border-color: rgba(56, 189, 248, 0.45);
   color: #38bdf8;
+}
+
+.gh-profile-footer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  font-size: 11.5px;
+  color: #475569;
+  background: rgba(241, 245, 249, 0.55);
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.gh-profile-footer strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+body.dark .gh-profile-footer {
+  background: rgba(15, 23, 42, 0.45);
+  border-top-color: rgba(148, 163, 184, 0.14);
+  color: #94a3b8;
+}
+
+body.dark .gh-profile-footer strong {
+  color: #e2e8f0;
 }
 
 /* ── Solid Mode (Liquid Glass Off) ── */

@@ -305,54 +305,54 @@ function App() {
               target="_blank"
               rel="noreferrer"
             >
-              <div className="gh-profile-avatar-wrap">
-                <img
-                  className="gh-profile-avatar"
-                  src={`https://github.com/${authLogin}.png?size=128`}
-                  alt={authLogin}
-                  width={58}
-                  height={58}
-                />
-                <span className="gh-profile-status-dot" aria-hidden="true" />
-              </div>
-              <div className="gh-profile-info">
-                <div className="gh-profile-top">
-                  <span className="gh-profile-name">{authLogin}</span>
-                  <span className="gh-profile-handle">@{authLogin}</span>
-                  <span className="gh-sync-pill">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                      <path d="M3 3v5h5" />
-                      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                      <path d="M16 16h5v5" />
-                    </svg>
-                    <span>Sync on</span>
-                  </span>
+              <div className="gh-profile-main">
+                <div className="gh-profile-avatar-wrap">
+                  <img
+                    className="gh-profile-avatar"
+                    src={`https://github.com/${authLogin}.png?size=128`}
+                    alt={authLogin}
+                    width={48}
+                    height={48}
+                  />
+                  <span className="gh-profile-status-dot" aria-hidden="true" />
                 </div>
-                <div className="gh-profile-meta">
-                  <span className="gh-profile-meta-item">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                      <path d="M3 3v5h5" />
-                    </svg>
-                    <span>Auto-sync ready</span>
-                  </span>
-                  <span className="gh-profile-meta-item">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <circle cx="7.5" cy="15.5" r="5.5" />
-                      <path d="m21 2-9.6 9.6" />
-                      <path d="m15.5 7.5 3 3L22 7l-3-3" />
-                    </svg>
-                    <span>Permissions: Read &amp; write access to selected repository</span>
-                  </span>
+                <div className="gh-profile-info">
+                  <div className="gh-profile-top">
+                    <span className="gh-profile-name">{authLogin}</span>
+                    <span className="gh-sync-pill">
+                      <span className="gh-sync-dot" aria-hidden="true" />
+                      <span>Sync on</span>
+                    </span>
+                  </div>
+                  <div className="gh-profile-sub">
+                    <span className="gh-profile-handle">@{authLogin}</span>
+                    <span className="gh-profile-sep" aria-hidden="true">·</span>
+                    <span className="gh-profile-ready">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                        <path d="M16 16h5v5" />
+                      </svg>
+                      <span>Auto-sync ready</span>
+                    </span>
+                  </div>
                 </div>
+                <span className="gh-profile-ext-btn" aria-label="Open GitHub profile">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </span>
               </div>
-              <span className="gh-profile-ext-btn" aria-label="Open GitHub profile">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M7 17 17 7" />
-                  <path d="M7 7h10v10" />
+              <div className="gh-profile-footer">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="7.5" cy="15.5" r="5.5" />
+                  <path d="m21 2-9.6 9.6" />
+                  <path d="m15.5 7.5 3 3L22 7l-3-3" />
                 </svg>
-              </span>
+                <span>Permissions: <strong>Read &amp; write</strong> access to selected repository</span>
+              </div>
             </a>
           )}
           <div className="actions" style={{ marginBottom: '10px' }}>
