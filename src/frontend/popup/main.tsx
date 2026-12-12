@@ -298,8 +298,34 @@ function App() {
         lightMode={false}
       />
       <main className="popup-shell" style={{ paddingBottom: '12px' }}>
-      {/* ── Centered Header + Floating Settings ── */}
+      {/* ── Centered Header + Floating Settings & Pending Alert ── */}
       <div style={{ position: 'relative', textAlign: 'center', marginBottom: '12px', paddingTop: '2px' }}>
+        {todaySolved.size === 0 && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '5px 10px',
+              borderRadius: '9999px',
+              background: 'rgba(255,255,255,0.9)',
+              border: '1px solid rgba(148,163,184,0.3)',
+              boxShadow: '0 4px 12px rgba(15,23,42,0.08)',
+              fontSize: '10.5px',
+              fontWeight: 700,
+              color: '#334155',
+            }}
+          >
+            <span style={{ position: 'relative', display: 'inline-flex' }}>
+              🔔
+              <span style={{ position: 'absolute', top: '-3px', right: '-4px', width: '11px', height: '11px', borderRadius: '9999px', background: '#ef4444', color: '#fff', fontSize: '8px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>1</span>
+            </span>
+            <span>1 Pending Alert</span>
+          </div>
+        )}
         <img src="/icon128.png" alt="Aqua" width={112} height={64} className="popup-logo" style={{ width: '112px', height: '64px', objectFit: 'cover', borderRadius: '18px', margin: '0 auto 8px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
         <p className="subtitle" style={{ fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', margin: 0 }}>
           ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
@@ -319,7 +345,28 @@ function App() {
       </div>
 
       {/* ── Centered Hero Streak + Weekly Tracker + Stats Card ── */}
-      <div className="glass-panel" style={{ padding: '16px 14px 28px', marginBottom: '12px' }}>
+      <div className="glass-panel" style={{ padding: todaySolved.size === 0 ? '0 14px 28px' : '16px 14px 28px', marginBottom: '12px', overflow: 'hidden', border: todaySolved.size === 0 ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}>
+        {todaySolved.size === 0 && (
+          <div
+            style={{
+              margin: '0 -14px 12px',
+              padding: '8px 12px',
+              background: 'linear-gradient(90deg, #f97316, #f59e0b)',
+              color: '#fff',
+              fontSize: '11px',
+              fontWeight: 800,
+              letterSpacing: '0.02em',
+              textAlign: 'center',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+            }}
+          >
+            <span aria-hidden="true">🔔</span>
+            <span>REMINDER: ACTION REQUIRED • Solve Today&apos;s Problem!</span>
+          </div>
+        )}
         <div className="hero-streak" style={{ padding: '2px 0 12px' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
             <svg className="streak-svg" width="68" height="72" viewBox="0 0 64 72" fill="none" style={{ filter: 'drop-shadow(0 8px 16px rgba(249,115,22,0.38))' }}>
@@ -351,6 +398,28 @@ function App() {
               />
             </svg>
           </div>
+
+          {todaySolved.size === 0 && (
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '5px 12px',
+                margin: '4px auto 6px',
+                borderRadius: '9999px',
+                background: '#fef3c7',
+                border: '1px solid #fcd34d',
+                color: '#92400e',
+                fontSize: '11px',
+                fontWeight: 700,
+                boxShadow: '0 2px 8px rgba(245,158,11,0.18)',
+              }}
+            >
+              <span aria-hidden="true">⚠️</span>
+              <span>Day ending soon! Don&apos;t lose your streak!</span>
+            </div>
+          )}
 
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '8px', marginTop: '4px' }}>
             <span className="hero-streak-num" style={{ fontSize: '34px', lineHeight: 1 }}>{streak}</span>
@@ -384,7 +453,9 @@ function App() {
             ))}
           </div>
 
-          <p className="hero-streak-sub" style={{ margin: 0 }}>Keep coding, keep growing! 🚀</p>
+          <p className="hero-streak-sub" style={{ margin: 0, color: todaySolved.size === 0 ? '#475569' : undefined, fontWeight: todaySolved.size === 0 ? 600 : undefined }}>
+            {todaySolved.size === 0 ? "⏰ Solve today's problem to maintain your streak!" : 'Keep coding, keep growing! 🚀'}
+          </p>
         </div>
 
         {/* ── Unified 3-column Glass Stats Bar + Total Row ── */}
@@ -444,7 +515,19 @@ function App() {
           <button
             type="button"
             className="cta-sync-btn"
-            style={{ width: 'auto', padding: '10px 22px', borderRadius: '9999px', justifyContent: 'center', gap: '8px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', boxShadow: '0 8px 20px rgba(37, 99, 235, 0.35)' }}
+            style={{
+              width: 'auto',
+              padding: '10px 22px',
+              borderRadius: '9999px',
+              justifyContent: 'center',
+              gap: '8px',
+              background: todaySolved.size > 0
+                ? 'linear-gradient(135deg, #0ea5e9, #2563eb)'
+                : 'linear-gradient(135deg, #f43f5e, #f97316)',
+              boxShadow: todaySolved.size > 0
+                ? '0 8px 20px rgba(37, 99, 235, 0.35)'
+                : '0 8px 20px rgba(249, 115, 22, 0.38)',
+            }}
             onClick={() => chrome.tabs.create({ url: 'https://leetcode.com/problemset/' })}
           >
             <span>
@@ -457,7 +540,10 @@ function App() {
                   Solved Today&apos;s Problem
                 </span>
               ) : (
-                "Solve Today's Problem"
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                  <span aria-hidden="true">🔔</span>
+                  Solve Today&apos;s Problem Now!
+                </span>
               )}
             </span>
             <span aria-hidden="true">→</span>
