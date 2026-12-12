@@ -17,6 +17,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   pill.type = 'button';
   pill.dataset.state = 'idle';
   if (platform === 'codechef') pill.style.left = '35%';
+  if (platform === 'geeksforgeeks') pill.style.left = '75%';
 
   const status = document.createElement('span');
   status.id = 'aqua-push-status';
