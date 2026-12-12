@@ -371,14 +371,14 @@ function App() {
         <div className="unified-stats-bar" style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', width: '100%' }}>
             <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" style={{ background: 'rgba(16,185,129,0.14)', color: '#16a34a', fontWeight: 800, fontSize: '11px' }}>&lt;/&gt;</span>
+              <span className="ustat-icon" style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.28)', color: '#16a34a', fontWeight: 800, fontSize: '12px' }}>&lt;/&gt;</span>
               <div>
                 <div className="ustat-lbl">Easy</div>
                 <div className="ustat-val" style={{ color: '#16a34a' }}>{countDiff('easy')}</div>
               </div>
             </div>
             <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" style={{ background: 'rgba(245,158,11,0.14)', color: '#d97706' }}>
+              <span className="ustat-icon" style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.28)', color: '#d97706' }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="20" x2="18" y2="10" />
                   <line x1="12" y1="20" x2="12" y2="4" />
@@ -391,7 +391,7 @@ function App() {
               </div>
             </div>
             <div className="unified-stat">
-              <span className="ustat-icon" style={{ background: 'rgba(239,68,68,0.14)', color: '#dc2626' }}>
+              <span className="ustat-icon" style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.28)', color: '#dc2626' }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
                   <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
@@ -408,7 +408,10 @@ function App() {
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', paddingTop: '8px', borderTop: '1px solid rgba(148,163,184,0.2)' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', fontWeight: 700, color: '#334155' }}>
-              <span aria-hidden="true" style={{ color: '#0284c7', fontSize: '14px' }}>✦</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="rgba(2,132,199,0.12)" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
               Total Problems Solved
             </span>
             <span style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>{solvedList.length}</span>
