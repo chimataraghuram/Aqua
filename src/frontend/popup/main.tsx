@@ -153,9 +153,11 @@ function App() {
         url: 'https://www.geeksforgeeks.org',
         color: '#16a34a',
         svg: (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9.5 9.5A3.5 3.5 0 1 0 6 13h3.5v3" />
-            <path d="M18.5 9.5A3.5 3.5 0 1 0 15 13h3.5v3" />
+          <svg width="16" height="11" viewBox="0 0 28 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="butt" strokeLinejoin="round">
+            <path d="M2 8h11a4.5 4.5 0 1 1-4.5-4.5" />
+            <path d="M13 8a4.5 4.5 0 1 1-4.5 4.5" />
+            <path d="M26 8H15a4.5 4.5 0 1 0 4.5-4.5" />
+            <path d="M15 8a4.5 4.5 0 1 0 4.5 4.5" />
           </svg>
         ),
       },
@@ -164,9 +166,12 @@ function App() {
         url: 'https://www.codechef.com',
         color: '#92400e',
         svg: (
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="16 18 22 12 16 6" />
-            <polyline points="8 6 2 12 8 18" />
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+            <path d="M7.5 11 6 4.5c2-1.5 4-2 6-2s4 .5 6 2L16.5 11c-2.5-.8-6.5-.8-9 0Z" fill="#efe7d6" />
+            <path d="M5.2 14.5 3 16l2.2 1.5M18.8 14.5 21 16l-2.2 1.5" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="9.6" cy="15.2" r="1.2" fill="#fff" />
+            <circle cx="14.4" cy="15.2" r="1.2" fill="#fff" />
+            <path d="M7.5 19.2c1.5 1 3 1 4.5-.2 1.5 1.2 3 1.2 4.5.2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
         ),
       },
@@ -249,7 +254,7 @@ function App() {
               </a>
             ))}
           </div>
-          <p style={{ margin: '12px 0 0', fontSize: '9.5px', color: '#64748b', fontWeight: 500 }}>
+          <p style={{ margin: '12px 0 0', fontSize: '8.5px', color: '#64748b', fontWeight: 500, whiteSpace: 'nowrap' }}>
             👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
           </p>
         </div>
@@ -666,7 +671,7 @@ function App() {
             </span>
             <span style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>{solvedList.length}</span>
           </div>
-          <p style={{ margin: '12px 0 0', fontSize: '9.5px', color: '#64748b', fontWeight: 500 }}>
+          <p style={{ margin: '12px 0 0', fontSize: '8.5px', color: '#64748b', fontWeight: 500, whiteSpace: 'nowrap' }}>
             👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
           </p>
         </div>
@@ -773,7 +778,7 @@ function App() {
               ✕
             </button>
           </div>
-          <p style={{ margin: '12px 0 0', fontSize: '9.5px', color: '#64748b', fontWeight: 500 }}>
+          <p style={{ margin: '12px 0 0', fontSize: '8.5px', color: '#64748b', fontWeight: 500, whiteSpace: 'nowrap' }}>
             👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
           </p>
         </div>
