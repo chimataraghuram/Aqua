@@ -300,7 +300,7 @@ function App() {
       <main className="popup-shell">
       {/* ── Centered Header + Floating Settings ── */}
       <div style={{ position: 'relative', textAlign: 'center', marginBottom: '12px', paddingTop: '2px' }}>
-        <img src="/icon128.png" alt="Aqua" width={68} height={68} className="popup-logo" style={{ borderRadius: '18px', margin: '0 auto 8px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
+        <img src="/icon128.png" alt="Aqua" width={112} height={64} className="popup-logo" style={{ width: '112px', height: '64px', objectFit: 'cover', borderRadius: '18px', margin: '0 auto 8px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
         <p className="subtitle" style={{ fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', margin: 0 }}>
           ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
         </p>
