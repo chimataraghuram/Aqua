@@ -298,25 +298,54 @@ function App() {
         lightMode={false}
       />
       {!data.auth ? (
-        <main className="popup-shell" style={{ paddingBottom: '16px' }}>
-          <div style={{ textAlign: 'center', marginBottom: '14px', paddingTop: '4px' }}>
-            <img src="/icon128.png" alt="Aqua" width={112} height={64} className="popup-logo" style={{ width: '112px', height: '64px', objectFit: 'cover', borderRadius: '18px', margin: '0 auto 8px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
-            <p className="subtitle" style={{ fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', margin: 0 }}>
-              ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
-            </p>
-          </div>
-          <div className="glass-panel" style={{ padding: '20px 18px', textAlign: 'center' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '14px', margin: '0 auto 12px', background: 'linear-gradient(135deg, rgba(14,165,233,0.14), rgba(37,99,235,0.14))', border: '1px solid rgba(14,165,233,0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px' }}>
-              🚀
+        <main className="popup-shell" style={{ paddingTop: '44px', paddingBottom: '14px' }}>
+          <div className="glass-panel" style={{ padding: '54px 16px 16px', textAlign: 'center', position: 'relative' }}>
+            <div style={{ position: 'absolute', top: '-40px', left: '50%', transform: 'translateX(-50%)', width: '80px', height: '80px', borderRadius: '22px', background: '#fff', padding: '5px', boxShadow: '0 10px 24px rgba(2,132,199,0.22)', border: '1px solid rgba(148,163,184,0.2)', zIndex: 2 }}>
+              <img src="/icon128.png" alt="Aqua" width={70} height={70} style={{ width: '100%', height: '100%', borderRadius: '17px', objectFit: 'cover' }} />
             </div>
-            <h2 style={{ margin: '0 0 6px', fontSize: '17px', fontWeight: 800, color: '#0f172a' }}>Welcome to Aqua</h2>
-            <p style={{ margin: '0 0 16px', fontSize: '12.5px', color: '#475569', lineHeight: 1.45 }}>
-              Connect your GitHub account to automatically sync accepted solutions from LeetCode, GfG, CodeChef &amp; HackerRank.
+            <span aria-hidden="true" style={{ position: 'absolute', top: '-14px', left: 'calc(50% - 76px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(245,158,11,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 800, color: '#d97706' }}>LC</span>
+            <span aria-hidden="true" style={{ position: 'absolute', top: '18px', left: 'calc(50% - 86px)', width: '24px', height: '24px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(15,23,42,0.18)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 800, color: '#0f172a' }}>GH</span>
+            <span aria-hidden="true" style={{ position: 'absolute', top: '-14px', left: 'calc(50% + 50px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(22,163,74,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 800, color: '#16a34a' }}>GG</span>
+            <span aria-hidden="true" style={{ position: 'absolute', top: '18px', left: 'calc(50% + 62px)', width: '24px', height: '24px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(16,185,129,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 800, color: '#059669' }}>HR</span>
+            <h2 style={{ margin: '0 0 4px', fontSize: '19px', fontWeight: 800, color: '#0f172a' }}>Welcome to Aqua</h2>
+            <p className="subtitle" style={{ margin: '0 0 14px', fontSize: '10px', letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
+              ⚡ Solve More. Code More. Manage Less ⚡
             </p>
-            <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '18px', padding: '12px', borderRadius: '12px', background: 'rgba(248,250,252,0.85)', border: '1px solid rgba(148,163,184,0.2)' }}>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>1. Connect GitHub (PAT or OAuth)</div>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>2. Pick or create a repository</div>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>3. Click Submit — Aqua syncs automatically</div>
+            <div style={{ position: 'relative', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '16px', padding: '14px 12px', borderRadius: '14px', background: 'rgba(248,250,252,0.9)', border: '1px solid rgba(148,163,184,0.22)' }}>
+              <span aria-hidden="true" style={{ position: 'absolute', left: '22.5px', top: '28px', bottom: '28px', width: '1.5px', background: 'rgba(148,163,184,0.28)', zIndex: 0 }} />
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                  <span style={{ width: '22px', height: '22px', borderRadius: '9999px', background: '#e0f2fe', color: '#0284c7', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>1</span>
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0f172a', paddingTop: '2px' }}>Connect your GitHub account</div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#64748b" aria-hidden="true" style={{ flexShrink: 0 }}>
+                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+                </svg>
+              </div>
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                  <span style={{ width: '22px', height: '22px', borderRadius: '9999px', background: '#e0f2fe', color: '#0284c7', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>2</span>
+                  <div>
+                    <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0f172a' }}>Pick or create a repository</div>
+                    <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Choose where your solutions are saved.</div>
+                  </div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }}>
+                  <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+                </svg>
+              </div>
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                  <span style={{ width: '22px', height: '22px', borderRadius: '9999px', background: '#e0f2fe', color: '#0284c7', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>3</span>
+                  <div>
+                    <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0f172a' }}>Solve &amp; Submit — Aqua does the rest</div>
+                    <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px', lineHeight: 1.35 }}>Sit back and let Aqua automatically sync your accepted solutions to GitHub.</div>
+                  </div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }}>
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+              </div>
             </div>
             <button
               type="button"
@@ -324,9 +353,15 @@ function App() {
               style={{ width: '100%', padding: '11px 18px', borderRadius: '9999px', justifyContent: 'center', gap: '8px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', boxShadow: '0 8px 20px rgba(37, 99, 235, 0.3)' }}
               onClick={() => chrome.runtime.openOptionsPage()}
             >
-              <span>Get Started — Connect GitHub</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+              </svg>
+              <span>Connect GitHub</span>
               <span aria-hidden="true">→</span>
             </button>
+            <p style={{ margin: '12px 0 0', fontSize: '10px', color: '#64748b', fontWeight: 500 }}>
+              👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
+            </p>
           </div>
         </main>
       ) : (
