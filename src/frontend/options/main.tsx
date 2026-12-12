@@ -321,13 +321,17 @@ function App() {
                 <div style={{ fontWeight: 800, fontSize: '16px' }}>{authLogin}</div>
                 <div className="subtitle" style={{ fontSize: '12px', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <span>@{authLogin}</span>
+                  <span>·</span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '2px 9px', borderRadius: '9999px', background: '#16a34a', color: '#fff', fontSize: '10.5px', fontWeight: 700 }}>
                     <span style={{ width: '5px', height: '5px', borderRadius: '9999px', background: '#bbf7d0' }} />
                     <span>Sync on</span>
                   </span>
                 </div>
+                <div className="subtitle" style={{ fontSize: '11px', marginTop: '6px', color: '#64748b' }}>
+                  🔑 Permissions: Read &amp; write access to selected repository
+                </div>
               </div>
-              <span style={{ opacity: 0.7, fontSize: '15px' }}>↗</span>
+              <span style={{ width: '32px', height: '32px', borderRadius: '9999px', border: '1px solid rgba(148,163,184,0.28)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', opacity: 0.75, fontSize: '14px', flexShrink: 0 }}>↗</span>
             </a>
           )}
           <div className="actions" style={{ marginBottom: '10px' }}>
