@@ -22,7 +22,7 @@ function mountAquaPushPill(onManualPush?: () => void) {
 
   const label = document.createElement('span');
   label.id = 'aqua-push-label';
-  label.textContent = 'Auto-Sync';
+  label.textContent = 'Aqua';
 
   const img = document.createElement('img');
   img.src = chrome.runtime.getURL('icon48.png');
@@ -53,12 +53,12 @@ function setAquaPushState(
     lastCommitUrl = '';
     const spinner = document.createElement('span');
     spinner.style.cssText =
-      'width:14px;height:14px;border:2px solid rgba(255,255,255,0.25);border-top-color:#38bdf8;border-radius:50%;display:inline-block;animation:aquaSpin 0.8s linear infinite';
+      'width:18px;height:18px;border:2.5px solid rgba(56,189,248,0.2);border-top-color:#38bdf8;border-right-color:#818cf8;border-radius:50%;display:inline-block;box-shadow:0 0 12px rgba(56,189,248,0.6);animation:aquaSpin 0.7s cubic-bezier(0.4,0,0.2,1) infinite';
     status.replaceChildren(spinner);
     label.textContent = 'Syncing…';
   } else if (state === 'done') {
     const check = document.createElement('span');
-    check.style.cssText = 'color:#22c55e;font-weight:800;font-size:15px;display:inline-block;animation:aquaPop 0.3s cubic-bezier(0.34,1.56,0.64,1)';
+    check.style.cssText = 'color:#22c55e;font-weight:900;font-size:18px;display:inline-block;text-shadow:0 0 12px rgba(34,197,94,0.75);animation:aquaPop 0.4s cubic-bezier(0.34,1.56,0.64,1)';
     check.textContent = '✓';
     status.replaceChildren(check);
     label.textContent = 'Synced';
@@ -78,7 +78,7 @@ function setAquaPushState(
   } else {
     lastCommitUrl = '';
     status.replaceChildren();
-    label.textContent = 'Auto-Sync';
+    label.textContent = 'Aqua';
   }
 }
 
