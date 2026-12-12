@@ -444,7 +444,19 @@ function App() {
             style={{ width: 'auto', padding: '10px 22px', borderRadius: '9999px', justifyContent: 'center', gap: '8px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', boxShadow: '0 8px 20px rgba(37, 99, 235, 0.35)' }}
             onClick={() => chrome.tabs.create({ url: 'https://leetcode.com/problemset/' })}
           >
-            <span>Solve Today&apos;s Problem</span>
+            <span>
+              {todaySolved.size > 0 ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9.5" />
+                    <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+                  </svg>
+                  Solved Today&apos;s Problem
+                </span>
+              ) : (
+                "Solve Today's Problem"
+              )}
+            </span>
             <span aria-hidden="true">→</span>
           </button>
         </div>
