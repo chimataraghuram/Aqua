@@ -254,15 +254,7 @@ function App() {
           </p>
         </div>
 
-        <div className="actions" style={{ marginTop: '14px' }}>
-          <button
-            className="cta-sync-btn"
-            onClick={() => chrome.runtime.openOptionsPage()}
-          >
-            <span>⚙ Open Settings</span>
-            <span aria-hidden="true">›</span>
-          </button>
-        </div>
+
       </main>
     );
   }
