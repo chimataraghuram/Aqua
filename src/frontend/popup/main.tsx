@@ -629,9 +629,6 @@ function App() {
             </span>
             <span style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>{solvedList.length}</span>
           </div>
-          <p style={{ margin: '12px 0 0', fontSize: '8px', color: '#64748b', fontWeight: 500, letterSpacing: '-0.01em' }}>
-            👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
-          </p>
         </div>
       </div>
 
@@ -687,6 +684,10 @@ function App() {
           </button>
         </div>
       )}
+
+      <p style={{ margin: '10px 0 4px', textAlign: 'center', fontSize: '9px', color: '#64748b', fontWeight: 500 }}>
+        👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
+      </p>
 
       {data.auth && Array.isArray(data.pending) && data.pending.length > 0 && (
         <div
