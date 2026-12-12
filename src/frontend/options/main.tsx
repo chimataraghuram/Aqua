@@ -709,6 +709,7 @@ function App() {
               <circle cx="12" cy="19" r="3" fill="#4285f4" stroke="#fff" strokeWidth="1" />
             </svg>
           </a>
+          <span aria-hidden="true" style={{ color: '#cbd5e1', fontWeight: 700, fontSize: '14px' }}>/</span>
           <a
             className="platform-chip"
             style={{ textDecoration: 'none', padding: '6px 12px', color: '#0284c7', whiteSpace: 'nowrap' }}
