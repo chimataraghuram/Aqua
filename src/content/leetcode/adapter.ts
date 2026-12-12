@@ -68,6 +68,21 @@ export class LeetCodeAdapter implements PlatformAdapter {
       if (timer) clearTimeout(timer);
       timer = setTimeout(check, 400);
     };
+    document.addEventListener(
+      'click',
+      (e) => {
+        const btn = (e.target as HTMLElement | null)?.closest('button');
+        if (
+          btn &&
+          (btn.getAttribute('data-e2e-locator') === 'console-submit-button' ||
+            /\bsubmit\b/i.test(btn.textContent || ''))
+        ) {
+          this.last = '';
+          setTimeout(debouncedCheck, 1500);
+        }
+      },
+      true
+    );
     check();
     new MutationObserver(debouncedCheck).observe(document.body, {
       childList: true,
