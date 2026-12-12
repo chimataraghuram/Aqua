@@ -112,8 +112,14 @@ const adapters: PlatformAdapter[] = [
   new HackerRankAdapter(),
 ];
 
-const active = adapters.find((adapter) => adapter.isPage());
-if (active) {
+let mounted = false;
+
+function tryMount() {
+  if (mounted) return;
+  const active = adapters.find((adapter) => adapter.isPage());
+  if (!active) return;
+  mounted = true;
+
   mountAquaPushPill(() => {
     if (lastCommitUrl) {
       window.open(lastCommitUrl, '_blank', 'noopener');
@@ -130,5 +136,21 @@ if (active) {
       },
       (msg) => setAquaPushState('error', msg)
     );
+  });
+}
+
+tryMount();
+if (!mounted) {
+  let lastHref = location.href;
+  const navObserver = new MutationObserver(() => {
+    if (location.href !== lastHref) {
+      lastHref = location.href;
+      tryMount();
+      if (mounted) navObserver.disconnect();
+    }
+  });
+  navObserver.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
   });
 }
