@@ -33,6 +33,10 @@ export class LeetCodeAdapter implements PlatformAdapter {
     const code = readEditorCode();
     if (!slug || !code) return null;
 
+    const bodyText = document.body?.innerText || '';
+    const rtMatch = bodyText.match(/Runtime\s+(\d+\s*ms)(?:\s*\|\s*Beats\s*([\d.]+%))?/i);
+    const memMatch = bodyText.match(/Memory\s+([\d.]+\s*MB)(?:\s*\|\s*Beats\s*([\d.]+%))?/i);
+
     return {
       platform: this.platform,
       title,
@@ -51,6 +55,8 @@ export class LeetCodeAdapter implements PlatformAdapter {
           'button[class*="lang"]',
         ]) || 'text',
       code,
+      runtime: rtMatch ? `${rtMatch[1]}${rtMatch[2] ? ` (Beats ${rtMatch[2]})` : ''}` : undefined,
+      memory: memMatch ? `${memMatch[1]}${memMatch[2] ? ` (Beats ${memMatch[2]})` : ''}` : undefined,
       timestamp: Date.now(),
     };
   }
