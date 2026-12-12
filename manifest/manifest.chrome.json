@@ -54,7 +54,7 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["icon48.png"],
+      "resources": ["icon48.png", "icon128.png"],
       "matches": [
         "https://leetcode.com/*",
         "https://www.geeksforgeeks.org/*",

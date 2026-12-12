@@ -28,10 +28,10 @@ Aqua is a privacy-first, all-in-one browser extension that automatically syncs y
 - **All-in-One Multi-Platform Sync**: Automatically detects accepted submissions on **LeetCode**, **GeeksforGeeks**, **CodeChef**, and **HackerRank**—toggle any or all platforms in Settings.
 - **Instant GitHub Connection**: Connect in seconds with a **Personal Access Token** (`repo` scope) or **GitHub OAuth Device Flow** (no backend server, no embedded secret).
 - **Create or Select Repository**: Create a new Private/Public repository (with an auto-generated root `README.md`, **About** description, and **GitHub Topics** tags) or pick an existing repository and branch.
-- **Automatic File Organization**: Saves solutions cleanly under `<Platform>/<id>-<slug>/<id>-<slug>.<ext>` with an auto-generated `README.md` per problem.
+- **Automatic File Organization**: Saves solutions cleanly under `<Platform>/<id>-<slug>/<id>-<slug>.<ext>` with an auto-generated `README.md` per problem (including **Runtime** and **Memory** stats).
 - **Versioned / Optimal Solutions & Auto-PR Mode**: Keep multiple approaches (`-v2`, `-v3`) without overwriting, and automatically push to a branch + open a **Pull Request** if your target branch is protected.
 - **Progress Tracking Popup**: View **Daily Streak**, **Problems Solved**, **Easy / Medium / Hard** counts, per-platform breakdowns (`LC · GfG · CC · HR`), **Recent Syncs** with clickable GitHub links, **Sync from GitHub** cross-device history recovery, and one-click **GitHub Gist** export.
-- **Floating Push Pill**: On-page `Push` → `Syncing…` → `✓ Synced` pill that opens your pushed file directly on GitHub when clicked.
+- **Floating Aqua Status Pill**: Liquid-glass capsule that automatically expands with a smooth jelly animation (`Syncing…` → `✓ Synced`) only after you click **Submit** and your solution is accepted, and opens your pushed file on GitHub when clicked.
 - **Cross-Browser MV3**: Native builds for Chrome, Edge, Brave, Opera, Vivaldi, Firefox, and Safari source packaging.
 
 ---

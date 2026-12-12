@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { CodeChefAdapter } from '../src/content/codechef/adapter';
+import { GeeksforGeeksAdapter } from '../src/content/geeksforgeeks/adapter';
+import { HackerRankAdapter } from '../src/content/hackerrank/adapter';
+import { LeetCodeAdapter } from '../src/content/leetcode/adapter';
 import { defaults, type Platform, type Submission } from '../src/shared/types';
 import { commitMessage, readme, solutionPath } from '../src/shared/utils';
 
@@ -37,5 +41,29 @@ describe('multi-platform sync helpers', () => {
     expect(commitMessage(defaults.commitTemplate, sub)).toBe(
       'feat(geeksforgeeks): add Indexes of Subarray Sum solution'
     );
+  });
+
+  it('formats LeetCode README header and solution link', () => {
+    const sub = sample('leetcode', { id: '1' });
+    const md = readme(sub, solutionPath(sub, defaults));
+    expect(md).toContain('# [Two Sum]');
+    expect(md).toContain('### Easy · C++ · LeetCode');
+    expect(md).toContain('0001-two-sum.cpp');
+  });
+
+  it('detects supported problem pages via isPage()', () => {
+    vi.stubGlobal('location', { hostname: 'leetcode.com', pathname: '/problems/two-sum/' });
+    expect(new LeetCodeAdapter().isPage()).toBe(true);
+
+    vi.stubGlobal('location', { hostname: 'www.geeksforgeeks.org', pathname: '/problems/palindrome-string/1' });
+    expect(new GeeksforGeeksAdapter().isPage()).toBe(true);
+
+    vi.stubGlobal('location', { hostname: 'www.codechef.com', pathname: '/problems/FLOW001' });
+    expect(new CodeChefAdapter().isPage()).toBe(true);
+
+    vi.stubGlobal('location', { hostname: 'www.hackerrank.com', pathname: '/challenges/solve-me-first/problem' });
+    expect(new HackerRankAdapter().isPage()).toBe(true);
+
+    vi.unstubAllGlobals();
   });
 });
