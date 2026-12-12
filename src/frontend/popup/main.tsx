@@ -226,7 +226,12 @@ function App() {
           </div>
           </div>
 
-          <h1 className="pz-title">Privacy Zone 🔒</h1>
+          <h1 className="pz-title" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+            <span>Privacy Zone</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#0f172a" aria-hidden="true">
+              <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Zm3 9.73V18a1 1 0 1 1-2 0v-1.27a2 2 0 1 1 2 0Z" />
+            </svg>
+          </h1>
           <p className="pz-desc">
             Aqua only runs on coding sites — your browsing stays private.
           </p>
