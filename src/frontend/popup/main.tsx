@@ -153,7 +153,12 @@ function App() {
         url: 'https://www.geeksforgeeks.org',
         color: '#16a34a',
         svg: (
-          <span style={{ fontWeight: 900, fontSize: '10px', letterSpacing: '-0.8px', lineHeight: 1 }}>əG</span>
+          <svg width="16" height="10" viewBox="0 0 28 16" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 8h10a4 4 0 1 1-4-4" />
+            <path d="M12 8a4 4 0 1 1-4 4" />
+            <path d="M26 8H16a4 4 0 1 0 4-4" />
+            <path d="M16 8a4 4 0 1 0 4 4" />
+          </svg>
         ),
       },
       {
@@ -161,12 +166,9 @@ function App() {
         url: 'https://www.codechef.com',
         color: '#92400e',
         svg: (
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-            <path d="M7.5 11 6 4.5c2-1.5 4-2 6-2s4 .5 6 2L16.5 11c-2.5-.8-6.5-.8-9 0Z" fill="#efe7d6" />
-            <path d="M5.2 14.5 3 16l2.2 1.5M18.8 14.5 21 16l-2.2 1.5" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="9.6" cy="15.2" r="1.2" fill="#fff" />
-            <circle cx="14.4" cy="15.2" r="1.2" fill="#fff" />
-            <path d="M7.5 19.2c1.5 1 3 1 4.5-.2 1.5 1.2 3 1.2 4.5.2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 14v5h12v-5" />
+            <path d="M6 14a4 4 0 0 1-1.5-7.7A4.5 4.5 0 0 1 12 4a4.5 4.5 0 0 1 7.5 2.3A4 4 0 0 1 18 14" />
           </svg>
         ),
       },
