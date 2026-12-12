@@ -675,7 +675,7 @@ function App() {
               🇮🇳 Indian Student Developer · Full-Stack Developer &amp; AI Enthusiast
             </div>
             <div className="subtitle" style={{ fontSize: '10px', fontStyle: 'italic', marginTop: '2px' }}>
-              Secure extension — a student never wants your data.
+              Aqua is a 100% secure extension — A student never wants your data 🔒
             </div>
           </div>
         </div>
