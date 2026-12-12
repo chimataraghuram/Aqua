@@ -50,8 +50,8 @@ Most extensions only support a single coding site or clutter your browser with u
 
 ## Privacy & Security
 
-> **Built by an 🇮🇳 Indian student developer.**  
-> **Aqua is a 100% secure extension — a student never wants your data.**
+> **Aqua is a 100% secure extension**  
+> **👨‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒**
 
 - **Privacy Zone Protection**: On all non-coding websites (banking, social media, email, etc.), Aqua automatically enters **Privacy Zone**, greys out its interface with a lock icon, and stays completely inactive—it only activates on **LeetCode, GeeksforGeeks, CodeChef, and HackerRank** (Settings remain accessible anytime).
 - **Minimal Permissions**: Aqua only requests `storage`, `notifications`, `activeTab`, and host access strictly limited to the 4 supported coding platforms and GitHub—never `<all_urls>`.
