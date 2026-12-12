@@ -151,25 +151,17 @@ function App() {
       {
         name: 'GeeksforGeeks',
         url: 'https://www.geeksforgeeks.org',
-        color: '#16a34a',
+        color: '#ffffff',
         svg: (
-          <svg width="16" height="10" viewBox="0 0 28 16" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M2 8h10a4 4 0 1 1-4-4" />
-            <path d="M12 8a4 4 0 1 1-4 4" />
-            <path d="M26 8H16a4 4 0 1 0 4-4" />
-            <path d="M16 8a4 4 0 1 0 4 4" />
-          </svg>
+          <img src="/gfg.png" alt="GeeksforGeeks" width={20} height={20} style={{ borderRadius: '4px', objectFit: 'contain' }} />
         ),
       },
       {
         name: 'CodeChef',
         url: 'https://www.codechef.com',
-        color: '#92400e',
+        color: '#ffffff',
         svg: (
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 14v5h12v-5" />
-            <path d="M6 14a4 4 0 0 1-1.5-7.7A4.5 4.5 0 0 1 12 4a4.5 4.5 0 0 1 7.5 2.3A4 4 0 0 1 18 14" />
-          </svg>
+          <img src="/codechef.png" alt="CodeChef" width={20} height={20} style={{ borderRadius: '4px', objectFit: 'contain' }} />
         ),
       },
       {
@@ -199,37 +191,26 @@ function App() {
             </svg>
           </button>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '6px' }}>
-          <div className="pz-shield-wrap" style={{ margin: '0 auto' }}>
-            <img src="/icon128.png" alt="Aqua" width={54} height={54} className="pz-hero-img" style={{ opacity: 0.35 }} />
-            <span
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#334155',
-              }}
-            >
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 6c1.4 0 2.8 1.1 2.8 2.5V11c.6 0 1.2.6 1.2 1.2v3.5c0 .7-.6 1.3-1.2 1.3H9.2c-.7 0-1.2-.6-1.2-1.2v-3.5c0-.7.5-1.3 1.2-1.3V9.5C9.2 8.1 10.6 7 12 7zm0 1.2c-.8 0-1.5.5-1.5 1.3V11h3V9.5c0-.8-.7-1.3-1.5-1.3z" />
-              </svg>
-            </span>
-          </div>
-
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 10px', borderRadius: '9999px', background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', fontSize: '10.5px', fontWeight: 700, marginTop: '8px', marginBottom: '2px' }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '9999px', background: '#10b981' }} />
-            <span>Lock Activated</span>
+          <div className="pz-shield-wrap" style={{ margin: '0 auto', width: '124px', height: '116px', borderRadius: '20px', overflow: 'hidden' }}>
+            <img src="/privacy-lock.png" alt="Aqua Privacy Lock" width={124} height={116} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           </div>
           </div>
 
-          <h1 className="pz-title">Privacy Zone 🔒</h1>
+          <h1 className="pz-title" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+            <span>Privacy Zone</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#0f172a" aria-hidden="true">
+              <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Zm3 9.73V18a1 1 0 1 1-2 0v-1.27a2 2 0 1 1 2 0Z" />
+            </svg>
+          </h1>
           <p className="pz-desc">
             Aqua only runs on coding sites — your browsing stays private.
           </p>
-          <p style={{ margin: '6px 0 0', fontSize: '11px', fontWeight: 600, color: '#64748b' }}>
-            🔒 Zero logs stored • 100% Private
+          <p style={{ margin: '6px 0 0', fontSize: '11px', fontWeight: 600, color: '#64748b', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>Zero logs stored • 100% Private</span>
           </p>
 
           <hr style={{ margin: '14px 0 12px' }} />
@@ -338,23 +319,11 @@ function App() {
             <span aria-hidden="true" title="GitHub" style={{ position: 'absolute', top: '20px', left: 'calc(50% - 100px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(15,23,42,0.18)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="#0f172a"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" /></svg>
             </span>
-            <span aria-hidden="true" title="GeeksforGeeks" style={{ position: 'absolute', top: '-22px', left: 'calc(50% + 66px)', width: '28px', height: '28px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(47,141,70,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="18" height="12" viewBox="0 0 28 16" fill="none" stroke="#0f8a4b" strokeWidth="2.4" strokeLinecap="butt" strokeLinejoin="round">
-                <path d="M2 8h11a4.5 4.5 0 1 1-4.5-4.5" />
-                <path d="M13 8a4.5 4.5 0 1 1-4.5 4.5" />
-                <path d="M26 8H15a4.5 4.5 0 1 0 4.5-4.5" />
-                <path d="M15 8a4.5 4.5 0 1 0 4.5 4.5" />
-              </svg>
+            <span aria-hidden="true" title="GeeksforGeeks" style={{ position: 'absolute', top: '-22px', left: 'calc(50% + 66px)', width: '28px', height: '28px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(47,141,70,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+              <img src="/gfg.png" alt="GeeksforGeeks" width={20} height={20} style={{ objectFit: 'contain' }} />
             </span>
-            <span aria-hidden="true" title="CodeChef" style={{ position: 'absolute', top: '4px', left: 'calc(50% + 90px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(146,64,14,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-                <path d="M7.5 11 6 4.5c2-1.5 4-2 6-2s4 .5 6 2L16.5 11c-2.5-.8-6.5-.8-9 0Z" fill="#efe7d6" stroke="#8c7a5b" strokeWidth="0.9" />
-                <path d="M10 4.5v5.8M14 4.5v5.8" stroke="#c5b496" strokeWidth="0.9" />
-                <path d="M5.2 14.5 3 16l2.2 1.5M18.8 14.5 21 16l-2.2 1.5" stroke="#5c4328" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                <circle cx="9.6" cy="15.2" r="1.2" fill="#5c4328" />
-                <circle cx="14.4" cy="15.2" r="1.2" fill="#5c4328" />
-                <path d="M7.5 19.2c1.5 1 3 1 4.5-.2 1.5 1.2 3 1.2 4.5.2" stroke="#5c4328" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
+            <span aria-hidden="true" title="CodeChef" style={{ position: 'absolute', top: '4px', left: 'calc(50% + 90px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(146,64,14,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+              <img src="/codechef.png" alt="CodeChef" width={20} height={20} style={{ objectFit: 'contain' }} />
             </span>
             <span aria-hidden="true" title="HackerRank" style={{ position: 'absolute', top: '30px', left: 'calc(50% + 72px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(16,185,129,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="15" height="15" viewBox="0 0 24 24">
@@ -660,9 +629,6 @@ function App() {
             </span>
             <span style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>{solvedList.length}</span>
           </div>
-          <p style={{ margin: '12px 0 0', fontSize: '8px', color: '#64748b', fontWeight: 500, letterSpacing: '-0.01em' }}>
-            👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
-          </p>
         </div>
       </div>
 
@@ -718,6 +684,10 @@ function App() {
           </button>
         </div>
       )}
+
+      <p style={{ margin: '10px 0 4px', textAlign: 'center', fontSize: '9px', color: '#64748b', fontWeight: 500 }}>
+        👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
+      </p>
 
       {data.auth && Array.isArray(data.pending) && data.pending.length > 0 && (
         <div
