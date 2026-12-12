@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
-import { defaults, type Platform, type Settings } from '../../shared/types';
+import { defaults, type Platform, type Settings, type SyncRecord } from '../../shared/types';
 import { useEffect, useState, type ReactNode } from 'react';
 import Particles from '../components/Particles';
 
@@ -12,7 +12,7 @@ const msg = (x: unknown) =>
     ? new Promise<any>((r) => chrome.runtime.sendMessage(x, r))
     : Promise.resolve(
         (x as { type?: string })?.type === 'GET_STATE'
-          ? { settings: defaults, auth: null }
+          ? { settings: defaults, auth: null, history: [] }
           : { ok: true }
       );
 
@@ -61,9 +61,34 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; svg: ReactN
   },
 ];
 
+const latestSuccessTs = (history?: SyncRecord[]): number | null => {
+  if (!Array.isArray(history)) return null;
+  let latest = 0;
+  for (const item of history) {
+    if (item?.status === 'success' && typeof item.timestamp === 'number' && item.timestamp > latest) {
+      latest = item.timestamp;
+    }
+  }
+  return latest > 0 ? latest : null;
+};
+
+const formatLastSynced = (ts: number | null, now: number): string => {
+  if (!ts) return 'Auto-sync ready';
+  const diffMs = Math.max(0, now - ts);
+  const mins = Math.floor(diffMs / 60_000);
+  if (mins < 1) return 'Last synced just now';
+  if (mins < 60) return `Last synced ${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `Last synced ${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `Last synced ${days}d ago`;
+};
+
 function App() {
   const [s, setS] = useState<Settings>();
   const [authLogin, setAuthLogin] = useState<string>('');
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  const [now, setNow] = useState<number>(() => Date.now());
   const [repos, setRepos] = useState<any[]>([]);
   const [branches, setBranches] = useState<string[]>([]);
   const [repoSection, setRepoSection] = useState<'create' | 'existing' | 'both'>('both');
@@ -86,8 +111,26 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!hasRuntime) return;
+    const onStorage = (changes: Record<string, chrome.storage.StorageChange>, areaName: string) => {
+      if (areaName === 'local' && changes.history) {
+        setLastSyncedAt(latestSuccessTs(changes.history.newValue as SyncRecord[] | undefined));
+        setNow(Date.now());
+      }
+    };
+    chrome.storage?.onChanged?.addListener(onStorage);
+    return () => chrome.storage?.onChanged?.removeListener(onStorage);
+  }, []);
+
+  useEffect(() => {
     msg({ type: 'GET_STATE' }).then(async (d) => {
       setS(d.settings);
+      setLastSyncedAt(latestSuccessTs(d.history));
       document.body.classList.toggle('dark', Boolean(d.settings?.darkMode));
       if (d.auth) {
         setAuthLogin(d.auth.login || '');
@@ -334,7 +377,7 @@ function App() {
                         <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
                         <path d="M16 16h5v5" />
                       </svg>
-                      <span>Auto-sync ready</span>
+                      <span>{formatLastSynced(lastSyncedAt, now)}</span>
                     </span>
                   </div>
                 </div>
