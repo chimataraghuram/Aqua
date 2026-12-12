@@ -403,23 +403,38 @@ function App() {
           }}
         >
           <span>⚠ {data.pending.length} pending sync(s)</span>
-          <button
-            type="button"
-            className="secondary"
-            style={{ padding: '4px 10px', fontSize: '11px' }}
-            onClick={async () => {
-              setError('');
-              const first = data.pending[0];
-              const res = await msg({ type: 'RETRY', id: first.id });
-              if (res?.error) {
-                setError(res.error);
-                return;
-              }
-              await load();
-            }}
-          >
-            ↻ Retry
-          </button>
+          <div style={{ display: 'flex', gap: '6px' }}>
+            <button
+              type="button"
+              className="secondary"
+              style={{ padding: '4px 10px', fontSize: '11px' }}
+              onClick={async () => {
+                setError('');
+                const first = data.pending[0];
+                const res = await msg({ type: 'RETRY', id: first.id });
+                if (res?.error) {
+                  setError(res.error);
+                  return;
+                }
+                await load();
+              }}
+            >
+              ↻ Retry
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              title="Clear pending syncs"
+              style={{ padding: '4px 8px', fontSize: '11px' }}
+              onClick={async () => {
+                setError('');
+                await chrome.storage.local.set({ pending: [] });
+                await load();
+              }}
+            >
+              ✕
+            </button>
+          </div>
         </div>
       )}
 
