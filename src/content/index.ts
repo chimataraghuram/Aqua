@@ -9,7 +9,7 @@ function mountAquaPushPill(onManualPush?: () => void) {
 
   const style = document.createElement('style');
   style.textContent =
-    '@keyframes aquaSpin{to{transform:rotate(360deg)}}#aqua-push-pill{position:fixed;bottom:22px;right:22px;z-index:999999;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(10,15,28,0.92);color:#f8fafc;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;box-shadow:0 8px 24px rgba(2,132,199,0.35);border:1px solid rgba(56,189,248,0.4);cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease}#aqua-push-pill:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(2,132,199,0.5)}';
+    '@keyframes aquaSpin{to{transform:rotate(360deg)}}#aqua-push-pill{position:fixed;top:64px;right:22px;z-index:999999;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(10,15,28,0.92);color:#f8fafc;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;box-shadow:0 8px 24px rgba(2,132,199,0.35);border:1px solid rgba(56,189,248,0.4);cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease}#aqua-push-pill:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(2,132,199,0.5)}';
   document.head.appendChild(style);
 
   const pill = document.createElement('button');
