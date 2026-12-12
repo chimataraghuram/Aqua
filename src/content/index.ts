@@ -4,7 +4,7 @@ import { HackerRankAdapter } from './hackerrank/adapter';
 import { LeetCodeAdapter } from './leetcode/adapter';
 import type { PlatformAdapter } from './types';
 
-function mountAquaPushPill(onManualPush?: () => void) {
+function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   if (!chrome?.runtime?.id || document.getElementById('aqua-push-pill')) return;
 
   const style = document.createElement('style');
@@ -16,6 +16,7 @@ function mountAquaPushPill(onManualPush?: () => void) {
   pill.id = 'aqua-push-pill';
   pill.type = 'button';
   pill.dataset.state = 'idle';
+  if (platform === 'codechef') pill.style.left = '50%';
 
   const status = document.createElement('span');
   status.id = 'aqua-push-status';
@@ -120,7 +121,7 @@ function tryMount() {
   if (!active) return;
   mounted = true;
 
-  mountAquaPushPill(() => {
+  mountAquaPushPill(active.platform, () => {
     if (lastCommitUrl) {
       window.open(lastCommitUrl, '_blank', 'noopener');
     }
