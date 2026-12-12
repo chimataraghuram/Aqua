@@ -417,11 +417,11 @@ function App() {
       </div>
 
       {data.auth && (
-        <div className="actions" style={{ marginTop: '4px', marginBottom: '8px' }}>
+        <div className="actions" style={{ marginTop: '-26px', marginBottom: '10px', display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 2 }}>
           <button
             type="button"
             className="cta-sync-btn"
-            style={{ borderRadius: '9999px', justifyContent: 'center', gap: '8px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)' }}
+            style={{ width: 'auto', padding: '10px 22px', borderRadius: '9999px', justifyContent: 'center', gap: '8px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', boxShadow: '0 8px 20px rgba(37, 99, 235, 0.35)' }}
             onClick={() => chrome.tabs.create({ url: 'https://leetcode.com/problemset/' })}
           >
             <span>Solve Today&apos;s Problem</span>
