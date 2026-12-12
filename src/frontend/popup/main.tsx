@@ -299,7 +299,7 @@ function App() {
       />
       {!data.auth ? (
         <main className="popup-shell" style={{ paddingTop: '44px', paddingBottom: '14px' }}>
-          <div className="glass-panel" style={{ padding: '54px 16px 16px', textAlign: 'center', position: 'relative' }}>
+          <div className="glass-panel" style={{ padding: '62px 16px 16px', textAlign: 'center', position: 'relative' }}>
             <div style={{ position: 'absolute', top: '-40px', left: '50%', transform: 'translateX(-50%)', width: '80px', height: '80px', borderRadius: '22px', background: '#fff', padding: '5px', boxShadow: '0 10px 24px rgba(2,132,199,0.22)', border: '1px solid rgba(148,163,184,0.2)', zIndex: 2 }}>
               <img src="/icon128.png" alt="Aqua" width={70} height={70} style={{ width: '100%', height: '100%', borderRadius: '17px', objectFit: 'cover' }} />
             </div>
