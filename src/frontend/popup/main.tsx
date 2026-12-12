@@ -300,9 +300,13 @@ function App() {
       {!data.auth ? (
         <main className="popup-shell" style={{ paddingTop: '44px', paddingBottom: '14px' }}>
           <div className="glass-panel" style={{ padding: '54px 16px 16px', textAlign: 'center', position: 'relative' }}>
-            <div style={{ position: 'absolute', top: '-40px', left: '50%', transform: 'translateX(-50%)', width: '80px', height: '80px', borderRadius: '22px', background: '#fff', padding: '5px', boxShadow: '0 10px 24px rgba(2,132,199,0.22)', border: '1px solid rgba(148,163,184,0.2)' }}>
+            <div style={{ position: 'absolute', top: '-40px', left: '50%', transform: 'translateX(-50%)', width: '80px', height: '80px', borderRadius: '22px', background: '#fff', padding: '5px', boxShadow: '0 10px 24px rgba(2,132,199,0.22)', border: '1px solid rgba(148,163,184,0.2)', zIndex: 2 }}>
               <img src="/icon128.png" alt="Aqua" width={70} height={70} style={{ width: '100%', height: '100%', borderRadius: '17px', objectFit: 'cover' }} />
             </div>
+            <span aria-hidden="true" style={{ position: 'absolute', top: '-14px', left: 'calc(50% - 76px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(245,158,11,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 800, color: '#d97706' }}>LC</span>
+            <span aria-hidden="true" style={{ position: 'absolute', top: '18px', left: 'calc(50% - 86px)', width: '24px', height: '24px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(15,23,42,0.18)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 800, color: '#0f172a' }}>GH</span>
+            <span aria-hidden="true" style={{ position: 'absolute', top: '-14px', left: 'calc(50% + 50px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(22,163,74,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 800, color: '#16a34a' }}>GG</span>
+            <span aria-hidden="true" style={{ position: 'absolute', top: '18px', left: 'calc(50% + 62px)', width: '24px', height: '24px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(16,185,129,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 800, color: '#059669' }}>HR</span>
             <h2 style={{ margin: '0 0 4px', fontSize: '19px', fontWeight: 800, color: '#0f172a' }}>Welcome to Aqua</h2>
             <p className="subtitle" style={{ margin: '0 0 14px', fontSize: '10px', letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
               ⚡ Solve More. Code More. Manage Less ⚡
