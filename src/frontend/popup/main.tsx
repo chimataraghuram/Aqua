@@ -368,7 +368,7 @@ function App() {
         </div>
 
         {/* ── Unified 3-column Glass Stats Bar + Total Row ── */}
-        <div className="unified-stats-bar" style={{ flexDirection: 'column', gap: '10px', padding: '12px' }}>
+        <div className="unified-stats-bar" style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', width: '100%' }}>
             <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
               <span className="ustat-icon" style={{ background: 'rgba(16,185,129,0.14)', color: '#16a34a', fontWeight: 800, fontSize: '11px' }}>&lt;/&gt;</span>
