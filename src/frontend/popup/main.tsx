@@ -318,17 +318,26 @@ function App() {
       {/* ── Centered Hero Streak + Weekly Tracker + Stats Card ── */}
       <div className="glass-panel" style={{ padding: '16px 14px', marginBottom: '12px' }}>
         <div className="hero-streak" style={{ padding: '2px 0 12px' }}>
-          <div className="flame-orbit-wrap">
-            <span className="flame-orbit-ring" aria-hidden="true" />
-            <svg className="streak-svg" width="54" height="60" viewBox="0 0 64 72" fill="none">
-              <ellipse cx="32" cy="64" rx="18" ry="5" fill="rgba(245,158,11,0.32)" />
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
+            <svg className="streak-svg" width="58" height="64" viewBox="0 0 64 72" fill="none" style={{ filter: 'drop-shadow(0 6px 14px rgba(249,115,22,0.4))' }}>
+              <defs>
+                <linearGradient id="aquaFlameOuter" x1="32" y1="4" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#fb923c" />
+                  <stop offset="55%" stopColor="#f97316" />
+                  <stop offset="100%" stopColor="#ea580c" />
+                </linearGradient>
+                <linearGradient id="aquaFlameInner" x1="32" y1="26" x2="32" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#fef08a" />
+                  <stop offset="100%" stopColor="#facc15" />
+                </linearGradient>
+              </defs>
               <path
-                d="M34 4C34 4 49 18 49 36C49 48.5 41.5 58 32 58C22.5 58 15 48.5 15 36C15 26 20 18 20 18C20 18 22 25 26 26C25 16 34 4 34 4Z"
-                fill="#f59e0b"
+                d="M34 4C34 4 51 19 51 38C51 50.5 42.5 60 32 60C21.5 60 13 50.5 13 38C13 27 19 18 19 18C19 18 21.5 25.5 26 26.5C24.5 16 34 4 34 4Z"
+                fill="url(#aquaFlameOuter)"
               />
               <path
-                d="M33 28C33 28 40 35 40 43C40 48.5 36.5 53 32 53C27.5 53 24 48.5 24 43C24 37 28.5 31 33 28Z"
-                fill="#fde047"
+                d="M33 27C33 27 42 35 42 44.5C42 50.8 37.5 56 32 56C26.5 56 22 50.8 22 44.5C22 37.5 27.5 30.5 33 27Z"
+                fill="url(#aquaFlameInner)"
               />
             </svg>
           </div>
@@ -339,9 +348,10 @@ function App() {
           </div>
 
           {/* 7-Day Weekly Streak Tracker */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '10px 0 8px' }}>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '10px 0 8px' }}>
+            <span aria-hidden="true" style={{ position: 'absolute', bottom: '7px', left: '50%', transform: 'translateX(-50%)', width: '150px', height: '2px', background: 'rgba(148,163,184,0.28)', zIndex: 0 }} />
             {weekDays.map((d, i) => (
-              <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+              <div key={i} style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
                 <span style={{ fontSize: '10px', fontWeight: d.isToday ? 800 : 600, color: d.isToday ? '#0f172a' : '#64748b' }}>{d.lbl}</span>
                 <span
                   style={{
