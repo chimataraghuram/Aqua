@@ -177,9 +177,9 @@ function App() {
           <img
             src="/icon128.png"
             alt="Aqua"
-            width={56}
-            height={56}
-            style={{ borderRadius: '14px', objectFit: 'cover', boxShadow: '0 4px 14px rgba(37, 99, 235, 0.28)' }}
+            width={112}
+            height={48}
+            style={{ width: '112px', height: '48px', borderRadius: '14px', objectFit: 'cover', boxShadow: '0 4px 14px rgba(37, 99, 235, 0.28)' }}
           />
           <span className="topbar-sep">|</span>
           <p className="subtitle">⚡ Solve More. Code More. Manage Less ⚡</p>
@@ -197,7 +197,13 @@ function App() {
                 await msg({ type: 'SAVE_SETTINGS', settings: updated });
               }}
             >
-              ☀️ Light
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+                Light
+              </span>
             </button>
             <button
               type="button"
@@ -210,7 +216,12 @@ function App() {
                 await msg({ type: 'SAVE_SETTINGS', settings: updated });
               }}
             >
-              🌙 Dark
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+                Dark
+              </span>
             </button>
           </div>
           {authLogin && (
@@ -227,7 +238,7 @@ function App() {
                 setNotice('Logged out from GitHub.');
               }}
             >
-              Logout ↪
+              Logout
             </button>
           )}
         </div>
@@ -278,7 +289,11 @@ function App() {
               </span>
               <div>
                 <h2>GitHub Connection</h2>
-                <p className="card-sub">Connect your GitHub account to get started</p>
+                <p className="card-sub">
+                  {authLogin
+                    ? 'Manage your GitHub integration, permissions, and sync settings.'
+                    : 'Connect your GitHub account to get started'}
+                </p>
               </div>
             </div>
             {authLogin && <span className="badge-ok">✓ Connected</span>}
@@ -289,7 +304,7 @@ function App() {
               href={`https://github.com/${authLogin}`}
               target="_blank"
               rel="noreferrer"
-              style={{ padding: '18px 20px', gap: '16px', borderRadius: '18px' }}
+              style={{ padding: '18px 20px', gap: '16px', borderRadius: '18px', border: '1px solid rgba(148,163,184,0.22)', boxShadow: '0 6px 20px rgba(15,23,42,0.05)' }}
             >
               <img
                 src={`https://github.com/${authLogin}.png?size=128`}
@@ -299,22 +314,51 @@ function App() {
                 style={{
                   borderRadius: '50%',
                   objectFit: 'cover',
+                  border: '2px solid rgba(22,163,74,0.35)',
                   boxShadow: '0 4px 14px rgba(37, 99, 235, 0.22)',
                 }}
               />
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 800, fontSize: '16px' }}>{authLogin}</div>
-                <div className="subtitle" style={{ fontSize: '12px', marginTop: '2px' }}>
-                  @{authLogin} · Ready to sync ✓
+                <div className="subtitle" style={{ fontSize: '11.5px', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'nowrap', whiteSpace: 'nowrap' }}>
+                  <span>@{authLogin}</span>
+                  <span>·</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '2px 9px', borderRadius: '9999px', background: '#16a34a', color: '#fff', fontSize: '10.5px', fontWeight: 700 }}>
+                    <span style={{ width: '5px', height: '5px', borderRadius: '9999px', background: '#bbf7d0' }} />
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                      <path d="M16 16h5v5" />
+                    </svg>
+                    <span>Sync on</span>
+                  </span>
+                  <span>·</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#64748b' }}>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                    <span>Auto-sync ready</span>
+                  </span>
+                </div>
+                <div className="subtitle" style={{ fontSize: '11px', marginTop: '6px', color: '#64748b', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="7.5" cy="15.5" r="5.5" />
+                    <path d="m21 2-9.6 9.6" />
+                    <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                  </svg>
+                  <span>Permissions: Read &amp; write access to selected repository</span>
                 </div>
               </div>
-              <span style={{ opacity: 0.7, fontSize: '15px' }}>↗</span>
+              <span style={{ width: '32px', height: '32px', borderRadius: '9999px', border: '1px solid rgba(148,163,184,0.28)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', opacity: 0.75, fontSize: '14px', flexShrink: 0 }}>↗</span>
             </a>
           )}
           <div className="actions" style={{ marginBottom: '10px' }}>
             <button
               type="button"
-              className={`btn-full ${authLogin ? 'secondary' : ''}`}
+              className={`btn-full ${authLogin ? '' : ''}`}
+              style={authLogin ? { background: 'linear-gradient(135deg, #1e293b, #0f172a)', color: '#fff', borderRadius: '9999px' } : undefined}
               onClick={async () => {
                 setError('');
                 if (!s.githubClientId) {
@@ -338,8 +382,47 @@ function App() {
                 }
               }}
             >
-              {authLogin ? '↻ Switch GitHub Account' : '🔗 Connect with GitHub'}
+              {authLogin ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m17 2 4 4-4 4" />
+                    <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+                    <path d="m7 22-4-4 4-4" />
+                    <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+                  </svg>
+                  Switch GitHub Account
+                </span>
+              ) : (
+                '🔗 Connect with GitHub'
+              )}
             </button>
+            {authLogin && (
+              <button
+                type="button"
+                className="btn-full"
+                style={{ background: '#fff', color: '#dc2626', border: '1px solid rgba(220,38,38,0.35)', borderRadius: '9999px' }}
+                onClick={async () => {
+                  setError('');
+                  await msg({ type: 'DISCONNECT_GITHUB' });
+                  setAuthLogin('');
+                  setRepos([]);
+                  setBranches([]);
+                  setNotice('Disconnected from GitHub.');
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m19 5 3-3" />
+                    <path d="m2 22 3-3" />
+                    <path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z" />
+                    <path d="M7.5 13.5 10 11" />
+                    <path d="M10.5 16.5 13 14" />
+                    <path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z" />
+                  </svg>
+                  Disconnect
+                </span>
+              </button>
+            )}
           </div>
           {!authLogin && (
             <div className="auto-box" style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
