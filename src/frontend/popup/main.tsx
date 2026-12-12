@@ -320,19 +320,20 @@ function App() {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="#0f172a"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" /></svg>
             </span>
             <span aria-hidden="true" title="GeeksforGeeks" style={{ position: 'absolute', top: '-22px', left: 'calc(50% + 66px)', width: '28px', height: '28px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(47,141,70,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="18" height="12" viewBox="0 0 28 16" fill="none" stroke="#2f8d46" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 8H5.5a3.5 3.5 0 1 1 3-3.5" />
-                <path d="M12 8a3.5 3.5 0 1 1-3.5 3.5" />
-                <path d="M16 8h6.5a3.5 3.5 0 1 0-3-3.5" />
-                <path d="M16 8a3.5 3.5 0 1 0 3.5 3.5" />
+              <svg width="18" height="12" viewBox="0 0 28 16" fill="none" stroke="#2f8d46" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12.5 8H5.5a3.5 3.5 0 1 1 3-3.5" />
+                <path d="M12.5 8a3.5 3.5 0 1 1-3.5 3.5" />
+                <path d="M15.5 8h7a3.5 3.5 0 1 0-3-3.5" />
+                <path d="M15.5 8a3.5 3.5 0 1 0 3.5 3.5" />
               </svg>
             </span>
             <span aria-hidden="true" title="CodeChef" style={{ position: 'absolute', top: '4px', left: 'calc(50% + 90px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(146,64,14,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path d="M7 10V7.5a2.5 2.5 0 0 1 2.2-2.5 3 3 0 0 1 5.6 0A2.5 2.5 0 0 1 17 7.5V10z" fill="#d6c5a9" stroke="#78350f" strokeWidth="1.3" />
-                <circle cx="9.5" cy="14" r="1" fill="#1e293b" />
-                <circle cx="14.5" cy="14" r="1" fill="#1e293b" />
-                <path d="M8.5 17.2c1.2.9 2.3.9 3.5 0 1.2.9 2.3.9 3.5 0" stroke="#1e293b" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M7.5 10 6.5 5.5a2.5 2.5 0 0 1 2.7-1.5 3 3 0 0 1 5.6 0 2.5 2.5 0 0 1 2.7 1.5L16.5 10z" fill="#e5d5b7" stroke="#92400e" strokeWidth="1.1" />
+                <path d="M5.5 13 3.5 14.5 5.5 16M18.5 13l2 1.5-2 1.5" stroke="#1e293b" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="9.8" cy="14" r="1" fill="#1e293b" />
+                <circle cx="14.2" cy="14" r="1" fill="#1e293b" />
+                <path d="M8.5 17.5c1.2.9 2.3.9 3.5 0 1.2.9 2.3.9 3.5 0" stroke="#1e293b" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
             </span>
             <span aria-hidden="true" title="HackerRank" style={{ position: 'absolute', top: '30px', left: 'calc(50% + 72px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(16,185,129,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
