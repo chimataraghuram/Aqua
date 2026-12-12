@@ -300,7 +300,7 @@ function App() {
       <main className="popup-shell">
       {/* ── Centered Header + Floating Settings ── */}
       <div style={{ position: 'relative', textAlign: 'center', marginBottom: '12px', paddingTop: '2px' }}>
-        <img src="/icon128.png" alt="Aqua" width={54} height={54} className="popup-logo" style={{ borderRadius: '14px', margin: '0 auto 6px', display: 'block' }} />
+        <img src="/icon128.png" alt="Aqua" width={68} height={68} className="popup-logo" style={{ borderRadius: '18px', margin: '0 auto 8px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
         <p className="subtitle" style={{ fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', margin: 0 }}>
           ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
         </p>
@@ -308,10 +308,13 @@ function App() {
           type="button"
           className="icon-circle-btn"
           title="Settings"
-          style={{ position: 'absolute', top: 0, right: 0 }}
+          style={{ position: 'absolute', top: 0, right: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
           onClick={() => chrome.runtime.openOptionsPage()}
         >
-          ⚙
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
         </button>
       </div>
 
