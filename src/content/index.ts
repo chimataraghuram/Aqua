@@ -28,10 +28,11 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   label.textContent = '';
 
   const img = document.createElement('img');
-  img.src = chrome.runtime.getURL('icon48.png');
+  img.src = chrome.runtime.getURL('icon128.png');
   img.width = 58;
   img.height = 58;
   img.style.mixBlendMode = 'lighten';
+  img.style.filter = 'contrast(1.15) saturate(1.15)';
 
   pill.append(status, label, img);
   if (onManualPush) pill.addEventListener('click', onManualPush);
