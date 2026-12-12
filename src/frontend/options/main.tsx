@@ -300,31 +300,26 @@ function App() {
           </div>
           {authLogin && (
             <a
-              className="profile-glass-card"
+              className="gh-profile-card"
               href={`https://github.com/${authLogin}`}
               target="_blank"
               rel="noreferrer"
-              style={{ padding: '18px 20px', gap: '16px', borderRadius: '18px', border: '1px solid rgba(148,163,184,0.22)', boxShadow: '0 6px 20px rgba(15,23,42,0.05)' }}
             >
-              <img
-                src={`https://github.com/${authLogin}.png?size=128`}
-                alt={authLogin}
-                width={64}
-                height={64}
-                style={{
-                  borderRadius: '50%',
-                  objectFit: 'cover',
-                  border: '2px solid rgba(22,163,74,0.35)',
-                  boxShadow: '0 4px 14px rgba(37, 99, 235, 0.22)',
-                }}
-              />
-              <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 800, fontSize: '16px' }}>{authLogin}</div>
-                <div className="subtitle" style={{ fontSize: '11.5px', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'nowrap', whiteSpace: 'nowrap' }}>
-                  <span>@{authLogin}</span>
-                  <span>·</span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '2px 9px', borderRadius: '9999px', background: '#16a34a', color: '#fff', fontSize: '10.5px', fontWeight: 700 }}>
-                    <span style={{ width: '5px', height: '5px', borderRadius: '9999px', background: '#bbf7d0' }} />
+              <div className="gh-profile-avatar-wrap">
+                <img
+                  className="gh-profile-avatar"
+                  src={`https://github.com/${authLogin}.png?size=128`}
+                  alt={authLogin}
+                  width={58}
+                  height={58}
+                />
+                <span className="gh-profile-status-dot" aria-hidden="true" />
+              </div>
+              <div className="gh-profile-info">
+                <div className="gh-profile-top">
+                  <span className="gh-profile-name">{authLogin}</span>
+                  <span className="gh-profile-handle">@{authLogin}</span>
+                  <span className="gh-sync-pill">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                       <path d="M3 3v5h5" />
@@ -333,25 +328,31 @@ function App() {
                     </svg>
                     <span>Sync on</span>
                   </span>
-                  <span>·</span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#64748b' }}>
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                </div>
+                <div className="gh-profile-meta">
+                  <span className="gh-profile-meta-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                       <path d="M3 3v5h5" />
                     </svg>
                     <span>Auto-sync ready</span>
                   </span>
-                </div>
-                <div className="subtitle" style={{ fontSize: '11px', marginTop: '6px', color: '#64748b', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="7.5" cy="15.5" r="5.5" />
-                    <path d="m21 2-9.6 9.6" />
-                    <path d="m15.5 7.5 3 3L22 7l-3-3" />
-                  </svg>
-                  <span>Permissions: Read &amp; write access to selected repository</span>
+                  <span className="gh-profile-meta-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="7.5" cy="15.5" r="5.5" />
+                      <path d="m21 2-9.6 9.6" />
+                      <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                    </svg>
+                    <span>Permissions: Read &amp; write access to selected repository</span>
+                  </span>
                 </div>
               </div>
-              <span style={{ width: '32px', height: '32px', borderRadius: '9999px', border: '1px solid rgba(148,163,184,0.28)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', opacity: 0.75, fontSize: '14px', flexShrink: 0 }}>↗</span>
+              <span className="gh-profile-ext-btn" aria-label="Open GitHub profile">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
+              </span>
             </a>
           )}
           <div className="actions" style={{ marginBottom: '10px' }}>
