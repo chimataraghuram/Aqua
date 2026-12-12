@@ -227,8 +227,12 @@ function App() {
           <p className="pz-desc">
             Aqua only runs on coding sites — your browsing stays private.
           </p>
-          <p style={{ margin: '6px 0 0', fontSize: '11px', fontWeight: 600, color: '#64748b' }}>
-            🔒 Zero logs stored • 100% Private
+          <p style={{ margin: '6px 0 0', fontSize: '11px', fontWeight: 600, color: '#64748b', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>Zero logs stored • 100% Private</span>
           </p>
 
           <hr style={{ margin: '14px 0 12px' }} />
