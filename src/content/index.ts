@@ -115,22 +115,7 @@ if (active) {
   mountAquaPushPill(() => {
     if (lastCommitUrl) {
       window.open(lastCommitUrl, '_blank', 'noopener');
-      return;
     }
-    const submission = active.submission();
-    if (!submission) {
-      setAquaPushState('error', 'No accepted code');
-      return;
-    }
-    setAquaPushState('syncing');
-    sendToBackground(
-      { type: 'SYNC', submission },
-      (url) => {
-        lastCommitUrl = url || '';
-        setAquaPushState('done');
-      },
-      (msg) => setAquaPushState('error', msg)
-    );
   });
 
   active.observe((submission) => {
