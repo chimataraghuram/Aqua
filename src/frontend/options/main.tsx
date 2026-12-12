@@ -358,8 +358,47 @@ function App() {
                 }
               }}
             >
-              {authLogin ? '↻ Switch GitHub Account' : '🔗 Connect with GitHub'}
+              {authLogin ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m17 2 4 4-4 4" />
+                    <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+                    <path d="m7 22-4-4 4-4" />
+                    <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+                  </svg>
+                  Switch GitHub Account
+                </span>
+              ) : (
+                '🔗 Connect with GitHub'
+              )}
             </button>
+            {authLogin && (
+              <button
+                type="button"
+                className="btn-full"
+                style={{ background: '#fff', color: '#dc2626', border: '1px solid rgba(220,38,38,0.35)', borderRadius: '9999px' }}
+                onClick={async () => {
+                  setError('');
+                  await msg({ type: 'DISCONNECT_GITHUB' });
+                  setAuthLogin('');
+                  setRepos([]);
+                  setBranches([]);
+                  setNotice('Disconnected from GitHub.');
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m19 5 3-3" />
+                    <path d="m2 22 3-3" />
+                    <path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z" />
+                    <path d="M7.5 13.5 10 11" />
+                    <path d="M10.5 16.5 13 14" />
+                    <path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z" />
+                  </svg>
+                  Disconnect
+                </span>
+              </button>
+            )}
           </div>
           {!authLogin && (
             <div className="auto-box" style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
