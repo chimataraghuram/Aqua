@@ -153,9 +153,11 @@ function App() {
         url: 'https://www.geeksforgeeks.org',
         color: '#16a34a',
         svg: (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9.5 9.5A3.5 3.5 0 1 0 6 13h3.5v3" />
-            <path d="M18.5 9.5A3.5 3.5 0 1 0 15 13h3.5v3" />
+          <svg width="16" height="10" viewBox="0 0 28 16" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 8h10a4 4 0 1 1-4-4" />
+            <path d="M12 8a4 4 0 1 1-4 4" />
+            <path d="M26 8H16a4 4 0 1 0 4-4" />
+            <path d="M16 8a4 4 0 1 0 4 4" />
           </svg>
         ),
       },
@@ -164,9 +166,9 @@ function App() {
         url: 'https://www.codechef.com',
         color: '#92400e',
         svg: (
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="16 18 22 12 16 6" />
-            <polyline points="8 6 2 12 8 18" />
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 14v5h12v-5" />
+            <path d="M6 14a4 4 0 0 1-1.5-7.7A4.5 4.5 0 0 1 12 4a4.5 4.5 0 0 1 7.5 2.3A4 4 0 0 1 18 14" />
           </svg>
         ),
       },
@@ -183,8 +185,21 @@ function App() {
     ];
     return (
       <main>
-        <div className="pz-hero-card">
-          <div className="pz-shield-wrap">
+        <div className="pz-hero-card" style={{ position: 'relative' }}>
+          <button
+            type="button"
+            className="icon-circle-btn"
+            title="Settings"
+            style={{ position: 'absolute', top: '12px', right: '12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+            onClick={() => chrome.runtime.openOptionsPage()}
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '6px' }}>
+          <div className="pz-shield-wrap" style={{ margin: '0 auto' }}>
             <img src="/icon128.png" alt="Aqua" width={54} height={54} className="pz-hero-img" style={{ opacity: 0.35 }} />
             <span
               aria-hidden="true"
@@ -203,9 +218,18 @@ function App() {
             </span>
           </div>
 
-          <h1 className="pz-title">Privacy Zone</h1>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 10px', borderRadius: '9999px', background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', fontSize: '10.5px', fontWeight: 700, marginTop: '8px', marginBottom: '2px' }}>
+            <span style={{ width: '6px', height: '6px', borderRadius: '9999px', background: '#10b981' }} />
+            <span>Lock Activated</span>
+          </div>
+          </div>
+
+          <h1 className="pz-title">Privacy Zone 🔒</h1>
           <p className="pz-desc">
-            Aqua only runs on coding sites — your browsing here stays private.
+            Aqua only runs on coding sites — your browsing stays private.
+          </p>
+          <p style={{ margin: '6px 0 0', fontSize: '11px', fontWeight: 600, color: '#64748b' }}>
+            🔒 Zero logs stored • 100% Private
           </p>
 
           <hr style={{ margin: '14px 0 12px' }} />
@@ -227,17 +251,12 @@ function App() {
               </a>
             ))}
           </div>
+          <p style={{ margin: '12px 0 0', fontSize: '8px', color: '#64748b', fontWeight: 500, letterSpacing: '-0.01em' }}>
+            👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
+          </p>
         </div>
 
-        <div className="actions" style={{ marginTop: '14px' }}>
-          <button
-            className="cta-sync-btn"
-            onClick={() => chrome.runtime.openOptionsPage()}
-          >
-            <span>⚙ Open Settings</span>
-            <span aria-hidden="true">›</span>
-          </button>
-        </div>
+
       </main>
     );
   }
@@ -641,6 +660,9 @@ function App() {
             </span>
             <span style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>{solvedList.length}</span>
           </div>
+          <p style={{ margin: '12px 0 0', fontSize: '8px', color: '#64748b', fontWeight: 500, letterSpacing: '-0.01em' }}>
+            👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
+          </p>
         </div>
       </div>
 
@@ -745,6 +767,9 @@ function App() {
               ✕
             </button>
           </div>
+          <p style={{ margin: '12px 0 0', fontSize: '8px', color: '#64748b', fontWeight: 500, letterSpacing: '-0.01em' }}>
+            👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
+          </p>
         </div>
       )}
 

@@ -89,7 +89,6 @@ function App() {
     msg({ type: 'GET_STATE' }).then(async (d) => {
       setS(d.settings);
       document.body.classList.toggle('dark', Boolean(d.settings?.darkMode));
-      document.body.classList.toggle('no-glass', d.settings?.liquidGlass === false);
       if (d.auth) {
         setAuthLogin(d.auth.login || '');
         const list = await msg({ type: 'GET_REPOS' });
@@ -214,21 +213,6 @@ function App() {
               🌙 Dark
             </button>
           </div>
-          <button
-            type="button"
-            className={s.liquidGlass === false ? 'secondary' : ''}
-            style={{ padding: '6px 12px', fontSize: '12px' }}
-            title="Toggle Liquid Glass effect"
-            onClick={async () => {
-              const nextGlass = s.liquidGlass === false;
-              const updated = { ...s, liquidGlass: nextGlass };
-              setS(updated);
-              document.body.classList.toggle('no-glass', !nextGlass);
-              await msg({ type: 'SAVE_SETTINGS', settings: updated });
-            }}
-          >
-            {s.liquidGlass === false ? '◻ Solid' : '💧 Glass'}
-          </button>
           {authLogin && (
             <button
               type="button"
@@ -672,24 +656,24 @@ function App() {
               CHIMATA RAGHURAM (TECHBOY)
             </div>
             <div className="subtitle" style={{ fontSize: '11px', fontStyle: 'italic' }}>
-              🇮🇳 Indian Student Developer · Full-Stack Developer &amp; AI Enthusiast
+              Aqua is a 100% secure extension
             </div>
             <div className="subtitle" style={{ fontSize: '10px', fontStyle: 'italic', marginTop: '2px' }}>
-              Aqua is a 100% secure extension — A student never wants your data 🔒
+              👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'nowrap' }}>
-          <span style={{ fontSize: '12px', fontWeight: 600, color: '#475569', whiteSpace: 'nowrap' }}>⭐ Give us a star on</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'nowrap' }}>
+          <span style={{ fontSize: '11px', fontWeight: 600, color: '#475569', whiteSpace: 'nowrap' }}>⭐ Give us a star on</span>
           <a
             href="https://github.com/chimataraghuram/Aqua"
             target="_blank"
             rel="noreferrer"
             title="Star Aqua on GitHub"
-            style={{ width: '32px', height: '32px', borderRadius: '9999px', background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(148,163,184,0.25)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#0f172a', textDecoration: 'none', flexShrink: 0 }}
+            style={{ width: '28px', height: '28px', borderRadius: '9999px', background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(148,163,184,0.25)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#0f172a', textDecoration: 'none', flexShrink: 0 }}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
             </svg>
           </a>
@@ -698,9 +682,9 @@ function App() {
             target="_blank"
             rel="noreferrer"
             title="Rate on Chrome Web Store (Coming Soon)"
-            style={{ width: '32px', height: '32px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(148,163,184,0.28)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', flexShrink: 0 }}
+            style={{ width: '28px', height: '28px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(148,163,184,0.28)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', flexShrink: 0 }}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="3" width="18" height="18" rx="3" fill="#f1f5f9" stroke="#cbd5e1" strokeWidth="1" />
               <rect x="9" y="5.5" width="6" height="2" rx="1" fill="#fff" stroke="#cbd5e1" strokeWidth="0.8" />
               <path d="M5.5 21a6.5 6.5 0 0 1 13 0" fill="#ea4335" />
@@ -709,9 +693,10 @@ function App() {
               <circle cx="12" cy="19" r="3" fill="#4285f4" stroke="#fff" strokeWidth="1" />
             </svg>
           </a>
+          <span aria-hidden="true" style={{ color: '#cbd5e1', fontWeight: 700, fontSize: '14px' }}>/</span>
           <a
             className="platform-chip"
-            style={{ textDecoration: 'none', padding: '6px 12px', color: '#0284c7', whiteSpace: 'nowrap' }}
+            style={{ textDecoration: 'none', padding: '5px 10px', fontSize: '11.5px', color: '#0284c7', whiteSpace: 'nowrap' }}
             href="https://github.com/chimataraghuram/Aqua/pulls"
             target="_blank"
             rel="noreferrer"
