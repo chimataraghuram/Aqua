@@ -258,6 +258,20 @@ function App() {
 
   const solvedList = Array.from(solved.values());
   const streak = computeStreak(history);
+  const solvedDays = new Set(
+    history.filter((r) => r.status === 'success').map((r) => dayKey(r.timestamp))
+  );
+  const now = new Date();
+  const mondayOffset = (now.getDay() + 6) % 7;
+  const weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((lbl, idx) => {
+    const d = new Date(now);
+    d.setDate(now.getDate() - mondayOffset + idx);
+    const key = dayKey(d.getTime());
+    const done = solvedDays.has(key);
+    const isToday = idx === mondayOffset;
+    const isPast = idx < mondayOffset;
+    return { lbl, done, isToday, isPast };
+  });
   const countDiff = (d: string) =>
     solvedList.filter((r) => (r.submission.difficulty || '').toLowerCase().includes(d)).length;
   const countPlat = (p: string) =>
@@ -284,25 +298,24 @@ function App() {
         lightMode={false}
       />
       <main className="popup-shell">
-      {/* ── Header ── */}
-      <div className="popup-topbar">
-        <div className="popup-header" style={{ marginBottom: 0 }}>
-          <img src="/icon128.png" alt="Aqua" width={48} height={48} className="popup-logo" />
-          <div>
-            <p className="subtitle" style={{ fontSize: '10px', whiteSpace: 'nowrap' }}>⚡ Solve More. Code More. Manage Less ⚡</p>
-          </div>
-        </div>
+      {/* ── Centered Header + Floating Settings ── */}
+      <div style={{ position: 'relative', textAlign: 'center', marginBottom: '12px', paddingTop: '2px' }}>
+        <img src="/icon128.png" alt="Aqua" width={54} height={54} className="popup-logo" style={{ borderRadius: '14px', margin: '0 auto 6px', display: 'block' }} />
+        <p className="subtitle" style={{ fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', margin: 0 }}>
+          ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
+        </p>
         <button
           type="button"
           className="icon-circle-btn"
           title="Settings"
+          style={{ position: 'absolute', top: 0, right: 0 }}
           onClick={() => chrome.runtime.openOptionsPage()}
         >
           ⚙
         </button>
       </div>
 
-      {/* ── Centered Hero Streak + Stats Card ── */}
+      {/* ── Centered Hero Streak + Weekly Tracker + Stats Card ── */}
       <div className="glass-panel" style={{ padding: '16px 14px', marginBottom: '12px' }}>
         <div className="hero-streak" style={{ padding: '2px 0 12px' }}>
           <div className="flame-orbit-wrap">
@@ -320,60 +333,102 @@ function App() {
             </svg>
           </div>
 
-          <div className="hero-streak-num">{streak}</div>
-          <div className="hero-streak-title">
-            day <span>streak</span>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '8px', marginTop: '4px' }}>
+            <span className="hero-streak-num" style={{ fontSize: '34px', lineHeight: 1 }}>{streak}</span>
+            <span className="hero-streak-title" style={{ fontSize: '20px', fontWeight: 800 }}>Day Streak</span>
           </div>
-          <p className="hero-streak-sub">Keep coding, keep growing! 🚀</p>
+
+          {/* 7-Day Weekly Streak Tracker */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '10px 0 8px' }}>
+            {weekDays.map((d, i) => (
+              <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+                <span style={{ fontSize: '10px', fontWeight: d.isToday ? 800 : 600, color: d.isToday ? '#0f172a' : '#64748b' }}>{d.lbl}</span>
+                <span
+                  style={{
+                    width: '16px',
+                    height: '16px',
+                    borderRadius: '9999px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '9px',
+                    fontWeight: 800,
+                    color: '#fff',
+                    background: d.done ? '#16a34a' : d.isToday ? '#0284c7' : d.isPast ? '#ef4444' : '#cbd5e1',
+                    boxShadow: d.isToday ? '0 0 0 3px rgba(2,132,199,0.22)' : 'none',
+                  }}
+                >
+                  {d.done ? '✓' : d.isToday ? '◷' : d.isPast ? '✕' : ''}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <p className="hero-streak-sub" style={{ margin: 0 }}>Keep coding, keep growing! 🚀</p>
         </div>
 
-        {/* ── Unified 3-column Glass Stats Bar ── */}
-        <div className="unified-stats-bar">
-          <div className="unified-stat">
-            <span className="ustat-icon ustat-icon--blue" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-            </span>
-            <div>
-              <div className="ustat-lbl">Easy</div>
-              <div className="ustat-val">{countDiff('easy')}</div>
+        {/* ── Unified 3-column Glass Stats Bar + Total Row ── */}
+        <div className="unified-stats-bar" style={{ flexDirection: 'column', gap: '10px', padding: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', width: '100%' }}>
+            <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
+              <span className="ustat-icon" style={{ background: 'rgba(16,185,129,0.14)', color: '#16a34a', fontWeight: 800, fontSize: '11px' }}>&lt;/&gt;</span>
+              <div>
+                <div className="ustat-lbl">Easy</div>
+                <div className="ustat-val" style={{ color: '#16a34a' }}>{countDiff('easy')}</div>
+              </div>
+            </div>
+            <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
+              <span className="ustat-icon" style={{ background: 'rgba(245,158,11,0.14)', color: '#d97706' }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+              </span>
+              <div>
+                <div className="ustat-lbl">Medium</div>
+                <div className="ustat-val" style={{ color: '#d97706' }}>{countDiff('medium')}</div>
+              </div>
+            </div>
+            <div className="unified-stat">
+              <span className="ustat-icon" style={{ background: 'rgba(239,68,68,0.14)', color: '#dc2626' }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                  <path d="M4 22h16" />
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+              </span>
+              <div>
+                <div className="ustat-lbl">Hard</div>
+                <div className="ustat-val" style={{ color: '#dc2626' }}>{countDiff('hard')}</div>
+              </div>
             </div>
           </div>
-          <div className="unified-stat">
-            <span className="ustat-icon ustat-icon--purple" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="18" y1="20" x2="18" y2="10" />
-                <line x1="12" y1="20" x2="12" y2="4" />
-                <line x1="6" y1="20" x2="6" y2="14" />
-              </svg>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', paddingTop: '8px', borderTop: '1px solid rgba(148,163,184,0.2)' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', fontWeight: 700, color: '#334155' }}>
+              <span aria-hidden="true" style={{ color: '#0284c7', fontSize: '14px' }}>✦</span>
+              Total Problems Solved
             </span>
-            <div>
-              <div className="ustat-lbl">Medium</div>
-              <div className="ustat-val">{countDiff('medium')}</div>
-            </div>
-          </div>
-          <div className="unified-stat">
-            <span className="ustat-icon ustat-icon--green" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-                <path d="M4 22h16" />
-                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-              </svg>
-            </span>
-            <div>
-              <div className="ustat-lbl">Hard</div>
-              <div className="ustat-val">{countDiff('hard')}</div>
-            </div>
+            <span style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>{solvedList.length}</span>
           </div>
         </div>
       </div>
+
+      {data.auth && (
+        <div className="actions" style={{ marginTop: '4px', marginBottom: '8px' }}>
+          <button
+            type="button"
+            className="cta-sync-btn"
+            style={{ borderRadius: '9999px', justifyContent: 'center', gap: '8px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)' }}
+            onClick={() => chrome.tabs.create({ url: 'https://leetcode.com/problemset/' })}
+          >
+            <span>Solve Today&apos;s Problem</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      )}
 
       {!data.auth && (
         <div className="actions" style={{ marginTop: '14px' }}>
