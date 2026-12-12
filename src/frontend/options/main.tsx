@@ -319,7 +319,7 @@ function App() {
               />
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 800, fontSize: '16px' }}>{authLogin}</div>
-                <div className="subtitle" style={{ fontSize: '12px', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <div className="subtitle" style={{ fontSize: '11.5px', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'nowrap', whiteSpace: 'nowrap' }}>
                   <span>@{authLogin}</span>
                   <span>·</span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '2px 9px', borderRadius: '9999px', background: '#16a34a', color: '#fff', fontSize: '10.5px', fontWeight: 700 }}>
