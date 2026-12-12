@@ -298,15 +298,51 @@ function App() {
         lightMode={false}
       />
       {!data.auth ? (
-        <main className="popup-shell" style={{ paddingTop: '44px', paddingBottom: '14px' }}>
-          <div className="glass-panel" style={{ padding: '54px 16px 16px', textAlign: 'center', position: 'relative' }}>
-            <div style={{ position: 'absolute', top: '-40px', left: '50%', transform: 'translateX(-50%)', width: '80px', height: '80px', borderRadius: '22px', background: '#fff', padding: '5px', boxShadow: '0 10px 24px rgba(2,132,199,0.22)', border: '1px solid rgba(148,163,184,0.2)', zIndex: 2 }}>
-              <img src="/icon128.png" alt="Aqua" width={70} height={70} style={{ width: '100%', height: '100%', borderRadius: '17px', objectFit: 'cover' }} />
+        <main className="popup-shell" style={{ paddingTop: '62px', paddingBottom: '14px' }}>
+          <div className="glass-panel" style={{ padding: '62px 16px 20px', textAlign: 'center', position: 'relative' }}>
+            <svg aria-hidden="true" width="220" height="70" viewBox="0 0 220 70" style={{ position: 'absolute', top: '-18px', left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none', zIndex: 1 }}>
+              <line x1="46" y1="18" x2="78" y2="28" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
+              <line x1="36" y1="50" x2="76" y2="42" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
+              <line x1="174" y1="18" x2="142" y2="28" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
+              <line x1="184" y1="50" x2="144" y2="42" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
+            </svg>
+            <div style={{ position: 'absolute', top: '-40px', left: '50%', transform: 'translateX(-50%)', width: '104px', height: '80px', borderRadius: '22px', background: '#fff', padding: '5px', boxShadow: '0 10px 24px rgba(2,132,199,0.22)', border: '1px solid rgba(148,163,184,0.2)', zIndex: 2 }}>
+              <img src="/icon128.png" alt="Aqua" width={94} height={70} style={{ width: '100%', height: '100%', borderRadius: '17px', objectFit: 'cover' }} />
             </div>
-            <span aria-hidden="true" style={{ position: 'absolute', top: '-14px', left: 'calc(50% - 76px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(245,158,11,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 800, color: '#d97706' }}>LC</span>
-            <span aria-hidden="true" style={{ position: 'absolute', top: '18px', left: 'calc(50% - 86px)', width: '24px', height: '24px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(15,23,42,0.18)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 800, color: '#0f172a' }}>GH</span>
-            <span aria-hidden="true" style={{ position: 'absolute', top: '-14px', left: 'calc(50% + 50px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(22,163,74,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 800, color: '#16a34a' }}>GG</span>
-            <span aria-hidden="true" style={{ position: 'absolute', top: '18px', left: 'calc(50% + 62px)', width: '24px', height: '24px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(16,185,129,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 800, color: '#059669' }}>HR</span>
+            <span aria-hidden="true" title="LeetCode" style={{ position: 'absolute', top: '-14px', left: 'calc(50% - 90px)', width: '28px', height: '28px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(245,158,11,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0z" fill="#FFA116" />
+                <path d="M10.1 13.3h9.2a1.35 1.35 0 0 1 0 2.7h-9.2a1.35 1.35 0 0 1 0-2.7z" fill="#B3B3B3" />
+                <path d="M7.116 6.226 3.262 10.352a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c.54.52 1.21.88 1.93 1.06l-2.04-2.01-2.55-2.52c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114z" fill="#0f172a" />
+              </svg>
+            </span>
+            <span aria-hidden="true" title="GitHub" style={{ position: 'absolute', top: '20px', left: 'calc(50% - 100px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(15,23,42,0.18)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="#0f172a"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" /></svg>
+            </span>
+            <span aria-hidden="true" title="GeeksforGeeks" style={{ position: 'absolute', top: '-22px', left: 'calc(50% + 66px)', width: '28px', height: '28px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(47,141,70,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="18" height="12" viewBox="0 0 28 16" fill="none" stroke="#0f8a4b" strokeWidth="2.4" strokeLinecap="butt" strokeLinejoin="round">
+                <path d="M2 8h11a4.5 4.5 0 1 1-4.5-4.5" />
+                <path d="M13 8a4.5 4.5 0 1 1-4.5 4.5" />
+                <path d="M26 8H15a4.5 4.5 0 1 0 4.5-4.5" />
+                <path d="M15 8a4.5 4.5 0 1 0 4.5 4.5" />
+              </svg>
+            </span>
+            <span aria-hidden="true" title="CodeChef" style={{ position: 'absolute', top: '4px', left: 'calc(50% + 90px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(146,64,14,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                <path d="M7.5 11 6 4.5c2-1.5 4-2 6-2s4 .5 6 2L16.5 11c-2.5-.8-6.5-.8-9 0Z" fill="#efe7d6" stroke="#8c7a5b" strokeWidth="0.9" />
+                <path d="M10 4.5v5.8M14 4.5v5.8" stroke="#c5b496" strokeWidth="0.9" />
+                <path d="M5.2 14.5 3 16l2.2 1.5M18.8 14.5 21 16l-2.2 1.5" stroke="#5c4328" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="9.6" cy="15.2" r="1.2" fill="#5c4328" />
+                <circle cx="14.4" cy="15.2" r="1.2" fill="#5c4328" />
+                <path d="M7.5 19.2c1.5 1 3 1 4.5-.2 1.5 1.2 3 1.2 4.5.2" stroke="#5c4328" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            </span>
+            <span aria-hidden="true" title="HackerRank" style={{ position: 'absolute', top: '30px', left: 'calc(50% + 72px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(16,185,129,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="15" height="15" viewBox="0 0 24 24">
+                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7" fill="#16a34a" />
+                <path d="M9 8v8M15 8v8M9 12h6" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" />
+              </svg>
+            </span>
             <h2 style={{ margin: '0 0 4px', fontSize: '19px', fontWeight: 800, color: '#0f172a' }}>Welcome to Aqua</h2>
             <p className="subtitle" style={{ margin: '0 0 14px', fontSize: '10px', letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
               ⚡ Solve More. Code More. Manage Less ⚡
@@ -362,6 +398,36 @@ function App() {
             <p style={{ margin: '12px 0 0', fontSize: '10px', color: '#64748b', fontWeight: 500 }}>
               👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
             </p>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginTop: '12px' }}>
+              <span style={{ fontSize: '10.5px', fontWeight: 600, color: '#64748b' }}>⭐ Give us a star on</span>
+              <a
+                href="https://github.com/chimataraghuram/Aqua"
+                target="_blank"
+                rel="noreferrer"
+                title="Star Aqua on GitHub"
+                style={{ width: '30px', height: '30px', borderRadius: '9999px', background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(148,163,184,0.25)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#0f172a', textDecoration: 'none' }}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+                </svg>
+              </a>
+              <a
+                href="https://chromewebstore.google.com/"
+                target="_blank"
+                rel="noreferrer"
+                title="Rate on Chrome Web Store (Coming Soon)"
+                style={{ width: '30px', height: '30px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(148,163,184,0.28)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3" fill="#f1f5f9" stroke="#cbd5e1" strokeWidth="1" />
+                  <rect x="9" y="5.5" width="6" height="2" rx="1" fill="#fff" stroke="#cbd5e1" strokeWidth="0.8" />
+                  <path d="M5.5 21a6.5 6.5 0 0 1 13 0" fill="#ea4335" />
+                  <path d="M5.5 21a6.5 6.5 0 0 1 3-5.5L12 21Z" fill="#34a853" />
+                  <path d="M12 14.5a6.5 6.5 0 0 1 6.5 6.5H12Z" fill="#fbbc05" />
+                  <circle cx="12" cy="19" r="3" fill="#4285f4" stroke="#fff" strokeWidth="1" />
+                </svg>
+              </a>
+            </div>
           </div>
         </main>
       ) : (
