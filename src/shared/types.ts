@@ -32,6 +32,8 @@ export interface Submission {
   description?: string;
   language: string;
   code: string;
+  runtime?: string;
+  memory?: string;
   timestamp: number;
 }
 
