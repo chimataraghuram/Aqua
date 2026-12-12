@@ -26,9 +26,9 @@ function mountAquaPushPill(onManualPush?: () => void) {
 
   const img = document.createElement('img');
   img.src = chrome.runtime.getURL('icon48.png');
-  img.width = 20;
-  img.height = 20;
-  img.style.borderRadius = '5px';
+  img.width = 28;
+  img.height = 28;
+  img.style.borderRadius = '7px';
 
   pill.append(status, label, img);
   if (onManualPush) pill.addEventListener('click', onManualPush);
