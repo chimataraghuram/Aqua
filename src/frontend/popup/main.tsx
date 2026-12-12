@@ -339,8 +339,8 @@ function App() {
               </svg>
             </span>
             <div>
-              <div className="ustat-lbl">Today</div>
-              <div className="ustat-val">{todaySolved.size}</div>
+              <div className="ustat-lbl">Easy</div>
+              <div className="ustat-val">{countDiff('easy')}</div>
             </div>
           </div>
           <div className="unified-stat">
@@ -352,8 +352,8 @@ function App() {
               </svg>
             </span>
             <div>
-              <div className="ustat-lbl">Total</div>
-              <div className="ustat-val">{solvedList.length}</div>
+              <div className="ustat-lbl">Medium</div>
+              <div className="ustat-val">{countDiff('medium')}</div>
             </div>
           </div>
           <div className="unified-stat">
