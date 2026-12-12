@@ -298,10 +298,10 @@ function App() {
         lightMode={false}
       />
       {!data.auth ? (
-        <main className="popup-shell" style={{ paddingTop: '28px', paddingBottom: '12px' }}>
-          <div className="glass-panel" style={{ padding: '44px 16px 16px', textAlign: 'center', position: 'relative' }}>
-            <div style={{ position: 'absolute', top: '-28px', left: '50%', transform: 'translateX(-50%)', width: '64px', height: '64px', borderRadius: '18px', background: '#fff', padding: '4px', boxShadow: '0 8px 20px rgba(2,132,199,0.2)', border: '1px solid rgba(148,163,184,0.2)' }}>
-              <img src="/icon128.png" alt="Aqua" width={56} height={56} style={{ width: '100%', height: '100%', borderRadius: '14px', objectFit: 'cover' }} />
+        <main className="popup-shell" style={{ paddingTop: '44px', paddingBottom: '14px' }}>
+          <div className="glass-panel" style={{ padding: '54px 16px 16px', textAlign: 'center', position: 'relative' }}>
+            <div style={{ position: 'absolute', top: '-40px', left: '50%', transform: 'translateX(-50%)', width: '80px', height: '80px', borderRadius: '22px', background: '#fff', padding: '5px', boxShadow: '0 10px 24px rgba(2,132,199,0.22)', border: '1px solid rgba(148,163,184,0.2)' }}>
+              <img src="/icon128.png" alt="Aqua" width={70} height={70} style={{ width: '100%', height: '100%', borderRadius: '17px', objectFit: 'cover' }} />
             </div>
             <h2 style={{ margin: '0 0 4px', fontSize: '19px', fontWeight: 800, color: '#0f172a' }}>Welcome to Aqua</h2>
             <p className="subtitle" style={{ margin: '0 0 14px', fontSize: '10px', letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
