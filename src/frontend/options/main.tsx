@@ -289,7 +289,11 @@ function App() {
               </span>
               <div>
                 <h2>GitHub Connection</h2>
-                <p className="card-sub">Connect your GitHub account to get started</p>
+                <p className="card-sub">
+                  {authLogin
+                    ? 'Manage your GitHub integration, permissions, and sync settings.'
+                    : 'Connect your GitHub account to get started'}
+                </p>
               </div>
             </div>
             {authLogin && <span className="badge-ok">✓ Connected</span>}
@@ -315,8 +319,12 @@ function App() {
               />
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 800, fontSize: '16px' }}>{authLogin}</div>
-                <div className="subtitle" style={{ fontSize: '12px', marginTop: '2px' }}>
-                  @{authLogin} · Ready to sync ✓
+                <div className="subtitle" style={{ fontSize: '12px', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span>@{authLogin}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '2px 9px', borderRadius: '9999px', background: '#16a34a', color: '#fff', fontSize: '10.5px', fontWeight: 700 }}>
+                    <span style={{ width: '5px', height: '5px', borderRadius: '9999px', background: '#bbf7d0' }} />
+                    <span>Sync on</span>
+                  </span>
                 </div>
               </div>
               <span style={{ opacity: 0.7, fontSize: '15px' }}>↗</span>
@@ -325,7 +333,8 @@ function App() {
           <div className="actions" style={{ marginBottom: '10px' }}>
             <button
               type="button"
-              className={`btn-full ${authLogin ? 'secondary' : ''}`}
+              className={`btn-full ${authLogin ? '' : ''}`}
+              style={authLogin ? { background: 'linear-gradient(135deg, #1e293b, #0f172a)', color: '#fff', borderRadius: '9999px' } : undefined}
               onClick={async () => {
                 setError('');
                 if (!s.githubClientId) {
