@@ -319,7 +319,7 @@ function App() {
       <div className="glass-panel" style={{ padding: '16px 14px', marginBottom: '12px' }}>
         <div className="hero-streak" style={{ padding: '2px 0 12px' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
-            <svg className="streak-svg" width="58" height="64" viewBox="0 0 64 72" fill="none" style={{ filter: 'drop-shadow(0 6px 14px rgba(249,115,22,0.4))' }}>
+            <svg className="streak-svg" width="68" height="68" viewBox="0 0 64 72" fill="none" style={{ filter: 'drop-shadow(0 6px 14px rgba(249,115,22,0.4))' }}>
               <defs>
                 <linearGradient id="aquaFlameOuter" x1="32" y1="4" x2="32" y2="62" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stopColor="#fb923c" />
