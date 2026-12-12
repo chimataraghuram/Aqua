@@ -200,7 +200,7 @@ function App() {
           </button>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '6px' }}>
           <div className="pz-shield-wrap" style={{ margin: '0 auto' }}>
-            <img src="/icon128.png" alt="Aqua" width={54} height={54} className="pz-hero-img" style={{ opacity: 0.35 }} />
+            <img src="/icon128.png" alt="Aqua" width={64} height={64} className="pz-hero-img" style={{ borderRadius: '16px' }} />
             <span
               aria-hidden="true"
               style={{
@@ -218,7 +218,7 @@ function App() {
             </span>
           </div>
 
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 10px', borderRadius: '9999px', background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', fontSize: '10.5px', fontWeight: 700, marginTop: '8px', marginBottom: '2px' }}>
+          <div style={{ position: 'relative', zIndex: 2, display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 10px', borderRadius: '9999px', background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', fontSize: '10.5px', fontWeight: 700, marginTop: '-12px', marginBottom: '4px', boxShadow: '0 2px 8px rgba(16,185,129,0.18)' }}>
             <span style={{ width: '6px', height: '6px', borderRadius: '9999px', background: '#10b981' }} />
             <span>Lock Activated</span>
           </div>
