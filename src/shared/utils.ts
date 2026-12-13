@@ -116,16 +116,6 @@ export const repoReadme = (
   }
   const topLang = [...langCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
 
-  const recentRows = list
-    .slice(0, 5)
-    .map((r) => {
-      const p = platformLabel(r.submission.platform);
-      const d = r.submission.difficulty || 'Unknown';
-      const sol = r.path ? `[Solution](${r.path})` : '-';
-      return `| [${r.submission.title}](${r.submission.url}) | ${p} | ${d} | \`${r.submission.language}\` | ${sol} |`;
-    })
-    .join('\n');
-
   const rows = list
     .map((r, i) => {
       const p = platformLabel(r.submission.platform);
@@ -193,12 +183,6 @@ Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw
 </td>
 </tr>
 </table>
-
-## ⚡ Recent Submissions
-
-| Problem | Platform | Difficulty | Language | Solution |
-| --- | --- | --- | --- | --- |
-${recentRows || '| No problems synced yet | - | - | - | - |'}
 
 ## 📚 Solved Problems Catalog
 
