@@ -1575,19 +1575,8 @@ body.dark .icon-circle-btn {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  max-height: 32px;
+  min-height: 32px;
   margin-bottom: 6px;
-  overflow: hidden;
-  opacity: 1;
-  transform: translateY(0);
-  transition: max-height 0.35s ease, margin-bottom 0.35s ease, opacity 0.3s ease, transform 0.3s ease;
-}
-
-.popup-topbar--hiding {
-  max-height: 0;
-  margin-bottom: 0;
-  opacity: 0;
-  transform: translateY(-6px);
 }
 
 .pending-alert-pill {

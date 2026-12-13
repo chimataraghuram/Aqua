@@ -105,18 +105,7 @@ const fmtTime = (ts: number): string => {
 function App() {
   const [data, setData] = useState<any>();
   const [onCodingSite, setOnCodingSite] = useState<boolean>(true);
-  const [showPendingAlert, setShowPendingAlert] = useState<boolean>(true);
-  const [hidingPendingAlert, setHidingPendingAlert] = useState<boolean>(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    const fadeTimer = window.setTimeout(() => setHidingPendingAlert(true), 3600);
-    const hideTimer = window.setTimeout(() => setShowPendingAlert(false), 4000);
-    return () => {
-      window.clearTimeout(fadeTimer);
-      window.clearTimeout(hideTimer);
-    };
-  }, []);
 
   const load = () =>
     msg({ type: 'GET_STATE' }).then((d) => {
@@ -444,8 +433,8 @@ function App() {
             <circle cx="12" cy="12" r="3" />
           </svg>
         </button>
-        {todaySolved.size === 0 && showPendingAlert && (
-          <div className={`popup-topbar${hidingPendingAlert ? ' popup-topbar--hiding' : ''}`}>
+        {todaySolved.size === 0 && (
+          <div className="popup-topbar">
             <div className="pending-alert-pill">
               <span className="pending-alert-bell">
                 🔔
