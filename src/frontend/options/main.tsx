@@ -415,7 +415,7 @@ function App() {
       </div>
 
       <div className="options-grid">
-        <section className="card">
+        <section className="card gh-conn-card">
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge card-icon-badge-github" aria-hidden="true">
@@ -450,8 +450,8 @@ function App() {
                     className="gh-profile-avatar"
                     src={`https://github.com/${authLogin}.png?size=128`}
                     alt={authLogin}
-                    width={60}
-                    height={60}
+                    width={66}
+                    height={66}
                   />
                   <span className="gh-profile-status-dot" aria-hidden="true" />
                 </div>
@@ -507,7 +507,7 @@ function App() {
               </div>
             </div>
           )}
-          <div className="actions" style={{ marginBottom: '10px' }}>
+          <div className="actions" style={{ marginTop: 'auto', marginBottom: '2px' }}>
             <button
               type="button"
               className={authLogin ? 'btn-full' : 'btn-full gh-connect-btn'}

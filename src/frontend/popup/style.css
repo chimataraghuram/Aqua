@@ -1954,12 +1954,19 @@ body.dark .profile-glass-card {
   font-size: 15px;
 }
 
+.gh-conn-card {
+  display: flex;
+  flex-direction: column;
+}
+
 .gh-profile-card {
   box-sizing: border-box;
   width: 100%;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  margin-bottom: 16px;
+  justify-content: space-between;
+  margin-bottom: 18px;
   border-radius: 18px;
   overflow: hidden;
   text-decoration: none;
@@ -1990,24 +1997,25 @@ body.dark .gh-profile-card:hover {
 }
 
 .gh-profile-main {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 20px 22px;
+  padding: 26px 24px;
   text-decoration: none;
   color: inherit;
 }
 
 .gh-profile-avatar-wrap {
   position: relative;
-  width: 60px;
-  height: 60px;
+  width: 66px;
+  height: 66px;
   flex-shrink: 0;
 }
 
 .gh-profile-avatar {
-  width: 60px;
-  height: 60px;
+  width: 66px;
+  height: 66px;
   border-radius: 50%;
   object-fit: cover;
   display: block;
