@@ -751,7 +751,7 @@ function App() {
               </label>
               <div className="repo-field-label">
                 Visibility
-                <div className="repo-select-wrap">
+                <div className={`repo-select-wrap${openMenu === 'vis' ? ' open' : ''}`}>
                   <button
                     type="button"
                     className={`repo-select-pill repo-select-trigger${openMenu === 'vis' ? ' open' : ''}`}
@@ -861,7 +861,7 @@ function App() {
                 return (
                   <div className="repo-field-label">
                     Repository
-                    <div className="repo-select-wrap">
+                    <div className={`repo-select-wrap${openMenu === 'repo' ? ' open' : ''}`}>
                       <button
                         type="button"
                         className={`repo-select-pill repo-select-trigger${openMenu === 'repo' ? ' open' : ''}`}
@@ -946,7 +946,7 @@ function App() {
 
               <div className="repo-field-label" style={{ marginBottom: 0 }}>
                 Branch
-                <div className="repo-select-wrap">
+                <div className={`repo-select-wrap${openMenu === 'branch' ? ' open' : ''}`}>
                   {branches.length > 0 ? (
                     <>
                       <button

@@ -2868,11 +2868,18 @@ body.dark .repo-rec-badge {
 }
 
 .repo-tab-panel {
+  position: relative;
+  z-index: 10;
   animation: repoPaneFade 0.14s ease both;
 }
 
 .repo-select-wrap {
   position: relative;
+  z-index: 1;
+}
+
+.repo-select-wrap.open {
+  z-index: 50;
 }
 
 .repo-select-trigger {
@@ -2910,14 +2917,14 @@ body.dark .repo-select-trigger:hover {
   left: 0;
   right: 0;
   top: calc(100% + 6px);
-  z-index: 40;
+  z-index: 60;
   padding: 6px;
   border-radius: 16px;
   max-height: 220px;
   overflow-y: auto;
-  background: rgba(255, 255, 255, 0.97);
+  background: #ffffff;
   border: 1px solid rgba(148, 163, 184, 0.28);
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2925,9 +2932,9 @@ body.dark .repo-select-trigger:hover {
 }
 
 body.dark .repo-dropdown-menu {
-  background: rgba(15, 23, 42, 0.97);
-  border-color: rgba(148, 163, 184, 0.26);
-  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: #0f172a;
+  border-color: rgba(148, 163, 184, 0.28);
+  box-shadow: 0 18px 40px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .repo-dropdown-item {
@@ -3044,6 +3051,8 @@ body.dark .repo-pill-input {
 }
 
 .repo-active-banner {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
