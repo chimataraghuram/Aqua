@@ -2152,8 +2152,8 @@ body.dark .gh-sync-clock-hands {
 }
 
 .gh-docs-arrow-chip {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
   background: rgba(14, 165, 233, 0.12);
   color: #0284c7;
@@ -2218,9 +2218,9 @@ body.dark .gh-profile-main:hover .gh-profile-ext-btn {
   align-items: center;
   justify-content: space-between;
   flex-wrap: nowrap;
-  gap: 8px;
-  padding: 10px 14px;
-  font-size: 10.5px;
+  gap: 10px;
+  padding: 15px 16px;
+  font-size: 11px;
   color: #475569;
   background: rgba(241, 245, 249, 0.55);
   border-top: 1px solid rgba(148, 163, 184, 0.16);
@@ -2405,9 +2405,9 @@ body.dark .gh-kbd {
   align-items: center;
   justify-content: space-between;
   flex-wrap: nowrap;
-  gap: 8px;
-  padding: 10px 14px;
-  font-size: 10.5px;
+  gap: 10px;
+  padding: 15px 16px;
+  font-size: 11px;
   color: #64748b;
   background: rgba(241, 245, 249, 0.5);
   border-top: 1px solid rgba(148, 163, 184, 0.16);
@@ -2443,7 +2443,7 @@ body.dark .gh-oauth-footer {
 .gh-oauth-docs {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 5px;
   color: #475569;
   font-weight: 600;
   text-decoration: none;
