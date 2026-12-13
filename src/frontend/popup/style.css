@@ -3770,12 +3770,37 @@ body.dark .confirm-desc strong {
 .dev-footer-sub {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   font-size: 11px;
   font-style: italic;
   color: #475569;
   line-height: 1.35;
-  white-space: nowrap;
+}
+
+.dev-footer-sub-wrap {
+  align-items: flex-start;
+}
+
+.dev-footer-sub-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.dev-footer-sub-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.dev-footer-sub-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
 }
 
 .dev-footer-star,
