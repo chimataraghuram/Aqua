@@ -188,7 +188,7 @@ function App() {
           </button>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '6px' }}>
           <div className="pz-shield-wrap" style={{ margin: '0 auto', width: '124px', height: '116px', borderRadius: '20px', overflow: 'hidden' }}>
-            <img src="/privacy-lock.png" alt="Aqua Privacy Lock" width={124} height={116} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+            <img src="/images/ui/privacy-lock.png" alt="Aqua Privacy Lock" width={124} height={116} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           </div>
           </div>
 
