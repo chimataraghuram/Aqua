@@ -137,6 +137,9 @@ export const repoReadme = (
 
   const repoTitle = repo.split('/')[1] || 'Coding Solutions & Algorithms';
 
+  const platImg = (name: string, file: string) =>
+    `<img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/chimataraghuram-dev/public/images/platforms/${file}" alt="${name}" width="16" height="16" align="absmiddle" />`;
+
   return `<div align="center">
 
 # 💻 ${repoTitle}
@@ -154,40 +157,38 @@ Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw
 
 <p>
   <img src="https://img.shields.io/badge/Total%20Solved-${total}-0284c7?style=flat-square" alt="Total Solved" />
-  <img src="https://img.shields.io/badge/Easy-${easy}-16a34a?style=flat-square" alt="Easy" />
-  <img src="https://img.shields.io/badge/Medium-${medium}-d97706?style=flat-square" alt="Medium" />
-  <img src="https://img.shields.io/badge/Hard-${hard}-dc2626?style=flat-square" alt="Hard" />${topLang ? `\n  <img src="https://img.shields.io/badge/Top%20Language-${encodeURIComponent(topLang)}-6366f1?style=flat-square" alt="Top Language" />` : ''}
-  <img src="https://img.shields.io/badge/Last%20Synced-${lastSynced}-475569?style=flat-square" alt="Last Synced" />
+  <img src="https://img.shields.io/badge/Easy-${easy}-00b8a3?style=flat-square" alt="Easy" />
+  <img src="https://img.shields.io/badge/Medium-${medium}-ffc01e?style=flat-square" alt="Medium" />
+  <img src="https://img.shields.io/badge/Hard-${hard}-ff375f?style=flat-square" alt="Hard" />${topLang ? `\n  <img src="https://img.shields.io/badge/${encodeURIComponent(topLang)}-${langCounts.get(topLang) || 0}-3776ab?style=flat-square&logo=${encodeURIComponent(topLang.toLowerCase().replace(/\d+$/, ''))}&logoColor=white" alt="${topLang}" />` : ''}
+  <img src="https://img.shields.io/badge/Last%20Synced-${lastSynced}-65a30d?style=flat-square" alt="Last Synced" />
 </p>
 
-> 🚀 A centralized, multi-platform repository for Data Structures & Algorithms solutions across **LeetCode**, **GeeksforGeeks**, **CodeChef**, and **HackerRank**.
+> 🚀 A centralized, multi-platform repository for Coding solutions across **LeetCode**, **HackerRank**, **GeeksforGeeks**, and **CodeChef**.
 
 </div>
+
+<h3 align="center">📊 Platforms & Progress</h3>
 
 <table width="100%">
 <tr>
 <td width="50%" valign="top">
 
-### 🌐 Platforms & Structure
-
 | Platform | Directory | Solved | Status |
 | --- | --- | ---: | --- |
-| LeetCode | [LeetCode/](LeetCode/) | ${platCount('leetcode')} | ${platCount('leetcode') > 0 ? '🟢 Active' : '🟡 Ready'} |
-| GeeksforGeeks | [GeeksforGeeks/](GeeksforGeeks/) | ${platCount('geeksforgeeks')} | ${platCount('geeksforgeeks') > 0 ? '🟢 Active' : '🟡 Ready'} |
-| CodeChef | [CodeChef/](CodeChef/) | ${platCount('codechef')} | ${platCount('codechef') > 0 ? '🟢 Active' : '🟡 Ready'} |
-| HackerRank | [HackerRank/](HackerRank/) | ${platCount('hackerrank')} | ${platCount('hackerrank') > 0 ? '🟢 Active' : '🟡 Ready'} |
+| ${platImg('LeetCode', 'leetcode.png')} LeetCode | [LeetCode/](LeetCode/) | ${platCount('leetcode')} | ${platCount('leetcode') > 0 ? '🟢 Active' : '🟡 Ready'} |
+| ${platImg('HackerRank', 'hackerrank.png')} HackerRank | [HackerRank/](HackerRank/) | ${platCount('hackerrank')} | ${platCount('hackerrank') > 0 ? '🟢 Active' : '🟡 Ready'} |
+| ${platImg('GeeksforGeeks', 'gfg.png')} GeeksforGeeks | [GeeksforGeeks/](GeeksforGeeks/) | ${platCount('geeksforgeeks')} | ${platCount('geeksforgeeks') > 0 ? '🟢 Active' : '🟡 Ready'} |
+| ${platImg('CodeChef', 'codechef.png')} CodeChef | [CodeChef/](CodeChef/) | ${platCount('codechef')} | ${platCount('codechef') > 0 ? '🟢 Active' : '🟡 Ready'} |
 
 </td>
 <td width="50%" valign="top">
 
-### 📊 Progress
-
-| Difficulty | Solved | Progress |
-| --- | ---: | --- |
-| 🟢 Easy | ${easy} | \`${bar(easy)}\` ${pct(easy)} |
-| 🟡 Medium | ${medium} | \`${bar(medium)}\` ${pct(medium)} |
-| 🔴 Hard | ${hard} | \`${bar(hard)}\` ${pct(hard)} |
-| 🏆 **Total** | **${total}** | **100%** |
+| Difficulty | Solved | Ratio | Progress |
+| --- | ---: | ---: | --- |
+| 🟢 Easy | ${easy} | ${pct(easy)} | \`${bar(easy)}\` |
+| 🟡 Medium | ${medium} | ${pct(medium)} | \`${bar(medium)}\` |
+| 🔴 Hard | ${hard} | ${pct(hard)} | \`${bar(hard)}\` |
+| 🏆 **Total** | **${total}** | **100%** | ${topLang || '-'} |
 
 </td>
 </tr>
