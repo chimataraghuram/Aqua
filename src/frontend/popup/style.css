@@ -2132,6 +2132,52 @@ body.dark .gh-profile-ready {
   color: #cbd5e1;
 }
 
+.gh-sync-clock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0ea5e9;
+}
+
+.gh-sync-clock-hands {
+  stroke: #ffffff;
+}
+
+body.dark .gh-sync-clock {
+  color: #38bdf8;
+}
+
+body.dark .gh-sync-clock-hands {
+  stroke: #0f172a;
+}
+
+.gh-docs-arrow-chip {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: rgba(14, 165, 233, 0.12);
+  color: #0284c7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.gh-oauth-docs:hover .gh-docs-arrow-chip {
+  background: rgba(14, 165, 233, 0.22);
+  transform: translate(1px, -1px);
+}
+
+body.dark .gh-docs-arrow-chip {
+  background: rgba(56, 189, 248, 0.18);
+  color: #38bdf8;
+}
+
+body.dark .gh-oauth-docs:hover .gh-docs-arrow-chip {
+  background: rgba(56, 189, 248, 0.28);
+  color: #7dd3fc;
+}
+
 .gh-profile-ext-btn {
   width: 38px;
   height: 38px;

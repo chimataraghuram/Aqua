@@ -146,22 +146,13 @@ const GitBranchIcon = ({ size = 15 }: { size?: number }) => (
   </svg>
 );
 
-const ExternalLinkIcon = ({ size = 12 }: { size?: number }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.1"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M15 3h6v6" />
-    <path d="M10 14 21 3" />
-    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-  </svg>
+const DocsBadgeArrow = () => (
+  <span className="gh-docs-arrow-chip" aria-hidden="true">
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </svg>
+  </span>
 );
 
 const CardStatusPill = ({ ok, label }: { ok: boolean; label: string }) => (
@@ -476,16 +467,21 @@ function App() {
                     <span className="gh-profile-handle">@{authLogin}</span>
                     <span className="gh-profile-sep" aria-hidden="true">·</span>
                     <span className="gh-profile-ready">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9.5" fill="rgba(14, 165, 233, 0.14)" stroke="#0284c7" strokeWidth="1.9" />
-                        <path d="M12 7.5v4.8l3.2 2" stroke="#0284c7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
+                      <span className="gh-sync-clock" aria-hidden="true">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                          <circle cx="12" cy="12" r="10" fill="currentColor" />
+                          <path d="M12 7v5.2l3.4 2.1" className="gh-sync-clock-hands" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
                       <span>{formatLastSynced(lastSyncedAt, now)}</span>
                     </span>
                   </div>
                 </div>
                 <span className="gh-profile-ext-btn" aria-label="Open GitHub profile">
-                  <ExternalLinkIcon size={15} />
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M8 7h9v9" />
+                  </svg>
                 </span>
               </a>
               <div className="gh-profile-footer">
@@ -506,7 +502,7 @@ function App() {
                   rel="noreferrer"
                 >
                   <span>Need help? View docs</span>
-                  <ExternalLinkIcon size={12} />
+                  <DocsBadgeArrow />
                 </a>
               </div>
             </div>
@@ -650,7 +646,7 @@ function App() {
                   rel="noreferrer"
                 >
                   <span>Need help? View docs</span>
-                  <ExternalLinkIcon size={12} />
+                  <DocsBadgeArrow />
                 </a>
               </div>
             </div>
