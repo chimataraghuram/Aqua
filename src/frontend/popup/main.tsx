@@ -430,7 +430,7 @@ function App() {
           </div>
         </main>
       ) : (
-      <main className="popup-shell" style={{ paddingBottom: '12px' }}>
+      <main className="popup-shell" style={{ padding: '12px 16px 10px' }}>
       {/* ── Top Utility Bar + Centered Brand Header ── */}
       <div className="popup-header-wrap">
         <button
@@ -455,22 +455,22 @@ function App() {
             </div>
           </div>
         )}
-        <img src="/icon128.png" alt="Aqua" width={112} height={60} className="popup-logo" style={{ width: '112px', height: '60px', objectFit: 'cover', borderRadius: '16px', margin: '0 auto 8px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
+        <img src="/icon128.png" alt="Aqua" width={104} height={54} className="popup-logo" style={{ width: '104px', height: '54px', objectFit: 'cover', borderRadius: '15px', margin: '0 auto 6px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
         <p className="subtitle popup-brand-tagline">
           ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
         </p>
       </div>
 
       {/* ── Centered Hero Streak + Weekly Tracker + Stats Card ── */}
-      <div className="glass-panel" style={{ padding: todaySolved.size === 0 ? '0 14px 28px' : '16px 14px 28px', marginBottom: '12px', overflow: 'hidden', border: todaySolved.size === 0 ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}>
+      <div className="glass-panel" style={{ padding: todaySolved.size === 0 ? '0 14px 22px' : '14px 14px 22px', marginBottom: '10px', overflow: 'hidden', border: todaySolved.size === 0 ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}>
         {todaySolved.size === 0 && (
           <div
             style={{
-              margin: '0 -14px 12px',
-              padding: '8px 12px',
+              margin: '0 -14px 8px',
+              padding: '6px 10px',
               background: 'linear-gradient(90deg, #f97316, #f59e0b)',
               color: '#fff',
-              fontSize: '11px',
+              fontSize: '10.5px',
               fontWeight: 800,
               letterSpacing: '0.02em',
               textAlign: 'center',
@@ -484,9 +484,9 @@ function App() {
             <span>REMINDER: ACTION REQUIRED • Solve Today&apos;s Problem!</span>
           </div>
         )}
-        <div className="hero-streak" style={{ padding: '2px 0 12px' }}>
+        <div className="hero-streak" style={{ padding: '0 0 8px' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
-            <svg className="streak-svg" width="68" height="72" viewBox="0 0 64 72" fill="none" style={{ filter: 'drop-shadow(0 8px 16px rgba(249,115,22,0.38))' }}>
+            <svg className="streak-svg" width="56" height="60" viewBox="0 0 64 72" fill="none" style={{ filter: 'drop-shadow(0 8px 14px rgba(249,115,22,0.36))' }}>
               <defs>
                 <radialGradient id="aquaFlameRadial" cx="50%" cy="68%" r="60%">
                   <stop offset="0%" stopColor="#fef9c3" />
@@ -522,13 +522,13 @@ function App() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                padding: '5px 12px',
-                margin: '4px auto 6px',
+                padding: '4px 10px',
+                margin: '2px auto 4px',
                 borderRadius: '9999px',
                 background: '#fef3c7',
                 border: '1px solid #fcd34d',
                 color: '#92400e',
-                fontSize: '11px',
+                fontSize: '10.5px',
                 fontWeight: 700,
                 boxShadow: '0 2px 8px rgba(245,158,11,0.18)',
               }}
@@ -538,13 +538,13 @@ function App() {
             </div>
           )}
 
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '8px', marginTop: '4px' }}>
-            <span className="hero-streak-num" style={{ fontSize: '34px', lineHeight: 1 }}>{streak}</span>
-            <span className="hero-streak-title" style={{ fontSize: '20px', fontWeight: 800 }}>Day Streak</span>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '8px', marginTop: '2px' }}>
+            <span className="hero-streak-num" style={{ fontSize: '30px', lineHeight: 1 }}>{streak}</span>
+            <span className="hero-streak-title" style={{ fontSize: '19px', fontWeight: 800 }}>Day Streak</span>
           </div>
 
           {/* 7-Day Weekly Streak Tracker */}
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '10px 0 8px' }}>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '8px 0 6px' }}>
             <span aria-hidden="true" style={{ position: 'absolute', bottom: '7px', left: '50%', transform: 'translateX(-50%)', width: '150px', height: '2px', background: 'rgba(148,163,184,0.28)', zIndex: 0 }} />
             {weekDays.map((d, i) => (
               <div key={i} style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
@@ -576,18 +576,18 @@ function App() {
         </div>
 
         {/* ── Unified 3-column Glass Stats Bar + Total Row ── */}
-        <div className="unified-stats-bar" style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px' }}>
+        <div className="unified-stats-bar" style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 12px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', width: '100%' }}>
             <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.28)', color: '#16a34a', fontWeight: 800, fontSize: '12px' }}>&lt;/&gt;</span>
+              <span className="ustat-icon" style={{ width: '30px', height: '30px', borderRadius: '9px', background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.28)', color: '#16a34a', fontWeight: 800, fontSize: '11px' }}>&lt;/&gt;</span>
               <div>
                 <div className="ustat-lbl">Easy</div>
                 <div className="ustat-val" style={{ color: '#16a34a' }}>{countDiff('easy')}</div>
               </div>
             </div>
             <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.28)', color: '#d97706' }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <span className="ustat-icon" style={{ width: '30px', height: '30px', borderRadius: '9px', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.28)', color: '#d97706' }}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="20" x2="18" y2="10" />
                   <line x1="12" y1="20" x2="12" y2="4" />
                   <line x1="6" y1="20" x2="6" y2="14" />
@@ -599,8 +599,8 @@ function App() {
               </div>
             </div>
             <div className="unified-stat">
-              <span className="ustat-icon" style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.28)', color: '#dc2626' }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <span className="ustat-icon" style={{ width: '30px', height: '30px', borderRadius: '9px', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.28)', color: '#dc2626' }}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
                   <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
                   <path d="M4 22h16" />
@@ -614,7 +614,7 @@ function App() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', paddingTop: '8px', borderTop: '1px solid rgba(148,163,184,0.2)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', paddingTop: '6px', borderTop: '1px solid rgba(148,163,184,0.2)' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', fontWeight: 700, color: '#334155' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" fill="rgba(2,132,199,0.12)" />
@@ -680,7 +680,7 @@ function App() {
         </div>
       )}
 
-      <p style={{ margin: '10px 0 4px', textAlign: 'center', fontSize: '9px', color: '#64748b', fontWeight: 500 }}>
+      <p style={{ margin: '8px 0 0', textAlign: 'center', fontSize: '9px', color: '#64748b', fontWeight: 500 }}>
         👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
       </p>
 
@@ -732,9 +732,6 @@ function App() {
               ✕
             </button>
           </div>
-          <p style={{ margin: '12px 0 0', fontSize: '8px', color: '#64748b', fontWeight: 500, letterSpacing: '-0.01em' }}>
-            👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
-          </p>
         </div>
       )}
 

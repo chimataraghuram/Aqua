@@ -17,6 +17,17 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+html:has(main.popup-shell),
+body:has(main.popup-shell) {
+  min-height: 0;
+  scrollbar-width: none;
+}
+
+html:has(main.popup-shell)::-webkit-scrollbar,
+body:has(main.popup-shell)::-webkit-scrollbar {
+  display: none;
+}
+
 @keyframes floatParticles {
   0% {
     transform: translate3d(0, 40px, 0) scale(0.96);
@@ -1549,7 +1560,7 @@ body.dark .icon-circle-btn {
 
 .popup-header-wrap {
   position: relative;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   text-align: center;
 }
 
@@ -1564,8 +1575,8 @@ body.dark .icon-circle-btn {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  max-height: 40px;
-  margin-bottom: 8px;
+  max-height: 32px;
+  margin-bottom: 6px;
   overflow: hidden;
   opacity: 1;
   transform: translateY(0);
