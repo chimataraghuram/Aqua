@@ -141,9 +141,9 @@ export const repoReadme = (
 
 # 💻 ${repoTitle}
 
-**Maintained by [Aqua](https://github.com/chimataraghuram/Aqua)** <img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon.svg" alt="Aqua" width="20" height="20" align="absmiddle" />
+**Maintained by [Aqua](https://github.com/chimataraghuram/Aqua)** <img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon128.png" alt="Aqua" width="22" height="22" align="absmiddle" />
 
-Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://img.shields.io/badge/Chrome%20Web%20Store-4285F4?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome Web Store" align="absmiddle" /></a>
+Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/chimataraghuram-dev/public/images/ui/chrome-web-store.png" alt="Chrome Web Store" width="18" height="18" align="absmiddle" /> **Chrome Web Store**</a>
 
 <p>
   <a href="https://leetcode.com/"><img src="https://img.shields.io/badge/LEETCODE-FFA116?style=for-the-badge&logo=leetcode&logoColor=white" alt="LeetCode" /></a>

@@ -112,13 +112,7 @@ const StarLinksRow = ({ margin = '8px 0 0' }: { margin?: string }) => (
       rel="noreferrer"
       style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#0f172a', textDecoration: 'none', fontWeight: 700 }}
     >
-      <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="#f1f5f9" stroke="#cbd5e1" strokeWidth="1.2" />
-        <path d="M5.2 21.5a6.8 6.8 0 0 1 13.6 0" fill="#ea4335" />
-        <path d="M5.2 21.5a6.8 6.8 0 0 1 3.1-5.8L12 21.5Z" fill="#34a853" />
-        <path d="M12 14.7a6.8 6.8 0 0 1 6.8 6.8H12Z" fill="#fbbc05" />
-        <circle cx="12" cy="19.3" r="3" fill="#4285f4" stroke="#fff" strokeWidth="1" />
-      </svg>
+      <img src="/images/ui/chrome-web-store.png" alt="Chrome Web Store" width={12} height={12} style={{ objectFit: 'contain' }} />
       <span>Chrome Web Store</span>
     </a>
     <span aria-hidden="true" style={{ color: '#94a3b8' }}>•</span>
