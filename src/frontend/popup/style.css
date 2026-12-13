@@ -321,6 +321,29 @@ body.dark .badge-ok {
   border-color: rgba(34, 197, 94, 0.32);
 }
 
+.badge-oauth {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #334155;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+body.dark .badge-oauth {
+  color: #cbd5e1;
+  background: rgba(30, 41, 59, 0.72);
+  border-color: rgba(148, 163, 184, 0.28);
+}
+
 .badge-ok:hover {
   transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(22, 163, 74, 0.15);
@@ -2138,6 +2161,161 @@ body.dark .gh-profile-footer {
 
 body.dark .gh-profile-footer strong {
   color: #e2e8f0;
+}
+
+.gh-connect-btn {
+  background: linear-gradient(135deg, #1e293b, #0f172a) !important;
+  color: #ffffff !important;
+  border-radius: 9999px !important;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18) !important;
+}
+
+.gh-connect-btn:hover {
+  background: linear-gradient(135deg, #0f172a, #020617) !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24) !important;
+}
+
+body.dark .gh-connect-btn {
+  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3) !important;
+}
+
+.gh-oauth-box {
+  margin-top: 14px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(248, 250, 252, 0.8));
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+body.dark .gh-oauth-box {
+  background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.68));
+  border-color: rgba(148, 163, 184, 0.2);
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.gh-oauth-body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.gh-oauth-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #0f172a;
+}
+
+body.dark .gh-oauth-title {
+  color: #f8fafc;
+}
+
+.gh-oauth-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #334155;
+  line-height: 1.45;
+}
+
+body.dark .gh-oauth-step {
+  color: #cbd5e1;
+}
+
+.gh-oauth-step strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+body.dark .gh-oauth-step strong {
+  color: #f8fafc;
+}
+
+.gh-oauth-muted {
+  color: #64748b;
+  font-size: 11.5px;
+}
+
+body.dark .gh-oauth-muted {
+  color: #94a3b8;
+}
+
+.gh-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 7px;
+  margin: 0 2px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+body.dark .gh-kbd {
+  color: #f1f5f9;
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.gh-oauth-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 11px 18px;
+  font-size: 11.5px;
+  color: #64748b;
+  background: rgba(241, 245, 249, 0.5);
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+body.dark .gh-oauth-footer {
+  color: #94a3b8;
+  background: rgba(15, 23, 42, 0.45);
+  border-top-color: rgba(148, 163, 184, 0.14);
+}
+
+.gh-oauth-privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gh-oauth-docs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #475569;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.gh-oauth-docs:hover {
+  color: #0284c7;
+}
+
+body.dark .gh-oauth-docs {
+  color: #cbd5e1;
+}
+
+body.dark .gh-oauth-docs:hover {
+  color: #38bdf8;
 }
 
 /* ── Solid Mode (Liquid Glass Off) ── */

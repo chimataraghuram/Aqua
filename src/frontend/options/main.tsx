@@ -339,13 +339,20 @@ function App() {
                 </p>
               </div>
             </div>
-            {authLogin && (
+            {authLogin ? (
               <span className="badge-ok">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="10" />
                   <path d="m9 12 2 2 4-4" />
                 </svg>
                 <span>Connected</span>
+              </span>
+            ) : (
+              <span className="badge-oauth">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Verified OAuth</span>
               </span>
             )}
           </div>
@@ -409,7 +416,7 @@ function App() {
           <div className="actions" style={{ marginBottom: '10px' }}>
             <button
               type="button"
-              className={`btn-full ${authLogin ? '' : ''}`}
+              className={authLogin ? 'btn-full' : 'btn-full gh-connect-btn'}
               style={authLogin ? { background: 'linear-gradient(135deg, #1e293b, #0f172a)', color: '#fff', borderRadius: '9999px' } : undefined}
               onClick={async () => {
                 setError('');
@@ -445,7 +452,12 @@ function App() {
                   Switch GitHub Account
                 </span>
               ) : (
-                '🔗 Connect with GitHub'
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '9px' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+                  </svg>
+                  <span>Connect with GitHub</span>
+                </span>
               )}
             </button>
             {authLogin && (
@@ -477,24 +489,55 @@ function App() {
             )}
           </div>
           {!authLogin && (
-            <div className="auto-box" style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ fontWeight: 700, fontSize: '12px' }}>
-                Quick, secure GitHub sign-in
-              </div>
-              {[
-                ['1', 'Click Connect with GitHub above'],
-                ['2', 'Press Ctrl+V to paste the auto-copied code'],
-                ['3', 'Click Authorize — solutions sync automatically'],
-              ].map(([n, text]) => (
-                <div key={n} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span className="step-num" style={{ width: '22px', height: '22px', fontSize: '11px', flexShrink: 0 }}>
-                    {n}
-                  </span>
-                  <span style={{ fontSize: '12px' }}>{text}</span>
+            <div className="gh-oauth-box">
+              <div className="gh-oauth-body">
+                <div className="gh-oauth-title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                  <span>Quick, secure GitHub sign-in</span>
                 </div>
-              ))}
-              <div style={{ marginTop: '4px', opacity: 0.8, fontSize: '11px' }}>
-                🔒 Token stays locally in your browser · Never stores passwords
+                <div className="gh-oauth-step">
+                  <span className="step-num" style={{ width: '22px', height: '22px', fontSize: '11px', flexShrink: 0 }}>1</span>
+                  <span>
+                    Click <strong>Connect with GitHub</strong> above{' '}
+                    <span className="gh-oauth-muted">(Copies verification code to clipboard)</span>
+                  </span>
+                </div>
+                <div className="gh-oauth-step">
+                  <span className="step-num" style={{ width: '22px', height: '22px', fontSize: '11px', flexShrink: 0 }}>2</span>
+                  <span>
+                    Press <kbd className="gh-kbd">Ctrl+V</kbd> (or <kbd className="gh-kbd">⌘V</kbd>) to paste the auto-copied code
+                  </span>
+                </div>
+                <div className="gh-oauth-step">
+                  <span className="step-num" style={{ width: '22px', height: '22px', fontSize: '11px', flexShrink: 0 }}>3</span>
+                  <span>
+                    Click <strong>Authorize</strong> — solutions sync automatically
+                  </span>
+                </div>
+              </div>
+              <div className="gh-oauth-footer">
+                <span className="gh-oauth-privacy">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  <span>Token stays locally in your browser · Never stores passwords</span>
+                </span>
+                <a
+                  className="gh-oauth-docs"
+                  href="https://github.com/chimataraghuram/Aqua#readme"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>Need help? View docs</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </a>
               </div>
             </div>
           )}
