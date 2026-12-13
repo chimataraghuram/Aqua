@@ -1217,8 +1217,8 @@ function App() {
             <img
               src="/icon128.png"
               alt="CHIMATA RAGHURAM (TechBoy)"
-              width={78}
-              height={62}
+              width={96}
+              height={64}
               className="dev-footer-logo"
             />
           </div>
