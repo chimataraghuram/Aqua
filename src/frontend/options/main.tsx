@@ -146,6 +146,24 @@ const GitBranchIcon = ({ size = 15 }: { size?: number }) => (
   </svg>
 );
 
+const ExternalLinkIcon = ({ size = 12 }: { size?: number }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.1"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M15 3h6v6" />
+    <path d="M10 14 21 3" />
+    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+  </svg>
+);
+
 const CardStatusPill = ({ ok, label }: { ok: boolean; label: string }) => (
   <span className={`card-status-pill ${ok ? 'is-ok' : 'is-action'}`}>
     <span className="card-status-icon" aria-hidden="true">
@@ -458,29 +476,26 @@ function App() {
                     <span className="gh-profile-handle">@{authLogin}</span>
                     <span className="gh-profile-sep" aria-hidden="true">·</span>
                     <span className="gh-profile-ready">
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" />
-                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                        <path d="M16 16h5v5" />
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9.5" fill="rgba(14, 165, 233, 0.14)" stroke="#0284c7" strokeWidth="1.9" />
+                        <path d="M12 7.5v4.8l3.2 2" stroke="#0284c7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                       <span>{formatLastSynced(lastSyncedAt, now)}</span>
                     </span>
                   </div>
                 </div>
                 <span className="gh-profile-ext-btn" aria-label="Open GitHub profile">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M7 17 17 7" />
-                    <path d="M7 7h10v10" />
-                  </svg>
+                  <ExternalLinkIcon size={15} />
                 </span>
               </a>
               <div className="gh-profile-footer">
                 <span className="gh-oauth-privacy">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="7.5" cy="15.5" r="5.5" />
-                    <path d="m21 2-9.6 9.6" />
-                    <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="7.5" cy="15.5" r="4.5" fill="rgba(14, 165, 233, 0.15)" stroke="currentColor" strokeWidth="1.9" />
+                    <circle cx="7.5" cy="15.5" r="1.2" fill="currentColor" />
+                    <path d="M10.8 12.2 20 3" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                    <path d="m16.5 6.5 2.5 2.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                    <path d="m14 9 2 2" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
                   </svg>
                   <span>Permissions: <strong>Read &amp; write</strong> access to selected repository</span>
                 </span>
@@ -491,10 +506,7 @@ function App() {
                   rel="noreferrer"
                 >
                   <span>Need help? View docs</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M7 17 17 7" />
-                    <path d="M7 7h10v10" />
-                  </svg>
+                  <ExternalLinkIcon size={12} />
                 </a>
               </div>
             </div>
@@ -638,10 +650,7 @@ function App() {
                   rel="noreferrer"
                 >
                   <span>Need help? View docs</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M7 17 17 7" />
-                    <path d="M7 7h10v10" />
-                  </svg>
+                  <ExternalLinkIcon size={12} />
                 </a>
               </div>
             </div>
