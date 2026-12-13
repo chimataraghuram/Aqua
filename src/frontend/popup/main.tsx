@@ -420,50 +420,36 @@ function App() {
         </main>
       ) : (
       <main className="popup-shell" style={{ paddingBottom: '12px' }}>
-      {/* ── Centered Header + Floating Settings & Pending Alert ── */}
-      <div style={{ position: 'relative', textAlign: 'center', marginBottom: '12px', paddingTop: '2px' }}>
-        {todaySolved.size === 0 && (
-          <div
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              padding: '5px 10px',
-              borderRadius: '9999px',
-              background: 'rgba(255,255,255,0.9)',
-              border: '1px solid rgba(148,163,184,0.3)',
-              boxShadow: '0 4px 12px rgba(15,23,42,0.08)',
-              fontSize: '10.5px',
-              fontWeight: 700,
-              color: '#334155',
-            }}
+      {/* ── Top Utility Bar + Centered Brand Header ── */}
+      <div className="popup-header-wrap">
+        <div className="popup-topbar">
+          {todaySolved.size === 0 ? (
+            <div className="pending-alert-pill">
+              <span className="pending-alert-bell">
+                🔔
+                <span className="pending-alert-badge">1</span>
+              </span>
+              <span>1 Pending Alert</span>
+            </div>
+          ) : (
+            <span />
+          )}
+          <button
+            type="button"
+            className="icon-circle-btn"
+            title="Settings"
+            onClick={() => chrome.runtime.openOptionsPage()}
           >
-            <span style={{ position: 'relative', display: 'inline-flex' }}>
-              🔔
-              <span style={{ position: 'absolute', top: '-3px', right: '-4px', width: '11px', height: '11px', borderRadius: '9999px', background: '#ef4444', color: '#fff', fontSize: '8px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>1</span>
-            </span>
-            <span>1 Pending Alert</span>
-          </div>
-        )}
-        <img src="/icon128.png" alt="Aqua" width={112} height={64} className="popup-logo" style={{ width: '112px', height: '64px', objectFit: 'cover', borderRadius: '18px', margin: '0 auto 8px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
-        <p className="subtitle" style={{ fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', margin: 0 }}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+        <img src="/icon128.png" alt="Aqua" width={112} height={60} className="popup-logo" style={{ width: '112px', height: '60px', objectFit: 'cover', borderRadius: '16px', margin: '0 auto 8px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
+        <p className="subtitle popup-brand-tagline">
           ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
         </p>
-        <button
-          type="button"
-          className="icon-circle-btn"
-          title="Settings"
-          style={{ position: 'absolute', top: 0, right: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-          onClick={() => chrome.runtime.openOptionsPage()}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-        </button>
       </div>
 
       {/* ── Centered Hero Streak + Weekly Tracker + Stats Card ── */}
