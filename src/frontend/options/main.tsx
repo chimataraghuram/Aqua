@@ -48,7 +48,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileColor: '#1e293b',
     svg: (
       <img
-        src="/leetcode.png"
+        src="/images/platforms/leetcode.png"
         alt="LeetCode"
         width={26}
         height={26}
@@ -64,7 +64,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileColor: '#16a34a',
     svg: (
       <img
-        src="/gfg.png"
+        src="/images/platforms/gfg.png"
         alt="GeeksforGeeks"
         width={26}
         height={26}
@@ -80,7 +80,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileColor: '#92400e',
     svg: (
       <img
-        src="/codechef.png"
+        src="/images/platforms/codechef.png"
         alt="CodeChef"
         width={28}
         height={28}
@@ -96,7 +96,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileColor: '#ffffff',
     svg: (
       <img
-        src="/hackerrank.png"
+        src="/images/platforms/hackerrank.png"
         alt="HackerRank"
         width={30}
         height={30}
@@ -1394,22 +1394,89 @@ function App() {
           aria-labelledby="confirm-disconnect-title"
           aria-describedby="confirm-disconnect-desc"
         >
-          <div className="confirm-icon-wrap" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m19 5 3-3" />
-              <path d="m2 22 3-3" />
-              <path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z" />
-              <path d="M7.5 13.5 10 11" />
-              <path d="M10.5 16.5 13 14" />
-              <path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z" />
+          <button
+            type="button"
+            className="confirm-close-btn"
+            aria-label="Close"
+            onClick={() => setConfirmDisconnect(null)}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
             </svg>
+          </button>
+
+          <div className="confirm-icon-wrap" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.68-.22.68-.48 0-.24-.01-1.02-.01-1.85-2.51.46-3.16-.61-3.36-1.17-.11-.29-.6-1.18-1.02-1.42-.35-.19-.85-.65-.01-.66.79-.01 1.35.72 1.54 1.02.9 1.52 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10.01 10.01 0 0 0 22 12c0-5.52-4.48-10-10-10z" />
+            </svg>
+            <span className="confirm-icon-arrow">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </span>
           </div>
+
           <h3 id="confirm-disconnect-title" className="confirm-title">
-            {confirmDisconnect === 'logout' ? 'Log out of GitHub?' : 'Disconnect GitHub account?'}
+            {confirmDisconnect === 'logout' ? 'Log out of GitHub?' : 'Disconnect GitHub?'}
           </h3>
-          <p id="confirm-disconnect-desc" className="confirm-desc">
-            You&apos;re connected as <strong>@{authLogin}</strong>. Auto-syncing accepted coding solutions will pause until you reconnect.
-          </p>
+
+          <div className="confirm-user-pill">
+            <span className="confirm-avatar-wrap">
+              <img
+                src={`https://github.com/${authLogin}.png?size=64`}
+                alt={authLogin}
+                width={22}
+                height={22}
+                className="confirm-avatar"
+              />
+              <span className="confirm-avatar-gh" aria-hidden="true">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+                </svg>
+              </span>
+            </span>
+            <span>
+              Connected as <strong>@{authLogin}</strong>
+            </span>
+          </div>
+
+          <div id="confirm-disconnect-desc" className="confirm-warning-box">
+            <div className="confirm-warning-row">
+              <svg className="confirm-warn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                <path d="M12 9v4" />
+                <path d="M12 17h.01" />
+              </svg>
+              <span>Auto-syncing accepted coding solutions will pause until you reconnect.</span>
+            </div>
+            <div className="confirm-warning-row">
+              <svg className="confirm-warn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                <path d="M12 9v4" />
+                <path d="M12 17h.01" />
+              </svg>
+              <span>
+                Your GitHub contribution for this{' '}
+                <code className="confirm-repo-chip">{s.repository ? s.repository.split('/').pop() || s.repository : 'selected'}</code>{' '}
+                repo will stop.
+              </span>
+            </div>
+            <div className="confirm-warning-row">
+              <svg className="confirm-warn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                <path d="M12 9v4" />
+                <path d="M12 17h.01" />
+              </svg>
+              <span>
+                Your GitHub contribution graph will also stop{' '}
+                <span aria-hidden="true">🛑</span>
+              </span>
+            </div>
+          </div>
+
           <div className="confirm-actions">
             <button
               type="button"

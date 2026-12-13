@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/logo.jpg" alt="Aqua by TechBoy Logo" width="220" />
+<img src="public/images/brand/logo.jpg" alt="Aqua by TechBoy Logo" width="220" />
 
 # Aqua by TechBoy
 
@@ -166,7 +166,7 @@ See [Disclaimer](docs/disclaimer.md) and [Third-Party Notices](docs/third-party-
 
 <div align="center">
 
-<img src="assets/developer.jpg" alt="CHIMATA RAGHURAM (TechBoy)" width="120" height="120" style="border-radius: 12px;" />
+<img src="public/images/brand/developer.jpg" alt="CHIMATA RAGHURAM (TechBoy)" width="120" height="120" style="border-radius: 12px;" />
 
 ### CHIMATA RAGHURAM (TECHBOY)
 
