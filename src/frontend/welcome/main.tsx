@@ -154,8 +154,28 @@ function WelcomeApp() {
             ))}
           </div>
 
+          <div
+            style={{
+              padding: '13px 16px',
+              borderRadius: '14px',
+              background: dark ? 'rgba(30,41,59,0.65)' : 'rgba(248,250,252,0.85)',
+              border: '1px solid rgba(148,163,184,0.22)',
+              marginBottom: '14px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '5px',
+            }}
+          >
+            <p style={{ margin: 0, fontSize: '12.5px', fontWeight: 700 }}>
+              🛡️ Aqua is a 100% secure extension · Privacy Zone Only (Zero tracking, zero logs)
+            </p>
+            <p className="subtitle" style={{ margin: 0, fontSize: '12px' }}>
+              👨‍💻 Built by an 🇮🇳 Indian student developer — A student never wants your data
+            </p>
+          </div>
+
           <p className="subtitle" style={{ margin: '0 auto', fontSize: '11.5px' }}>
-            🔒 100% Privacy-First · Notifications are enabled automatically for sync &amp; device-code alerts
+            🔔 Notifications are enabled automatically for sync &amp; device-code alerts
           </p>
         </section>
       </main>
