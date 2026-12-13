@@ -300,7 +300,7 @@ ${(() => {
 
 <img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon128.png" alt="Aqua" width="96" height="66" />
 
-### ⚡ Managed & Auto-Synced by [Aqua](https://github.com/chimataraghuram/Aqua)
+### Managed & Auto-Synced by [Aqua](https://github.com/chimataraghuram/Aqua)
 
 *⚡ Solve More. Code More. Manage Less ⚡*
 
@@ -308,7 +308,7 @@ Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw
 
 ---
 
-**COOKED BY AQUA ❤️**
+<img src="https://img.shields.io/badge/COOKED%20BY%20AQUA%20%E2%9D%A4%EF%B8%8F-ef4444?style=flat-square" alt="COOKED BY AQUA ❤️" />
 
 </div>
 `;
