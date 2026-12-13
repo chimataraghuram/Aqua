@@ -17,6 +17,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+body:has(main.options)::before,
+body:has(main.options)::after {
+  animation: none;
+  will-change: auto;
+}
+
 html:has(main.popup-shell),
 body:has(main.popup-shell) {
   min-height: 0;
@@ -262,9 +268,9 @@ main.options {
 
 .card {
   position: relative;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.45) 100%);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.62) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 22px;
   padding: 22px 24px;
@@ -272,15 +278,14 @@ main.options {
     0 12px 32px rgba(37, 99, 235, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
     inset 0 -1px 0 rgba(255, 255, 255, 0.22);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
-  animation: glassFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  animation: glassFadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .card:hover {
-  transform: translateY(-3px);
   border-color: rgba(255, 255, 255, 0.92);
   box-shadow:
-    0 18px 42px rgba(37, 99, 235, 0.14),
+    0 16px 38px rgba(37, 99, 235, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
@@ -1821,23 +1826,43 @@ body.dark .theme-segmented {
 }
 
 .theme-seg-btn {
-  padding: 5px 12px !important;
+  padding: 6px 12px !important;
   font-size: 12px !important;
   border-radius: 999px !important;
   background: transparent !important;
+  background-size: auto !important;
   border: none !important;
   box-shadow: none !important;
   color: #475569 !important;
+  transform: none !important;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+.theme-seg-btn:hover {
+  background: rgba(148, 163, 184, 0.14) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.theme-seg-btn:active {
+  transform: none !important;
+  box-shadow: none !important;
 }
 
 body.dark .theme-seg-btn {
   color: #94a3b8 !important;
 }
 
-.theme-seg-btn.active {
+body.dark .theme-seg-btn:hover {
+  background: rgba(148, 163, 184, 0.12) !important;
+}
+
+.theme-seg-btn.active,
+.theme-seg-btn.active:hover {
   background: linear-gradient(135deg, #3b82f6, #0284c7) !important;
   color: #ffffff !important;
-  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3) !important;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28) !important;
+  transform: none !important;
 }
 
 .card-head-left {
@@ -2822,6 +2847,30 @@ body.dark .repo-rec-badge {
   color: #0284c7;
 }
 
+@keyframes repoMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes repoPaneFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.repo-tab-panel {
+  animation: repoPaneFade 0.14s ease both;
+}
+
 .repo-select-wrap {
   position: relative;
 }
@@ -2831,11 +2880,29 @@ body.dark .repo-rec-badge {
   text-align: left;
   cursor: pointer;
   font-family: inherit;
+  background-size: auto !important;
+  transform: none !important;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease !important;
 }
 
-.repo-select-pill.open {
-  border-color: #0ea5e9;
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+.repo-select-trigger:hover {
+  transform: none !important;
+  border-color: rgba(56, 189, 248, 0.55) !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+body.dark .repo-select-trigger:hover {
+  box-shadow: 0 2px 10px rgba(2, 6, 23, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+.repo-select-trigger:active {
+  transform: none !important;
+}
+
+.repo-select-pill.open,
+.repo-select-pill.open:hover {
+  border-color: #0ea5e9 !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18) !important;
 }
 
 .repo-dropdown-menu {
@@ -2848,21 +2915,19 @@ body.dark .repo-rec-badge {
   border-radius: 16px;
   max-height: 220px;
   overflow-y: auto;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.97);
   border: 1px solid rgba(148, 163, 184, 0.28);
-  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  animation: glassFadeIn 0.16s ease both;
+  gap: 2px;
+  animation: repoMenuIn 0.12s ease-out both;
 }
 
 body.dark .repo-dropdown-menu {
-  background: rgba(15, 23, 42, 0.92);
+  background: rgba(15, 23, 42, 0.97);
   border-color: rgba(148, 163, 184, 0.26);
-  box-shadow: 0 16px 40px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .repo-dropdown-item {
@@ -2871,9 +2936,10 @@ body.dark .repo-dropdown-menu {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 12px !important;
+  padding: 8px 12px !important;
   border-radius: 11px !important;
   background: transparent !important;
+  background-size: auto !important;
   border: 1px solid transparent !important;
   box-shadow: none !important;
   color: #0f172a;
@@ -2881,18 +2947,30 @@ body.dark .repo-dropdown-menu {
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease;
+  transform: none !important;
+  transition: background 0.12s ease, border-color 0.12s ease !important;
 }
 
-.repo-dropdown-item:hover {
+.repo-dropdown-item:hover,
+.repo-dropdown-item:focus-visible {
   background: rgba(56, 189, 248, 0.12) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
   transform: none !important;
 }
 
-.repo-dropdown-item.active {
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(37, 99, 235, 0.1)) !important;
-  border-color: rgba(56, 189, 248, 0.32) !important;
+.repo-dropdown-item:active {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.repo-dropdown-item.active,
+.repo-dropdown-item.active:hover {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(37, 99, 235, 0.1)) !important;
+  border-color: rgba(56, 189, 248, 0.34) !important;
   font-weight: 600;
+  box-shadow: none !important;
+  transform: none !important;
 }
 
 body.dark .repo-dropdown-item {
@@ -2903,7 +2981,8 @@ body.dark .repo-dropdown-item:hover {
   background: rgba(56, 189, 248, 0.16) !important;
 }
 
-body.dark .repo-dropdown-item.active {
+body.dark .repo-dropdown-item.active,
+body.dark .repo-dropdown-item.active:hover {
   background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(37, 99, 235, 0.18)) !important;
   border-color: rgba(56, 189, 248, 0.36) !important;
 }

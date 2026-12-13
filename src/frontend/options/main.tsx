@@ -1,8 +1,31 @@
 import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
 import { defaults, type Platform, type Settings, type SyncRecord } from '../../shared/types';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import Particles from '../components/Particles';
+
+const PARTICLE_COLORS = ['#0284c7', '#2563eb', '#38bdf8'];
+
+const BackgroundParticles = memo(() => (
+  <Particles
+    particleColors={PARTICLE_COLORS}
+    particleCount={90}
+    particleSpread={10}
+    speed={0.1}
+    particleBaseSize={180}
+    glow={0.6}
+    twinkle={0.25}
+    moveParticlesOnHover
+    hoverEffect="parallax"
+    sizeRandomness={1}
+    shape="circle"
+    cameraDistance={18}
+    pixelRatio={1.25}
+    clickBurst
+    intro
+    lightMode={false}
+  />
+));
 
 const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
@@ -256,23 +279,7 @@ function App() {
 
   return (
     <>
-      <Particles
-        particleColors={['#0284c7', '#2563eb', '#38bdf8']}
-        particleCount={180}
-        particleSpread={10}
-        speed={0.12}
-        particleBaseSize={180}
-        glow={0.65}
-        twinkle={0.3}
-        moveParticlesOnHover
-        hoverEffect="parallax"
-        sizeRandomness={1}
-        shape="circle"
-        cameraDistance={18}
-        clickBurst
-        intro
-        lightMode={false}
-      />
+      <BackgroundParticles />
       <main className="options">
       <header className="options-topbar">
         <div className="topbar-left">
@@ -704,7 +711,10 @@ function App() {
               type="button"
               className={`theme-seg-btn ${repoSection !== 'create' ? 'active' : ''}`}
               style={{ flex: 1, fontWeight: 600 }}
-              onClick={() => setRepoSection('existing')}
+              onClick={() => {
+                setOpenMenu(null);
+                setRepoSection('existing');
+              }}
             >
               Use existing
             </button>
@@ -712,14 +722,17 @@ function App() {
               type="button"
               className={`theme-seg-btn ${repoSection === 'create' ? 'active' : ''}`}
               style={{ flex: 1, fontWeight: 600 }}
-              onClick={() => setRepoSection('create')}
+              onClick={() => {
+                setOpenMenu(null);
+                setRepoSection('create');
+              }}
             >
               + Create new
             </button>
           </div>
 
           {repoSection === 'create' ? (
-            <div>
+            <div key="create" className="repo-tab-panel">
               <label className="repo-field-label">
                 Repository name
                 <div className="repo-select-pill">
@@ -813,7 +826,7 @@ function App() {
               </button>
             </div>
           ) : (
-            <div>
+            <div key="existing" className="repo-tab-panel">
               {(() => {
                 const selectedRepo = repos.find(
                   (r) => r.full_name?.toLowerCase() === s.repository?.toLowerCase()
@@ -821,24 +834,22 @@ function App() {
                 const isPriv = selectedRepo?.private;
                 const selectRepository = async (repo: string) => {
                   setOpenMenu(null);
-                  set('repository', repo);
-                  if (repo) {
-                    setRepoSection('existing');
-                    const b = await msg({ type: 'GET_BRANCHES', repository: repo });
-                    if (Array.isArray(b)) {
-                      const names = b.map((x: any) => x.name);
-                      const nextBranch = names[0] || 'main';
-                      setBranches(names);
-                      set('branch', nextBranch);
-                      await msg({
-                        type: 'SAVE_SETTINGS',
-                        settings: { ...s, repository: repo, branch: nextBranch },
-                      });
-                      setNotice(`Selected ${repo} and updated README & platform folders.`);
-                    }
-                  } else {
+                  if (!repo) {
                     setBranches([]);
+                    set('repository', '');
+                    return;
                   }
+                  const optimisticNext = { ...s, repository: repo };
+                  setS(optimisticNext);
+                  setRepoSection('existing');
+                  const b = await msg({ type: 'GET_BRANCHES', repository: repo });
+                  const names = Array.isArray(b) ? b.map((x: any) => x.name) : [];
+                  const nextBranch = names[0] || s.branch || 'main';
+                  setBranches(names);
+                  const saved = { ...optimisticNext, branch: nextBranch };
+                  setS(saved);
+                  await msg({ type: 'SAVE_SETTINGS', settings: saved });
+                  setNotice(`Selected ${repo} and updated README & platform folders.`);
                 };
                 const repoOptions = [
                   ...(s.repository &&
