@@ -81,26 +81,25 @@ function UninstallApp() {
       />
 
       <main className="options" style={{ maxWidth: '760px', padding: '28px 18px 42px' }}>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
-          <div className="theme-segmented" role="group" aria-label="Theme">
-            <button
-              type="button"
-              className={`theme-seg-btn${!dark ? ' active' : ''}`}
-              onClick={() => setDark(false)}
-            >
-              ☀️ Light
-            </button>
-            <button
-              type="button"
-              className={`theme-seg-btn${dark ? ' active' : ''}`}
-              onClick={() => setDark(true)}
-            >
-              🌙 Dark
-            </button>
+        <section className="card" style={{ position: 'relative', textAlign: 'center', padding: '32px 26px' }}>
+          <div style={{ position: 'absolute', top: '20px', right: '20px' }}>
+            <div className="theme-segmented" role="group" aria-label="Theme">
+              <button
+                type="button"
+                className={`theme-seg-btn${!dark ? ' active' : ''}`}
+                onClick={() => setDark(false)}
+              >
+                ☀️ Light
+              </button>
+              <button
+                type="button"
+                className={`theme-seg-btn${dark ? ' active' : ''}`}
+                onClick={() => setDark(true)}
+              >
+                🌙 Dark
+              </button>
+            </div>
           </div>
-        </div>
-
-        <section className="card" style={{ textAlign: 'center', padding: '32px 26px' }}>
           <div style={{ display: 'inline-flex', padding: '4px', borderRadius: '20px', background: 'linear-gradient(135deg, rgba(56,189,248,0.35), rgba(37,99,235,0.18))', boxShadow: '0 10px 26px rgba(2,132,199,0.22)', marginBottom: '14px' }}>
             <img
               src="/icon128.png"
