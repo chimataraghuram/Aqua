@@ -448,10 +448,10 @@ function App() {
                 <div className="gh-profile-avatar-wrap">
                   <img
                     className="gh-profile-avatar"
-                    src={`https://github.com/${authLogin}.png?size=128`}
+                    src={`https://github.com/${authLogin}.png?size=160`}
                     alt={authLogin}
-                    width={66}
-                    height={66}
+                    width={78}
+                    height={78}
                   />
                   <span className="gh-profile-status-dot" aria-hidden="true" />
                 </div>

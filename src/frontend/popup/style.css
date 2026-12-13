@@ -2008,32 +2008,32 @@ body.dark .gh-profile-card:hover {
 
 .gh-profile-avatar-wrap {
   position: relative;
-  width: 66px;
-  height: 66px;
+  width: 78px;
+  height: 78px;
   flex-shrink: 0;
 }
 
 .gh-profile-avatar {
-  width: 66px;
-  height: 66px;
+  width: 78px;
+  height: 78px;
   border-radius: 50%;
   object-fit: cover;
   display: block;
-  border: 2.5px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.18);
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.2);
 }
 
 body.dark .gh-profile-avatar {
   border-color: rgba(30, 41, 59, 0.95);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
 .gh-profile-status-dot {
   position: absolute;
-  right: 1px;
-  bottom: 1px;
-  width: 14px;
-  height: 14px;
+  right: 2px;
+  bottom: 2px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: #22c55e;
   border: 2.5px solid #ffffff;
@@ -2061,7 +2061,7 @@ body.dark .gh-profile-status-dot {
 
 .gh-profile-name {
   font-weight: 800;
-  font-size: 17px;
+  font-size: 18px;
   letter-spacing: -0.015em;
   color: #0f172a;
   line-height: 1.2;
