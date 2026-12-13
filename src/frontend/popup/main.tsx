@@ -440,7 +440,7 @@ function App() {
             </div>
           </div>
         )}
-        <img src="/icon128.png" alt="Aqua" width={104} height={54} className="popup-logo" style={{ width: '104px', height: '54px', objectFit: 'cover', borderRadius: '15px', margin: '0 auto 6px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
+        <img src="/icon128.png" alt="Aqua" width={104} height={54} className="popup-logo" style={{ width: '104px', height: '54px', objectFit: 'cover', borderRadius: '15px', margin: '-10px auto 6px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
         <p className="subtitle popup-brand-tagline">
           ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
         </p>
