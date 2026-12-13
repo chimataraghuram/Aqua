@@ -1,8 +1,31 @@
 import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
 import { defaults, type Platform, type Settings, type SyncRecord } from '../../shared/types';
-import { useEffect, useState, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import Particles from '../components/Particles';
+
+const PARTICLE_COLORS = ['#0284c7', '#2563eb', '#38bdf8'];
+
+const BackgroundParticles = memo(() => (
+  <Particles
+    particleColors={PARTICLE_COLORS}
+    particleCount={90}
+    particleSpread={10}
+    speed={0.1}
+    particleBaseSize={180}
+    glow={0.6}
+    twinkle={0.25}
+    moveParticlesOnHover
+    hoverEffect="parallax"
+    sizeRandomness={1}
+    shape="circle"
+    cameraDistance={18}
+    pixelRatio={1.25}
+    clickBurst
+    intro
+    lightMode={false}
+  />
+));
 
 const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
@@ -16,13 +39,15 @@ const msg = (x: unknown) =>
           : { ok: true }
       );
 
-const PLATFORMS: Array<{ id: Platform; label: string; color: string; svg: ReactNode }> = [
+const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: string; tileColor: string; svg: ReactNode }> = [
   {
     id: 'leetcode',
     label: 'LeetCode',
     color: '#f59e0b',
+    tileBg: 'linear-gradient(135deg, #fbbf24, #f59e0b)',
+    tileColor: '#1e293b',
     svg: (
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
         <path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z" />
       </svg>
     ),
@@ -31,32 +56,48 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; svg: ReactN
     id: 'geeksforgeeks',
     label: 'GeeksforGeeks',
     color: '#16a34a',
+    tileBg: '#ffffff',
+    tileColor: '#16a34a',
     svg: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9.5 9.5A3.5 3.5 0 1 0 6 13h3.5v3" />
-        <path d="M18.5 9.5A3.5 3.5 0 1 0 15 13h3.5v3" />
-      </svg>
+      <img
+        src="/gfg.png"
+        alt="GeeksforGeeks"
+        width={26}
+        height={26}
+        style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '2px', borderRadius: '9px', border: '1px solid rgba(22, 163, 74, 0.22)' }}
+      />
     ),
   },
   {
     id: 'codechef',
     label: 'CodeChef',
     color: '#92400e',
+    tileBg: '#ffffff',
+    tileColor: '#92400e',
     svg: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="16 18 22 12 16 6" />
-        <polyline points="8 6 2 12 8 18" />
-      </svg>
+      <img
+        src="/codechef.png"
+        alt="CodeChef"
+        width={28}
+        height={28}
+        style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '1px', borderRadius: '9px', border: '1px solid rgba(146, 64, 14, 0.22)' }}
+      />
     ),
   },
   {
     id: 'hackerrank',
     label: 'HackerRank',
     color: '#10b981',
+    tileBg: '#0e141e',
+    tileColor: '#ffffff',
     svg: (
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 0c1.285 0 9.75 4.886 10.392 6 .645 1.115.645 10.885 0 12S13.287 24 12 24s-9.75-4.885-10.395-6c-.641-1.115-.641-10.885 0-12C2.25 4.886 10.715 0 12 0zm2.295 6.799c-.141 0-.258.115-.258.258v3.875H9.963V6.908h.701c.141 0 .254-.115.254-.258 0-.094-.049-.176-.123-.221L9.223 4.856a.26.26 0 0 0-.368 0L7.283 6.429a.257.257 0 0 0 .131.479h.701v10.184c0 .143.115.258.258.258h1.333a.257.257 0 0 0 .257-.258v-4.084h4.074v4.084c0 .143.115.258.258.258h1.333a.257.257 0 0 0 .257-.258V7.057a.257.257 0 0 0-.257-.258z" />
-      </svg>
+      <img
+        src="/hackerrank.png"
+        alt="HackerRank"
+        width={30}
+        height={30}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '9px' }}
+      />
     ),
   },
 ];
@@ -84,6 +125,27 @@ const formatLastSynced = (ts: number | null, now: number): string => {
   return `Last synced ${days}d ago`;
 };
 
+const GitBranchIcon = ({ size = 15 }: { size?: number }) => (
+  <svg
+    className="repo-select-icon"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.1"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="6" cy="5.5" r="2.75" />
+    <circle cx="18" cy="5.5" r="2.75" />
+    <circle cx="6" cy="18.5" r="2.75" />
+    <path d="M6 8.25v7.5" />
+    <path d="M6 15a3 3 0 0 1 3-3h5.5A3.5 3.5 0 0 0 18 8.25" />
+  </svg>
+);
+
 function App() {
   const [s, setS] = useState<Settings>();
   const [authLogin, setAuthLogin] = useState<string>('');
@@ -92,11 +154,31 @@ function App() {
   const [repos, setRepos] = useState<any[]>([]);
   const [branches, setBranches] = useState<string[]>([]);
   const [repoSection, setRepoSection] = useState<'create' | 'existing' | 'both'>('both');
+  const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | 'vis' | null>(null);
   const [newRepoName, setNewRepoName] = useState('');
-  const [newRepoPrivate, setNewRepoPrivate] = useState(true);
+  const [newRepoPrivate, setNewRepoPrivate] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [deviceCode, setDeviceCode] = useState('');
+  const repoCardRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (repoCardRef.current && !repoCardRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenu(null);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openMenu]);
 
   useEffect(() => {
     if (!hasRuntime) return;
@@ -197,23 +279,7 @@ function App() {
 
   return (
     <>
-      <Particles
-        particleColors={['#0284c7', '#2563eb', '#38bdf8']}
-        particleCount={180}
-        particleSpread={10}
-        speed={0.12}
-        particleBaseSize={180}
-        glow={0.65}
-        twinkle={0.3}
-        moveParticlesOnHover
-        hoverEffect="parallax"
-        sizeRandomness={1}
-        shape="circle"
-        cameraDistance={18}
-        clickBurst
-        intro
-        lightMode={false}
-      />
+      <BackgroundParticles />
       <main className="options">
       <header className="options-topbar">
         <div className="topbar-left">
@@ -339,7 +405,7 @@ function App() {
                 </p>
               </div>
             </div>
-            {authLogin && (
+            {authLogin ? (
               <span className="badge-ok">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="10" />
@@ -347,16 +413,23 @@ function App() {
                 </svg>
                 <span>Connected</span>
               </span>
+            ) : (
+              <span className="badge-oauth">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Verified OAuth</span>
+              </span>
             )}
           </div>
           {authLogin && (
-            <a
-              className="gh-profile-card"
-              href={`https://github.com/${authLogin}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <div className="gh-profile-main">
+            <div className="gh-profile-card">
+              <a
+                className="gh-profile-main"
+                href={`https://github.com/${authLogin}`}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <div className="gh-profile-avatar-wrap">
                   <img
                     className="gh-profile-avatar"
@@ -395,21 +468,35 @@ function App() {
                     <path d="M7 7h10v10" />
                   </svg>
                 </span>
-              </div>
+              </a>
               <div className="gh-profile-footer">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="7.5" cy="15.5" r="5.5" />
-                  <path d="m21 2-9.6 9.6" />
-                  <path d="m15.5 7.5 3 3L22 7l-3-3" />
-                </svg>
-                <span>Permissions: <strong>Read &amp; write</strong> access to selected repository</span>
+                <span className="gh-oauth-privacy">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="7.5" cy="15.5" r="5.5" />
+                    <path d="m21 2-9.6 9.6" />
+                    <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                  </svg>
+                  <span>Permissions: <strong>Read &amp; write</strong> access to selected repository</span>
+                </span>
+                <a
+                  className="gh-oauth-docs"
+                  href="https://github.com/chimataraghuram/Aqua#readme"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>Need help? View docs</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </a>
               </div>
-            </a>
+            </div>
           )}
           <div className="actions" style={{ marginBottom: '10px' }}>
             <button
               type="button"
-              className={`btn-full ${authLogin ? '' : ''}`}
+              className={authLogin ? 'btn-full' : 'btn-full gh-connect-btn'}
               style={authLogin ? { background: 'linear-gradient(135deg, #1e293b, #0f172a)', color: '#fff', borderRadius: '9999px' } : undefined}
               onClick={async () => {
                 setError('');
@@ -445,7 +532,12 @@ function App() {
                   Switch GitHub Account
                 </span>
               ) : (
-                '🔗 Connect with GitHub'
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '9px' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+                  </svg>
+                  <span>Connect with GitHub</span>
+                </span>
               )}
             </button>
             {authLogin && (
@@ -477,24 +569,74 @@ function App() {
             )}
           </div>
           {!authLogin && (
-            <div className="auto-box" style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ fontWeight: 700, fontSize: '12px' }}>
-                Quick, secure GitHub sign-in
-              </div>
-              {[
-                ['1', 'Click Connect with GitHub above'],
-                ['2', 'Press Ctrl+V to paste the auto-copied code'],
-                ['3', 'Click Authorize — solutions sync automatically'],
-              ].map(([n, text]) => (
-                <div key={n} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span className="step-num" style={{ width: '22px', height: '22px', fontSize: '11px', flexShrink: 0 }}>
-                    {n}
-                  </span>
-                  <span style={{ fontSize: '12px' }}>{text}</span>
+            <div className="gh-oauth-box">
+              <div className="gh-oauth-body">
+                <div className="gh-oauth-title">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 2.2 4.5 5.4v6.2c0 4.9 3.2 9.2 7.5 10.6 4.3-1.4 7.5-5.7 7.5-10.6V5.4L12 2.2Z"
+                      fill="#eff6ff"
+                      stroke="#3b82f6"
+                      strokeWidth="1.7"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M12 2.2v20c4.3-1.4 7.5-5.7 7.5-10.6V5.4L12 2.2Z"
+                      fill="#bfdbfe"
+                    />
+                    <path
+                      d="M12 2.2 4.5 5.4v6.2c0 4.9 3.2 9.2 7.5 10.6 4.3-1.4 7.5-5.7 7.5-10.6V5.4L12 2.2Z"
+                      fill="none"
+                      stroke="#3b82f6"
+                      strokeWidth="1.7"
+                      strokeLinejoin="round"
+                    />
+                    <path d="m8.8 12.2 2.2 2.2 4.3-4.5" stroke="#2563eb" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span>Quick, secure GitHub sign-in</span>
                 </div>
-              ))}
-              <div style={{ marginTop: '4px', opacity: 0.8, fontSize: '11px' }}>
-                🔒 Token stays locally in your browser · Never stores passwords
+                <div className="gh-oauth-steps">
+                  <div className="gh-oauth-step">
+                    <span className="gh-oauth-step-num">1</span>
+                    <span>
+                      Click <strong>Connect with GitHub</strong> above{' '}
+                      <span className="gh-oauth-muted">(Copies verification code to clipboard)</span>
+                    </span>
+                  </div>
+                  <div className="gh-oauth-step">
+                    <span className="gh-oauth-step-num">2</span>
+                    <span>
+                      Press <kbd className="gh-kbd">Ctrl+V</kbd> (or <kbd className="gh-kbd">⌘V</kbd>) to paste the auto-copied code
+                    </span>
+                  </div>
+                  <div className="gh-oauth-step">
+                    <span className="gh-oauth-step-num">3</span>
+                    <span>
+                      Click <strong>Authorize</strong> — solutions sync automatically
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="gh-oauth-footer">
+                <span className="gh-oauth-privacy">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  <span>Token stays locally in your browser · Never stores passwords</span>
+                </span>
+                <a
+                  className="gh-oauth-docs"
+                  href="https://github.com/chimataraghuram/Aqua#readme"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>Need help? View docs</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </a>
               </div>
             </div>
           )}
@@ -534,12 +676,18 @@ function App() {
           {error && <p className="bad" style={{ marginTop: '8px', fontSize: '12px' }}>{error}</p>}
         </section>
 
-        <section className="card">
+        <section
+          ref={repoCardRef}
+          className="card"
+          style={openMenu ? { zIndex: 25 } : undefined}
+        >
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+                  <path d="m10 11-2 2 2 2" />
+                  <path d="m14 11 2 2-2 2" />
                 </svg>
               </span>
               <div>
@@ -547,132 +695,377 @@ function App() {
                 <p className="card-sub">Choose or create a repository</p>
               </div>
             </div>
-            {s.repository && <span className="badge-ok">✓ Done</span>}
+            {s.repository && (
+              <span className="badge-active">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m8.5 12.2 2.3 2.3 4.7-5" fill="none" stroke="#ffffff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span>Active</span>
+              </span>
+            )}
           </div>
 
-          <div className="theme-segmented" style={{ width: '100%', marginBottom: '12px' }}>
+          <div className="theme-segmented" style={{ width: '100%', marginBottom: '14px' }}>
             <button
               type="button"
               className={`theme-seg-btn ${repoSection !== 'create' ? 'active' : ''}`}
-              style={{ flex: 1 }}
-              onClick={() => setRepoSection('existing')}
+              style={{ flex: 1, fontWeight: 600 }}
+              onClick={() => {
+                setOpenMenu(null);
+                setRepoSection('existing');
+              }}
             >
               Use existing
             </button>
             <button
               type="button"
               className={`theme-seg-btn ${repoSection === 'create' ? 'active' : ''}`}
-              style={{ flex: 1 }}
-              onClick={() => setRepoSection('create')}
+              style={{ flex: 1, fontWeight: 600 }}
+              onClick={() => {
+                setOpenMenu(null);
+                setRepoSection('create');
+              }}
             >
               + Create new
             </button>
           </div>
 
           {repoSection === 'create' ? (
-            <div>
-              <label>
+            <div key="create" className="repo-tab-panel">
+              <label className="repo-field-label">
                 Repository name
-                <input
-                  value={newRepoName}
-                  onChange={(e) => setNewRepoName(e.target.value)}
-                  placeholder="e.g. dsa-solutions"
-                />
+                <div className="repo-select-pill">
+                  <div className="repo-select-left">
+                    <svg className="repo-select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+                    </svg>
+                    <input
+                      className="repo-pill-input"
+                      value={newRepoName}
+                      onChange={(e) => setNewRepoName(e.target.value)}
+                      placeholder="e.g. dsa-solutions"
+                    />
+                  </div>
+                </div>
               </label>
-              <label>
+              <div className="repo-field-label">
                 Visibility
-                <select
-                  value={newRepoPrivate ? 'private' : 'public'}
-                  onChange={(e) => setNewRepoPrivate(e.target.value === 'private')}
-                >
-                  <option value="private">Private</option>
-                  <option value="public">Public</option>
-                </select>
-              </label>
-              <button type="button" className="btn-full" onClick={handleCreateRepo}>
+                <div className={`repo-select-wrap${openMenu === 'vis' ? ' open' : ''}`}>
+                  <button
+                    type="button"
+                    className={`repo-select-pill repo-select-trigger${openMenu === 'vis' ? ' open' : ''}`}
+                    aria-haspopup="listbox"
+                    aria-expanded={openMenu === 'vis'}
+                    onClick={() => setOpenMenu((m) => (m === 'vis' ? null : 'vis'))}
+                  >
+                    <span className="repo-select-left">
+                      <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        {newRepoPrivate ? (
+                          <>
+                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                          </>
+                        ) : (
+                          <>
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M2 12h20" />
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                          </>
+                        )}
+                      </svg>
+                      <span className="repo-select-text">{newRepoPrivate ? 'Private' : 'Public'}</span>
+                      {!newRepoPrivate && (
+                        <span className="repo-rec-badge">★ Recommended</span>
+                      )}
+                    </span>
+                    <svg className={`repo-chevron${openMenu === 'vis' ? ' open' : ''}`} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                  {openMenu === 'vis' && (
+                    <div className="repo-dropdown-menu" role="listbox">
+                      {[
+                        { val: false, label: 'Public', sub: 'Anyone on GitHub can see', rec: true },
+                        { val: true, label: 'Private', sub: 'Only visible to you', rec: false },
+                      ].map((opt) => (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          role="option"
+                          aria-selected={newRepoPrivate === opt.val}
+                          className={`repo-dropdown-item${newRepoPrivate === opt.val ? ' active' : ''}`}
+                          onClick={() => {
+                            setNewRepoPrivate(opt.val);
+                            setOpenMenu(null);
+                          }}
+                        >
+                          <span className="repo-dropdown-left">
+                            <span className="repo-dropdown-title">{opt.label}</span>
+                            {opt.rec && <span className="repo-rec-badge">★ Recommended</span>}
+                            <span className="repo-dropdown-sub">{opt.sub}</span>
+                          </span>
+                          {newRepoPrivate === opt.val && (
+                            <svg className="repo-dropdown-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn-full"
+                style={{ borderRadius: '9999px' }}
+                onClick={handleCreateRepo}
+              >
                 + Create &amp; select repository
               </button>
             </div>
           ) : (
-            <div>
-              <label>
-                Repository
-                <select
-                  value={s.repository || ''}
-                  onChange={async (e) => {
-                    const repo = e.target.value;
-                    set('repository', repo);
-                    if (repo) {
-                      setRepoSection('existing');
-                      const b = await msg({ type: 'GET_BRANCHES', repository: repo });
-                      if (Array.isArray(b)) {
-                        const names = b.map((x: any) => x.name);
-                        const nextBranch = names[0] || 'main';
-                        setBranches(names);
-                        set('branch', nextBranch);
-                        await msg({
-                          type: 'SAVE_SETTINGS',
-                          settings: { ...s, repository: repo, branch: nextBranch },
-                        });
-                        setNotice(`Selected ${repo} and updated README & platform folders.`);
-                      }
-                    } else {
-                      setBranches([]);
-                    }
-                  }}
-                >
-                  <option value="">Select repository</option>
-                  {s.repository && !repos.some((r) => r.full_name === s.repository) && (
-                    <option value={s.repository}>{s.repository}</option>
-                  )}
-                  {repos.map((r) => (
-                    <option key={r.full_name} value={r.full_name}>
-                      {r.full_name} ({r.private ? 'private' : 'public'})
-                    </option>
-                  ))}
-                </select>
-              </label>
+            <div key="existing" className="repo-tab-panel">
+              {(() => {
+                const selectedRepo = repos.find(
+                  (r) => r.full_name?.toLowerCase() === s.repository?.toLowerCase()
+                );
+                const isPriv = selectedRepo?.private;
+                const selectRepository = async (repo: string) => {
+                  setOpenMenu(null);
+                  if (!repo) {
+                    setBranches([]);
+                    set('repository', '');
+                    return;
+                  }
+                  const optimisticNext = { ...s, repository: repo };
+                  setS(optimisticNext);
+                  setRepoSection('existing');
+                  const b = await msg({ type: 'GET_BRANCHES', repository: repo });
+                  const names = Array.isArray(b) ? b.map((x: any) => x.name) : [];
+                  const nextBranch = names[0] || s.branch || 'main';
+                  setBranches(names);
+                  const saved = { ...optimisticNext, branch: nextBranch };
+                  setS(saved);
+                  await msg({ type: 'SAVE_SETTINGS', settings: saved });
+                  setNotice(`Selected ${repo} and updated README & platform folders.`);
+                };
+                const repoOptions = [
+                  ...(s.repository &&
+                  !repos.some((r) => r.full_name?.toLowerCase() === s.repository?.toLowerCase())
+                    ? [{ full_name: s.repository, private: undefined as boolean | undefined }]
+                    : []),
+                  ...repos,
+                ];
+                return (
+                  <div className="repo-field-label">
+                    Repository
+                    <div className={`repo-select-wrap${openMenu === 'repo' ? ' open' : ''}`}>
+                      <button
+                        type="button"
+                        className={`repo-select-pill repo-select-trigger${openMenu === 'repo' ? ' open' : ''}`}
+                        aria-haspopup="listbox"
+                        aria-expanded={openMenu === 'repo'}
+                        onClick={() => setOpenMenu((m) => (m === 'repo' ? null : 'repo'))}
+                      >
+                        <span className="repo-select-left">
+                          <svg className="repo-select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+                            <path d="M8 7h6" />
+                          </svg>
+                          <span className={`repo-select-text${s.repository ? '' : ' repo-select-placeholder'}`}>
+                            {s.repository || 'Select repository'}
+                          </span>
+                          {selectedRepo && (
+                            <span className="repo-vis-badge">
+                              {isPriv ? (
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg>
+                              ) : (
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <circle cx="12" cy="12" r="10" />
+                                  <path d="M2 12h20" />
+                                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                                </svg>
+                              )}
+                              <span>{isPriv ? 'Private' : 'Public'}</span>
+                            </span>
+                          )}
+                        </span>
+                        <svg className={`repo-chevron${openMenu === 'repo' ? ' open' : ''}`} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </button>
+                      {openMenu === 'repo' && (
+                        <div className="repo-dropdown-menu" role="listbox">
+                          {repoOptions.length === 0 ? (
+                            <div className="repo-dropdown-empty">
+                              No repositories loaded yet
+                            </div>
+                          ) : (
+                            repoOptions.map((r) => {
+                              const active = r.full_name?.toLowerCase() === s.repository?.toLowerCase();
+                              return (
+                                <button
+                                  key={r.full_name}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={active}
+                                  className={`repo-dropdown-item${active ? ' active' : ''}`}
+                                  onClick={() => selectRepository(r.full_name)}
+                                >
+                                  <span className="repo-dropdown-left">
+                                    <svg className="repo-select-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+                                    </svg>
+                                    <span className="repo-dropdown-title">{r.full_name}</span>
+                                    {typeof r.private === 'boolean' && (
+                                      <span className="repo-vis-badge">
+                                        <span>{r.private ? 'Private' : 'Public'}</span>
+                                      </span>
+                                    )}
+                                  </span>
+                                  {active && (
+                                    <svg className="repo-dropdown-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                      <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                  )}
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
 
-              <label>
+              <div className="repo-field-label" style={{ marginBottom: 0 }}>
                 Branch
-                {branches.length > 0 ? (
-                  <select
-                    value={s.branch || ''}
-                    onChange={(e) => set('branch', e.target.value)}
-                  >
-                    {branches.map((b) => (
-                      <option key={b} value={b}>
-                        {b}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    value={s.branch || ''}
-                    onChange={(e) => set('branch', e.target.value)}
-                    placeholder="main"
-                  />
-                )}
-              </label>
+                <div className={`repo-select-wrap${openMenu === 'branch' ? ' open' : ''}`}>
+                  {branches.length > 0 ? (
+                    <>
+                      <button
+                        type="button"
+                        className={`repo-select-pill repo-select-trigger${openMenu === 'branch' ? ' open' : ''}`}
+                        aria-haspopup="listbox"
+                        aria-expanded={openMenu === 'branch'}
+                        onClick={() => setOpenMenu((m) => (m === 'branch' ? null : 'branch'))}
+                      >
+                        <span className="repo-select-left">
+                          <GitBranchIcon size={15} />
+                          <span className="repo-select-text">{s.branch || 'main'}</span>
+                        </span>
+                        <svg className={`repo-chevron${openMenu === 'branch' ? ' open' : ''}`} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </button>
+                      {openMenu === 'branch' && (
+                        <div className="repo-dropdown-menu" role="listbox">
+                          {branches.map((b) => {
+                            const active = (s.branch || '') === b;
+                            return (
+                              <button
+                                key={b}
+                                type="button"
+                                role="option"
+                                aria-selected={active}
+                                className={`repo-dropdown-item${active ? ' active' : ''}`}
+                                onClick={() => {
+                                  set('branch', b);
+                                  setOpenMenu(null);
+                                }}
+                              >
+                                <span className="repo-dropdown-left">
+                                  <GitBranchIcon size={14} />
+                                  <span className="repo-dropdown-title">{b}</span>
+                                </span>
+                                {active && (
+                                  <svg className="repo-dropdown-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <polyline points="20 6 9 17 4 12" />
+                                  </svg>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="repo-select-pill">
+                      <div className="repo-select-left">
+                        <GitBranchIcon size={15} />
+                        <input
+                          className="repo-pill-input"
+                          value={s.branch || ''}
+                          onChange={(e) => set('branch', e.target.value)}
+                          placeholder="main"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           )}
 
-          {s.repository && (
-            <div className="status-pill status-pill--green">
-              <span className="status-dot" />
-              <span>Active: {s.repository}</span>
-              <span className="status-pill-sub">{s.branch || 'main'}</span>
-            </div>
-          )}
+          {repoSection !== 'create' && s.repository && (() => {
+            const selectedRepo = repos.find(
+              (r) => r.full_name?.toLowerCase() === s.repository?.toLowerCase()
+            );
+            const isPriv = selectedRepo?.private;
+            return (
+              <div className="repo-active-banner">
+                <div className="repo-active-left">
+                  <span className="repo-active-dot" aria-hidden="true" />
+                  <span className="repo-active-name">Active: {s.repository}</span>
+                  {selectedRepo && (
+                    <span className="repo-vis-badge" style={{ background: 'rgba(255, 255, 255, 0.72)' }}>
+                      {isPriv ? (
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                      ) : (
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="10" />
+                          <path d="M2 12h20" />
+                          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                        </svg>
+                      )}
+                      <span>{isPriv ? 'Private' : 'Public'}</span>
+                    </span>
+                  )}
+                </div>
+                <a
+                  className="repo-view-link"
+                  href={`https://github.com/${s.repository}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>View repo</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+                  </svg>
+                </a>
+              </div>
+            );
+          })()}
         </section>
 
         <section className="card" style={{ gridColumn: '1 / -1' }}>
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M23 4v6h-6M1 20v-6h6" />
-                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
                 </svg>
               </span>
               <div>
@@ -680,91 +1073,108 @@ function App() {
                 <p className="card-sub">All platforms &amp; folder structure are configured automatically</p>
               </div>
             </div>
-            <span className="badge-ok">✓ Auto</span>
+            <span className="badge-ok">✓ Auto-Sync Active</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', marginBottom: '14px' }}>
+          <div className="sync-platforms-grid">
             {PLATFORMS.map((p) => (
-              <div
-                key={p.id}
-                className="platform-chip"
-                style={{
-                  justifyContent: 'space-between',
-                  gap: '10px',
-                  padding: '10px 14px',
-                  borderRadius: '14px',
-                  fontSize: '13px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div key={p.id} className="sync-platform-card">
+                <div className="sync-platform-left">
                   <span
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      width: '28px',
-                      height: '28px',
-                      borderRadius: '8px',
-                      background: p.color,
-                      color: '#ffffff',
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '9px',
+                      background: p.tileBg,
+                      color: p.tileColor,
                       flexShrink: 0,
-                      boxShadow: `0 4px 12px ${p.color}44`,
+                      overflow: 'hidden',
+                      boxShadow: `0 4px 12px ${p.color}38`,
                     }}
                   >
                     {p.svg}
                   </span>
-                  <span>{p.label}</span>
+                  <span className="sync-platform-name">{p.label}</span>
                 </div>
-                <span
-                  style={{
-                    width: '7px',
-                    height: '7px',
-                    borderRadius: '50%',
-                    background: '#22c55e',
-                    boxShadow: '0 0 6px #22c55e',
-                    flexShrink: 0,
-                  }}
-                />
+                <span className="sync-platform-status">
+                  <span>Synced</span>
+                  <span className="sync-platform-dot" aria-hidden="true" />
+                </span>
               </div>
             ))}
           </div>
 
-          <div
-            className="auto-box"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-              gap: '14px',
-              alignItems: 'center',
-              margin: 0,
-            }}
-          >
-            <div style={{ lineHeight: 1.7 }}>
-              <div style={{ fontWeight: 700, marginBottom: '4px' }}>
-                Handled automatically for you
+          <div className="sync-auto-panel">
+            <div>
+              <div className="sync-auto-head">
+                <span className="sync-auto-title">Handled automatically for you</span>
+                <span className="sync-automated-pill">
+                  <svg className="sync-automated-sparkle" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="aquaAutoSpark" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#0ea5e9" />
+                        <stop offset="55%" stopColor="#2563eb" />
+                        <stop offset="100%" stopColor="#6366f1" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M11 2.5 13.1 8.9 19.5 11l-6.4 2.1L11 19.5l-2.1-6.4L2.5 11l6.4-2.1L11 2.5Z"
+                      fill="url(#aquaAutoSpark)"
+                    />
+                    <path
+                      d="M19.5 2.5 20.3 4.7 22.5 5.5l-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"
+                      fill="#38bdf8"
+                    />
+                  </svg>
+                  <span className="sync-automated-text">AUTOMATED</span>
+                </span>
               </div>
-              <div>✓ Auto-sync accepted submissions</div>
-              <div>✓ Organized by platform + Problem ID</div>
-              <div>✓ Updates existing solutions automatically</div>
+              <div className="sync-feature-list">
+                {[
+                  ['Auto-sync accepted submissions', 'Instantly pushes code upon passing all test cases'],
+                  ['Organized by platform + Problem ID', 'Structured folders for easy navigation'],
+                  ['Updates existing solutions automatically', 'Keeps files synced with your latest changes'],
+                  ['Auto-Updating README', 'Automatically adds every solved problem to your GitHub README.'],
+                ].map(([title, desc]) => (
+                  <div key={title} className="sync-feature-item">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true" style={{ flexShrink: 0 }}>
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="m8.5 12.2 2.3 2.3 4.7-5" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <div>
+                      <span className="sync-feature-strong">{title}</span>
+                      <span className="sync-feature-desc">{desc}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div
-              style={{
-                padding: '12px 14px',
-                borderRadius: '12px',
-                background: 'rgba(15, 23, 42, 0.85)',
-                color: '#e2e8f0',
-                fontFamily: 'monospace',
-                fontSize: '12px',
-                lineHeight: 1.6,
-                border: '1px solid rgba(148, 163, 184, 0.2)',
-              }}
-            >
-              <div style={{ opacity: 0.55, fontSize: '10px', marginBottom: '4px' }}>
-                REPO STRUCTURE
+
+            <div className="repo-tree-box">
+              <div className="repo-tree-head">
+                <span className="repo-tree-label">REPO STRUCTURE</span>
+                <span className="repo-tree-branch">{s.branch || 'main'}</span>
               </div>
-              <div>📁 LeetCode/0001-two-sum/</div>
-              <div style={{ paddingLeft: '14px', color: '#38bdf8' }}>↳ solution.py</div>
-              <div style={{ paddingLeft: '14px', color: '#94a3b8' }}>↳ README.md</div>
+              <div className="repo-tree-lines">
+                <div>📁 Repository/</div>
+                <div>
+                  <span className="repo-tree-branch-dim">{'├─ '}</span>📁 LeetCode/
+                </div>
+                <div>
+                  <span className="repo-tree-branch-dim">{'│  └─ '}</span>📁 0001-two-sum/
+                </div>
+                <div>
+                  <span className="repo-tree-branch-dim">{'│     └─ '}</span>
+                  <span style={{ color: '#38bdf8' }}>solution.py</span>
+                </div>
+                <div>
+                  <span className="repo-tree-branch-dim">{'└─ '}</span>
+                  <span style={{ color: '#cbd5e1' }}>README.md</span>
+                </div>
+              </div>
             </div>
           </div>
         </section>
