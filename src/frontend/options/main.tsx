@@ -826,6 +826,7 @@ function App() {
                   ['Auto-sync accepted submissions', 'Instantly pushes code upon passing all test cases'],
                   ['Organized by platform + Problem ID', 'Structured folders for easy navigation'],
                   ['Updates existing solutions automatically', 'Keeps files synced with your latest changes'],
+                  ['Auto-Updating README', 'Automatically adds every solved problem to your GitHub README.'],
                 ].map(([title, desc]) => (
                   <div key={title} className="sync-feature-item">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true" style={{ flexShrink: 0 }}>
