@@ -143,6 +143,14 @@ If **Aqua** saves you time, please consider giving this repository a **⭐ Star*
 - Found a bug or have a feature request? [Open an Issue](https://github.com/chimataraghuram/Aqua/issues)
 - Want to contribute (fixing a selector, adding a new platform adapter, or improving the UI)? Fork the repo and submit a [Pull Request](https://github.com/chimataraghuram/Aqua/pulls) — see [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) to get started.
 
+### Contributors
+
+<a href="https://github.com/chimataraghuram/Aqua/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=chimataraghuram/Aqua" alt="Contributors" />
+</a>
+
+**Happy Contributing!**
+
 ---
 
 ## License & Legal
