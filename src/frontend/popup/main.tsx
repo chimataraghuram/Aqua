@@ -114,6 +114,13 @@ function App() {
       setData(d);
     });
 
+  const [alertExpanded, setAlertExpanded] = useState(true);
+
+  useEffect(() => {
+    const t = setTimeout(() => setAlertExpanded(false), 3800);
+    return () => clearTimeout(t);
+  }, []);
+
   useEffect(() => {
     load();
     if (typeof chrome !== 'undefined' && chrome?.tabs?.query) {
@@ -424,12 +431,12 @@ function App() {
         </button>
         {todaySolved.size === 0 && (
           <div className="popup-topbar">
-            <div className="pending-alert-pill">
-              <span className="pending-alert-bell">
+            <div className={`pending-alert-pill${alertExpanded ? '' : ' compact'}`} title="1 Pending Alert">
+              <span className="pending-alert-bell bell-ring-always">
                 🔔
                 <span className="pending-alert-badge">1</span>
               </span>
-              <span>1 Pending Alert</span>
+              <span className="pending-alert-text">1 Pending Alert</span>
             </div>
           </div>
         )}
@@ -651,7 +658,7 @@ function App() {
                 </span>
               ) : (
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
-                  <span aria-hidden="true">🔔</span>
+                  <span className="bell-ring-always" aria-hidden="true">🔔</span>
                   Solve Today&apos;s Problem Now!
                 </span>
               )}
