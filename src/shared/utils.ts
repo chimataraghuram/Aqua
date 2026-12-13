@@ -306,6 +306,8 @@ ${(() => {
 
 Built by **TechBoy (CHIMATA RAGHURAM)** · [GitHub](https://github.com/chimataraghuram) · [LinkedIn](https://www.linkedin.com/in/chimataraghuram/) · [Aqua Extension](https://chromewebstore.google.com/)
 
+---
+
 **COOKED BY AQUA ❤️**
 
 </div>
