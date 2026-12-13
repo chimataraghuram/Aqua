@@ -21,9 +21,18 @@ const PROMISES = [
   },
 ];
 
+const REASONS = [
+  { id: 'bug', label: '🐛 Found a bug' },
+  { id: 'features', label: '✨ Missing features' },
+  { id: 'perf', label: '⚡ Performance issues' },
+  { id: 'ux', label: '⚙️ Hard to use' },
+  { id: 'trying', label: '❓ Just trying it out' },
+];
+
 function UninstallApp() {
   const [dark, setDark] = useState(false);
   const [activeCard, setActiveCard] = useState<number>(0);
+  const [selectedReason, setSelectedReason] = useState<string | null>(null);
 
   useEffect(() => {
     document.body.classList.toggle('dark', dark);
@@ -81,10 +90,10 @@ function UninstallApp() {
           </div>
 
           <h1 style={{ margin: '0 0 8px', fontSize: '26px', fontWeight: 800, letterSpacing: '-0.02em' }}>
-            We&apos;re Missing You Already 💧
+            We&apos;re Missing You Already 🥺
           </h1>
           <p className="subtitle" style={{ margin: '0 auto 22px', maxWidth: '520px', fontSize: '13.5px', lineHeight: 1.55 }}>
-            Thank you for trying <strong>Aqua</strong>. Your coding journey matters to us — hope you come back soon!
+            Thank you for trying <strong>Aqua</strong>. Your coding journey matters to us — hope to see you back soon! 😊
           </p>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '12px', marginBottom: '22px', textAlign: 'left' }}>
@@ -127,11 +136,58 @@ function UninstallApp() {
 
           <div
             style={{
+              padding: '12px 14px',
+              borderRadius: '14px',
+              background: dark ? 'rgba(15,23,42,0.55)' : 'rgba(255,255,255,0.72)',
+              border: '1px solid rgba(148,163,184,0.22)',
+              marginBottom: '14px',
+              textAlign: 'left',
+            }}
+          >
+            <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '8px' }}>
+              Mind sharing why you uninstalled? <span className="subtitle" style={{ fontWeight: 500 }}>(Optional)</span>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+              {REASONS.map((r) => {
+                const isSelected = selectedReason === r.id;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setSelectedReason(isSelected ? null : r.id)}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: '9999px',
+                      fontSize: '11.5px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      border: isSelected ? '1.5px solid #0ea5e9' : '1px solid rgba(148,163,184,0.32)',
+                      background: isSelected
+                        ? dark ? 'rgba(14,165,233,0.22)' : 'rgba(224,242,254,0.85)'
+                        : dark ? 'rgba(30,41,59,0.75)' : '#ffffff',
+                      color: 'inherit',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    {r.label}
+                  </button>
+                );
+              })}
+            </div>
+            {selectedReason && (
+              <div className="subtitle" style={{ marginTop: '8px', fontSize: '11.5px' }}>
+                Thank you for your feedback! 💙
+              </div>
+            )}
+          </div>
+
+          <div
+            style={{
               padding: '14px 16px',
               borderRadius: '14px',
               background: dark ? 'rgba(30,41,59,0.65)' : 'rgba(248,250,252,0.85)',
               border: '1px solid rgba(148,163,184,0.22)',
-              marginBottom: '22px',
+              marginBottom: '20px',
             }}
           >
             <p style={{ margin: '0 0 6px', fontSize: '12.5px', fontWeight: 700 }}>
@@ -142,7 +198,7 @@ function UninstallApp() {
             </p>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center', marginBottom: '22px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
             <a
               href="https://chromewebstore.google.com/"
               target="_blank"
@@ -150,7 +206,7 @@ function UninstallApp() {
               className="cta-sync-btn"
               style={{
                 width: 'auto',
-                padding: '11px 22px',
+                padding: '11px 24px',
                 borderRadius: '9999px',
                 textDecoration: 'none',
                 gap: '8px',
@@ -165,21 +221,34 @@ function UninstallApp() {
               <span>Reinstall Aqua on Chrome Web Store</span>
               <span aria-hidden="true">→</span>
             </a>
-            <a
-              href="https://github.com/chimataraghuram/Aqua"
-              target="_blank"
-              rel="noreferrer"
-              className="dev-footer-pill"
-              style={{ height: '42px', padding: '0 18px' }}
-            >
-              <span>⭐ Star on GitHub</span>
-            </a>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center' }}>
+              <a
+                href="https://chromewebstore.google.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="dev-footer-pill"
+                style={{ height: '36px', padding: '0 14px', gap: '6px', fontSize: '12px' }}
+              >
+                <img src="/images/ui/chrome-web-store.png" alt="" width={15} height={15} style={{ objectFit: 'contain' }} />
+                <span>Star on Chrome Web Store</span>
+              </a>
+              <a
+                href="https://github.com/chimataraghuram/Aqua"
+                target="_blank"
+                rel="noreferrer"
+                className="dev-footer-pill"
+                style={{ height: '36px', padding: '0 14px', fontSize: '12px' }}
+              >
+                <span>⭐ Star on GitHub</span>
+              </a>
+            </div>
           </div>
 
           <hr style={{ margin: '0 0 16px' }} />
 
           <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#64748b', marginBottom: '8px' }}>
-            Contact the Indian Student Developer
+            Connect with the Developer
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '12px' }}>
             <a className="dev-footer-email" href="mailto:chimataraghuram02a@gmail.com">
