@@ -104,10 +104,17 @@ export const repoReadme = (
   const hard = diffCount('hard');
 
   const bar = (n: number) => {
-    const filled = total ? Math.round((n / total) * 8) : 0;
-    return `${'█'.repeat(filled)}${'░'.repeat(8 - filled)}`;
+    const filled = total ? Math.round((n / total) * 6) : 0;
+    return `${'█'.repeat(filled)}${'░'.repeat(6 - filled)}`;
   };
   const lastSynced = new Date().toISOString().slice(0, 10);
+
+  const langCounts = new Map<string, number>();
+  for (const r of list) {
+    const lang = r.submission.language || 'Code';
+    langCounts.set(lang, (langCounts.get(lang) || 0) + 1);
+  }
+  const topLang = [...langCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
 
   const recentRows = list
     .slice(0, 5)
@@ -132,9 +139,9 @@ export const repoReadme = (
 
   return `<div align="center">
 
-# 🧠 ${repoTitle}
+# 💻 ${repoTitle}
 
-**Maintained by [Aqua](https://github.com/chimataraghuram/Aqua)** <img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon.svg" alt="Aqua" width="20" height="20" align="absmiddle" />
+**Maintained by [${login}](https://github.com/${login}) · Powered by [Aqua](https://github.com/chimataraghuram/Aqua)** <img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon.svg" alt="Aqua" width="20" height="20" align="absmiddle" />
 
 <p>
   <a href="https://leetcode.com/"><img src="https://img.shields.io/badge/LEETCODE-FFA116?style=for-the-badge&logo=leetcode&logoColor=white" alt="LeetCode" /></a>
@@ -147,7 +154,7 @@ export const repoReadme = (
   <img src="https://img.shields.io/badge/Total%20Solved-${total}-0284c7?style=flat-square" alt="Total Solved" />
   <img src="https://img.shields.io/badge/Easy-${easy}-16a34a?style=flat-square" alt="Easy" />
   <img src="https://img.shields.io/badge/Medium-${medium}-d97706?style=flat-square" alt="Medium" />
-  <img src="https://img.shields.io/badge/Hard-${hard}-dc2626?style=flat-square" alt="Hard" />
+  <img src="https://img.shields.io/badge/Hard-${hard}-dc2626?style=flat-square" alt="Hard" />${topLang ? `\n  <img src="https://img.shields.io/badge/Top%20Language-${encodeURIComponent(topLang)}-6366f1?style=flat-square" alt="Top Language" />` : ''}
   <img src="https://img.shields.io/badge/Last%20Synced-${lastSynced}-475569?style=flat-square" alt="Last Synced" />
 </p>
 
@@ -161,12 +168,12 @@ export const repoReadme = (
 
 ### 🌐 Platforms & Structure
 
-| Platform | Solved | Status |
-| --- | ---: | --- |
-| LeetCode | ${platCount('leetcode')} | ${platCount('leetcode') > 0 ? '🟢 Active' : '🟡 Ready'} |
-| GeeksforGeeks | ${platCount('geeksforgeeks')} | ${platCount('geeksforgeeks') > 0 ? '🟢 Active' : '🟡 Ready'} |
-| CodeChef | ${platCount('codechef')} | ${platCount('codechef') > 0 ? '🟢 Active' : '🟡 Ready'} |
-| HackerRank | ${platCount('hackerrank')} | ${platCount('hackerrank') > 0 ? '🟢 Active' : '🟡 Ready'} |
+| Platform | Directory | Solved | Status |
+| --- | --- | ---: | --- |
+| LeetCode | [LeetCode/](LeetCode/) | ${platCount('leetcode')} | ${platCount('leetcode') > 0 ? '🟢 Active' : '🟡 Ready'} |
+| GeeksforGeeks | [GeeksforGeeks/](GeeksforGeeks/) | ${platCount('geeksforgeeks')} | ${platCount('geeksforgeeks') > 0 ? '🟢 Active' : '🟡 Ready'} |
+| CodeChef | [CodeChef/](CodeChef/) | ${platCount('codechef')} | ${platCount('codechef') > 0 ? '🟢 Active' : '🟡 Ready'} |
+| HackerRank | [HackerRank/](HackerRank/) | ${platCount('hackerrank')} | ${platCount('hackerrank') > 0 ? '🟢 Active' : '🟡 Ready'} |
 
 </td>
 <td width="50%" valign="top">
