@@ -231,12 +231,10 @@ Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw
 </tr>
 </table>
 
-<div align="center">
-
-### 📚 Solved Problems Catalog
+<h3 align="center">📚 Solved Problems Catalog</h3>
 
 <details>
-<summary>Click to view all ${total} solved problems</summary>
+<summary align="center">Click to view all ${total} solved problems</summary>
 
 <table width="100%">
 <tr>
@@ -253,11 +251,12 @@ ${rows || '| - | No problems synced yet | - | - | - | - |'}
 </details>
 
 <details>
-<summary>🏷️ Click to browse problems by Platform</summary>
+<summary align="center">🏷️ Click to browse problems by Platform</summary>
 
-### Platforms
+<h3 align="center">Platforms</h3>
 
 <table width="100%">
+<tr>
 ${(() => {
   const cols: Array<{ heading: string; items: SyncRecord[] }> = [];
   for (const plat of ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'] as Platform[]) {
@@ -274,33 +273,26 @@ ${(() => {
       }
     }
   }
-  const rowsHtml: string[] = [];
-  for (let i = 0; i < cols.length; i += 3) {
-    const slice = cols.slice(i, i + 3);
-    const tds = slice
-      .map((c) => {
-        const body = c.items.length
-          ? c.items
-              .map((r) => {
-                const name = r.submission.id
-                  ? `${String(r.submission.id).padStart(4, '0')}-${r.submission.slug}`
-                  : r.submission.slug || r.submission.title;
-                return `| [${name}](${r.path || r.submission.url}) |`;
-              })
-              .join('\n')
-          : '| *No problems synced yet* |';
-        return `<td width="33%" valign="top">\n\n#### ${c.heading}\n\n| Problem |\n| --- |\n${body}\n\n</td>`;
-      })
-      .join('\n');
-    rowsHtml.push(`<tr>\n${tds}\n</tr>`);
-  }
-  return rowsHtml.join('\n');
+  return cols
+    .map((c) => {
+      const body = c.items.length
+        ? c.items
+            .map((r) => {
+              const name = r.submission.id
+                ? `${String(r.submission.id).padStart(4, '0')}-${r.submission.slug}`
+                : r.submission.slug || r.submission.title;
+              return `| [${name}](${r.path || r.submission.url}) |`;
+            })
+            .join('\n')
+        : '| *No problems synced yet* |';
+      return `<td valign="top">\n\n#### ${c.heading}\n\n| Problem |\n| --- |\n${body}\n\n</td>`;
+    })
+    .join('\n');
 })()}
+</tr>
 </table>
 
 </details>
-
-</div>
 
 ---
 
