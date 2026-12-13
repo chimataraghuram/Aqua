@@ -308,7 +308,7 @@ Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw
 
 ---
 
-<img src="https://img.shields.io/badge/COOKED%20BY%20AQUA%20%E2%9D%A4%EF%B8%8F-ef4444?style=flat-square" alt="COOKED BY AQUA ❤️" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=14&pause=10000&color=EF4444&center=true&vCenter=true&width=240&height=28&lines=COOKED+BY+AQUA+%E2%9D%A4%EF%B8%8F" alt="COOKED BY AQUA ❤️" />
 
 </div>
 `;
