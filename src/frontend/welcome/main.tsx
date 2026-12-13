@@ -3,6 +3,80 @@ import { useEffect, useState } from 'react';
 import '../popup/style.css';
 import Particles from '../components/Particles';
 
+const CELEBRATION_EMOJIS = ['👋', '🎉', '✨', '🚀'];
+
+const CELEBRATION_ITEMS = Array.from({ length: 24 }, (_, i) => ({
+  id: i,
+  emoji: CELEBRATION_EMOJIS[i % CELEBRATION_EMOJIS.length],
+  left: `${4 + ((i * 39) % 92)}%`,
+  delay: `${(i % 6) * 0.14}s`,
+  duration: `${2.3 + (i % 4) * 0.35}s`,
+  size: `${20 + (i % 3) * 6}px`,
+  drift: `${(i % 2 === 0 ? 1 : -1) * (18 + (i % 5) * 10)}px`,
+}));
+
+function EmojiCelebration() {
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(false), 3600);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9999,
+        pointerEvents: 'none',
+        overflow: 'hidden',
+      }}
+    >
+      <style>{`
+        @keyframes aqua-emoji-fall {
+          0% {
+            opacity: 0;
+            transform: translate3d(0, -10vh, 0) scale(0.6) rotate(0deg);
+          }
+          15% {
+            opacity: 1;
+            transform: translate3d(calc(var(--drift) * 0.25), 12vh, 0) scale(1.1) rotate(12deg);
+          }
+          80% {
+            opacity: 0.95;
+          }
+          100% {
+            opacity: 0;
+            transform: translate3d(var(--drift), 95vh, 0) scale(0.85) rotate(-18deg);
+          }
+        }
+      `}</style>
+      {CELEBRATION_ITEMS.map((item) => (
+        <span
+          key={item.id}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: item.left,
+            fontSize: item.size,
+            lineHeight: 1,
+            opacity: 0,
+            ['--drift' as string]: item.drift,
+            animation: `aqua-emoji-fall ${item.duration} cubic-bezier(0.22, 1, 0.36, 1) ${item.delay} forwards`,
+            willChange: 'transform, opacity',
+          }}
+        >
+          {item.emoji}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 const STEPS = [
   {
     num: '1',
@@ -65,6 +139,7 @@ function WelcomeApp() {
         lightMode={!dark}
       />
 
+      <EmojiCelebration />
       <div
         aria-hidden="true"
         style={{
