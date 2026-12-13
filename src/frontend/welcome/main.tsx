@@ -5,21 +5,28 @@ import Particles from '../components/Particles';
 
 const CELEBRATION_EMOJIS = ['👋', '🎉', '✨', '🚀'];
 
-const CELEBRATION_ITEMS = Array.from({ length: 24 }, (_, i) => ({
-  id: i,
-  emoji: CELEBRATION_EMOJIS[i % CELEBRATION_EMOJIS.length],
-  left: `${4 + ((i * 39) % 92)}%`,
-  delay: `${(i % 6) * 0.14}s`,
-  duration: `${2.3 + (i % 4) * 0.35}s`,
-  size: `${20 + (i % 3) * 6}px`,
-  drift: `${(i % 2 === 0 ? 1 : -1) * (18 + (i % 5) * 10)}px`,
-}));
+const CELEBRATION_ITEMS = Array.from({ length: 18 }, (_, i) => {
+  const angle = -75 + (i / 17) * 150;
+  const rad = (angle * Math.PI) / 180;
+  const distance = 180 + (i % 4) * 75;
+  return {
+    id: i,
+    emoji: CELEBRATION_EMOJIS[i % CELEBRATION_EMOJIS.length],
+    dx: `${Math.round(Math.sin(rad) * distance)}px`,
+    dyPeak: `${Math.round(-Math.cos(rad) * (70 + (i % 3) * 35))}px`,
+    dyEnd: `${Math.round(140 + (i % 4) * 55)}px`,
+    delay: `${(i % 5) * 0.06}s`,
+    duration: `${1.9 + (i % 3) * 0.3}s`,
+    size: `${20 + (i % 3) * 5}px`,
+    rot: `${(i % 2 === 0 ? 1 : -1) * (15 + (i % 4) * 10)}deg`,
+  };
+});
 
 function EmojiCelebration() {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setVisible(false), 3600);
+    const timer = window.setTimeout(() => setVisible(false), 2800);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -37,21 +44,21 @@ function EmojiCelebration() {
       }}
     >
       <style>{`
-        @keyframes aqua-emoji-fall {
+        @keyframes aqua-emoji-burst {
           0% {
             opacity: 0;
-            transform: translate3d(0, -10vh, 0) scale(0.6) rotate(0deg);
+            transform: translate3d(0, 0, 0) scale(0.3) rotate(0deg);
           }
-          15% {
+          22% {
             opacity: 1;
-            transform: translate3d(calc(var(--drift) * 0.25), 12vh, 0) scale(1.1) rotate(12deg);
+            transform: translate3d(calc(var(--dx) * 0.55), var(--dy-peak), 0) scale(1.15) rotate(var(--rot));
           }
-          80% {
+          70% {
             opacity: 0.95;
           }
           100% {
             opacity: 0;
-            transform: translate3d(var(--drift), 95vh, 0) scale(0.85) rotate(-18deg);
+            transform: translate3d(var(--dx), var(--dy-end), 0) scale(0.8) rotate(calc(var(--rot) * 1.4));
           }
         }
       `}</style>
@@ -60,13 +67,16 @@ function EmojiCelebration() {
           key={item.id}
           style={{
             position: 'absolute',
-            top: 0,
-            left: item.left,
+            top: '18%',
+            left: '50%',
             fontSize: item.size,
             lineHeight: 1,
             opacity: 0,
-            ['--drift' as string]: item.drift,
-            animation: `aqua-emoji-fall ${item.duration} cubic-bezier(0.22, 1, 0.36, 1) ${item.delay} forwards`,
+            ['--dx' as string]: item.dx,
+            ['--dy-peak' as string]: item.dyPeak,
+            ['--dy-end' as string]: item.dyEnd,
+            ['--rot' as string]: item.rot,
+            animation: `aqua-emoji-burst ${item.duration} cubic-bezier(0.16, 1, 0.3, 1) ${item.delay} forwards`,
             willChange: 'transform, opacity',
           }}
         >
