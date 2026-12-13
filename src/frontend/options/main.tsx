@@ -492,30 +492,49 @@ function App() {
             <div className="gh-oauth-box">
               <div className="gh-oauth-body">
                 <div className="gh-oauth-title">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-                    <path d="m9 12 2 2 4-4" />
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 2.2 4.5 5.4v6.2c0 4.9 3.2 9.2 7.5 10.6 4.3-1.4 7.5-5.7 7.5-10.6V5.4L12 2.2Z"
+                      fill="#eff6ff"
+                      stroke="#3b82f6"
+                      strokeWidth="1.7"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M12 2.2v20c4.3-1.4 7.5-5.7 7.5-10.6V5.4L12 2.2Z"
+                      fill="#bfdbfe"
+                    />
+                    <path
+                      d="M12 2.2 4.5 5.4v6.2c0 4.9 3.2 9.2 7.5 10.6 4.3-1.4 7.5-5.7 7.5-10.6V5.4L12 2.2Z"
+                      fill="none"
+                      stroke="#3b82f6"
+                      strokeWidth="1.7"
+                      strokeLinejoin="round"
+                    />
+                    <path d="m8.8 12.2 2.2 2.2 4.3-4.5" stroke="#2563eb" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                   <span>Quick, secure GitHub sign-in</span>
                 </div>
-                <div className="gh-oauth-step">
-                  <span className="step-num" style={{ width: '22px', height: '22px', fontSize: '11px', flexShrink: 0 }}>1</span>
-                  <span>
-                    Click <strong>Connect with GitHub</strong> above{' '}
-                    <span className="gh-oauth-muted">(Copies verification code to clipboard)</span>
-                  </span>
-                </div>
-                <div className="gh-oauth-step">
-                  <span className="step-num" style={{ width: '22px', height: '22px', fontSize: '11px', flexShrink: 0 }}>2</span>
-                  <span>
-                    Press <kbd className="gh-kbd">Ctrl+V</kbd> (or <kbd className="gh-kbd">⌘V</kbd>) to paste the auto-copied code
-                  </span>
-                </div>
-                <div className="gh-oauth-step">
-                  <span className="step-num" style={{ width: '22px', height: '22px', fontSize: '11px', flexShrink: 0 }}>3</span>
-                  <span>
-                    Click <strong>Authorize</strong> — solutions sync automatically
-                  </span>
+                <div className="gh-oauth-steps">
+                  <div className="gh-oauth-step">
+                    <span className="gh-oauth-step-num">1</span>
+                    <span>
+                      Click <strong>Connect with GitHub</strong> above{' '}
+                      <span className="gh-oauth-muted">(Copies verification code to clipboard)</span>
+                    </span>
+                  </div>
+                  <div className="gh-oauth-step">
+                    <span className="gh-oauth-step-num">2</span>
+                    <span>
+                      Press <kbd className="gh-kbd">Ctrl+V</kbd> (or <kbd className="gh-kbd">⌘V</kbd>) to paste the auto-copied code
+                    </span>
+                  </div>
+                  <div className="gh-oauth-step">
+                    <span className="gh-oauth-step-num">3</span>
+                    <span>
+                      Click <strong>Authorize</strong> — solutions sync automatically
+                    </span>
+                  </div>
                 </div>
               </div>
               <div className="gh-oauth-footer">

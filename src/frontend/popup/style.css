@@ -2218,13 +2218,56 @@ body.dark .gh-oauth-title {
   color: #f8fafc;
 }
 
+.gh-oauth-steps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.gh-oauth-steps::before {
+  content: '';
+  position: absolute;
+  left: 10.5px;
+  top: 12px;
+  bottom: 12px;
+  width: 1.5px;
+  background: rgba(148, 163, 184, 0.34);
+  z-index: 0;
+}
+
+body.dark .gh-oauth-steps::before {
+  background: rgba(148, 163, 184, 0.25);
+}
+
 .gh-oauth-step {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   font-size: 12.5px;
   color: #334155;
   line-height: 1.45;
+}
+
+.gh-oauth-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: linear-gradient(145deg, #3b82f6, #2563eb);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.16);
+}
+
+body.dark .gh-oauth-step-num {
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.22);
 }
 
 body.dark .gh-oauth-step {
