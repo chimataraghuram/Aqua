@@ -3479,6 +3479,230 @@ body.dark .sync-feature-item:hover {
   }
 }
 
+@keyframes confirmBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes confirmPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.theme-icon-sun,
+.theme-icon-moon {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-seg-btn.active .theme-icon-sun,
+.theme-seg-btn:hover .theme-icon-sun {
+  transform: rotate(45deg) scale(1.08);
+}
+
+.theme-seg-btn.active .theme-icon-moon,
+.theme-seg-btn:hover .theme-icon-moon {
+  transform: rotate(-16deg) scale(1.08);
+}
+
+.logout-btn,
+.btn-disconnect {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #dc2626 !important;
+  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, box-shadow 0.2s ease, border-color 0.18s ease !important;
+}
+
+.logout-btn::after,
+.btn-disconnect::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -45%;
+  width: 36%;
+  background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.14), transparent);
+  transform: skewX(-20deg) translateX(-100%);
+  transition: transform 0.5s ease;
+  pointer-events: none;
+}
+
+.logout-btn:hover::after,
+.btn-disconnect:hover::after {
+  transform: skewX(-20deg) translateX(420%);
+}
+
+.logout-btn:hover,
+.btn-disconnect:hover {
+  background: linear-gradient(135deg, #fff1f2, #ffe4e6) !important;
+  border-color: rgba(220, 38, 38, 0.52) !important;
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  transform: translateY(-1.5px) !important;
+}
+
+.logout-btn:active,
+.btn-disconnect:active {
+  transform: translateY(0.5px) scale(0.97) !important;
+}
+
+body.dark .logout-btn,
+body.dark .btn-disconnect {
+  background: rgba(239, 68, 68, 0.14) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+body.dark .logout-btn:hover,
+body.dark .btn-disconnect:hover {
+  background: rgba(239, 68, 68, 0.24) !important;
+  border-color: rgba(248, 113, 113, 0.55) !important;
+  color: #fecaca !important;
+  box-shadow: 0 8px 22px rgba(239, 68, 68, 0.24) !important;
+}
+
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.44);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: confirmBackdropIn 0.16s ease both;
+}
+
+.confirm-dialog {
+  width: 100%;
+  max-width: 396px;
+  padding: 24px;
+  border-radius: 22px;
+  text-align: center;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.97), rgba(248, 250, 252, 0.94));
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  animation: confirmPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.dark .confirm-dialog {
+  background: linear-gradient(145deg, rgba(30, 41, 59, 0.97), rgba(15, 23, 42, 0.97));
+  border-color: rgba(148, 163, 184, 0.28);
+  box-shadow: 0 24px 64px rgba(2, 6, 23, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.confirm-icon-wrap {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fee2e2, #fecaca);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  color: #dc2626;
+  box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.1);
+}
+
+body.dark .confirm-icon-wrap {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #fca5a5;
+  box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.14);
+}
+
+.confirm-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+body.dark .confirm-title {
+  color: #f8fafc;
+}
+
+.confirm-desc {
+  margin: 0 0 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+body.dark .confirm-desc {
+  color: #94a3b8;
+}
+
+.confirm-desc strong {
+  color: #0f172a;
+}
+
+body.dark .confirm-desc strong {
+  color: #f1f5f9;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.confirm-cancel-btn,
+.confirm-danger-btn {
+  flex: 1;
+  padding: 10px 16px !important;
+  border-radius: 9999px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.confirm-danger-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3) !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease !important;
+}
+
+.confirm-danger-btn:hover {
+  transform: translateY(-1.5px) !important;
+  box-shadow: 0 12px 24px rgba(220, 38, 38, 0.38) !important;
+}
+
+.confirm-danger-btn:active {
+  transform: translateY(0.5px) scale(0.98) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm-backdrop,
+  .confirm-dialog {
+    animation: none;
+  }
+
+  .logout-btn::after,
+  .btn-disconnect::after {
+    display: none;
+  }
+}
+
 /* ── Solid Mode (Liquid Glass Off) ── */
 body.no-glass .options-topbar,
 body.no-glass .card,

@@ -184,10 +184,20 @@ function App() {
   const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | 'vis' | null>(null);
   const [newRepoName, setNewRepoName] = useState('');
   const [newRepoPrivate, setNewRepoPrivate] = useState(false);
+  const [confirmDisconnect, setConfirmDisconnect] = useState<'logout' | 'disconnect' | null>(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [deviceCode, setDeviceCode] = useState('');
   const repoCardRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!confirmDisconnect) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setConfirmDisconnect(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [confirmDisconnect]);
 
   useEffect(() => {
     if (!openMenu) return;
@@ -270,6 +280,17 @@ function App() {
   const togglePlatform = (p: Platform, enabled: boolean) =>
     set('enabledPlatforms', { ...s.enabledPlatforms, [p]: enabled });
 
+  const handleConfirmDisconnect = async () => {
+    const mode = confirmDisconnect;
+    setConfirmDisconnect(null);
+    setError('');
+    await msg({ type: 'DISCONNECT_GITHUB' });
+    setAuthLogin('');
+    setRepos([]);
+    setBranches([]);
+    setNotice(mode === 'logout' ? 'Logged out from GitHub.' : 'Disconnected from GitHub.');
+  };
+
   const handleCreateRepo = async () => {
     setError('');
     setNotice('');
@@ -334,7 +355,7 @@ function App() {
               }}
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg className="theme-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="4" />
                   <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
                 </svg>
@@ -353,7 +374,7 @@ function App() {
               }}
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg className="theme-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                 </svg>
                 Dark
@@ -365,14 +386,7 @@ function App() {
               type="button"
               className="logout-btn"
               style={{ position: 'static' }}
-              onClick={async () => {
-                setError('');
-                await msg({ type: 'DISCONNECT_GITHUB' });
-                setAuthLogin('');
-                setRepos([]);
-                setBranches([]);
-                setNotice('Logged out from GitHub.');
-              }}
+              onClick={() => setConfirmDisconnect('logout')}
             >
               Logout
             </button>
@@ -556,16 +570,8 @@ function App() {
             {authLogin && (
               <button
                 type="button"
-                className="btn-full"
-                style={{ background: '#fff', color: '#dc2626', border: '1px solid rgba(220,38,38,0.35)', borderRadius: '9999px' }}
-                onClick={async () => {
-                  setError('');
-                  await msg({ type: 'DISCONNECT_GITHUB' });
-                  setAuthLogin('');
-                  setRepos([]);
-                  setBranches([]);
-                  setNotice('Disconnected from GitHub.');
-                }}
+                className="btn-full btn-disconnect"
+                onClick={() => setConfirmDisconnect('disconnect')}
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1303,6 +1309,56 @@ function App() {
         </div>
       </footer>
     </main>
+    {confirmDisconnect && (
+      <div
+        className="confirm-backdrop"
+        role="presentation"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setConfirmDisconnect(null);
+        }}
+      >
+        <div
+          className="confirm-dialog"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="confirm-disconnect-title"
+          aria-describedby="confirm-disconnect-desc"
+        >
+          <div className="confirm-icon-wrap" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m19 5 3-3" />
+              <path d="m2 22 3-3" />
+              <path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z" />
+              <path d="M7.5 13.5 10 11" />
+              <path d="M10.5 16.5 13 14" />
+              <path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z" />
+            </svg>
+          </div>
+          <h3 id="confirm-disconnect-title" className="confirm-title">
+            {confirmDisconnect === 'logout' ? 'Log out of GitHub?' : 'Disconnect GitHub account?'}
+          </h3>
+          <p id="confirm-disconnect-desc" className="confirm-desc">
+            You&apos;re connected as <strong>@{authLogin}</strong>. Auto-syncing accepted coding solutions will pause until you reconnect.
+          </p>
+          <div className="confirm-actions">
+            <button
+              type="button"
+              className="secondary confirm-cancel-btn"
+              onClick={() => setConfirmDisconnect(null)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="confirm-danger-btn"
+              onClick={handleConfirmDisconnect}
+            >
+              {confirmDisconnect === 'logout' ? 'Yes, Log out' : 'Yes, Disconnect'}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
     </>
   );
 }
