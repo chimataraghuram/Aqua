@@ -50,8 +50,8 @@ Most extensions only support a single coding site or clutter your browser with u
 
 ## Privacy & Security
 
-> **Aqua is a 100% secure extension**  
-> **👨‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒**
+> ⭐ **Aqua is a 100% secure extension** <img src="https://api.iconify.design/lucide/shield-check.svg?color=%2316a34a" alt="Secure" width="15" height="15" align="absmiddle" />  
+> ⭐ **👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" alt="IN" width="16" height="11" align="absmiddle" /> Indian student developer — A student never wants your data** <img src="https://api.iconify.design/lucide/lock.svg?color=%23cbd5e1" alt="Private" width="13" height="13" align="absmiddle" />
 
 - **Privacy Zone Protection**: On all non-coding websites (banking, social media, email, etc.), Aqua automatically enters **Privacy Zone**, greys out its interface with a lock icon, and stays completely inactive—it only activates on **LeetCode, GeeksforGeeks, CodeChef, and HackerRank** (Settings remain accessible anytime).
 - **Minimal Permissions**: Aqua only requests `storage`, `notifications`, `activeTab`, and host access strictly limited to the 4 supported coding platforms and GitHub—never `<all_urls>`.
@@ -143,6 +143,14 @@ If **Aqua** saves you time, please consider giving this repository a **⭐ Star*
 - Found a bug or have a feature request? [Open an Issue](https://github.com/chimataraghuram/Aqua/issues)
 - Want to contribute (fixing a selector, adding a new platform adapter, or improving the UI)? Fork the repo and submit a [Pull Request](https://github.com/chimataraghuram/Aqua/pulls) — see [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) to get started.
 
+### Contributors
+
+<a href="https://github.com/chimataraghuram/Aqua/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=chimataraghuram/Aqua" alt="Contributors" />
+</a>
+
+**Happy Contributing!**
+
 ---
 
 ## License & Legal
@@ -170,7 +178,7 @@ See [Disclaimer](docs/disclaimer.md) and [Third-Party Notices](docs/third-party-
 
 ### CHIMATA RAGHURAM (TECHBOY)
 
-*🇮🇳 Indian Student Developer · Full-Stack Developer & AI Enthusiast*  
+*<img src="https://flagcdn.com/w20/in.png" alt="IN" width="16" height="11" align="absmiddle" /> Indian Student Developer · Full-Stack Developer & AI Enthusiast*  
 *Secure extension — a student never wants your data.*
 
 <table>
