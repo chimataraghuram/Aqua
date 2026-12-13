@@ -111,7 +111,7 @@ function UninstallApp() {
           </div>
 
           <h1 style={{ margin: '0 0 8px', fontSize: '26px', fontWeight: 800, letterSpacing: '-0.02em' }}>
-            We&apos;re Missing You Already 🥹
+            We&apos;re Missing You Already 🥺
           </h1>
           <p className="subtitle" style={{ margin: '0 auto 22px', maxWidth: '520px', fontSize: '13.5px', lineHeight: 1.55 }}>
             Thank you for trying <strong>Aqua</strong>. Your coding journey matters to us — hope to see you back soon! 😊
