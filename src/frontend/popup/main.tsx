@@ -551,8 +551,8 @@ function App() {
                 <span style={{ fontSize: '10px', fontWeight: d.isToday ? 800 : 600, color: d.isToday ? '#0f172a' : '#64748b' }}>{d.lbl}</span>
                 <span
                   style={{
-                    width: '16px',
-                    height: '16px',
+                    width: '17px',
+                    height: '17px',
                     borderRadius: '9999px',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -560,11 +560,26 @@ function App() {
                     fontSize: '9px',
                     fontWeight: 800,
                     color: '#fff',
-                    background: d.done ? '#16a34a' : d.isToday ? '#0284c7' : d.isPast ? '#ef4444' : '#cbd5e1',
-                    boxShadow: d.isToday ? '0 0 0 3px rgba(2,132,199,0.22)' : 'none',
+                    background: d.done ? '#16a34a' : d.isToday ? '#0ea5e9' : d.isPast ? '#ef4444' : '#cbd5e1',
+                    border: !d.done && d.isToday ? '1.5px solid #ffffff' : undefined,
+                    boxShadow: d.isToday
+                      ? d.done
+                        ? '0 0 0 2.5px rgba(22, 163, 74, 0.28)'
+                        : '0 0 0 2.5px rgba(56, 189, 248, 0.45)'
+                      : 'none',
                   }}
                 >
-                  {d.done ? '✓' : d.isToday ? '◷' : d.isPast ? '✕' : ''}
+                  {d.done ? (
+                    '✓'
+                  ) : d.isToday ? (
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="12 7 12 12 15.5 14.5" />
+                    </svg>
+                  ) : d.isPast ? (
+                    '✕'
+                  ) : (
+                    ''
+                  )}
                 </span>
               </div>
             ))}
