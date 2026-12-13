@@ -187,7 +187,7 @@ function WelcomeApp() {
         style={{
           position: 'fixed',
           top: '14px',
-          right: '24px',
+          right: 'clamp(24px, 16vw, 240px)',
           zIndex: 20,
           display: 'flex',
           flexDirection: 'column',
