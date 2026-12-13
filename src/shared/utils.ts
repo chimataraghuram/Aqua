@@ -165,7 +165,10 @@ export const repoReadme = (
       const d = diffBadge(r.submission.difficulty);
       const lang = languageLabel(r.submission.language, r.path);
       const sol = r.path ? `[${lang}](${r.path})` : lang;
-      return `| ${i + 1} | [${r.submission.title}](${r.submission.url}) | ${p} | ${d} | ${sol} |`;
+      const tags = r.submission.tags?.length
+        ? r.submission.tags.map((t) => `\`${t}\``).join(', ')
+        : '-';
+      return `| ${i + 1} | [${r.submission.title}](${r.submission.url}) | ${p} | ${d} | ${sol} | ${tags} |`;
     })
     .join('\n');
 
@@ -235,9 +238,17 @@ Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw
 <details>
 <summary>Click to view all ${total} solved problems</summary>
 
-| # | Title | Platform | Difficulty | Solution |
-| ---: | --- | --- | --- | --- |
-${rows || '| - | No problems synced yet | - | - | - |'}
+<table width="100%">
+<tr>
+<td>
+
+| # | Title | Platform | Difficulty | Solution | Tags |
+| ---: | --- | --- | --- | --- | --- |
+${rows || '| - | No problems synced yet | - | - | - | - |'}
+
+</td>
+</tr>
+</table>
 
 </details>
 

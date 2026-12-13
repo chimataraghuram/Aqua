@@ -29,6 +29,7 @@ export interface Submission {
   url: string;
   id?: string;
   difficulty?: string;
+  tags?: string[];
   description?: string;
   language: string;
   code: string;
