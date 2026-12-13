@@ -4308,6 +4308,298 @@ body.dark .dev-footer-social-linkedin {
   }
 }
 
+/* ── 4-Stage Daily Streak Increment Animation (GPU-only) ── */
+.streak-flame-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.streak-flame-glow {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.55) 0%, rgba(249, 115, 22, 0.2) 55%, transparent 72%);
+  pointer-events: none;
+  animation: streakGlowPulse 0.6s ease-out both;
+}
+
+.streak-svg-unlit {
+  transform: scale(0.92);
+  opacity: 0.78;
+}
+
+.streak-svg-ignite {
+  transform-origin: 50% 85%;
+  animation: flameIgnite 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes streakGlowPulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes flameIgnite {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.75;
+  }
+  58% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.streak-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.streak-spark {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #fde047;
+  box-shadow: 0 0 6px #f97316;
+  animation: sparkRise 0.45s ease-out forwards;
+}
+
+.streak-spark.s1 { --sx: -16px; --sy: -38px; animation-delay: 0s; }
+.streak-spark.s2 { --sx: 14px; --sy: -42px; animation-delay: 0.05s; background: #fb923c; }
+.streak-spark.s3 { --sx: -7px; --sy: -46px; animation-delay: 0.1s; }
+.streak-spark.s4 { --sx: 20px; --sy: -32px; animation-delay: 0.12s; background: #fef08a; }
+
+@keyframes sparkRise {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--sx), var(--sy)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.streak-confetti {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  animation: confettiBurst 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.confetti-piece.c1 { --cx: -38px; --cy: -28px; --rot: -140deg; background: #f97316; }
+.confetti-piece.c2 { --cx: 38px; --cy: -26px; --rot: 130deg; background: #facc15; }
+.confetti-piece.c3 { --cx: -44px; --cy: 6px; --rot: -95deg; background: #ef4444; }
+.confetti-piece.c4 { --cx: 44px; --cy: 8px; --rot: 110deg; background: #22c55e; }
+.confetti-piece.c5 { --cx: -26px; --cy: -40px; --rot: -180deg; background: #38bdf8; }
+.confetti-piece.c6 { --cx: 26px; --cy: -42px; --rot: 170deg; background: #f59e0b; }
+.confetti-piece.c7 { --cx: -16px; --cy: 22px; --rot: -60deg; background: #a855f7; }
+.confetti-piece.c8 { --cx: 20px; --cy: 22px; --rot: 75deg; background: #ec4899; }
+
+@keyframes confettiBurst {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--cx), var(--cy)) rotate(var(--rot)) scale(0.85);
+    opacity: 0;
+  }
+}
+
+.streak-title-row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.streak-num-window {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  height: 32px;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.streak-num-ticker {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.streak-num-ticker > span {
+  grid-area: 1 / 1;
+}
+
+.streak-num-old {
+  animation: numOutUp 0.36s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.streak-num-new {
+  animation: numInUp 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes numOutUp {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+@keyframes numInUp {
+  0% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.streak-num-sparkles {
+  position: absolute;
+  inset: -6px -14px;
+  pointer-events: none;
+}
+
+.num-spark {
+  position: absolute;
+  font-size: 11px;
+  color: #f59e0b;
+  animation: sparklePop 0.62s ease-out forwards;
+}
+
+.num-spark.ns1 { left: 16%; top: -2px; }
+.num-spark.ns2 { right: 18%; top: 0; animation-delay: 0.08s; color: #38bdf8; }
+.num-spark.ns3 { left: 46%; top: -8px; animation-delay: 0.14s; color: #22c55e; }
+
+@keyframes sparklePop {
+  0% {
+    transform: scale(0.2) translateY(6px);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.15) translateY(-2px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.5) translateY(-10px);
+    opacity: 0;
+  }
+}
+
+.today-dot-pop {
+  animation: todayPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.today-dot-ripple {
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  border: 2px solid rgba(22, 163, 74, 0.75);
+  pointer-events: none;
+  animation: todayRipple 0.58s ease-out forwards;
+}
+
+@keyframes todayPop {
+  0% {
+    transform: scale(0.65);
+  }
+  60% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes todayRipple {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.hero-streak-sub-fade {
+  animation: subFadeIn 0.35s ease both;
+}
+
+@keyframes subFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streak-flame-glow,
+  .streak-svg-ignite,
+  .streak-spark,
+  .confetti-piece,
+  .streak-num-old,
+  .streak-num-new,
+  .num-spark,
+  .today-dot-pop,
+  .today-dot-ripple,
+  .hero-streak-sub-fade {
+    animation: none !important;
+  }
+}
+
 /* ── Solid Mode (Liquid Glass Off) ── */
 body.no-glass .options-topbar,
 body.no-glass .card,
