@@ -298,15 +298,15 @@ ${(() => {
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon.svg" alt="Aqua" width="32" height="32" />
+<img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon128.png" alt="Aqua" width="96" height="66" />
 
 ### ⚡ Managed & Auto-Synced by [Aqua](https://github.com/chimataraghuram/Aqua)
 
-*Code More. Manage Less. · Solve. Flow. Sync.*
+*⚡ Solve More. Code More. Manage Less ⚡*
 
-Built by **TechBoy (CHIMATA RAGHURAM)** · [GitHub](https://github.com/chimataraghuram) · [LinkedIn](https://www.linkedin.com/in/chimataraghuram/) · [Aqua Extension](https://github.com/chimataraghuram/Aqua)
+Built by **TechBoy (CHIMATA RAGHURAM)** · [GitHub](https://github.com/chimataraghuram) · [LinkedIn](https://www.linkedin.com/in/chimataraghuram/) · [Aqua Extension](https://chromewebstore.google.com/)
 
-<sub>Synced repository: \`${repo}\`</sub>
+**COOKED BY AQUA ❤️**
 
 </div>
 `;
