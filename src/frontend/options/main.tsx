@@ -458,23 +458,22 @@ function App() {
                 <div className="gh-profile-info">
                   <div className="gh-profile-top">
                     <span className="gh-profile-name">{authLogin}</span>
+                  </div>
+                  <div className="gh-profile-sub">
+                    <span className="gh-profile-handle">@{authLogin}</span>
                     <span className="gh-sync-pill">
                       <span className="gh-sync-dot" aria-hidden="true" />
                       <span>Sync on</span>
                     </span>
                   </div>
-                  <div className="gh-profile-sub">
-                    <span className="gh-profile-handle">@{authLogin}</span>
-                    <span className="gh-profile-sep" aria-hidden="true">·</span>
-                    <span className="gh-profile-ready">
-                      <span className="gh-sync-clock" aria-hidden="true">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                          <circle cx="12" cy="12" r="10" fill="currentColor" />
-                          <path d="M12 7v5.2l3.4 2.1" className="gh-sync-clock-hands" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </span>
-                      <span>{formatLastSynced(lastSyncedAt, now)}</span>
+                  <div className="gh-profile-ready">
+                    <span className="gh-sync-clock" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="10" fill="currentColor" />
+                        <path d="M12 7v5.2l3.4 2.1" className="gh-sync-clock-hands" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
                     </span>
+                    <span>{formatLastSynced(lastSyncedAt, now)}</span>
                   </div>
                 </div>
                 <span className="gh-profile-ext-btn" aria-label="Open GitHub profile">
