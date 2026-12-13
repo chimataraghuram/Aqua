@@ -3,6 +3,7 @@ import '../popup/style.css';
 import { defaults, type Platform, type Settings, type SyncRecord } from '../../shared/types';
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import Particles from '../components/Particles';
+import WelcomeLottieSplash from '../components/WelcomeLottieSplash';
 
 const PARTICLE_COLORS = ['#0284c7', '#2563eb', '#38bdf8'];
 
@@ -250,6 +251,16 @@ function App() {
     return () => chrome.storage?.onChanged?.removeListener(onStorage);
   }, []);
 
+  const [showLoginSplash, setShowLoginSplash] = useState(false);
+  const prevAuthRef = useRef<string>('');
+
+  useEffect(() => {
+    if (!prevAuthRef.current && authLogin) {
+      setShowLoginSplash(true);
+    }
+    prevAuthRef.current = authLogin;
+  }, [authLogin]);
+
   useEffect(() => {
     msg({ type: 'GET_STATE' }).then(async (d) => {
       setS(d.settings);
@@ -332,6 +343,14 @@ function App() {
   return (
     <>
       <BackgroundParticles />
+      {showLoginSplash && (
+        <WelcomeLottieSplash
+          dark={Boolean(s.darkMode)}
+          speed={1.8}
+          fallbackMs={5000}
+          onDone={() => setShowLoginSplash(false)}
+        />
+      )}
       <main className="options">
       <header className="options-topbar">
         <div className="topbar-left">
