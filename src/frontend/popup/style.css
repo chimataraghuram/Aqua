@@ -4314,51 +4314,72 @@ body.dark .dev-footer-social-linkedin {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: 68px;
   margin-bottom: 2px;
 }
 
 .streak-flame-glow {
   position: absolute;
-  width: 68px;
-  height: 68px;
+  width: 82px;
+  height: 82px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.55) 0%, rgba(249, 115, 22, 0.2) 55%, transparent 72%);
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.5) 0%, rgba(251, 146, 60, 0.22) 52%, transparent 72%);
   pointer-events: none;
-  animation: streakGlowPulse 0.6s ease-out both;
+  animation: streakGlowPulse 0.55s ease-out both;
 }
 
 .streak-svg-unlit {
-  transform: scale(0.92);
-  opacity: 0.78;
+  transform: scale(0.96);
+  opacity: 0.94;
 }
 
-.streak-svg-ignite {
-  transform-origin: 50% 85%;
-  animation: flameIgnite 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+.streak-svg-pop {
+  transform-origin: 50% 82%;
+  animation: flamePopIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
+
+.ignite-base-fire {
+  transform-origin: 30px 64px;
+  animation: igniteBaseFlicker 0.48s ease-out both;
+}
+
+.ignite-floating-ember {
+  transform-origin: 31px 24px;
+  animation: igniteEmberFloat 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ignite-streak {
+  animation: igniteStreakShoot 0.48s ease-out both;
+}
+
+.ignite-streak.st2 { animation-delay: 0.04s; }
+.ignite-streak.st3 { animation-delay: 0.08s; }
+.ignite-streak.st4 { animation-delay: 0.06s; }
+.ignite-streak.st5 { animation-delay: 0.1s; }
+.ignite-streak.st6 { animation-delay: 0.12s; }
 
 @keyframes streakGlowPulse {
   0% {
-    transform: scale(0.5);
+    transform: scale(0.45);
     opacity: 0;
   }
-  50% {
-    transform: scale(1.18);
+  55% {
+    transform: scale(1.16);
     opacity: 1;
   }
   100% {
     transform: scale(1);
-    opacity: 0.7;
+    opacity: 0.78;
   }
 }
 
-@keyframes flameIgnite {
+@keyframes flamePopIn {
   0% {
     transform: scale(0.7);
-    opacity: 0.75;
+    opacity: 0.7;
   }
   58% {
-    transform: scale(1.15);
+    transform: scale(1.16);
     opacity: 1;
   }
   100% {
@@ -4367,79 +4388,102 @@ body.dark .dev-footer-social-linkedin {
   }
 }
 
-.streak-sparks {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+@keyframes igniteBaseFlicker {
+  0% {
+    transform: scale(0.3) translateY(8px);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.1) translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.22) translateY(-4px);
+    opacity: 0.95;
+  }
 }
 
-.streak-spark {
+@keyframes igniteEmberFloat {
+  0% {
+    transform: translateY(22px) scale(0.45);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-4px) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes igniteStreakShoot {
+  0% {
+    transform: translate(-6px, 14px) scale(0.5);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(4px, -10px) scale(1);
+    opacity: 0.9;
+  }
+}
+
+.streak-confetti-svg {
   position: absolute;
   left: 50%;
-  bottom: 18px;
-  width: 5px;
-  height: 5px;
-  border-radius: 9999px;
-  background: #fde047;
-  box-shadow: 0 0 6px #f97316;
-  animation: sparkRise 0.45s ease-out forwards;
+  top: 50%;
+  transform: translate(-50%, -56%);
+  pointer-events: none;
+  z-index: 2;
 }
 
-.streak-spark.s1 { --sx: -16px; --sy: -38px; animation-delay: 0s; }
-.streak-spark.s2 { --sx: 14px; --sy: -42px; animation-delay: 0.05s; background: #fb923c; }
-.streak-spark.s3 { --sx: -7px; --sy: -46px; animation-delay: 0.1s; }
-.streak-spark.s4 { --sx: 20px; --sy: -32px; animation-delay: 0.12s; background: #fef08a; }
+.cf-ribbon {
+  animation: confettiRibbonBurst 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
 
-@keyframes sparkRise {
+.cf-ribbon.r-left { transform-origin: 48px 54px; }
+.cf-ribbon.r-right { transform-origin: 112px 42px; }
+
+.cf-bit {
+  transform-origin: 80px 52px;
+  animation: confettiBitBurst 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes confettiRibbonBurst {
   0% {
-    transform: translate(0, 0) scale(0.6);
+    transform: scale(0.35);
     opacity: 0;
   }
   25% {
     opacity: 1;
   }
+  75% {
+    transform: scale(1.06);
+    opacity: 0.95;
+  }
   100% {
-    transform: translate(var(--sx), var(--sy)) scale(0.2);
+    transform: scale(1.14) translateY(4px);
     opacity: 0;
   }
 }
 
-.streak-confetti {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-
-.confetti-piece {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 2px;
-  animation: confettiBurst 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.confetti-piece.c1 { --cx: -38px; --cy: -28px; --rot: -140deg; background: #f97316; }
-.confetti-piece.c2 { --cx: 38px; --cy: -26px; --rot: 130deg; background: #facc15; }
-.confetti-piece.c3 { --cx: -44px; --cy: 6px; --rot: -95deg; background: #ef4444; }
-.confetti-piece.c4 { --cx: 44px; --cy: 8px; --rot: 110deg; background: #22c55e; }
-.confetti-piece.c5 { --cx: -26px; --cy: -40px; --rot: -180deg; background: #38bdf8; }
-.confetti-piece.c6 { --cx: 26px; --cy: -42px; --rot: 170deg; background: #f59e0b; }
-.confetti-piece.c7 { --cx: -16px; --cy: 22px; --rot: -60deg; background: #a855f7; }
-.confetti-piece.c8 { --cx: 20px; --cy: 22px; --rot: 75deg; background: #ec4899; }
-
-@keyframes confettiBurst {
+@keyframes confettiBitBurst {
   0% {
-    transform: translate(0, 0) rotate(0deg) scale(0.4);
+    transform: scale(0.3);
     opacity: 0;
   }
-  20% {
+  22% {
     opacity: 1;
   }
+  75% {
+    transform: scale(1.08);
+    opacity: 0.95;
+  }
   100% {
-    transform: translate(var(--cx), var(--cy)) rotate(var(--rot)) scale(0.85);
+    transform: scale(1.16) translateY(6px);
     opacity: 0;
   }
 }
@@ -4477,7 +4521,7 @@ body.dark .dev-footer-social-linkedin {
 }
 
 .streak-num-new {
-  animation: numInUp 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: numInUp 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 @keyframes numOutUp {
@@ -4504,32 +4548,32 @@ body.dark .dev-footer-social-linkedin {
 
 .streak-num-sparkles {
   position: absolute;
-  inset: -6px -14px;
+  inset: -4px -26px;
   pointer-events: none;
 }
 
 .num-spark {
   position: absolute;
-  font-size: 11px;
+  font-size: 13px;
   color: #f59e0b;
-  animation: sparklePop 0.62s ease-out forwards;
+  animation: sparklePop 0.72s ease-out forwards;
 }
 
-.num-spark.ns1 { left: 16%; top: -2px; }
-.num-spark.ns2 { right: 18%; top: 0; animation-delay: 0.08s; color: #38bdf8; }
-.num-spark.ns3 { left: 46%; top: -8px; animation-delay: 0.14s; color: #22c55e; }
+.num-spark.ns1 { left: 10%; top: 8px; color: #f59e0b; }
+.num-spark.ns2 { right: 10%; top: 6px; animation-delay: 0.06s; color: #f59e0b; }
+.num-spark.ns3 { left: 16%; top: -4px; animation-delay: 0.12s; font-size: 10px; color: #fb923c; }
 
 @keyframes sparklePop {
   0% {
-    transform: scale(0.2) translateY(6px);
+    transform: scale(0.2) translateY(4px);
     opacity: 0;
   }
   35% {
-    transform: scale(1.15) translateY(-2px);
+    transform: scale(1.2) translateY(-1px);
     opacity: 1;
   }
   100% {
-    transform: scale(0.5) translateY(-10px);
+    transform: scale(0.6) translateY(-6px);
     opacity: 0;
   }
 }
@@ -4587,9 +4631,12 @@ body.dark .dev-footer-social-linkedin {
 
 @media (prefers-reduced-motion: reduce) {
   .streak-flame-glow,
-  .streak-svg-ignite,
-  .streak-spark,
-  .confetti-piece,
+  .streak-svg-pop,
+  .ignite-base-fire,
+  .ignite-floating-ember,
+  .ignite-streak,
+  .cf-ribbon,
+  .cf-bit,
   .streak-num-old,
   .streak-num-new,
   .num-spark,

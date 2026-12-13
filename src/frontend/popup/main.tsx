@@ -8,6 +8,10 @@ const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
 
 const PREVIEW_STATE = {
+  auth: {
+    login: 'chimataraghuram',
+    token: 'preview',
+  },
   settings: {
     repository: 'techboy/coding-solutions',
     branch: 'main',
@@ -201,13 +205,13 @@ function App() {
     }
     setAnimPhase('stage1');
     animTimersRef.current = [
-      window.setTimeout(() => setAnimPhase('stage2'), 200),
-      window.setTimeout(() => setAnimPhase('stage3'), 600),
-      window.setTimeout(() => setAnimPhase('stage4'), 1050),
+      window.setTimeout(() => setAnimPhase('stage2'), 350),
+      window.setTimeout(() => setAnimPhase('stage3'), 850),
+      window.setTimeout(() => setAnimPhase('stage4'), 1300),
       window.setTimeout(() => {
         setAnimPhase(replay ? 'idle' : 'settled');
         if (replay) setAnimIsReplay(false);
-      }, 1700),
+      }, 2200),
     ];
   };
 
@@ -614,73 +618,108 @@ function App() {
           return (
             <div className="hero-streak" style={{ padding: '0 0 8px' }}>
               <div className={`streak-flame-stage${isUnlit ? ' is-unlit' : ''}${isIgniting ? ' is-igniting' : ''}${isTicked ? ' is-lit' : ''}`}>
-                {(isIgniting || isConfetti) && (
+                {(isTicked || isConfetti) && (
                   <span className="streak-flame-glow" aria-hidden="true" />
                 )}
-                {isIgniting && (
-                  <div className="streak-sparks" aria-hidden="true">
-                    <span className="streak-spark s1" />
-                    <span className="streak-spark s2" />
-                    <span className="streak-spark s3" />
-                    <span className="streak-spark s4" />
-                  </div>
-                )}
+
                 {isConfetti && (
-                  <div className="streak-confetti" aria-hidden="true">
-                    <span className="confetti-piece c1" />
-                    <span className="confetti-piece c2" />
-                    <span className="confetti-piece c3" />
-                    <span className="confetti-piece c4" />
-                    <span className="confetti-piece c5" />
-                    <span className="confetti-piece c6" />
-                    <span className="confetti-piece c7" />
-                    <span className="confetti-piece c8" />
-                  </div>
+                  <svg className="streak-confetti-svg" width="160" height="104" viewBox="0 0 160 104" fill="none" aria-hidden="true">
+                    {/* Left & Right curly ribbons */}
+                    <path className="cf-ribbon r-left" d="M44 58 C34 54, 30 42, 38 38 C44 35, 42 46, 32 44 C24 42, 22 34, 26 28" stroke="#f59e0b" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+                    <path className="cf-ribbon r-right" d="M116 42 C126 38, 130 28, 122 24 C116 21, 118 32, 128 30 C135 28, 138 22, 135 16" stroke="#ef4444" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+                    {/* Confetti pieces & dots */}
+                    <rect className="cf-bit b1" x="28" y="20" width="6" height="4" rx="1" transform="rotate(-24 28 20)" fill="#f97316" />
+                    <rect className="cf-bit b2" x="48" y="10" width="5" height="5" rx="1" transform="rotate(18 48 10)" fill="#ef4444" />
+                    <rect className="cf-bit b3" x="108" y="10" width="6" height="4" rx="1" transform="rotate(28 108 10)" fill="#ef4444" />
+                    <rect className="cf-bit b4" x="130" y="48" width="6" height="4" rx="1" transform="rotate(-18 130 48)" fill="#f59e0b" />
+                    <rect className="cf-bit b5" x="20" y="64" width="6" height="4" rx="1" transform="rotate(20 20 64)" fill="#facc15" />
+                    <rect className="cf-bit b6" x="122" y="64" width="6" height="4" rx="1" transform="rotate(-28 122 64)" fill="#fb7185" />
+                    <circle className="cf-bit b7" cx="62" cy="8" r="2.2" fill="#facc15" />
+                    <circle className="cf-bit b8" cx="98" cy="8" r="2.2" fill="#fb923c" />
+                    <line className="cf-bit b9" x1="36" y1="68" x2="28" y2="74" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" />
+                    <line className="cf-bit b10" x1="120" y1="54" x2="128" y2="58" stroke="#ef4444" strokeWidth="2.2" strokeLinecap="round" />
+                  </svg>
                 )}
-                <svg
-                  className={`streak-svg${isIgniting ? ' streak-svg-ignite' : ''}${isUnlit ? ' streak-svg-unlit' : ''}`}
-                  width="56"
-                  height="60"
-                  viewBox="0 0 64 72"
-                  fill="none"
-                  style={{
-                    filter: isUnlit
-                      ? 'drop-shadow(0 6px 10px rgba(15,23,42,0.18))'
-                      : 'drop-shadow(0 8px 14px rgba(249,115,22,0.36))',
-                  }}
-                >
-                  <defs>
-                    <radialGradient id="aquaFlameRadial" cx="50%" cy="68%" r="60%">
-                      <stop offset="0%" stopColor="#fef9c3" />
-                      <stop offset="35%" stopColor="#fde047" />
-                      <stop offset="68%" stopColor="#f97316" />
-                      <stop offset="100%" stopColor="#ea580c" />
-                    </radialGradient>
-                    <radialGradient id="aquaFlameUnlit" cx="50%" cy="68%" r="60%">
-                      <stop offset="0%" stopColor="#94a3b8" />
-                      <stop offset="55%" stopColor="#64748b" />
-                      <stop offset="100%" stopColor="#475569" />
-                    </radialGradient>
-                    <linearGradient id="aquaFlameGloss" x1="20" y1="12" x2="40" y2="56" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="rgba(255,255,255,0.5)" />
-                      <stop offset="50%" stopColor="rgba(255,255,255,0.08)" />
-                      <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M30 4C30 4 42 15 41 29C44 26 47 21 47 21C47 21 54 31 54 43C54 56 44 65 32 65C20 65 10 56 10 43C10 31 18 19 18 19C18 19 19 25 22 27C21 17 30 4 30 4Z"
-                    fill={isUnlit ? 'url(#aquaFlameUnlit)' : 'url(#aquaFlameRadial)'}
-                  />
-                  <path
-                    d="M31 28C31 28 38 35 38 45C38 51.5 35.5 57 32 57C28.5 57 26 51.5 26 45C26 38 28.5 32 31 28Z"
-                    fill={isUnlit ? '#cbd5e1' : '#fef9c3'}
-                    opacity={isUnlit ? '0.45' : '0.85'}
-                  />
-                  <path
-                    d="M18 22C14.5 29 13 37 15 45C13.5 37 15.5 29.5 19.5 24C19 23 18.5 22.4 18 22Z"
-                    fill="url(#aquaFlameGloss)"
-                  />
-                </svg>
+
+                {isIgniting ? (
+                  <svg
+                    className="streak-svg streak-svg-ignition-scene"
+                    width="64"
+                    height="68"
+                    viewBox="0 0 64 72"
+                    fill="none"
+                  >
+                    {/* Base shadow pad */}
+                    <ellipse cx="30" cy="64" rx="12" ry="3.5" fill="#716e3a" opacity="0.85" />
+                    {/* Small active base fire */}
+                    <g className="ignite-base-fire">
+                      <path d="M29 44 C32 48, 37 52, 36 58 C35.5 62, 32 64, 29 64 C25 64, 22 61, 22.5 57 C23 53, 27 49, 29 44 Z" fill="#f97316" />
+                      <path d="M30 49 C32 52, 34.5 55, 34 59 C33.5 61.5, 31.5 63, 29.5 63 C27 63, 25.5 61, 26 58 C26.5 55, 28.5 52, 30 49 Z" fill="#fde047" />
+                    </g>
+                    {/* Floating ignited flame ember droplet */}
+                    <g className="ignite-floating-ember">
+                      <path d="M31 13 C34 17, 38 20, 37.5 25 C37 29, 34 31.5, 30.5 31.5 C27 31.5, 24.5 28.5, 25 25 C25.5 21, 28 18, 28.5 15.5 C29.5 16.5, 30.5 15, 31 13 Z" fill="#f97316" />
+                      <path d="M31 20.5 C32.5 22.5, 33.8 24, 33.5 26.2 C33.2 28, 31.8 29, 30.5 29 C29.2 29, 28 28, 28.2 26.2 C28.4 24.2, 29.8 22.5, 31 20.5 Z" fill="#fffbeb" />
+                    </g>
+                    {/* Rising diagonal flame streaks & sparks */}
+                    <line className="ignite-streak st1" x1="33" y1="54" x2="43" y2="34" stroke="#facc15" strokeWidth="2.4" strokeLinecap="round" />
+                    <line className="ignite-streak st2" x1="37" y1="52" x2="46" y2="36" stroke="#f97316" strokeWidth="1.8" strokeLinecap="round" />
+                    <line className="ignite-streak st3" x1="40" y1="30" x2="44" y2="18" stroke="#facc15" strokeWidth="1.8" strokeLinecap="round" />
+                    <line className="ignite-streak st4" x1="20" y1="42" x2="18" y2="30" stroke="#fb923c" strokeWidth="1.6" strokeLinecap="round" />
+                    <circle className="ignite-streak st5" cx="46" cy="14" r="1.4" fill="#fde047" />
+                    <circle className="ignite-streak st6" cx="22" cy="22" r="1.4" fill="#fb923c" />
+                  </svg>
+                ) : (
+                  <svg
+                    className={`streak-svg${isUnlit ? ' streak-svg-unlit' : ''}${animPhase === 'stage3' ? ' streak-svg-pop' : ''}`}
+                    width="60"
+                    height="64"
+                    viewBox="0 0 64 72"
+                    fill="none"
+                    style={{
+                      filter: isUnlit
+                        ? 'drop-shadow(0 5px 10px rgba(15,23,42,0.16))'
+                        : 'drop-shadow(0 8px 16px rgba(250,204,21,0.42))',
+                    }}
+                  >
+                    <defs>
+                      <radialGradient id="aquaFlameCoreGrad" cx="50%" cy="62%" r="58%">
+                        <stop offset="0%" stopColor="#fb923c" />
+                        <stop offset="65%" stopColor="#f97316" />
+                        <stop offset="100%" stopColor="#ef4444" />
+                      </radialGradient>
+                      <linearGradient id="aquaFlameOuterYellow" x1="32" y1="8" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#fde047" />
+                        <stop offset="100%" stopColor="#facc15" />
+                      </linearGradient>
+                    </defs>
+                    {/* Base shadow pad */}
+                    <ellipse
+                      cx="32"
+                      cy="62.5"
+                      rx="16.5"
+                      ry="4.2"
+                      fill={isUnlit ? '#1e293b' : '#858042'}
+                      opacity={isUnlit ? '0.92' : '0.88'}
+                    />
+                    {/* Outer flame silhouette */}
+                    <path
+                      d="M35 8 C35 8, 49 20, 49 39 C49 52.5, 41.5 61.5, 32 61.5 C22.5 61.5, 15 52.5, 15 39 C15 30.5, 19.5 22, 23 17.5 C22.5 23, 25 25.5, 25 25.5 C24.5 16.5, 35 8, 35 8 Z"
+                      fill={isUnlit ? '#52606d' : 'url(#aquaFlameOuterYellow)'}
+                    />
+                    {/* Middle inner flame */}
+                    <path
+                      d="M34.5 16 C34.5 16, 44 26, 44 40 C44 50, 38.8 56.5, 32 56.5 C25.2 56.5, 20 50, 20 40 C20 33.5, 23 27.5, 25.5 24 C25.5 28, 27.5 30, 27.5 30 C27.5 23, 34.5 16, 34.5 16 Z"
+                      fill={isUnlit ? '#3b4754' : 'url(#aquaFlameCoreGrad)'}
+                    />
+                    {/* Inner teardrop */}
+                    <path
+                      d="M32 33 C32 33, 37.5 39, 37.5 45.5 C37.5 49.8, 35 53, 32 53 C29 53, 26.5 49.8, 26.5 45.5 C26.5 39, 32 33, 32 33 Z"
+                      fill={isUnlit ? '#2a3441' : '#fffdf5'}
+                      opacity={isUnlit ? '0.95' : '0.96'}
+                    />
+                  </svg>
+                )}
               </div>
 
               {todaySolved.size === 0 && !isAnimating && (
@@ -912,6 +951,19 @@ function App() {
       </p>
 
       <StarLinksRow margin="4px 0 0" />
+
+      {!hasRuntime && (
+        <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'center' }}>
+          <button
+            type="button"
+            className="secondary"
+            style={{ fontSize: '10.5px', padding: '5px 12px', borderRadius: '9999px', cursor: 'pointer' }}
+            onClick={() => startStreakAnimation(true)}
+          >
+            ▶ Replay Streak Animation (Local Test)
+          </button>
+        </div>
+      )}
 
       {data.auth && Array.isArray(data.pending) && data.pending.length > 0 && (
         <div
