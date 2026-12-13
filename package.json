@@ -23,6 +23,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "lottie-web": "^5.13.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   },
