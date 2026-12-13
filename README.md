@@ -51,7 +51,7 @@ Most extensions only support a single coding site or clutter your browser with u
 ## Privacy & Security
 
 > ⭐ **Aqua is a 100% secure extension** <img src="https://api.iconify.design/lucide/shield-check.svg?color=%2316a34a" alt="Secure" width="15" height="15" align="absmiddle" />  
-> ⭐ **👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" alt="IN" width="16" height="11" align="absmiddle" /> Indian student developer — A student never wants your data** <img src="https://api.iconify.design/lucide/lock.svg?color=%23cbd5e1" alt="Private" width="13" height="13" align="absmiddle" />
+> ⭐ **👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" alt="IN" width="16" height="11" align="absmiddle" /> Indian student developer — A student never wants your data**
 
 - **Privacy Zone Protection**: On all non-coding websites (banking, social media, email, etc.), Aqua automatically enters **Privacy Zone**, greys out its interface with a lock icon, and stays completely inactive—it only activates on **LeetCode, GeeksforGeeks, CodeChef, and HackerRank** (Settings remain accessible anytime).
 - **Minimal Permissions**: Aqua only requests `storage`, `notifications`, `activeTab`, and host access strictly limited to the 4 supported coding platforms and GitHub—never `<all_urls>`.
@@ -233,6 +233,6 @@ See [Disclaimer](docs/disclaimer.md) and [Third-Party Notices](docs/third-party-
 
 <div align="center">
 
-**COOKED BY RAGHU ❤️**
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=14&pause=10000&color=EF4444&center=true&vCenter=true&width=240&height=28&lines=COOKED+BY+RAGHU+%E2%9D%A4%EF%B8%8F" alt="COOKED BY RAGHU ❤️" />
 
 </div>
