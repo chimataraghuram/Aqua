@@ -22,6 +22,12 @@ const STEPS = [
     title: 'Solve & Submit — Auto-Sync!',
     desc: 'Submit accepted solutions on LeetCode, GeeksforGeeks, CodeChef, or HackerRank — Aqua pushes them to GitHub automatically.',
   },
+  {
+    num: '4',
+    icon: '🛡️',
+    title: 'Privacy Zone Only',
+    desc: 'Aqua only activates on coding platforms — zero tracking, zero logs stored, and your browsing stays 100% private.',
+  },
 ];
 
 function WelcomeApp() {
