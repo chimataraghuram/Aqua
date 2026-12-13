@@ -178,8 +178,7 @@ See [Disclaimer](docs/disclaimer.md) and [Third-Party Notices](docs/third-party-
 
 ### CHIMATA RAGHURAM (TECHBOY)
 
-*<img src="https://flagcdn.com/w20/in.png" alt="IN" width="16" height="11" align="absmiddle" /> Indian Student Developer · Full-Stack Developer & AI Enthusiast*  
-*Secure extension — a student never wants your data.*
+*👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" alt="IN" width="16" height="11" align="absmiddle" /> Indian student developer — A student never wants your data Private*
 
 <table>
   <tr>
