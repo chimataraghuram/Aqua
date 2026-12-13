@@ -16,13 +16,15 @@ const msg = (x: unknown) =>
           : { ok: true }
       );
 
-const PLATFORMS: Array<{ id: Platform; label: string; color: string; svg: ReactNode }> = [
+const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: string; tileColor: string; svg: ReactNode }> = [
   {
     id: 'leetcode',
     label: 'LeetCode',
     color: '#f59e0b',
+    tileBg: 'linear-gradient(135deg, #fbbf24, #f59e0b)',
+    tileColor: '#1e293b',
     svg: (
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
         <path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z" />
       </svg>
     ),
@@ -31,8 +33,10 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; svg: ReactN
     id: 'geeksforgeeks',
     label: 'GeeksforGeeks',
     color: '#16a34a',
+    tileBg: 'linear-gradient(135deg, #22c55e, #15803d)',
+    tileColor: '#ffffff',
     svg: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
         <path d="M9.5 9.5A3.5 3.5 0 1 0 6 13h3.5v3" />
         <path d="M18.5 9.5A3.5 3.5 0 1 0 15 13h3.5v3" />
       </svg>
@@ -42,10 +46,12 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; svg: ReactN
     id: 'codechef',
     label: 'CodeChef',
     color: '#92400e',
+    tileBg: 'linear-gradient(135deg, #92400e, #78350f)',
+    tileColor: '#ffffff',
     svg: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="16 18 22 12 16 6" />
-        <polyline points="8 6 2 12 8 18" />
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z" />
+        <path d="M6 17h12" />
       </svg>
     ),
   },
@@ -53,8 +59,10 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; svg: ReactN
     id: 'hackerrank',
     label: 'HackerRank',
     color: '#10b981',
+    tileBg: 'linear-gradient(135deg, #10b981, #059669)',
+    tileColor: '#ffffff',
     svg: (
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 0c1.285 0 9.75 4.886 10.392 6 .645 1.115.645 10.885 0 12S13.287 24 12 24s-9.75-4.885-10.395-6c-.641-1.115-.641-10.885 0-12C2.25 4.886 10.715 0 12 0zm2.295 6.799c-.141 0-.258.115-.258.258v3.875H9.963V6.908h.701c.141 0 .254-.115.254-.258 0-.094-.049-.176-.123-.221L9.223 4.856a.26.26 0 0 0-.368 0L7.283 6.429a.257.257 0 0 0 .131.479h.701v10.184c0 .143.115.258.258.258h1.333a.257.257 0 0 0 .257-.258v-4.084h4.074v4.084c0 .143.115.258.258.258h1.333a.257.257 0 0 0 .257-.258V7.057a.257.257 0 0 0-.257-.258z" />
       </svg>
     ),
@@ -732,9 +740,11 @@ function App() {
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M23 4v6h-6M1 20v-6h6" />
-                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
                 </svg>
               </span>
               <div>
@@ -742,91 +752,87 @@ function App() {
                 <p className="card-sub">All platforms &amp; folder structure are configured automatically</p>
               </div>
             </div>
-            <span className="badge-ok">✓ Auto</span>
+            <span className="badge-ok">✓ Auto-Sync Active</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', marginBottom: '14px' }}>
+          <div className="sync-platforms-grid">
             {PLATFORMS.map((p) => (
-              <div
-                key={p.id}
-                className="platform-chip"
-                style={{
-                  justifyContent: 'space-between',
-                  gap: '10px',
-                  padding: '10px 14px',
-                  borderRadius: '14px',
-                  fontSize: '13px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div key={p.id} className="sync-platform-card">
+                <div className="sync-platform-left">
                   <span
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      width: '28px',
-                      height: '28px',
-                      borderRadius: '8px',
-                      background: p.color,
-                      color: '#ffffff',
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '9px',
+                      background: p.tileBg,
+                      color: p.tileColor,
                       flexShrink: 0,
-                      boxShadow: `0 4px 12px ${p.color}44`,
+                      boxShadow: `0 4px 12px ${p.color}38`,
                     }}
                   >
                     {p.svg}
                   </span>
-                  <span>{p.label}</span>
+                  <span className="sync-platform-name">{p.label}</span>
                 </div>
-                <span
-                  style={{
-                    width: '7px',
-                    height: '7px',
-                    borderRadius: '50%',
-                    background: '#22c55e',
-                    boxShadow: '0 0 6px #22c55e',
-                    flexShrink: 0,
-                  }}
-                />
+                <span className="sync-platform-status">
+                  <span>Synced</span>
+                  <span className="sync-platform-dot" aria-hidden="true" />
+                </span>
               </div>
             ))}
           </div>
 
-          <div
-            className="auto-box"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-              gap: '14px',
-              alignItems: 'center',
-              margin: 0,
-            }}
-          >
-            <div style={{ lineHeight: 1.7 }}>
-              <div style={{ fontWeight: 700, marginBottom: '4px' }}>
-                Handled automatically for you
+          <div className="sync-auto-panel">
+            <div>
+              <div className="sync-auto-head">
+                <span className="sync-auto-title">Handled automatically for you</span>
+                <span className="sync-automated-pill">✦ AUTOMATED</span>
               </div>
-              <div>✓ Auto-sync accepted submissions</div>
-              <div>✓ Organized by platform + Problem ID</div>
-              <div>✓ Updates existing solutions automatically</div>
+              <div className="sync-feature-list">
+                {[
+                  ['Auto-sync accepted submissions', 'Instantly pushes code upon passing all test cases'],
+                  ['Organized by platform + Problem ID', 'Structured folders for easy navigation'],
+                  ['Updates existing solutions automatically', 'Keeps files synced with your latest changes'],
+                ].map(([title, desc]) => (
+                  <div key={title} className="sync-feature-item">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true" style={{ flexShrink: 0 }}>
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="m8.5 12.2 2.3 2.3 4.7-5" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <div>
+                      <span className="sync-feature-strong">{title}</span>
+                      <span className="sync-feature-desc">{desc}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div
-              style={{
-                padding: '12px 14px',
-                borderRadius: '12px',
-                background: 'rgba(15, 23, 42, 0.85)',
-                color: '#e2e8f0',
-                fontFamily: 'monospace',
-                fontSize: '12px',
-                lineHeight: 1.6,
-                border: '1px solid rgba(148, 163, 184, 0.2)',
-              }}
-            >
-              <div style={{ opacity: 0.55, fontSize: '10px', marginBottom: '4px' }}>
-                REPO STRUCTURE
+
+            <div className="repo-tree-box">
+              <div className="repo-tree-head">
+                <span className="repo-tree-label">REPO STRUCTURE</span>
+                <span className="repo-tree-branch">{s.branch || 'main'}</span>
               </div>
-              <div>📁 LeetCode/0001-two-sum/</div>
-              <div style={{ paddingLeft: '14px', color: '#38bdf8' }}>↳ solution.py</div>
-              <div style={{ paddingLeft: '14px', color: '#94a3b8' }}>↳ README.md</div>
+              <div className="repo-tree-lines">
+                <div>📁 Repository/</div>
+                <div>
+                  <span className="repo-tree-branch-dim">{'├─ '}</span>📁 LeetCode/
+                </div>
+                <div>
+                  <span className="repo-tree-branch-dim">{'│  └─ '}</span>📁 0001-two-sum/
+                </div>
+                <div>
+                  <span className="repo-tree-branch-dim">{'│     └─ '}</span>
+                  <span style={{ color: '#38bdf8' }}>solution.py</span>
+                </div>
+                <div>
+                  <span className="repo-tree-branch-dim">{'└─ '}</span>
+                  <span style={{ color: '#cbd5e1' }}>README.md</span>
+                </div>
+              </div>
             </div>
           </div>
         </section>
