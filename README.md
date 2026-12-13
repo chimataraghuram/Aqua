@@ -149,6 +149,8 @@ If **Aqua** saves you time, please consider giving this repository a **⭐ Star*
   <img src="https://contrib.rocks/image?repo=chimataraghuram/Aqua" alt="Contributors" />
 </a>
 
+<sub>**[@chimataraghuram](https://github.com/chimataraghuram)** · `Owner / Developer`</sub>
+
 **Happy Contributing!**
 
 ---
