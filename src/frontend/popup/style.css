@@ -4263,13 +4263,25 @@ body.dark .dev-footer-social-linkedin {
 
 @media (max-width: 1100px) {
   .dev-footer {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 16px 24px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    gap: 18px 24px;
   }
 
   .dev-footer-divider {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .dev-footer {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .options-topbar {
+    justify-content: center;
   }
 }
 
