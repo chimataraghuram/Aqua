@@ -78,6 +78,41 @@ export const commitMessage = (t: string, s: Submission) =>
     .replaceAll('{language}', s.language)
     .replaceAll('{platform}', platformLabel(s.platform).toLowerCase());
 
+const EXT_TO_LANG: Record<string, string> = {
+  py: 'Python',
+  python: 'Python',
+  python3: 'Python',
+  cpp: 'C++',
+  'c++': 'C++',
+  cc: 'C++',
+  c: 'C',
+  java: 'Java',
+  js: 'JavaScript',
+  javascript: 'JavaScript',
+  ts: 'TypeScript',
+  typescript: 'TypeScript',
+  go: 'Go',
+  golang: 'Go',
+  rs: 'Rust',
+  rust: 'Rust',
+  cs: 'C#',
+  'c#': 'C#',
+  kt: 'Kotlin',
+  kotlin: 'Kotlin',
+  swift: 'Swift',
+  rb: 'Ruby',
+  ruby: 'Ruby',
+  php: 'PHP',
+};
+
+export const languageLabel = (lang?: string, path?: string): string => {
+  const ext = path?.split('.').pop()?.toLowerCase();
+  if (ext && EXT_TO_LANG[ext]) return EXT_TO_LANG[ext];
+  const key = (lang || '').trim().toLowerCase();
+  if (EXT_TO_LANG[key]) return EXT_TO_LANG[key];
+  return lang && lang !== 'text' ? lang : 'Code';
+};
+
 export const repoReadme = (
   login: string,
   repo: string,
@@ -111,7 +146,7 @@ export const repoReadme = (
 
   const langCounts = new Map<string, number>();
   for (const r of list) {
-    const lang = r.submission.language || 'Code';
+    const lang = languageLabel(r.submission.language, r.path);
     langCounts.set(lang, (langCounts.get(lang) || 0) + 1);
   }
   const topLang = [...langCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -128,7 +163,8 @@ export const repoReadme = (
     .map((r, i) => {
       const p = platformLabel(r.submission.platform);
       const d = diffBadge(r.submission.difficulty);
-      const sol = r.path ? `[${r.submission.language}](${r.path})` : r.submission.language;
+      const lang = languageLabel(r.submission.language, r.path);
+      const sol = r.path ? `[${lang}](${r.path})` : lang;
       return `| ${i + 1} | [${r.submission.title}](${r.submission.url}) | ${p} | ${d} | ${sol} |`;
     })
     .join('\n');
@@ -212,7 +248,7 @@ ${(['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'] as Platform[])
   .map((plat) => {
     const items = list.filter((r) => (r.submission.platform || 'leetcode') === plat);
     const links = items
-      .map((r) => `- [${r.submission.title}](${r.submission.url}) (${r.submission.language})`)
+      .map((r) => `- [${r.submission.title}](${r.submission.url}) (${languageLabel(r.submission.language, r.path)})`)
       .join('\n');
     return `### ${platformLabel(plat)} (${items.length})\n${links || '- *No problems synced yet*'}`;
   })
