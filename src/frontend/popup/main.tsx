@@ -390,6 +390,7 @@ function App() {
   }
 
   const solvedList = Array.from(solved.values());
+  const hasTodaySolved = todaySolved.size > 0 || Boolean(data.remoteSolvedToday);
   const streak = computeStreak(history);
   const solvedDays = new Set(
     history.filter((r) => r.status === 'success').map((r) => dayKey(r.timestamp))
@@ -534,7 +535,7 @@ function App() {
             <circle cx="12" cy="12" r="3" />
           </svg>
         </button>
-        {todaySolved.size === 0 && (
+        {!hasTodaySolved && (
           <div className="popup-topbar" style={{ position: 'absolute', top: 0, left: 0, zIndex: 3, margin: 0 }}>
             <div className={`pending-alert-pill${alertExpanded ? '' : ' compact'}`} title="1 Pending Alert">
               <span className="pending-alert-bell bell-ring-always">
@@ -555,9 +556,9 @@ function App() {
       <div
         className="glass-panel"
         onClick={skipStreakAnimation}
-        style={{ padding: todaySolved.size === 0 ? '0 14px 22px' : '14px 14px 22px', marginBottom: '10px', overflow: 'hidden', border: todaySolved.size === 0 ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}
+        style={{ padding: !hasTodaySolved ? '0 14px 22px' : '14px 14px 22px', marginBottom: '10px', overflow: 'hidden', border: !hasTodaySolved ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}
       >
-        {todaySolved.size === 0 && (
+        {!hasTodaySolved && (
           <div
             style={{
               margin: '0 -14px 8px',
@@ -589,7 +590,7 @@ function App() {
           const subtext =
             animPhase === 'stage4' || animPhase === 'settled'
               ? 'Streak extended! Keep coding, keep growing! 🚀'
-              : todaySolved.size === 0 && !animIsReplay
+              : !hasTodaySolved && !animIsReplay
                 ? "⏰ Solve today's problem to maintain your streak!"
                 : 'Keep coding, keep growing! 🚀';
 
@@ -735,7 +736,7 @@ function App() {
                 )}
               </div>
 
-              {todaySolved.size === 0 && !isAnimating && (
+              {!hasTodaySolved && !isAnimating && (
                 <div
                   style={{
                     display: 'inline-flex',
@@ -838,8 +839,8 @@ function App() {
                 className={`hero-streak-sub${animPhase === 'stage4' ? ' hero-streak-sub-fade' : ''}`}
                 style={{
                   margin: 0,
-                  color: todaySolved.size === 0 && !isAnimating && animPhase !== 'settled' ? '#475569' : undefined,
-                  fontWeight: todaySolved.size === 0 && !isAnimating && animPhase !== 'settled' ? 600 : undefined,
+                  color: !hasTodaySolved && !isAnimating && animPhase !== 'settled' ? '#475569' : undefined,
+                  fontWeight: !hasTodaySolved && !isAnimating && animPhase !== 'settled' ? 600 : undefined,
                 }}
               >
                 {subtext}
@@ -911,10 +912,10 @@ function App() {
               borderRadius: '9999px',
               justifyContent: 'center',
               gap: '8px',
-              background: todaySolved.size > 0
+              background: hasTodaySolved
                 ? 'linear-gradient(135deg, #0ea5e9, #2563eb)'
                 : 'linear-gradient(135deg, #f43f5e, #f97316)',
-              boxShadow: todaySolved.size > 0
+              boxShadow: hasTodaySolved
                 ? '0 8px 20px rgba(37, 99, 235, 0.35)'
                 : '0 8px 20px rgba(249, 115, 22, 0.38)',
             }}
@@ -927,7 +928,7 @@ function App() {
             }}
           >
             <span>
-              {todaySolved.size > 0 ? (
+              {hasTodaySolved ? (
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="9.5" />
