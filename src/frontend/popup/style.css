@@ -3625,7 +3625,7 @@ body.dark .btn-disconnect:hover {
 .confirm-dialog {
   position: relative;
   width: 100%;
-  max-width: 444px;
+  max-width: 560px;
   padding: 26px 26px 24px;
   border-radius: 22px;
   text-align: center;
@@ -3806,8 +3806,14 @@ body.dark .confirm-warning-box {
 
 .confirm-warning-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .confirm-warning-row {
+    white-space: nowrap;
+  }
 }
 
 .confirm-warn-icon {
@@ -3821,21 +3827,32 @@ body.dark .confirm-warn-icon {
 }
 
 .confirm-repo-chip {
-  display: inline-block;
-  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
   border-radius: 5px;
   background: #ffffff;
-  border: 1px solid rgba(239, 68, 68, 0.28);
-  color: #991b1b;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #0f172a;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 11px;
   font-weight: 700;
+  text-decoration: none;
+  vertical-align: middle;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+a.confirm-repo-chip:hover {
+  border-color: rgba(2, 132, 199, 0.45);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  transform: translateY(-0.5px);
 }
 
 body.dark .confirm-repo-chip {
-  background: rgba(15, 23, 42, 0.72);
-  border-color: rgba(248, 113, 113, 0.38);
-  color: #fecaca;
+  background: rgba(15, 23, 42, 0.78);
+  border-color: rgba(148, 163, 184, 0.32);
+  color: #f1f5f9;
 }
 
 .confirm-actions {
