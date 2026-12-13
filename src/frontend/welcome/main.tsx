@@ -2,24 +2,32 @@ import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import '../popup/style.css';
 import Particles from '../components/Particles';
+import WelcomeLottieSplash from '../components/WelcomeLottieSplash';
 
 const CELEBRATION_EMOJIS = ['👋', '🎉', '✨', '🚀'];
 
-const CELEBRATION_ITEMS = Array.from({ length: 24 }, (_, i) => ({
-  id: i,
-  emoji: CELEBRATION_EMOJIS[i % CELEBRATION_EMOJIS.length],
-  left: `${4 + ((i * 39) % 92)}%`,
-  delay: `${(i % 6) * 0.14}s`,
-  duration: `${2.3 + (i % 4) * 0.35}s`,
-  size: `${20 + (i % 3) * 6}px`,
-  drift: `${(i % 2 === 0 ? 1 : -1) * (18 + (i % 5) * 10)}px`,
-}));
+const CELEBRATION_ITEMS = Array.from({ length: 18 }, (_, i) => {
+  const angle = -75 + (i / 17) * 150;
+  const rad = (angle * Math.PI) / 180;
+  const distance = 180 + (i % 4) * 75;
+  return {
+    id: i,
+    emoji: CELEBRATION_EMOJIS[i % CELEBRATION_EMOJIS.length],
+    dx: `${Math.round(Math.sin(rad) * distance)}px`,
+    dyPeak: `${Math.round(-Math.cos(rad) * (70 + (i % 3) * 35))}px`,
+    dyEnd: `${Math.round(140 + (i % 4) * 55)}px`,
+    delay: `${(i % 5) * 0.06}s`,
+    duration: `${1.9 + (i % 3) * 0.3}s`,
+    size: `${20 + (i % 3) * 5}px`,
+    rot: `${(i % 2 === 0 ? 1 : -1) * (15 + (i % 4) * 10)}deg`,
+  };
+});
 
 function EmojiCelebration() {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setVisible(false), 3600);
+    const timer = window.setTimeout(() => setVisible(false), 2800);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -37,21 +45,21 @@ function EmojiCelebration() {
       }}
     >
       <style>{`
-        @keyframes aqua-emoji-fall {
+        @keyframes aqua-emoji-burst {
           0% {
             opacity: 0;
-            transform: translate3d(0, -10vh, 0) scale(0.6) rotate(0deg);
+            transform: translate3d(0, 0, 0) scale(0.3) rotate(0deg);
           }
-          15% {
+          22% {
             opacity: 1;
-            transform: translate3d(calc(var(--drift) * 0.25), 12vh, 0) scale(1.1) rotate(12deg);
+            transform: translate3d(calc(var(--dx) * 0.55), var(--dy-peak), 0) scale(1.15) rotate(var(--rot));
           }
-          80% {
+          70% {
             opacity: 0.95;
           }
           100% {
             opacity: 0;
-            transform: translate3d(var(--drift), 95vh, 0) scale(0.85) rotate(-18deg);
+            transform: translate3d(var(--dx), var(--dy-end), 0) scale(0.8) rotate(calc(var(--rot) * 1.4));
           }
         }
       `}</style>
@@ -60,13 +68,16 @@ function EmojiCelebration() {
           key={item.id}
           style={{
             position: 'absolute',
-            top: 0,
-            left: item.left,
+            top: '18%',
+            left: '50%',
             fontSize: item.size,
             lineHeight: 1,
             opacity: 0,
-            ['--drift' as string]: item.drift,
-            animation: `aqua-emoji-fall ${item.duration} cubic-bezier(0.22, 1, 0.36, 1) ${item.delay} forwards`,
+            ['--dx' as string]: item.dx,
+            ['--dy-peak' as string]: item.dyPeak,
+            ['--dy-end' as string]: item.dyEnd,
+            ['--rot' as string]: item.rot,
+            animation: `aqua-emoji-burst ${item.duration} cubic-bezier(0.16, 1, 0.3, 1) ${item.delay} forwards`,
             willChange: 'transform, opacity',
           }}
         >
@@ -79,26 +90,61 @@ function EmojiCelebration() {
 
 const STEPS = [
   {
-    num: '1',
-    icon: '📌',
+    badge: 'STEP 1',
+    badgeBg: 'rgba(251, 191, 36, 0.16)',
+    badgeColor: '#b45309',
+    gradient: 'linear-gradient(135deg, #fbbf24, #d97706)',
+    shadow: '0 6px 14px rgba(217, 119, 6, 0.24)',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 17v5" />
+        <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+      </svg>
+    ),
     title: 'Pin Aqua to Your Toolbar',
     desc: 'Click the 🧩 Extensions puzzle icon in the top-right of Chrome, then click the Pin icon next to Aqua so it stays visible.',
   },
   {
-    num: '2',
-    icon: '🔗',
-    title: 'Click Aqua → Connect GitHub',
+    badge: 'STEP 2',
+    badgeBg: 'rgba(168, 85, 247, 0.14)',
+    badgeColor: '#7e22ce',
+    gradient: 'linear-gradient(135deg, #c084fc, #7c3aed)',
+    shadow: '0 6px 14px rgba(124, 58, 237, 0.24)',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+      </svg>
+    ),
+    title: 'Click Aqua — Connect GitHub',
     desc: 'Click the pinned Aqua icon in your toolbar and hit Connect GitHub (or use the button below) to link your repository.',
   },
   {
-    num: '3',
-    icon: '⚡',
+    badge: 'STEP 3',
+    badgeBg: 'rgba(59, 130, 246, 0.14)',
+    badgeColor: '#1d4ed8',
+    gradient: 'linear-gradient(135deg, #60a5fa, #2563eb)',
+    shadow: '0 6px 14px rgba(37, 99, 235, 0.24)',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+      </svg>
+    ),
     title: 'Solve & Submit — Auto-Sync!',
     desc: 'Submit accepted solutions on LeetCode, GeeksforGeeks, CodeChef, or HackerRank — Aqua pushes them to GitHub automatically.',
   },
   {
-    num: '4',
-    icon: '🛡️',
+    badge: 'PRIVACY FIRST',
+    badgeBg: 'rgba(20, 184, 166, 0.15)',
+    badgeColor: '#0f766e',
+    gradient: 'linear-gradient(135deg, #2dd4bf, #0284c7)',
+    shadow: '0 6px 14px rgba(2, 132, 199, 0.24)',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    ),
     title: 'Privacy Zone Only',
     desc: 'Aqua only activates on coding platforms — zero tracking, zero logs stored, and your browsing stays 100% private.',
   },
@@ -106,6 +152,7 @@ const STEPS = [
 
 function WelcomeApp() {
   const [dark, setDark] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -146,7 +193,8 @@ function WelcomeApp() {
         lightMode={!dark}
       />
 
-      <EmojiCelebration />
+      {showSplash && <WelcomeLottieSplash dark={dark} speed={1.8} fallbackMs={5000} onDone={() => setShowSplash(false)} />}
+      {!showSplash && <EmojiCelebration />}
       <div
         aria-hidden="true"
         style={{
@@ -182,26 +230,25 @@ function WelcomeApp() {
       </div>
 
       <main className="options" style={{ maxWidth: '760px', padding: '28px 18px 42px' }}>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
-          <div className="theme-segmented" role="group" aria-label="Theme">
-            <button
-              type="button"
-              className={`theme-seg-btn${!dark ? ' active' : ''}`}
-              onClick={() => setDark(false)}
-            >
-              ☀️ Light
-            </button>
-            <button
-              type="button"
-              className={`theme-seg-btn${dark ? ' active' : ''}`}
-              onClick={() => setDark(true)}
-            >
-              🌙 Dark
-            </button>
+        <section className="card" style={{ position: 'relative', textAlign: 'center', padding: '32px 26px 26px' }}>
+          <div style={{ position: 'absolute', top: '20px', right: '20px' }}>
+            <div className="theme-segmented" role="group" aria-label="Theme">
+              <button
+                type="button"
+                className={`theme-seg-btn${!dark ? ' active' : ''}`}
+                onClick={() => setDark(false)}
+              >
+                ☀️ Light
+              </button>
+              <button
+                type="button"
+                className={`theme-seg-btn${dark ? ' active' : ''}`}
+                onClick={() => setDark(true)}
+              >
+                🌙 Dark
+              </button>
+            </div>
           </div>
-        </div>
-
-        <section className="card" style={{ textAlign: 'center', padding: '32px 26px' }}>
           <div style={{ display: 'inline-flex', padding: '4px', borderRadius: '20px', background: 'linear-gradient(135deg, rgba(56,189,248,0.35), rgba(37,99,235,0.18))', boxShadow: '0 10px 26px rgba(2,132,199,0.22)', marginBottom: '14px' }}>
             <img
               src="/icon128.png"
@@ -215,28 +262,55 @@ function WelcomeApp() {
           <h1 style={{ margin: '0 0 6px', fontSize: '26px', fontWeight: 800, letterSpacing: '-0.02em' }}>
             Welcome to Aqua! 🎉
           </h1>
-          <p className="subtitle" style={{ margin: '0 auto 22px', maxWidth: '520px', fontSize: '13.5px', lineHeight: 1.55 }}>
-            ⚡ <strong>Solve More. Code More. Manage Less</strong> ⚡ — You&apos;re 30 seconds away from automatic GitHub syncing.
+          <p style={{ margin: '0 auto 4px', fontSize: '13.5px', fontWeight: 700 }}>
+            ⚡ Solve More. Code More. Manage Less ⚡
+          </p>
+          <p className="subtitle" style={{ margin: '0 auto 20px', maxWidth: '520px', fontSize: '13px', lineHeight: 1.5 }}>
+            You&apos;re 30 seconds away from automatic GitHub syncing.
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '12px', marginBottom: '22px', textAlign: 'left' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px', marginBottom: '18px', textAlign: 'left' }}>
             {STEPS.map((s) => (
               <div
-                key={s.num}
+                key={s.badge}
                 style={{
-                  padding: '15px',
+                  padding: '14px 15px',
                   borderRadius: '14px',
                   border: '1px solid rgba(148,163,184,0.25)',
-                  background: dark ? 'rgba(15,23,42,0.55)' : 'rgba(255,255,255,0.72)',
+                  background: dark ? 'rgba(15,23,42,0.55)' : 'rgba(255,255,255,0.75)',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <span style={{ width: '24px', height: '24px', borderRadius: '9999px', background: '#0284c7', color: '#fff', fontSize: '12px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {s.num}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '9px' }}>
+                  <div
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '9px',
+                      background: s.gradient,
+                      boxShadow: s.shadow,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {s.icon}
+                  </div>
+                  <span
+                    style={{
+                      padding: '3px 9px',
+                      borderRadius: '9999px',
+                      fontSize: '10.5px',
+                      fontWeight: 800,
+                      letterSpacing: '0.04em',
+                      background: s.badgeBg,
+                      color: s.badgeColor,
+                    }}
+                  >
+                    {s.badge}
                   </span>
-                  <span style={{ fontSize: '18px' }} aria-hidden="true">{s.icon}</span>
                 </div>
-                <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '4px' }}>{s.title}</div>
+                <div style={{ fontSize: '13.5px', fontWeight: 700, marginBottom: '4px' }}>{s.title}</div>
                 <div className="subtitle" style={{ fontSize: '11.5px', lineHeight: 1.45, margin: 0 }}>{s.desc}</div>
               </div>
             ))}
@@ -244,27 +318,43 @@ function WelcomeApp() {
 
           <div
             style={{
-              padding: '13px 16px',
-              borderRadius: '14px',
+              padding: '10px 14px',
+              borderRadius: '12px',
               background: dark ? 'rgba(30,41,59,0.65)' : 'rgba(248,250,252,0.85)',
               border: '1px solid rgba(148,163,184,0.22)',
-              marginBottom: '14px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '5px',
+              marginBottom: '10px',
+              fontSize: '12px',
             }}
           >
-            <p style={{ margin: 0, fontSize: '12.5px', fontWeight: 700 }}>
-              🛡️ Aqua is a 100% secure extension
-            </p>
-            <p className="subtitle" style={{ margin: 0, fontSize: '12px' }}>
-              👨‍💻 Built by an 🇮🇳 Indian student developer — A student never wants your data
-            </p>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" />
+              </svg>
+              <strong>Aqua is a 100% secure extension</strong>
+            </span>
+            <span className="subtitle" style={{ margin: '0 8px' }}>•</span>
+            <span className="subtitle">👨‍💻 Built by an 🇮🇳 Indian student developer — A student never wants your data</span>
           </div>
 
-          <p className="subtitle" style={{ margin: '0 auto', fontSize: '11.5px' }}>
-            🔔 Notifications are enabled automatically for sync &amp; device-code alerts
-          </p>
+          <div
+            style={{
+              padding: '9px 14px',
+              borderRadius: '12px',
+              background: dark ? 'rgba(30,41,59,0.45)' : 'rgba(241,245,249,0.8)',
+              border: '1px solid rgba(148,163,184,0.2)',
+              marginBottom: '14px',
+              fontSize: '11.5px',
+            }}
+            className="subtitle"
+          >
+            🚨 Notifications are enabled automatically for sync &amp; device-code alerts
+          </div>
+
+          <div style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.05em', color: '#ef4444' }}>
+            COOKED BY RAGHU ❤️
+          </div>
         </section>
       </main>
     </>
