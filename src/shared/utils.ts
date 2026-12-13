@@ -255,15 +255,48 @@ ${rows || '| - | No problems synced yet | - | - | - | - |'}
 <details>
 <summary>🏷️ Click to browse problems by Platform</summary>
 
-${(['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'] as Platform[])
-  .map((plat) => {
+### Platforms
+
+<table width="100%">
+${(() => {
+  const cols: Array<{ heading: string; items: SyncRecord[] }> = [];
+  for (const plat of ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'] as Platform[]) {
     const items = list.filter((r) => (r.submission.platform || 'leetcode') === plat);
-    const links = items
-      .map((r) => `- [${r.submission.title}](${r.submission.url}) (${languageLabel(r.submission.language, r.path)})`)
+    const label = platformLabel(plat);
+    if (items.length === 0) {
+      cols.push({ heading: label, items: [] });
+    } else {
+      for (let i = 0; i < items.length; i += 10) {
+        cols.push({
+          heading: i === 0 ? label : `${label} (cont.)`,
+          items: items.slice(i, i + 10),
+        });
+      }
+    }
+  }
+  const rowsHtml: string[] = [];
+  for (let i = 0; i < cols.length; i += 3) {
+    const slice = cols.slice(i, i + 3);
+    const tds = slice
+      .map((c) => {
+        const body = c.items.length
+          ? c.items
+              .map((r) => {
+                const name = r.submission.id
+                  ? `${String(r.submission.id).padStart(4, '0')}-${r.submission.slug}`
+                  : r.submission.slug || r.submission.title;
+                return `| [${name}](${r.path || r.submission.url}) |`;
+              })
+              .join('\n')
+          : '| *No problems synced yet* |';
+        return `<td width="33%" valign="top">\n\n#### ${c.heading}\n\n| Problem |\n| --- |\n${body}\n\n</td>`;
+      })
       .join('\n');
-    return `### ${platformLabel(plat)} (${items.length})\n${links || '- *No problems synced yet*'}`;
-  })
-  .join('\n\n')}
+    rowsHtml.push(`<tr>\n${tds}\n</tr>`);
+  }
+  return rowsHtml.join('\n');
+})()}
+</table>
 
 </details>
 
