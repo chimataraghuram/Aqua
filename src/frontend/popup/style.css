@@ -2695,6 +2695,68 @@ body.dark .sync-feature-desc {
   user-select: none;
 }
 
+.card-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 5px 7px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.card-status-pill.is-ok {
+  color: #15803d;
+  background: linear-gradient(135deg, rgba(220, 252, 231, 0.94), rgba(187, 247, 208, 0.7));
+  border: 1px solid rgba(34, 197, 94, 0.34);
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.card-status-pill.is-action {
+  color: #b91c1c;
+  background: linear-gradient(135deg, rgba(254, 226, 226, 0.96), rgba(254, 202, 202, 0.72));
+  border: 1px solid rgba(239, 68, 68, 0.38);
+  box-shadow: 0 2px 10px rgba(239, 68, 68, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.card-status-icon {
+  width: 17px;
+  height: 17px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.card-status-pill.is-ok .card-status-icon {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: 0 0 0 2.5px rgba(34, 197, 94, 0.18);
+}
+
+.card-status-pill.is-action .card-status-icon {
+  background: linear-gradient(135deg, #f87171, #dc2626);
+  box-shadow: 0 0 0 2.5px rgba(239, 68, 68, 0.2);
+}
+
+body.dark .card-status-pill.is-ok {
+  color: #4ade80;
+  background: rgba(22, 163, 74, 0.18);
+  border-color: rgba(34, 197, 94, 0.36);
+  box-shadow: 0 2px 10px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+body.dark .card-status-pill.is-action {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.38);
+  box-shadow: 0 2px 10px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
 .badge-active {
   display: inline-flex;
   align-items: center;

@@ -146,6 +146,24 @@ const GitBranchIcon = ({ size = 15 }: { size?: number }) => (
   </svg>
 );
 
+const CardStatusPill = ({ ok, label }: { ok: boolean; label: string }) => (
+  <span className={`card-status-pill ${ok ? 'is-ok' : 'is-action'}`}>
+    <span className="card-status-icon" aria-hidden="true">
+      {ok ? (
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      ) : (
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="12" y1="6" x2="12" y2="13" />
+          <circle cx="12" cy="17.5" r="0.8" fill="#ffffff" />
+        </svg>
+      )}
+    </span>
+    <span>{label}</span>
+  </span>
+);
+
 function App() {
   const [s, setS] = useState<Settings>();
   const [authLogin, setAuthLogin] = useState<string>('');
@@ -405,22 +423,10 @@ function App() {
                 </p>
               </div>
             </div>
-            {authLogin ? (
-              <span className="badge-ok">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="m9 12 2 2 4-4" />
-                </svg>
-                <span>Connected</span>
-              </span>
-            ) : (
-              <span className="badge-oauth">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                <span>Verified OAuth</span>
-              </span>
-            )}
+            <CardStatusPill
+              ok={Boolean(authLogin)}
+              label={authLogin ? 'Connected' : 'Action Required'}
+            />
           </div>
           {authLogin && (
             <div className="gh-profile-card">
@@ -695,15 +701,10 @@ function App() {
                 <p className="card-sub">Choose or create a repository</p>
               </div>
             </div>
-            {s.repository && (
-              <span className="badge-active">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="m8.5 12.2 2.3 2.3 4.7-5" fill="none" stroke="#ffffff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span>Active</span>
-              </span>
-            )}
+            <CardStatusPill
+              ok={Boolean(authLogin && s.repository)}
+              label={authLogin && s.repository ? 'Active' : 'Select Repository'}
+            />
           </div>
 
           <div className="theme-segmented" style={{ width: '100%', marginBottom: '14px' }}>
@@ -1073,7 +1074,16 @@ function App() {
                 <p className="card-sub">All platforms &amp; folder structure are configured automatically</p>
               </div>
             </div>
-            <span className="badge-ok">✓ Auto-Sync Active</span>
+            <CardStatusPill
+              ok={Boolean(authLogin && s.repository && s.autoSync !== false)}
+              label={
+                !authLogin || !s.repository
+                  ? 'Setup Required'
+                  : s.autoSync === false
+                    ? 'Sync Paused'
+                    : 'Auto-Sync Active'
+              }
+            />
           </div>
 
           <div className="sync-platforms-grid">
