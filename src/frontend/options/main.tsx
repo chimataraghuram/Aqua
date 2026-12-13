@@ -618,8 +618,10 @@ function App() {
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+                  <path d="m10 11-2 2 2 2" />
+                  <path d="m14 11 2 2-2 2" />
                 </svg>
               </span>
               <div>
@@ -627,14 +629,22 @@ function App() {
                 <p className="card-sub">Choose or create a repository</p>
               </div>
             </div>
-            {s.repository && <span className="badge-ok">✓ Done</span>}
+            {s.repository && (
+              <span className="badge-active">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m8.5 12.2 2.3 2.3 4.7-5" fill="none" stroke="#ffffff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span>Active</span>
+              </span>
+            )}
           </div>
 
-          <div className="theme-segmented" style={{ width: '100%', marginBottom: '12px' }}>
+          <div className="theme-segmented" style={{ width: '100%', marginBottom: '14px' }}>
             <button
               type="button"
               className={`theme-seg-btn ${repoSection !== 'create' ? 'active' : ''}`}
-              style={{ flex: 1 }}
+              style={{ flex: 1, fontWeight: 600 }}
               onClick={() => setRepoSection('existing')}
             >
               Use existing
@@ -642,7 +652,7 @@ function App() {
             <button
               type="button"
               className={`theme-seg-btn ${repoSection === 'create' ? 'active' : ''}`}
-              style={{ flex: 1 }}
+              style={{ flex: 1, fontWeight: 600 }}
               onClick={() => setRepoSection('create')}
             >
               + Create new
@@ -651,23 +661,44 @@ function App() {
 
           {repoSection === 'create' ? (
             <div>
-              <label>
+              <label className="repo-field-label">
                 Repository name
-                <input
-                  value={newRepoName}
-                  onChange={(e) => setNewRepoName(e.target.value)}
-                  placeholder="e.g. dsa-solutions"
-                />
+                <div className="repo-select-pill">
+                  <div className="repo-select-left">
+                    <svg className="repo-select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+                    </svg>
+                    <input
+                      className="repo-pill-input"
+                      value={newRepoName}
+                      onChange={(e) => setNewRepoName(e.target.value)}
+                      placeholder="e.g. dsa-solutions"
+                    />
+                  </div>
+                </div>
               </label>
-              <label>
+              <label className="repo-field-label">
                 Visibility
-                <select
-                  value={newRepoPrivate ? 'private' : 'public'}
-                  onChange={(e) => setNewRepoPrivate(e.target.value === 'private')}
-                >
-                  <option value="private">Private</option>
-                  <option value="public">Public</option>
-                </select>
+                <div className="repo-select-pill">
+                  <div className="repo-select-left">
+                    <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span className="repo-select-text">{newRepoPrivate ? 'Private' : 'Public'}</span>
+                  </div>
+                  <svg className="repo-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                  <select
+                    className="repo-native-select"
+                    value={newRepoPrivate ? 'private' : 'public'}
+                    onChange={(e) => setNewRepoPrivate(e.target.value === 'private')}
+                  >
+                    <option value="private">Private</option>
+                    <option value="public">Public</option>
+                  </select>
+                </div>
               </label>
               <button type="button" className="btn-full" onClick={handleCreateRepo}>
                 + Create &amp; select repository
@@ -675,75 +706,166 @@ function App() {
             </div>
           ) : (
             <div>
-              <label>
-                Repository
-                <select
-                  value={s.repository || ''}
-                  onChange={async (e) => {
-                    const repo = e.target.value;
-                    set('repository', repo);
-                    if (repo) {
-                      setRepoSection('existing');
-                      const b = await msg({ type: 'GET_BRANCHES', repository: repo });
-                      if (Array.isArray(b)) {
-                        const names = b.map((x: any) => x.name);
-                        const nextBranch = names[0] || 'main';
-                        setBranches(names);
-                        set('branch', nextBranch);
-                        await msg({
-                          type: 'SAVE_SETTINGS',
-                          settings: { ...s, repository: repo, branch: nextBranch },
-                        });
-                        setNotice(`Selected ${repo} and updated README & platform folders.`);
-                      }
-                    } else {
-                      setBranches([]);
-                    }
-                  }}
-                >
-                  <option value="">Select repository</option>
-                  {s.repository && !repos.some((r) => r.full_name === s.repository) && (
-                    <option value={s.repository}>{s.repository}</option>
-                  )}
-                  {repos.map((r) => (
-                    <option key={r.full_name} value={r.full_name}>
-                      {r.full_name} ({r.private ? 'private' : 'public'})
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {(() => {
+                const selectedRepo = repos.find((r) => r.full_name === s.repository);
+                const isPriv = selectedRepo?.private;
+                return (
+                  <label className="repo-field-label">
+                    Repository
+                    <div className="repo-select-pill">
+                      <div className="repo-select-left">
+                        <svg className="repo-select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+                          <path d="M8 7h6" />
+                        </svg>
+                        <span className={`repo-select-text${s.repository ? '' : ' repo-select-placeholder'}`}>
+                          {s.repository || 'Select repository'}
+                        </span>
+                        {selectedRepo && (
+                          <span className="repo-vis-badge">
+                            {isPriv ? (
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                              </svg>
+                            ) : (
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M2 12h20" />
+                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                              </svg>
+                            )}
+                            <span>{isPriv ? 'Private' : 'Public'}</span>
+                          </span>
+                        )}
+                      </div>
+                      <svg className="repo-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                      <select
+                        className="repo-native-select"
+                        value={s.repository || ''}
+                        onChange={async (e) => {
+                          const repo = e.target.value;
+                          set('repository', repo);
+                          if (repo) {
+                            setRepoSection('existing');
+                            const b = await msg({ type: 'GET_BRANCHES', repository: repo });
+                            if (Array.isArray(b)) {
+                              const names = b.map((x: any) => x.name);
+                              const nextBranch = names[0] || 'main';
+                              setBranches(names);
+                              set('branch', nextBranch);
+                              await msg({
+                                type: 'SAVE_SETTINGS',
+                                settings: { ...s, repository: repo, branch: nextBranch },
+                              });
+                              setNotice(`Selected ${repo} and updated README & platform folders.`);
+                            }
+                          } else {
+                            setBranches([]);
+                          }
+                        }}
+                      >
+                        <option value="">Select repository</option>
+                        {s.repository && !repos.some((r) => r.full_name === s.repository) && (
+                          <option value={s.repository}>{s.repository}</option>
+                        )}
+                        {repos.map((r) => (
+                          <option key={r.full_name} value={r.full_name}>
+                            {r.full_name} ({r.private ? 'Private' : 'Public'})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </label>
+                );
+              })()}
 
-              <label>
+              <label className="repo-field-label" style={{ marginBottom: 0 }}>
                 Branch
-                {branches.length > 0 ? (
-                  <select
-                    value={s.branch || ''}
-                    onChange={(e) => set('branch', e.target.value)}
-                  >
-                    {branches.map((b) => (
-                      <option key={b} value={b}>
-                        {b}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    value={s.branch || ''}
-                    onChange={(e) => set('branch', e.target.value)}
-                    placeholder="main"
-                  />
-                )}
+                <div className="repo-select-pill">
+                  <div className="repo-select-left">
+                    <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <line x1="6" x2="6" y1="3" y2="15" />
+                      <circle cx="18" cy="6" r="3" />
+                      <circle cx="6" cy="18" r="3" />
+                      <path d="M18 9a9 9 0 0 1-9 9" />
+                    </svg>
+                    {branches.length > 0 ? (
+                      <span className="repo-select-text">{s.branch || 'main'}</span>
+                    ) : (
+                      <input
+                        className="repo-pill-input"
+                        value={s.branch || ''}
+                        onChange={(e) => set('branch', e.target.value)}
+                        placeholder="main"
+                      />
+                    )}
+                  </div>
+                  {branches.length > 0 && (
+                    <>
+                      <svg className="repo-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                      <select
+                        className="repo-native-select"
+                        value={s.branch || ''}
+                        onChange={(e) => set('branch', e.target.value)}
+                      >
+                        {branches.map((b) => (
+                          <option key={b} value={b}>
+                            {b}
+                          </option>
+                        ))}
+                      </select>
+                    </>
+                  )}
+                </div>
               </label>
             </div>
           )}
 
-          {s.repository && (
-            <div className="status-pill status-pill--green">
-              <span className="status-dot" />
-              <span>Active: {s.repository}</span>
-              <span className="status-pill-sub">{s.branch || 'main'}</span>
-            </div>
-          )}
+          {s.repository && (() => {
+            const selectedRepo = repos.find((r) => r.full_name === s.repository);
+            const isPriv = selectedRepo?.private;
+            return (
+              <div className="repo-active-banner">
+                <div className="repo-active-left">
+                  <span className="repo-active-dot" aria-hidden="true" />
+                  <span className="repo-active-name">Active: {s.repository}</span>
+                  {selectedRepo && (
+                    <span className="repo-vis-badge" style={{ background: 'rgba(255, 255, 255, 0.72)' }}>
+                      {isPriv ? (
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                      ) : (
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="10" />
+                          <path d="M2 12h20" />
+                          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                        </svg>
+                      )}
+                      <span>{isPriv ? 'Private' : 'Public'}</span>
+                    </span>
+                  )}
+                </div>
+                <a
+                  className="repo-view-link"
+                  href={`https://github.com/${s.repository}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>View repo</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+                  </svg>
+                </a>
+              </div>
+            );
+          })()}
         </section>
 
         <section className="card" style={{ gridColumn: '1 / -1' }}>
