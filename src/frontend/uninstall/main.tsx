@@ -182,7 +182,7 @@ function UninstallApp() {
             <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '8px' }}>
               Mind sharing why you uninstalled? <span className="subtitle" style={{ fontWeight: 500 }}>(Optional)</span>
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '6px', overflowX: 'auto', paddingBottom: '2px' }}>
               {REASONS.map((r) => {
                 const isSelected = selectedReason === r.id;
                 return (
@@ -191,10 +191,12 @@ function UninstallApp() {
                     type="button"
                     onClick={() => setSelectedReason(isSelected ? null : r.id)}
                     style={{
-                      padding: '6px 12px',
+                      padding: '5px 10px',
                       borderRadius: '9999px',
-                      fontSize: '11.5px',
+                      fontSize: '11px',
                       fontWeight: 600,
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0,
                       cursor: 'pointer',
                       border: isSelected ? '1.5px solid #0ea5e9' : '1px solid rgba(148,163,184,0.32)',
                       background: isSelected
