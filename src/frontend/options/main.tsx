@@ -1371,6 +1371,18 @@ function App() {
           </div>
         </div>
       </footer>
+      <p
+        style={{
+          textAlign: 'center',
+          color: '#ef4444',
+          fontWeight: 700,
+          fontSize: '12px',
+          letterSpacing: '0.08em',
+          margin: '10px 0 0',
+        }}
+      >
+        COOKED BY RAGHU❤️
+      </p>
     </main>
     {confirmDisconnect && (
       <div
