@@ -197,7 +197,7 @@ Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw
   <img src="https://img.shields.io/badge/Easy-${easy}-00b8a3?style=flat-square" alt="Easy" />
   <img src="https://img.shields.io/badge/Medium-${medium}-ffc01e?style=flat-square" alt="Medium" />
   <img src="https://img.shields.io/badge/Hard-${hard}-ff375f?style=flat-square" alt="Hard" />${topLang ? `\n  <img src="https://img.shields.io/badge/${encodeURIComponent(topLang)}-${langCounts.get(topLang) || 0}-3776ab?style=flat-square&logo=${encodeURIComponent(topLang.toLowerCase().replace(/\d+$/, ''))}&logoColor=white" alt="${topLang}" />` : ''}
-  <img src="https://img.shields.io/badge/Last%20Synced-${lastSynced}-65a30d?style=flat-square" alt="Last Synced" />
+  <img src="https://img.shields.io/badge/Last%20Synced-${lastSynced.replace(/-/g, '--')}-65a30d?style=flat-square" alt="Last Synced" />
 </p>
 
 > 🚀 A centralized, multi-platform repository for Coding solutions across **LeetCode**, **HackerRank**, **GeeksforGeeks**, and **CodeChef**.
@@ -298,15 +298,17 @@ ${(() => {
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon.svg" alt="Aqua" width="32" height="32" />
+<img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon128.png" alt="Aqua" width="96" height="66" />
 
-### ⚡ Managed & Auto-Synced by [Aqua](https://github.com/chimataraghuram/Aqua)
+### Managed & Auto-Synced by [Aqua](https://github.com/chimataraghuram/Aqua)
 
-*Code More. Manage Less. · Solve. Flow. Sync.*
+*⚡ Solve More. Code More. Manage Less ⚡*
 
-Built by **TechBoy (CHIMATA RAGHURAM)** · [GitHub](https://github.com/chimataraghuram) · [LinkedIn](https://www.linkedin.com/in/chimataraghuram/) · [Aqua Extension](https://github.com/chimataraghuram/Aqua)
+Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/chimataraghuram-dev/public/images/ui/chrome-web-store.png" alt="Chrome Web Store" width="16" height="16" align="absmiddle" /> **Chrome Web Store**</a>
 
-<sub>Synced repository: \`${repo}\`</sub>
+---
+
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=14&pause=10000&color=EF4444&center=true&vCenter=true&width=240&height=28&lines=COOKED+BY+AQUA+%E2%9D%A4%EF%B8%8F" alt="COOKED BY AQUA ❤️" />
 
 </div>
 `;

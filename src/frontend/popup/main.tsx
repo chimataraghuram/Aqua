@@ -1,13 +1,17 @@
 import { createRoot } from 'react-dom/client';
 import './style.css';
 import type { SyncRecord } from '../../shared/types';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Particles from '../components/Particles';
 
 const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
 
 const PREVIEW_STATE = {
+  auth: {
+    login: 'chimataraghuram',
+    token: 'preview',
+  },
   settings: {
     repository: 'techboy/coding-solutions',
     branch: 'main',
@@ -70,6 +74,38 @@ const isCodingUrl = (url?: string): boolean => {
   } catch {
     return false;
   }
+};
+
+const localDateStr = (ts: number): string => {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+type StreakAnimPhase = 'idle' | 'stage1' | 'stage2' | 'stage3' | 'stage4' | 'settled';
+
+const getCelebratedDate = (): Promise<string | null> => {
+  if (typeof chrome !== 'undefined' && chrome?.storage?.local) {
+    return new Promise((resolve) => {
+      chrome.storage.local.get(['lastCelebratedDate'], (res) => {
+        resolve(typeof res?.lastCelebratedDate === 'string' ? res.lastCelebratedDate : null);
+      });
+    });
+  }
+  try {
+    return Promise.resolve(localStorage.getItem('aqua_lastCelebratedDate'));
+  } catch {
+    return Promise.resolve(null);
+  }
+};
+
+const setCelebratedDate = (dateStr: string): void => {
+  if (typeof chrome !== 'undefined' && chrome?.storage?.local) {
+    chrome.storage.local.set({ lastCelebratedDate: dateStr });
+    return;
+  }
+  try {
+    localStorage.setItem('aqua_lastCelebratedDate', dateStr);
+  } catch {}
 };
 
 const dayKey = (ts: number): string => {
@@ -143,6 +179,50 @@ function App() {
     });
 
   const [alertExpanded, setAlertExpanded] = useState(true);
+  const [animPhase, setAnimPhase] = useState<StreakAnimPhase>('idle');
+  const [animIsReplay, setAnimIsReplay] = useState(false);
+  const animTimersRef = useRef<number[]>([]);
+  const celebrationCheckedRef = useRef(false);
+
+  const clearAnimTimers = () => {
+    for (const id of animTimersRef.current) window.clearTimeout(id);
+    animTimersRef.current = [];
+  };
+
+  const skipStreakAnimation = () => {
+    if (animPhase === 'idle' || animPhase === 'settled') return;
+    clearAnimTimers();
+    setAnimPhase('idle');
+    setAnimIsReplay(false);
+  };
+
+  const startStreakAnimation = (replay = false) => {
+    clearAnimTimers();
+    setAnimIsReplay(replay);
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setAnimPhase('settled');
+      return;
+    }
+    setAnimPhase('stage1');
+    animTimersRef.current = [
+      window.setTimeout(() => setAnimPhase('stage2'), 350),
+      window.setTimeout(() => setAnimPhase('stage3'), 850),
+      window.setTimeout(() => setAnimPhase('stage4'), 1300),
+      window.setTimeout(() => {
+        setAnimPhase(replay ? 'idle' : 'settled');
+        if (replay) setAnimIsReplay(false);
+      }, 2200),
+    ];
+  };
+
+  useEffect(() => {
+    const w = window as unknown as { replayStreakAnimation?: () => void };
+    w.replayStreakAnimation = () => startStreakAnimation(true);
+    return () => {
+      delete w.replayStreakAnimation;
+      clearAnimTimers();
+    };
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => setAlertExpanded(false), 3800);
@@ -159,6 +239,24 @@ function App() {
       setOnCodingSite(true);
     }
   }, []);
+
+  useEffect(() => {
+    if (!data?.auth || celebrationCheckedRef.current) return;
+    const hist = (data.history || []) as SyncRecord[];
+    const todayK = dayKey(Date.now());
+    const hasTodaySync = hist.some((r) => r.status === 'success' && dayKey(r.timestamp) === todayK);
+    const curStreak = computeStreak(hist);
+    celebrationCheckedRef.current = true;
+    if (!hasTodaySync || curStreak < 1) return;
+
+    const todayStr = localDateStr(Date.now());
+    getCelebratedDate().then((lastDate) => {
+      if (lastDate !== todayStr) {
+        setCelebratedDate(todayStr);
+        startStreakAnimation(false);
+      }
+    });
+  }, [data]);
 
   if (!data)
     return (
@@ -476,7 +574,11 @@ function App() {
       </div>
 
       {/* ── Centered Hero Streak + Weekly Tracker + Stats Card ── */}
-      <div className="glass-panel" style={{ padding: todaySolved.size === 0 ? '0 14px 22px' : '14px 14px 22px', marginBottom: '10px', overflow: 'hidden', border: todaySolved.size === 0 ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}>
+      <div
+        className="glass-panel"
+        onClick={skipStreakAnimation}
+        style={{ padding: todaySolved.size === 0 ? '0 14px 22px' : '14px 14px 22px', marginBottom: '10px', overflow: 'hidden', border: todaySolved.size === 0 ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}
+      >
         {todaySolved.size === 0 && (
           <div
             style={{
@@ -498,111 +600,275 @@ function App() {
             <span>REMINDER: ACTION REQUIRED • Solve Today&apos;s Problem!</span>
           </div>
         )}
-        <div className="hero-streak" style={{ padding: '0 0 8px' }}>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
-            <svg className="streak-svg" width="56" height="60" viewBox="0 0 64 72" fill="none" style={{ filter: 'drop-shadow(0 8px 14px rgba(249,115,22,0.36))' }}>
-              <defs>
-                <radialGradient id="aquaFlameRadial" cx="50%" cy="68%" r="60%">
-                  <stop offset="0%" stopColor="#fef9c3" />
-                  <stop offset="35%" stopColor="#fde047" />
-                  <stop offset="68%" stopColor="#f97316" />
-                  <stop offset="100%" stopColor="#ea580c" />
-                </radialGradient>
-                <linearGradient id="aquaFlameGloss" x1="20" y1="12" x2="40" y2="56" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="rgba(255,255,255,0.5)" />
-                  <stop offset="50%" stopColor="rgba(255,255,255,0.08)" />
-                  <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M30 4C30 4 42 15 41 29C44 26 47 21 47 21C47 21 54 31 54 43C54 56 44 65 32 65C20 65 10 56 10 43C10 31 18 19 18 19C18 19 19 25 22 27C21 17 30 4 30 4Z"
-                fill="url(#aquaFlameRadial)"
-              />
-              <path
-                d="M31 28C31 28 38 35 38 45C38 51.5 35.5 57 32 57C28.5 57 26 51.5 26 45C26 38 28.5 32 31 28Z"
-                fill="#fef9c3"
-                opacity="0.85"
-              />
-              <path
-                d="M18 22C14.5 29 13 37 15 45C13.5 37 15.5 29.5 19.5 24C19 23 18.5 22.4 18 22Z"
-                fill="url(#aquaFlameGloss)"
-              />
-            </svg>
-          </div>
+        {(() => {
+          const isAnimating = animPhase !== 'idle' && animPhase !== 'settled';
+          const isUnlit = animPhase === 'stage1';
+          const isIgniting = animPhase === 'stage2';
+          const isTicked = animPhase === 'stage3' || animPhase === 'stage4' || animPhase === 'settled';
+          const isConfetti = animPhase === 'stage4';
+          const prevVal = animIsReplay ? (streak >= 2 ? streak - 1 : 1) : Math.max(0, streak - 1);
+          const nextVal = animIsReplay ? (streak >= 2 ? streak : 2) : streak;
+          const subtext =
+            animPhase === 'stage4' || animPhase === 'settled'
+              ? 'Streak extended! Keep coding, keep growing! 🚀'
+              : todaySolved.size === 0 && !animIsReplay
+                ? "⏰ Solve today's problem to maintain your streak!"
+                : 'Keep coding, keep growing! 🚀';
 
-          {todaySolved.size === 0 && (
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 10px',
-                margin: '2px auto 4px',
-                borderRadius: '9999px',
-                background: '#fef3c7',
-                border: '1px solid #fcd34d',
-                color: '#92400e',
-                fontSize: '10.5px',
-                fontWeight: 700,
-                boxShadow: '0 2px 8px rgba(245,158,11,0.18)',
-              }}
-            >
-              <span aria-hidden="true">⚠️</span>
-              <span>Day ending soon! Don&apos;t lose your streak!</span>
-            </div>
-          )}
+          return (
+            <div className="hero-streak" style={{ padding: '0 0 8px' }}>
+              <div className={`streak-flame-stage${isUnlit ? ' is-unlit' : ''}${isIgniting ? ' is-igniting' : ''}${isTicked ? ' is-lit' : ''}`}>
+                {(isIgniting || isTicked || isConfetti) && (
+                  <span className={`streak-flame-glow${isIgniting ? ' is-warming' : ''}`} aria-hidden="true" />
+                )}
 
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '8px', marginTop: '2px' }}>
-            <span className="hero-streak-num" style={{ fontSize: '30px', lineHeight: 1 }}>{streak}</span>
-            <span className="hero-streak-title" style={{ fontSize: '19px', fontWeight: 800 }}>Day Streak</span>
-          </div>
+                {isConfetti && (
+                  <svg className="streak-confetti-svg" width="156" height="88" viewBox="0 0 156 88" fill="none" aria-hidden="true">
+                    <path className="cf-ribbon r-left" d="M52 50 C40 43, 33 33, 38 22" stroke="url(#cfGold)" strokeWidth="2" strokeLinecap="round" />
+                    <path className="cf-ribbon r-right" d="M104 50 C116 43, 123 33, 118 22" stroke="url(#cfCoral)" strokeWidth="2" strokeLinecap="round" />
+                    <path className="cf-ribbon r-top-l" d="M58 30 C51 20, 42 15, 32 14" stroke="url(#cfSky)" strokeWidth="1.6" strokeLinecap="round" />
+                    <path className="cf-ribbon r-top-r" d="M98 30 C105 20, 114 15, 124 14" stroke="url(#cfGold)" strokeWidth="1.6" strokeLinecap="round" />
+                    <defs>
+                      <linearGradient id="cfGold" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#fde047" />
+                        <stop offset="100%" stopColor="#f97316" />
+                      </linearGradient>
+                      <linearGradient id="cfCoral" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#fb7185" />
+                        <stop offset="100%" stopColor="#f59e0b" />
+                      </linearGradient>
+                      <linearGradient id="cfSky" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#38bdf8" />
+                        <stop offset="100%" stopColor="#818cf8" />
+                      </linearGradient>
+                    </defs>
+                    <g className="cf-shard-group">
+                      <rect className="cf-shard sh1" x="30" y="20" width="5" height="2.6" rx="1" fill="#fbbf24" />
+                      <rect className="cf-shard sh2" x="121" y="20" width="5" height="2.6" rx="1" fill="#fb7185" />
+                      <rect className="cf-shard sh3" x="22" y="42" width="4.5" height="2.4" rx="1" fill="#38bdf8" />
+                      <rect className="cf-shard sh4" x="129" y="42" width="4.5" height="2.4" rx="1" fill="#f97316" />
+                      <circle className="cf-shard sh5" cx="44" cy="14" r="1.8" fill="#fde047" />
+                      <circle className="cf-shard sh6" cx="112" cy="14" r="1.8" fill="#34d399" />
+                      <circle className="cf-shard sh7" cx="34" cy="58" r="1.6" fill="#fb923c" />
+                      <circle className="cf-shard sh8" cx="122" cy="58" r="1.6" fill="#38bdf8" />
+                    </g>
+                  </svg>
+                )}
 
-          {/* 7-Day Weekly Streak Tracker */}
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '8px 0 6px' }}>
-            <span aria-hidden="true" style={{ position: 'absolute', bottom: '7px', left: '50%', transform: 'translateX(-50%)', width: '150px', height: '2px', background: 'rgba(148,163,184,0.28)', zIndex: 0 }} />
-            {weekDays.map((d, i) => (
-              <div key={i} style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-                <span style={{ fontSize: '10px', fontWeight: d.isToday ? 800 : 600, color: d.isToday ? '#0f172a' : '#64748b' }}>{d.lbl}</span>
-                <span
+                {/* Layer 1: Matte Slate Unlit Flame (fades smoothly during Stage 2) */}
+                {(isUnlit || isIgniting) && (
+                  <div className={`streak-layer streak-layer-unlit${isIgniting ? ' is-fading' : ''}`}>
+                    <svg
+                      width="58"
+                      height="62"
+                      viewBox="0 0 64 72"
+                      fill="none"
+                      style={{ display: 'block', filter: 'drop-shadow(0 5px 10px rgba(15,23,42,0.16))' }}
+                    >
+                      <ellipse cx="32" cy="63" rx="15" ry="3.8" fill="#1e293b" opacity="0.88" />
+                      <path
+                        d="M32 6 C32 6, 45 17, 44 31 C47 28 49 23 49 23 C49 23, 55 32, 54 44 C53.5 55.5, 44 63, 32 63 C20 63, 10.5 55.5, 10 44 C9.5 32, 18 20, 18 20 C18 20, 19 26, 22 28 C21 18, 32 6, 32 6 Z"
+                        fill="#475569"
+                      />
+                      <path
+                        d="M32 29 C32 29, 38 36, 38 45 C38 51.5, 35.2 56.5, 32 56.5 C28.8 56.5, 26 51.5, 26 45 C26 38, 29 33, 32 29 Z"
+                        fill="#334155"
+                      />
+                    </svg>
+                  </div>
+                )}
+
+                {/* Layer 2: Sleek Luminous Ignition (Stage 2) */}
+                {isIgniting && (
+                  <div className="streak-layer streak-layer-ignition">
+                    <svg
+                      width="62"
+                      height="66"
+                      viewBox="0 0 64 72"
+                      fill="none"
+                      style={{ display: 'block' }}
+                    >
+                      <defs>
+                        <radialGradient id="igniteGlowGrad" cx="50%" cy="75%" r="55%">
+                          <stop offset="0%" stopColor="#fef08a" />
+                          <stop offset="55%" stopColor="#f97316" />
+                          <stop offset="100%" stopColor="rgba(234,88,12,0)" />
+                        </radialGradient>
+                      </defs>
+                      <ellipse cx="32" cy="63" rx="14" ry="3.6" fill="#78350f" opacity="0.55" />
+                      <g className="ignite-base-fire">
+                        <path d="M32 42 C35 47, 40 52, 39 58 C38.5 62, 35 64, 32 64 C28 64, 25 61, 25.5 57 C26 52, 29.5 47, 32 42 Z" fill="url(#igniteGlowGrad)" />
+                        <path d="M32 48 C33.8 51.5, 36 55, 35.5 58.5 C35 61, 33.5 62.5, 32 62.5 C30 62.5, 28.8 60.5, 29 58 C29.2 55, 30.8 51.5, 32 48 Z" fill="#fef9c3" />
+                      </g>
+                      <g className="ignite-floating-ember">
+                        <path d="M32 14 C35 19, 38 23, 37.5 27.5 C37 31, 34.5 33, 32 33 C29.5 33, 27 31, 26.5 27.5 C26 23, 29 19, 32 14 Z" fill="#fb923c" />
+                        <path d="M32 20 C33.5 23, 34.8 25, 34.5 27.5 C34.2 29.5, 33.2 30.5, 32 30.5 C30.8 30.5, 29.8 29.5, 29.5 27.5 C29.2 25, 30.5 23, 32 20 Z" fill="#fffbeb" />
+                      </g>
+                      <line className="ignite-streak st1" x1="34" y1="54" x2="43" y2="34" stroke="#fde047" strokeWidth="1.8" strokeLinecap="round" />
+                      <line className="ignite-streak st2" x1="30" y1="52" x2="21" y2="34" stroke="#fb923c" strokeWidth="1.5" strokeLinecap="round" />
+                      <line className="ignite-streak st3" x1="39" y1="32" x2="44" y2="18" stroke="#fde047" strokeWidth="1.4" strokeLinecap="round" />
+                      <circle className="ignite-streak st4" cx="45" cy="14" r="1.4" fill="#fef08a" />
+                      <circle className="ignite-streak st5" cx="20" cy="22" r="1.3" fill="#fb923c" />
+                    </svg>
+                  </div>
+                )}
+
+                {/* Layer 3: Sleek Lit Gradient Flame (Stage 3, Stage 4, and Static Idle) */}
+                {!isUnlit && !isIgniting && (
+                  <div className={`streak-layer${animPhase === 'stage3' ? ' streak-svg-pop' : ''}${!isAnimating ? ' streak-svg-alive' : ''}`}>
+                    <svg
+                      className={!isAnimating ? 'streak-svg' : undefined}
+                      width="58"
+                      height="62"
+                      viewBox="0 0 64 72"
+                      fill="none"
+                      style={{ display: 'block', filter: 'drop-shadow(0 8px 16px rgba(249,115,22,0.38))' }}
+                    >
+                      <defs>
+                        <radialGradient id="aquaFlameRadial" cx="50%" cy="68%" r="60%">
+                          <stop offset="0%" stopColor="#fef9c3" />
+                          <stop offset="35%" stopColor="#fde047" />
+                          <stop offset="68%" stopColor="#f97316" />
+                          <stop offset="100%" stopColor="#ea580c" />
+                        </radialGradient>
+                        <linearGradient id="aquaFlameGloss" x1="20" y1="12" x2="40" y2="56" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stopColor="rgba(255,255,255,0.55)" />
+                          <stop offset="50%" stopColor="rgba(255,255,255,0.1)" />
+                          <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+                        </linearGradient>
+                      </defs>
+                      <ellipse cx="32" cy="64" rx="15" ry="3.5" fill="rgba(234,88,12,0.22)" />
+                      <path
+                        d="M30 4C30 4 42 15 41 29C44 26 47 21 47 21C47 21 54 31 54 43C54 56 44 65 32 65C20 65 10 56 10 43C10 31 18 19 18 19C18 19 19 25 22 27C21 17 30 4 30 4Z"
+                        fill="url(#aquaFlameRadial)"
+                      />
+                      <path
+                        className={isTicked ? 'flame-inner-breathe' : undefined}
+                        d="M31 28C31 28 38 35 38 45C38 51.5 35.5 57 32 57C28.5 57 26 51.5 26 45C26 38 28.5 32 31 28Z"
+                        fill="#fef9c3"
+                        opacity="0.88"
+                      />
+                      <path
+                        d="M18 22C14.5 29 13 37 15 45C13.5 37 15.5 29.5 19.5 24C19 23 18.5 22.4 18 22Z"
+                        fill="url(#aquaFlameGloss)"
+                      />
+                    </svg>
+                  </div>
+                )}
+              </div>
+
+              {todaySolved.size === 0 && !isAnimating && (
+                <div
                   style={{
-                    width: '17px',
-                    height: '17px',
-                    borderRadius: '9999px',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '9px',
-                    fontWeight: 800,
-                    color: '#fff',
-                    background: d.done ? '#16a34a' : d.isToday ? '#0ea5e9' : d.isPast ? '#ef4444' : '#cbd5e1',
-                    border: !d.done && d.isToday ? '1.5px solid #ffffff' : undefined,
-                    boxShadow: d.isToday
-                      ? d.done
-                        ? '0 0 0 2.5px rgba(22, 163, 74, 0.28)'
-                        : '0 0 0 2.5px rgba(56, 189, 248, 0.45)'
-                      : 'none',
+                    gap: '6px',
+                    padding: '4px 10px',
+                    margin: '2px auto 4px',
+                    borderRadius: '9999px',
+                    background: '#fef3c7',
+                    border: '1px solid #fcd34d',
+                    color: '#92400e',
+                    fontSize: '10.5px',
+                    fontWeight: 700,
+                    boxShadow: '0 2px 8px rgba(245,158,11,0.18)',
                   }}
                 >
-                  {d.done ? (
-                    '✓'
-                  ) : d.isToday ? (
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <polyline points="12 7 12 12 15.5 14.5" />
-                    </svg>
-                  ) : d.isPast ? (
-                    '✕'
+                  <span aria-hidden="true">⚠️</span>
+                  <span>Day ending soon! Don&apos;t lose your streak!</span>
+                </div>
+              )}
+
+              <div className="streak-title-row">
+                {isConfetti && (
+                  <span className="streak-num-sparkles" aria-hidden="true">
+                    <span className="num-spark ns1">✦</span>
+                    <span className="num-spark ns2">✦</span>
+                    <span className="num-spark ns3">✦</span>
+                  </span>
+                )}
+                <span className="hero-streak-num streak-num-window" style={{ fontSize: '30px', lineHeight: 1 }}>
+                  {isAnimating ? (
+                    animPhase === 'stage1' || animPhase === 'stage2' ? (
+                      <span>{prevVal}</span>
+                    ) : (
+                      <span className="streak-num-ticker">
+                        <span className="streak-num-old">{prevVal}</span>
+                        <span className="streak-num-new">{nextVal}</span>
+                      </span>
+                    )
                   ) : (
-                    ''
+                    <span>{streak}</span>
                   )}
                 </span>
+                <span className="hero-streak-title" style={{ fontSize: '19px', fontWeight: 800 }}>Day Streak</span>
               </div>
-            ))}
-          </div>
 
-          <p className="hero-streak-sub" style={{ margin: 0, color: todaySolved.size === 0 ? '#475569' : undefined, fontWeight: todaySolved.size === 0 ? 600 : undefined }}>
-            {todaySolved.size === 0 ? "⏰ Solve today's problem to maintain your streak!" : 'Keep coding, keep growing! 🚀'}
-          </p>
-        </div>
+              {/* 7-Day Weekly Streak Tracker */}
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '8px 0 6px' }}>
+                <span aria-hidden="true" style={{ position: 'absolute', bottom: '7px', left: '50%', transform: 'translateX(-50%)', width: '150px', height: '2px', background: 'rgba(148,163,184,0.28)', zIndex: 0 }} />
+                {weekDays.map((d, i) => {
+                  const effDone =
+                    d.isToday && isAnimating
+                      ? animPhase === 'stage3' || animPhase === 'stage4'
+                      : d.done;
+                  const showTodayPop = d.isToday && (animPhase === 'stage3' || animPhase === 'stage4');
+                  return (
+                    <div key={i} style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+                      <span style={{ fontSize: '10px', fontWeight: d.isToday ? 800 : 600, color: d.isToday ? '#0f172a' : '#64748b' }}>{d.lbl}</span>
+                      <span
+                        className={showTodayPop ? 'today-dot-pop' : undefined}
+                        style={{
+                          position: 'relative',
+                          width: '17px',
+                          height: '17px',
+                          borderRadius: '9999px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '9px',
+                          fontWeight: 800,
+                          color: '#fff',
+                          background: effDone ? '#16a34a' : d.isToday ? '#0ea5e9' : d.isPast ? '#ef4444' : '#cbd5e1',
+                          border: !effDone && d.isToday ? '1.5px solid #ffffff' : undefined,
+                          boxShadow: d.isToday
+                            ? effDone
+                              ? '0 0 0 2.5px rgba(22, 163, 74, 0.28)'
+                              : '0 0 0 2.5px rgba(56, 189, 248, 0.45)'
+                            : 'none',
+                        }}
+                      >
+                        {showTodayPop && <span className="today-dot-ripple" aria-hidden="true" />}
+                        {effDone ? (
+                          '✓'
+                        ) : d.isToday ? (
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <polyline points="12 7 12 12 15.5 14.5" />
+                          </svg>
+                        ) : d.isPast ? (
+                          '✕'
+                        ) : (
+                          ''
+                        )}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <p
+                className={`hero-streak-sub${animPhase === 'stage4' ? ' hero-streak-sub-fade' : ''}`}
+                style={{
+                  margin: 0,
+                  color: todaySolved.size === 0 && !isAnimating && animPhase !== 'settled' ? '#475569' : undefined,
+                  fontWeight: todaySolved.size === 0 && !isAnimating && animPhase !== 'settled' ? 600 : undefined,
+                }}
+              >
+                {subtext}
+              </p>
+            </div>
+          );
+        })()}
 
         {/* ── Unified 3-column Glass Stats Bar + Total Row ── */}
         <div className="unified-stats-bar" style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 12px' }}>
@@ -674,7 +940,13 @@ function App() {
                 ? '0 8px 20px rgba(37, 99, 235, 0.35)'
                 : '0 8px 20px rgba(249, 115, 22, 0.38)',
             }}
-            onClick={() => chrome.tabs.create({ url: 'https://leetcode.com/problemset/' })}
+            onClick={() => {
+              if (animPhase !== 'idle' && animPhase !== 'settled') {
+                skipStreakAnimation();
+                return;
+              }
+              chrome.tabs.create({ url: 'https://leetcode.com/problemset/' });
+            }}
           >
             <span>
               {todaySolved.size > 0 ? (
@@ -714,6 +986,19 @@ function App() {
       </p>
 
       <StarLinksRow margin="4px 0 0" />
+
+      {!hasRuntime && (
+        <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'center' }}>
+          <button
+            type="button"
+            className="secondary"
+            style={{ fontSize: '10.5px', padding: '5px 12px', borderRadius: '9999px', cursor: 'pointer' }}
+            onClick={() => startStreakAnimation(true)}
+          >
+            ▶ Replay Streak Animation (Local Test)
+          </button>
+        </div>
+      )}
 
       {data.auth && Array.isArray(data.pending) && data.pending.length > 0 && (
         <div
