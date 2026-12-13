@@ -91,12 +91,19 @@ function UninstallApp() {
             {PROMISES.map((item, idx) => {
               const selected = activeCard === idx;
               return (
-                <button
+                <div
                   key={item.title}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setActiveCard(idx)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveCard(idx);
+                    }
+                  }}
                   style={{
-                    padding: '14px',
+                    padding: '15px',
                     borderRadius: '14px',
                     border: selected ? '1.5px solid rgba(14,165,233,0.65)' : '1px solid rgba(148,163,184,0.25)',
                     background: selected
@@ -113,7 +120,7 @@ function UninstallApp() {
                   <div style={{ fontSize: '18px', marginBottom: '6px' }}>{item.icon}</div>
                   <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '4px' }}>{item.title}</div>
                   <div className="subtitle" style={{ fontSize: '11.5px', lineHeight: 1.45, margin: 0 }}>{item.desc}</div>
-                </button>
+                </div>
               );
             })}
           </div>
@@ -141,7 +148,18 @@ function UninstallApp() {
               target="_blank"
               rel="noreferrer"
               className="cta-sync-btn"
-              style={{ width: 'auto', padding: '11px 22px', borderRadius: '9999px', textDecoration: 'none', gap: '8px' }}
+              style={{
+                width: 'auto',
+                padding: '11px 22px',
+                borderRadius: '9999px',
+                textDecoration: 'none',
+                gap: '8px',
+                background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+                color: '#ffffff',
+                fontWeight: 700,
+                fontSize: '13px',
+                boxShadow: '0 8px 20px rgba(37, 99, 235, 0.35)',
+              }}
             >
               <img src="/images/ui/chrome-web-store.png" alt="Chrome Web Store" width={18} height={18} style={{ objectFit: 'contain' }} />
               <span>Reinstall Aqua on Chrome Web Store</span>
