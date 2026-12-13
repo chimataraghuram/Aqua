@@ -289,6 +289,18 @@ main.options {
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
+.options-grid > .card:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.options-grid > .card:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.options-grid > .card:nth-child(3) {
+  animation-delay: 120ms;
+}
+
 .card-head {
   display: flex;
   align-items: center;
@@ -1883,6 +1895,19 @@ body.dark .theme-seg-btn:hover {
   color: #0284c7;
   flex-shrink: 0;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.card-icon-badge svg {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:hover .card-icon-badge {
+  transform: scale(1.06) rotate(-2deg);
+}
+
+.sync-org-card:hover .card-icon-badge svg {
+  transform: rotate(180deg);
 }
 
 body.dark .card-icon-badge {
@@ -3254,6 +3279,204 @@ body.dark .repo-view-link:hover {
 
 .repo-tree-lines {
   white-space: pre;
+}
+
+@keyframes liveRipple {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  70%, 100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.btn-full,
+.cta-sync-btn,
+.gh-connect-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-position 0.35s ease !important;
+}
+
+.btn-full::after,
+.cta-sync-btn::after,
+.gh-connect-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -45%;
+  width: 36%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-20deg) translateX(-100%);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+}
+
+.btn-full:hover::after,
+.cta-sync-btn:hover::after,
+.gh-connect-btn:hover::after {
+  transform: skewX(-20deg) translateX(420%);
+}
+
+.btn-full:hover,
+.cta-sync-btn:hover,
+.gh-connect-btn:hover {
+  transform: translateY(-1.5px) !important;
+}
+
+.btn-full:active,
+.cta-sync-btn:active,
+.gh-connect-btn:active {
+  transform: translateY(0.5px) scale(0.985) !important;
+}
+
+.icon-circle-btn {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+
+.icon-circle-btn:hover {
+  transform: translateY(-1px) rotate(22deg) !important;
+}
+
+.icon-circle-btn:active {
+  transform: scale(0.94) !important;
+}
+
+.stepper .step:hover .step-num {
+  transform: scale(1.1);
+}
+
+.stepper .step-num {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.gh-sync-dot,
+.repo-active-dot,
+.sync-platform-dot {
+  position: relative;
+}
+
+.gh-sync-dot::after,
+.repo-active-dot::after,
+.sync-platform-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: liveRipple 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+.card-status-pill.is-action .card-status-icon {
+  position: relative;
+}
+
+.card-status-pill.is-action .card-status-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.65);
+  animation: liveRipple 2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+.sync-platform-card {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.sync-platform-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+body.dark .sync-platform-card:hover {
+  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.sync-platform-card:hover .sync-platform-left > span:first-child {
+  transform: scale(1.08);
+}
+
+.sync-platform-left > span:first-child {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sync-feature-item {
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sync-feature-item svg {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sync-feature-item:hover {
+  transform: translateX(3px);
+  background: rgba(224, 242, 254, 0.55);
+  border-color: rgba(56, 189, 248, 0.42);
+  box-shadow: 0 3px 10px rgba(14, 165, 233, 0.08);
+}
+
+.sync-feature-item:hover svg {
+  transform: scale(1.12);
+}
+
+body.dark .sync-feature-item:hover {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
+.repo-tree-box {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.repo-tree-box:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 26px rgba(2, 6, 23, 0.32);
+}
+
+.unified-stat {
+  transition: transform 0.18s ease;
+}
+
+.unified-stat:hover {
+  transform: translateY(-1px);
+}
+
+.unified-stat .ustat-icon {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.unified-stat:hover .ustat-icon {
+  transform: scale(1.08);
+}
+
+.pz-site-card .pz-site-badge {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pz-site-card:hover .pz-site-badge {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gh-sync-dot::after,
+  .repo-active-dot::after,
+  .sync-platform-dot::after,
+  .card-status-pill.is-action .card-status-icon::after {
+    animation: none;
+  }
+
+  .btn-full::after,
+  .cta-sync-btn::after,
+  .gh-connect-btn::after {
+    display: none;
+  }
 }
 
 /* ── Solid Mode (Liquid Glass Off) ── */

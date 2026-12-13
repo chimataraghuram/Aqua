@@ -1062,7 +1062,7 @@ function App() {
           })()}
         </section>
 
-        <section className="card" style={{ gridColumn: '1 / -1' }}>
+        <section className="card sync-org-card" style={{ gridColumn: '1 / -1' }}>
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge" aria-hidden="true">
