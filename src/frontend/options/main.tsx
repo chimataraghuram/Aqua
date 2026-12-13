@@ -416,13 +416,13 @@ function App() {
             )}
           </div>
           {authLogin && (
-            <a
-              className="gh-profile-card"
-              href={`https://github.com/${authLogin}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <div className="gh-profile-main">
+            <div className="gh-profile-card">
+              <a
+                className="gh-profile-main"
+                href={`https://github.com/${authLogin}`}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <div className="gh-profile-avatar-wrap">
                   <img
                     className="gh-profile-avatar"
@@ -461,16 +461,30 @@ function App() {
                     <path d="M7 7h10v10" />
                   </svg>
                 </span>
-              </div>
+              </a>
               <div className="gh-profile-footer">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="7.5" cy="15.5" r="5.5" />
-                  <path d="m21 2-9.6 9.6" />
-                  <path d="m15.5 7.5 3 3L22 7l-3-3" />
-                </svg>
-                <span>Permissions: <strong>Read &amp; write</strong> access to selected repository</span>
+                <span className="gh-oauth-privacy">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="7.5" cy="15.5" r="5.5" />
+                    <path d="m21 2-9.6 9.6" />
+                    <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                  </svg>
+                  <span>Permissions: <strong>Read &amp; write</strong> access to selected repository</span>
+                </span>
+                <a
+                  className="gh-oauth-docs"
+                  href="https://github.com/chimataraghuram/Aqua#readme"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>Need help? View docs</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
+                </a>
               </div>
-            </a>
+            </div>
           )}
           <div className="actions" style={{ marginBottom: '10px' }}>
             <button

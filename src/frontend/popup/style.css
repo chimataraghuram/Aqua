@@ -1969,6 +1969,8 @@ body.dark .gh-profile-card:hover {
   align-items: center;
   gap: 18px;
   padding: 20px 22px;
+  text-decoration: none;
+  color: inherit;
 }
 
 .gh-profile-avatar-wrap {
@@ -2119,7 +2121,7 @@ body.dark .gh-profile-ready {
   transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
-.gh-profile-card:hover .gh-profile-ext-btn {
+.gh-profile-main:hover .gh-profile-ext-btn {
   background: rgba(56, 189, 248, 0.12);
   border-color: rgba(56, 189, 248, 0.42);
   color: #0284c7;
@@ -2131,7 +2133,7 @@ body.dark .gh-profile-ext-btn {
   color: #94a3b8;
 }
 
-body.dark .gh-profile-card:hover .gh-profile-ext-btn {
+body.dark .gh-profile-main:hover .gh-profile-ext-btn {
   background: rgba(56, 189, 248, 0.16);
   border-color: rgba(56, 189, 248, 0.45);
   color: #38bdf8;
@@ -2140,12 +2142,22 @@ body.dark .gh-profile-card:hover .gh-profile-ext-btn {
 .gh-profile-footer {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
   gap: 8px;
-  padding: 12px 22px;
-  font-size: 12px;
+  padding: 10px 14px;
+  font-size: 10.5px;
   color: #475569;
   background: rgba(241, 245, 249, 0.55);
   border-top: 1px solid rgba(148, 163, 184, 0.16);
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .gh-profile-footer {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
 }
 
 .gh-profile-footer strong {
