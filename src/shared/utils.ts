@@ -78,6 +78,41 @@ export const commitMessage = (t: string, s: Submission) =>
     .replaceAll('{language}', s.language)
     .replaceAll('{platform}', platformLabel(s.platform).toLowerCase());
 
+const EXT_TO_LANG: Record<string, string> = {
+  py: 'Python',
+  python: 'Python',
+  python3: 'Python',
+  cpp: 'C++',
+  'c++': 'C++',
+  cc: 'C++',
+  c: 'C',
+  java: 'Java',
+  js: 'JavaScript',
+  javascript: 'JavaScript',
+  ts: 'TypeScript',
+  typescript: 'TypeScript',
+  go: 'Go',
+  golang: 'Go',
+  rs: 'Rust',
+  rust: 'Rust',
+  cs: 'C#',
+  'c#': 'C#',
+  kt: 'Kotlin',
+  kotlin: 'Kotlin',
+  swift: 'Swift',
+  rb: 'Ruby',
+  ruby: 'Ruby',
+  php: 'PHP',
+};
+
+export const languageLabel = (lang?: string, path?: string): string => {
+  const ext = path?.split('.').pop()?.toLowerCase();
+  if (ext && EXT_TO_LANG[ext]) return EXT_TO_LANG[ext];
+  const key = (lang || '').trim().toLowerCase();
+  if (EXT_TO_LANG[key]) return EXT_TO_LANG[key];
+  return lang && lang !== 'text' ? lang : 'Code';
+};
+
 export const repoReadme = (
   login: string,
   repo: string,
@@ -104,37 +139,51 @@ export const repoReadme = (
   const hard = diffCount('hard');
 
   const bar = (n: number) => {
-    const filled = total ? Math.round((n / total) * 8) : 0;
-    return `${'█'.repeat(filled)}${'░'.repeat(8 - filled)}`;
+    const filled = total ? Math.round((n / total) * 6) : 0;
+    return `${'█'.repeat(filled)}${'░'.repeat(6 - filled)}`;
   };
   const lastSynced = new Date().toISOString().slice(0, 10);
 
-  const recentRows = list
-    .slice(0, 5)
-    .map((r) => {
-      const p = platformLabel(r.submission.platform);
-      const d = r.submission.difficulty || 'Unknown';
-      const sol = r.path ? `[Solution](${r.path})` : '-';
-      return `| [${r.submission.title}](${r.submission.url}) | ${p} | ${d} | \`${r.submission.language}\` | ${sol} |`;
-    })
-    .join('\n');
+  const langCounts = new Map<string, number>();
+  for (const r of list) {
+    const lang = languageLabel(r.submission.language, r.path);
+    langCounts.set(lang, (langCounts.get(lang) || 0) + 1);
+  }
+  const topLang = [...langCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+
+  const diffBadge = (d?: string) => {
+    const k = (d || '').toLowerCase();
+    if (k === 'easy') return '🟢 Easy';
+    if (k === 'medium') return '🟡 Medium';
+    if (k === 'hard') return '🔴 Hard';
+    return `⚪ ${d || 'Unknown'}`;
+  };
 
   const rows = list
     .map((r, i) => {
       const p = platformLabel(r.submission.platform);
-      const d = r.submission.difficulty || 'Unknown';
-      const links = r.path ? `[Problem](${r.submission.url}) · [Solution](${r.path})` : `[Problem](${r.submission.url})`;
-      return `| ${i + 1} | **${r.submission.title}** | ${p} | ${d} | \`${r.submission.language}\` | ${links} |`;
+      const d = diffBadge(r.submission.difficulty);
+      const lang = languageLabel(r.submission.language, r.path);
+      const sol = r.path ? `[${lang}](${r.path})` : lang;
+      const tags = r.submission.tags?.length
+        ? r.submission.tags.map((t) => `\`${t}\``).join(', ')
+        : '-';
+      return `| ${i + 1} | [${r.submission.title}](${r.submission.url}) | ${p} | ${d} | ${sol} | ${tags} |`;
     })
     .join('\n');
 
   const repoTitle = repo.split('/')[1] || 'Coding Solutions & Algorithms';
 
+  const platImg = (name: string, file: string) =>
+    `<img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/chimataraghuram-dev/public/images/platforms/${file}" alt="${name}" width="16" height="16" align="absmiddle" />`;
+
   return `<div align="center">
 
-# 🧠 ${repoTitle}
+# 💻 ${repoTitle}
 
-**Maintained by [Aqua](https://github.com/chimataraghuram/Aqua)** <img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon.svg" alt="Aqua" width="20" height="20" align="absmiddle" />
+**Maintained by** <a href="https://github.com/chimataraghuram/Aqua"><img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon128.png" alt="Aqua" width="84" height="58" align="absmiddle" /></a>
+
+Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/chimataraghuram-dev/public/images/ui/chrome-web-store.png" alt="Chrome Web Store" width="18" height="18" align="absmiddle" /> **Chrome Web Store**</a>
 
 <p>
   <a href="https://leetcode.com/"><img src="https://img.shields.io/badge/LEETCODE-FFA116?style=for-the-badge&logo=leetcode&logoColor=white" alt="LeetCode" /></a>
@@ -145,74 +194,103 @@ export const repoReadme = (
 
 <p>
   <img src="https://img.shields.io/badge/Total%20Solved-${total}-0284c7?style=flat-square" alt="Total Solved" />
-  <img src="https://img.shields.io/badge/Easy-${easy}-16a34a?style=flat-square" alt="Easy" />
-  <img src="https://img.shields.io/badge/Medium-${medium}-d97706?style=flat-square" alt="Medium" />
-  <img src="https://img.shields.io/badge/Hard-${hard}-dc2626?style=flat-square" alt="Hard" />
-  <img src="https://img.shields.io/badge/Last%20Synced-${lastSynced}-475569?style=flat-square" alt="Last Synced" />
+  <img src="https://img.shields.io/badge/Easy-${easy}-00b8a3?style=flat-square" alt="Easy" />
+  <img src="https://img.shields.io/badge/Medium-${medium}-ffc01e?style=flat-square" alt="Medium" />
+  <img src="https://img.shields.io/badge/Hard-${hard}-ff375f?style=flat-square" alt="Hard" />${topLang ? `\n  <img src="https://img.shields.io/badge/${encodeURIComponent(topLang)}-${langCounts.get(topLang) || 0}-3776ab?style=flat-square&logo=${encodeURIComponent(topLang.toLowerCase().replace(/\d+$/, ''))}&logoColor=white" alt="${topLang}" />` : ''}
+  <img src="https://img.shields.io/badge/Last%20Synced-${lastSynced}-65a30d?style=flat-square" alt="Last Synced" />
 </p>
 
-> 🚀 A centralized, multi-platform repository for Data Structures & Algorithms solutions across **LeetCode**, **GeeksforGeeks**, **CodeChef**, and **HackerRank**.
+> 🚀 A centralized, multi-platform repository for Coding solutions across **LeetCode**, **HackerRank**, **GeeksforGeeks**, and **CodeChef**.
 
 </div>
+
+<h3 align="center">📊 Platforms & Progress</h3>
 
 <table width="100%">
 <tr>
 <td width="50%" valign="top">
 
-### 🌐 Platforms & Structure
-
-| Platform | Solved | Status |
-| --- | ---: | --- |
-| LeetCode | ${platCount('leetcode')} | ${platCount('leetcode') > 0 ? '🟢 Active' : '🟡 Ready'} |
-| GeeksforGeeks | ${platCount('geeksforgeeks')} | ${platCount('geeksforgeeks') > 0 ? '🟢 Active' : '🟡 Ready'} |
-| CodeChef | ${platCount('codechef')} | ${platCount('codechef') > 0 ? '🟢 Active' : '🟡 Ready'} |
-| HackerRank | ${platCount('hackerrank')} | ${platCount('hackerrank') > 0 ? '🟢 Active' : '🟡 Ready'} |
+| Platform | Directory | Solved | Status |
+| --- | --- | ---: | --- |
+| ${platImg('LeetCode', 'leetcode.png')} LeetCode | [LeetCode/](LeetCode/) | ${platCount('leetcode')} | ${platCount('leetcode') > 0 ? '🟢 Active' : '🟡 Ready'} |
+| ${platImg('HackerRank', 'hackerrank.png')} HackerRank | [HackerRank/](HackerRank/) | ${platCount('hackerrank')} | ${platCount('hackerrank') > 0 ? '🟢 Active' : '🟡 Ready'} |
+| ${platImg('GeeksforGeeks', 'gfg.png')} GeeksforGeeks | [GeeksforGeeks/](GeeksforGeeks/) | ${platCount('geeksforgeeks')} | ${platCount('geeksforgeeks') > 0 ? '🟢 Active' : '🟡 Ready'} |
+| ${platImg('CodeChef', 'codechef.png')} CodeChef | [CodeChef/](CodeChef/) | ${platCount('codechef')} | ${platCount('codechef') > 0 ? '🟢 Active' : '🟡 Ready'} |
 
 </td>
 <td width="50%" valign="top">
 
-### 📊 Progress
-
-| Difficulty | Solved | Progress |
-| --- | ---: | --- |
-| 🟢 Easy | ${easy} | \`${bar(easy)}\` ${pct(easy)} |
-| 🟡 Medium | ${medium} | \`${bar(medium)}\` ${pct(medium)} |
-| 🔴 Hard | ${hard} | \`${bar(hard)}\` ${pct(hard)} |
-| 🏆 **Total** | **${total}** | **100%** |
+| ${platImg('LeetCode', 'leetcode.png')} LeetCode | Solved | Ratio | Progress Bar |
+| --- | ---: | ---: | --- |
+| 🟢 Easy | ${easy} | ${pct(easy)} | \`${bar(easy)}\` |
+| 🟡 Medium | ${medium} | ${pct(medium)} | \`${bar(medium)}\` |
+| 🔴 Hard | ${hard} | ${pct(hard)} | \`${bar(hard)}\` |
+| 🏆 **Total** | **${total}** | **100%** | **${topLang ? `${topLang} Solutions` : 'All Solutions'}** |
 
 </td>
 </tr>
 </table>
 
-## ⚡ Recent Submissions
-
-| Problem | Platform | Difficulty | Language | Solution |
-| --- | --- | --- | --- | --- |
-${recentRows || '| No problems synced yet | - | - | - | - |'}
-
-## 📚 Solved Problems Catalog
+<h3 align="center">📚 Solved Problems Catalog</h3>
 
 <details>
-<summary>Click to view all ${total} solved problems</summary>
+<summary align="center">Click to view all ${total} solved problems</summary>
 
-| # | Problem | Platform | Difficulty | Language | Links |
+<table width="100%">
+<tr>
+<td>
+
+| # | Title | Platform | Difficulty | Solution | Tags |
 | ---: | --- | --- | --- | --- | --- |
 ${rows || '| - | No problems synced yet | - | - | - | - |'}
+
+</td>
+</tr>
+</table>
 
 </details>
 
 <details>
-<summary>🏷️ Click to browse problems by Platform</summary>
+<summary align="center">🏷️ Click to browse problems by Platform</summary>
 
-${(['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'] as Platform[])
-  .map((plat) => {
+<h3 align="center">Platforms</h3>
+
+<table width="100%">
+<tr>
+${(() => {
+  const cols: Array<{ heading: string; items: SyncRecord[] }> = [];
+  for (const plat of ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'] as Platform[]) {
     const items = list.filter((r) => (r.submission.platform || 'leetcode') === plat);
-    const links = items
-      .map((r) => `- [${r.submission.title}](${r.submission.url}) (${r.submission.language})`)
-      .join('\n');
-    return `### ${platformLabel(plat)} (${items.length})\n${links || '- *No problems synced yet*'}`;
-  })
-  .join('\n\n')}
+    const label = platformLabel(plat);
+    if (items.length === 0) {
+      cols.push({ heading: label, items: [] });
+    } else {
+      for (let i = 0; i < items.length; i += 10) {
+        cols.push({
+          heading: i === 0 ? label : `${label} (cont.)`,
+          items: items.slice(i, i + 10),
+        });
+      }
+    }
+  }
+  return cols
+    .map((c) => {
+      const body = c.items.length
+        ? c.items
+            .map((r) => {
+              const name = r.submission.id
+                ? `${String(r.submission.id).padStart(4, '0')}-${r.submission.slug}`
+                : r.submission.slug || r.submission.title;
+              return `| [${name}](${r.path || r.submission.url}) |`;
+            })
+            .join('\n')
+        : '| *No problems synced yet* |';
+      return `<td valign="top">\n\n#### ${c.heading}\n\n| Problem |\n| --- |\n${body}\n\n</td>`;
+    })
+    .join('\n');
+})()}
+</tr>
+</table>
 
 </details>
 
