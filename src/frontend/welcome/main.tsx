@@ -149,8 +149,110 @@ const STEPS = [
   },
 ];
 
+function HelloSplash({ dark, onDone }: { dark: boolean; onDone: () => void }) {
+  const [fading, setFading] = useState(false);
+
+  useEffect(() => {
+    const fadeTimer = window.setTimeout(() => setFading(true), 1550);
+    const doneTimer = window.setTimeout(onDone, 1950);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(doneTimer);
+    };
+  }, [onDone]);
+
+  return (
+    <div
+      onClick={onDone}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') onDone();
+      }}
+      aria-label="Skip welcome intro"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 10000,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '16px',
+        cursor: 'pointer',
+        background: dark
+          ? 'radial-gradient(circle at 50% 42%, rgba(15, 23, 42, 0.96), #020617)'
+          : 'radial-gradient(circle at 50% 42%, rgba(248, 250, 252, 0.97), #e0f2fe)',
+        backdropFilter: 'blur(14px)',
+        opacity: fading ? 0 : 1,
+        transform: fading ? 'scale(0.985)' : 'scale(1)',
+        transition: 'opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
+      }}
+    >
+      <style>{`
+        @keyframes aqua-hello-in {
+          0% { opacity: 0; transform: translateY(14px) scale(0.94); filter: blur(6px); }
+          100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @keyframes aqua-hello-sub {
+          0% { opacity: 0; transform: translateY(8px); }
+          100% { opacity: 0.72; transform: translateY(0); }
+        }
+      `}</style>
+      <div
+        style={{
+          padding: '5px',
+          borderRadius: '22px',
+          background: 'linear-gradient(135deg, rgba(56,189,248,0.4), rgba(37,99,235,0.22))',
+          boxShadow: '0 14px 36px rgba(2,132,199,0.26)',
+          animation: 'aqua-hello-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        }}
+      >
+        <img
+          src="/icon128.png"
+          alt="Aqua"
+          width={116}
+          height={74}
+          style={{ borderRadius: '18px', objectFit: 'cover', display: 'block' }}
+        />
+      </div>
+      <div
+        style={{
+          fontFamily: "'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive",
+          fontSize: '58px',
+          fontWeight: 500,
+          lineHeight: 1.05,
+          letterSpacing: '-0.02em',
+          background: dark
+            ? 'linear-gradient(135deg, #f8fafc 0%, #38bdf8 100%)'
+            : 'linear-gradient(135deg, #0f172a 0%, #0284c7 100%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          opacity: 0,
+          animation: 'aqua-hello-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards',
+        }}
+      >
+        hello
+      </div>
+      <div
+        style={{
+          fontSize: '12px',
+          fontWeight: 600,
+          letterSpacing: '0.04em',
+          color: dark ? '#94a3b8' : '#475569',
+          opacity: 0,
+          animation: 'aqua-hello-sub 0.6s ease 0.45s forwards',
+        }}
+      >
+        Welcome to Aqua
+      </div>
+    </div>
+  );
+}
+
 function WelcomeApp() {
   const [dark, setDark] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -191,7 +293,8 @@ function WelcomeApp() {
         lightMode={!dark}
       />
 
-      <EmojiCelebration />
+      {showSplash && <HelloSplash dark={dark} onDone={() => setShowSplash(false)} />}
+      {!showSplash && <EmojiCelebration />}
       <div
         aria-hidden="true"
         style={{
