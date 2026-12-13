@@ -1,0 +1,154 @@
+import { createRoot } from 'react-dom/client';
+import { useEffect, useState } from 'react';
+import '../popup/style.css';
+import Particles from '../components/Particles';
+
+const STEPS = [
+  {
+    num: '1',
+    icon: '📌',
+    title: 'Pin Aqua to Your Toolbar',
+    desc: 'Click the 🧩 Extensions puzzle icon in the top-right of Chrome, then click the Pin icon next to Aqua so it stays visible.',
+  },
+  {
+    num: '2',
+    icon: '🔗',
+    title: 'Click Aqua → Connect GitHub',
+    desc: 'Click the pinned Aqua icon in your toolbar and hit Connect GitHub (or use the button below) to link your repository.',
+  },
+  {
+    num: '3',
+    icon: '⚡',
+    title: 'Solve & Submit — Auto-Sync!',
+    desc: 'Submit accepted solutions on LeetCode, GeeksforGeeks, CodeChef, or HackerRank — Aqua pushes them to GitHub automatically.',
+  },
+];
+
+function WelcomeApp() {
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.toggle('dark', dark);
+  }, [dark]);
+
+  const openOptions = () => {
+    if (typeof chrome !== 'undefined' && chrome?.runtime?.openOptionsPage) {
+      chrome.runtime.openOptionsPage();
+    } else {
+      window.location.href = '/options.html';
+    }
+  };
+
+  return (
+    <>
+      <Particles
+        particleColors={['#0284c7', '#2563eb', '#38bdf8']}
+        particleCount={95}
+        particleSpread={10}
+        speed={0.1}
+        particleBaseSize={150}
+        glow={0.6}
+        twinkle={0.35}
+        moveParticlesOnHover
+        hoverEffect="parallax"
+        sizeRandomness={1}
+        shape="circle"
+        cameraDistance={18}
+        clickBurst
+        intro
+        lightMode={!dark}
+      />
+
+      <main className="options" style={{ maxWidth: '760px', padding: '28px 18px 42px' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
+          <div className="theme-segmented" role="group" aria-label="Theme">
+            <button
+              type="button"
+              className={`theme-seg-btn${!dark ? ' active' : ''}`}
+              onClick={() => setDark(false)}
+            >
+              ☀️ Light
+            </button>
+            <button
+              type="button"
+              className={`theme-seg-btn${dark ? ' active' : ''}`}
+              onClick={() => setDark(true)}
+            >
+              🌙 Dark
+            </button>
+          </div>
+        </div>
+
+        <section className="card" style={{ textAlign: 'center', padding: '32px 26px' }}>
+          <div style={{ display: 'inline-flex', padding: '4px', borderRadius: '20px', background: 'linear-gradient(135deg, rgba(56,189,248,0.35), rgba(37,99,235,0.18))', boxShadow: '0 10px 26px rgba(2,132,199,0.22)', marginBottom: '14px' }}>
+            <img
+              src="/icon128.png"
+              alt="Aqua"
+              width={108}
+              height={68}
+              style={{ borderRadius: '16px', objectFit: 'cover', display: 'block' }}
+            />
+          </div>
+
+          <h1 style={{ margin: '0 0 6px', fontSize: '26px', fontWeight: 800, letterSpacing: '-0.02em' }}>
+            Welcome to Aqua! 🎉
+          </h1>
+          <p className="subtitle" style={{ margin: '0 auto 22px', maxWidth: '520px', fontSize: '13.5px', lineHeight: 1.55 }}>
+            ⚡ <strong>Solve More. Code More. Manage Less</strong> ⚡ — You&apos;re 30 seconds away from automatic GitHub syncing.
+          </p>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '12px', marginBottom: '22px', textAlign: 'left' }}>
+            {STEPS.map((s) => (
+              <div
+                key={s.num}
+                style={{
+                  padding: '15px',
+                  borderRadius: '14px',
+                  border: '1px solid rgba(148,163,184,0.25)',
+                  background: dark ? 'rgba(15,23,42,0.55)' : 'rgba(255,255,255,0.72)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                  <span style={{ width: '24px', height: '24px', borderRadius: '9999px', background: '#0284c7', color: '#fff', fontSize: '12px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                    {s.num}
+                  </span>
+                  <span style={{ fontSize: '18px' }} aria-hidden="true">{s.icon}</span>
+                </div>
+                <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '4px' }}>{s.title}</div>
+                <div className="subtitle" style={{ fontSize: '11.5px', lineHeight: 1.45, margin: 0 }}>{s.desc}</div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center', marginBottom: '18px' }}>
+            <button
+              type="button"
+              className="cta-sync-btn"
+              style={{
+                width: 'auto',
+                padding: '11px 24px',
+                borderRadius: '9999px',
+                gap: '8px',
+                background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+                color: '#ffffff',
+                fontWeight: 700,
+                fontSize: '13.5px',
+                boxShadow: '0 8px 20px rgba(37, 99, 235, 0.35)',
+              }}
+              onClick={openOptions}
+            >
+              <span>Connect with GitHub</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <p className="subtitle" style={{ margin: 0, fontSize: '11.5px' }}>
+            🔒 100% Privacy-First · Notifications are enabled automatically for sync &amp; device-code alerts
+          </p>
+        </section>
+      </main>
+    </>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(<WelcomeApp />);
