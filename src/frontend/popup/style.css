@@ -3728,6 +3728,8 @@ body.dark .confirm-desc strong {
 
 .dev-footer-logo {
   display: block;
+  width: 78px;
+  height: 62px;
   border-radius: 13px;
   object-fit: cover;
 }
