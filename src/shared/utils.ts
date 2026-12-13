@@ -304,7 +304,7 @@ ${(() => {
 
 *⚡ Solve More. Code More. Manage Less ⚡*
 
-Built by **TechBoy (CHIMATA RAGHURAM)** · [GitHub](https://github.com/chimataraghuram) · [LinkedIn](https://www.linkedin.com/in/chimataraghuram/) · [Aqua Extension](https://chromewebstore.google.com/)
+Built by **TechBoy (CHIMATA RAGHURAM)** · [GitHub](https://github.com/chimataraghuram) · [LinkedIn](https://www.linkedin.com/in/chimataraghuram/) · Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/chimataraghuram-dev/public/images/ui/chrome-web-store.png" alt="Chrome Web Store" width="16" height="16" align="absmiddle" /> **Chrome Web Store**</a>
 
 ---
 
