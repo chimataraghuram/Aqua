@@ -51,7 +51,7 @@ Most extensions only support a single coding site or clutter your browser with u
 ## Privacy & Security
 
 > ⭐ **Aqua is a 100% secure extension** <img src="https://api.iconify.design/lucide/shield-check.svg?color=%2316a34a" alt="Secure" width="15" height="15" align="absmiddle" />  
-> ⭐ **👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" alt="IN" width="16" height="11" align="absmiddle" /> Indian student developer — A student never wants your data**
+> ⭐ **👨‍💻 Built by an 🇮🇳 Indian student developer — A student never wants your data**
 
 - **Privacy Zone Protection**: On all non-coding websites (banking, social media, email, etc.), Aqua automatically enters **Privacy Zone**, greys out its interface with a lock icon, and stays completely inactive—it only activates on **LeetCode, GeeksforGeeks, CodeChef, and HackerRank** (Settings remain accessible anytime).
 - **Minimal Permissions**: Aqua only requests `storage`, `notifications`, `activeTab`, and host access strictly limited to the 4 supported coding platforms and GitHub—never `<all_urls>`.
@@ -149,9 +149,10 @@ If **Aqua** saves you time, please consider giving this repository a **⭐ Star*
   <img src="https://contrib.rocks/image?repo=chimataraghuram/Aqua" alt="Contributors" />
 </a>
 
-<sub>**[@chimataraghuram](https://github.com/chimataraghuram)** · `Owner / Developer`</sub>
+<sub>`Owner / Developer`</sub><br />
+<sub>**[@chimataraghuram](https://github.com/chimataraghuram)**</sub>
 
-**Happy Contributing!**
+<p align="center"><strong>Happy Contributing!</strong></p>
 
 ---
 
@@ -180,7 +181,7 @@ See [Disclaimer](docs/disclaimer.md) and [Third-Party Notices](docs/third-party-
 
 ### CHIMATA RAGHURAM (TECHBOY)
 
-*👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" alt="IN" width="16" height="11" align="absmiddle" /> Indian student developer — A student never wants your data Private*
+*👨‍💻 Built by an 🇮🇳 Indian student developer — A student never wants your data Private*
 
 <table>
   <tr>
