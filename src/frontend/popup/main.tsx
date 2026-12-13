@@ -105,7 +105,18 @@ const fmtTime = (ts: number): string => {
 function App() {
   const [data, setData] = useState<any>();
   const [onCodingSite, setOnCodingSite] = useState<boolean>(true);
+  const [showPendingAlert, setShowPendingAlert] = useState<boolean>(true);
+  const [hidingPendingAlert, setHidingPendingAlert] = useState<boolean>(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fadeTimer = window.setTimeout(() => setHidingPendingAlert(true), 3600);
+    const hideTimer = window.setTimeout(() => setShowPendingAlert(false), 4000);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, []);
 
   const load = () =>
     msg({ type: 'GET_STATE' }).then((d) => {
@@ -422,8 +433,19 @@ function App() {
       <main className="popup-shell" style={{ paddingBottom: '12px' }}>
       {/* ── Top Utility Bar + Centered Brand Header ── */}
       <div className="popup-header-wrap">
-        <div className="popup-topbar">
-          {todaySolved.size === 0 ? (
+        <button
+          type="button"
+          className="icon-circle-btn popup-settings-btn"
+          title="Settings"
+          onClick={() => chrome.runtime.openOptionsPage()}
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        {todaySolved.size === 0 && showPendingAlert && (
+          <div className={`popup-topbar${hidingPendingAlert ? ' popup-topbar--hiding' : ''}`}>
             <div className="pending-alert-pill">
               <span className="pending-alert-bell">
                 🔔
@@ -431,21 +453,8 @@ function App() {
               </span>
               <span>1 Pending Alert</span>
             </div>
-          ) : (
-            <span />
-          )}
-          <button
-            type="button"
-            className="icon-circle-btn"
-            title="Settings"
-            onClick={() => chrome.runtime.openOptionsPage()}
-          >
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-          </button>
-        </div>
+          </div>
+        )}
         <img src="/icon128.png" alt="Aqua" width={112} height={60} className="popup-logo" style={{ width: '112px', height: '60px', objectFit: 'cover', borderRadius: '16px', margin: '0 auto 8px', display: 'block', boxShadow: '0 6px 18px rgba(2,132,199,0.22)' }} />
         <p className="subtitle popup-brand-tagline">
           ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡

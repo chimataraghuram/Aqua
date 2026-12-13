@@ -1548,17 +1548,35 @@ body.dark .icon-circle-btn {
 }
 
 .popup-header-wrap {
+  position: relative;
   margin-bottom: 14px;
   text-align: center;
+}
+
+.popup-settings-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
 }
 
 .popup-topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 34px;
+  justify-content: flex-start;
+  max-height: 40px;
   margin-bottom: 8px;
+  overflow: hidden;
+  opacity: 1;
+  transform: translateY(0);
+  transition: max-height 0.35s ease, margin-bottom 0.35s ease, opacity 0.3s ease, transform 0.3s ease;
+}
+
+.popup-topbar--hiding {
+  max-height: 0;
+  margin-bottom: 0;
+  opacity: 0;
+  transform: translateY(-6px);
 }
 
 .pending-alert-pill {
