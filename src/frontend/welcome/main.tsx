@@ -59,6 +59,40 @@ function WelcomeApp() {
         lightMode={!dark}
       />
 
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          top: '14px',
+          right: '24px',
+          zIndex: 20,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: '4px',
+          pointerEvents: 'none',
+        }}
+      >
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" style={{ filter: 'drop-shadow(0 4px 10px rgba(2,132,199,0.35))' }}>
+          <path d="M12 40 C22 34, 30 24, 34 8" stroke="#0284c7" strokeWidth="3" strokeLinecap="round" strokeDasharray="4 4" />
+          <path d="M26 14 L34 6 L40 16" stroke="#0284c7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span
+          style={{
+            padding: '5px 12px',
+            borderRadius: '9999px',
+            background: dark ? 'rgba(15,23,42,0.88)' : 'rgba(255,255,255,0.92)',
+            border: '1px solid rgba(14,165,233,0.45)',
+            color: dark ? '#7dd3fc' : '#0369a1',
+            fontSize: '11.5px',
+            fontWeight: 700,
+            boxShadow: '0 6px 16px rgba(2,132,199,0.16)',
+          }}
+        >
+          1. Click 🧩 above → 2. Pin Aqua → 3. Click Aqua!
+        </span>
+      </div>
+
       <main className="options" style={{ maxWidth: '760px', padding: '28px 18px 42px' }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
           <div className="theme-segmented" role="group" aria-label="Theme">
@@ -120,29 +154,7 @@ function WelcomeApp() {
             ))}
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center', marginBottom: '18px' }}>
-            <button
-              type="button"
-              className="cta-sync-btn"
-              style={{
-                width: 'auto',
-                padding: '11px 24px',
-                borderRadius: '9999px',
-                gap: '8px',
-                background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
-                color: '#ffffff',
-                fontWeight: 700,
-                fontSize: '13.5px',
-                boxShadow: '0 8px 20px rgba(37, 99, 235, 0.35)',
-              }}
-              onClick={openOptions}
-            >
-              <span>Connect with GitHub</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
-
-          <p className="subtitle" style={{ margin: 0, fontSize: '11.5px' }}>
+          <p className="subtitle" style={{ margin: '0 auto', fontSize: '11.5px' }}>
             🔒 100% Privacy-First · Notifications are enabled automatically for sync &amp; device-code alerts
           </p>
         </section>
