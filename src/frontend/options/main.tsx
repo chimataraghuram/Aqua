@@ -112,7 +112,7 @@ function App() {
   const [repoSection, setRepoSection] = useState<'create' | 'existing' | 'both'>('both');
   const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | 'vis' | null>(null);
   const [newRepoName, setNewRepoName] = useState('');
-  const [newRepoPrivate, setNewRepoPrivate] = useState(true);
+  const [newRepoPrivate, setNewRepoPrivate] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [deviceCode, setDeviceCode] = useState('');
@@ -727,6 +727,9 @@ function App() {
                         )}
                       </svg>
                       <span className="repo-select-text">{newRepoPrivate ? 'Private' : 'Public'}</span>
+                      {!newRepoPrivate && (
+                        <span className="repo-rec-badge">★ Recommended</span>
+                      )}
                     </span>
                     <svg className={`repo-chevron${openMenu === 'vis' ? ' open' : ''}`} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="m6 9 6 6 6-6" />
@@ -735,8 +738,8 @@ function App() {
                   {openMenu === 'vis' && (
                     <div className="repo-dropdown-menu" role="listbox">
                       {[
-                        { val: true, label: 'Private', sub: 'Only visible to you' },
-                        { val: false, label: 'Public', sub: 'Anyone on GitHub can see' },
+                        { val: false, label: 'Public', sub: 'Anyone on GitHub can see', rec: true },
+                        { val: true, label: 'Private', sub: 'Only visible to you', rec: false },
                       ].map((opt) => (
                         <button
                           key={opt.label}
@@ -751,6 +754,7 @@ function App() {
                         >
                           <span className="repo-dropdown-left">
                             <span className="repo-dropdown-title">{opt.label}</span>
+                            {opt.rec && <span className="repo-rec-badge">★ Recommended</span>}
                             <span className="repo-dropdown-sub">{opt.sub}</span>
                           </span>
                           {newRepoPrivate === opt.val && (
@@ -764,7 +768,12 @@ function App() {
                   )}
                 </div>
               </div>
-              <button type="button" className="btn-full" onClick={handleCreateRepo}>
+              <button
+                type="button"
+                className="btn-full"
+                style={{ borderRadius: '9999px' }}
+                onClick={handleCreateRepo}
+              >
                 + Create &amp; select repository
               </button>
             </div>
