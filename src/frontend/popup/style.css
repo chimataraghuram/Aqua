@@ -3625,7 +3625,7 @@ body.dark .btn-disconnect:hover {
 .confirm-dialog {
   position: relative;
   width: 100%;
-  max-width: 472px;
+  max-width: 560px;
   padding: 26px 26px 24px;
   border-radius: 22px;
   text-align: center;
@@ -3806,8 +3806,14 @@ body.dark .confirm-warning-box {
 
 .confirm-warning-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .confirm-warning-row {
+    white-space: nowrap;
+  }
 }
 
 .confirm-warn-icon {
