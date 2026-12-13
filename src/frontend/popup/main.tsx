@@ -240,7 +240,37 @@ function App() {
           </p>
         </div>
 
-
+        <div style={{ margin: '8px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', fontSize: '9.5px', color: '#475569', fontWeight: 600 }}>
+          <span aria-hidden="true">⭐</span>
+          <span>Give us a star on:</span>
+          <a
+            href="https://chromewebstore.google.com/"
+            target="_blank"
+            rel="noreferrer"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#0f172a', textDecoration: 'none', fontWeight: 700 }}
+          >
+            <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="#f1f5f9" stroke="#cbd5e1" strokeWidth="1.2" />
+              <path d="M5.2 21.5a6.8 6.8 0 0 1 13.6 0" fill="#ea4335" />
+              <path d="M5.2 21.5a6.8 6.8 0 0 1 3.1-5.8L12 21.5Z" fill="#34a853" />
+              <path d="M12 14.7a6.8 6.8 0 0 1 6.8 6.8H12Z" fill="#fbbc05" />
+              <circle cx="12" cy="19.3" r="3" fill="#4285f4" stroke="#fff" strokeWidth="1" />
+            </svg>
+            <span>Chrome Web Store</span>
+          </a>
+          <span aria-hidden="true" style={{ color: '#94a3b8' }}>•</span>
+          <a
+            href="https://github.com/chimataraghuram/Aqua"
+            target="_blank"
+            rel="noreferrer"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#0f172a', textDecoration: 'none', fontWeight: 700 }}
+          >
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+            </svg>
+            <span>GitHub</span>
+          </a>
+        </div>
       </main>
     );
   }
