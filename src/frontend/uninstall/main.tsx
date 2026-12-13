@@ -117,7 +117,7 @@ function UninstallApp() {
             Thank you for trying <strong>Aqua</strong>. Your coding journey matters to us — hope to see you back soon! 😊
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '12px', marginBottom: '22px', textAlign: 'left' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '10px', marginBottom: '16px', textAlign: 'left' }}>
             {PROMISES.map((item, idx) => {
               const selected = activeCard === idx;
               return (
@@ -133,8 +133,8 @@ function UninstallApp() {
                     }
                   }}
                   style={{
-                    padding: '15px',
-                    borderRadius: '14px',
+                    padding: '12px 12px',
+                    borderRadius: '12px',
                     border: selected ? '1.5px solid rgba(14,165,233,0.65)' : '1px solid rgba(148,163,184,0.25)',
                     background: selected
                       ? dark ? 'rgba(14,165,233,0.14)' : 'rgba(224,242,254,0.65)'
@@ -149,10 +149,10 @@ function UninstallApp() {
                 >
                   <div
                     style={{
-                      width: '44px',
-                      height: '44px',
-                      margin: '0 auto 10px',
-                      borderRadius: '12px',
+                      width: '38px',
+                      height: '38px',
+                      margin: '0 auto 8px',
+                      borderRadius: '10px',
                       background: item.gradient,
                       boxShadow: item.shadow,
                       display: 'flex',
@@ -162,8 +162,8 @@ function UninstallApp() {
                   >
                     {item.icon}
                   </div>
-                  <div style={{ fontSize: '13.5px', fontWeight: 700, marginBottom: '5px' }}>{item.title}</div>
-                  <div className="subtitle" style={{ fontSize: '11.5px', lineHeight: 1.45, margin: 0 }}>{item.desc}</div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, marginBottom: '4px' }}>{item.title}</div>
+                  <div className="subtitle" style={{ fontSize: '11px', lineHeight: 1.4, margin: 0 }}>{item.desc}</div>
                 </div>
               );
             })}
