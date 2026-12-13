@@ -173,7 +173,7 @@ function WelcomeApp() {
             }}
           >
             <p style={{ margin: 0, fontSize: '12.5px', fontWeight: 700 }}>
-              🛡️ Aqua is a 100% secure extension · Privacy Zone Only (Zero tracking, zero logs)
+              🛡️ Aqua is a 100% secure extension
             </p>
             <p className="subtitle" style={{ margin: 0, fontSize: '12px' }}>
               👨‍💻 Built by an 🇮🇳 Indian student developer — A student never wants your data
