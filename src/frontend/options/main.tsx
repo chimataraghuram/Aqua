@@ -44,12 +44,16 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     id: 'leetcode',
     label: 'LeetCode',
     color: '#f59e0b',
-    tileBg: 'linear-gradient(135deg, #fbbf24, #f59e0b)',
+    tileBg: '#ffffff',
     tileColor: '#1e293b',
     svg: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z" />
-      </svg>
+      <img
+        src="/images/platforms/leetcode.png"
+        alt="LeetCode"
+        width={26}
+        height={26}
+        style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '2px', borderRadius: '9px', border: '1px solid rgba(245, 158, 11, 0.28)' }}
+      />
     ),
   },
   {
@@ -60,7 +64,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileColor: '#16a34a',
     svg: (
       <img
-        src="/gfg.png"
+        src="/images/platforms/gfg.png"
         alt="GeeksforGeeks"
         width={26}
         height={26}
@@ -76,7 +80,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileColor: '#92400e',
     svg: (
       <img
-        src="/codechef.png"
+        src="/images/platforms/codechef.png"
         alt="CodeChef"
         width={28}
         height={28}
@@ -92,7 +96,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileColor: '#ffffff',
     svg: (
       <img
-        src="/hackerrank.png"
+        src="/images/platforms/hackerrank.png"
         alt="HackerRank"
         width={30}
         height={30}
@@ -146,6 +150,33 @@ const GitBranchIcon = ({ size = 15 }: { size?: number }) => (
   </svg>
 );
 
+const DocsBadgeArrow = () => (
+  <span className="gh-docs-arrow-chip" aria-hidden="true">
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </svg>
+  </span>
+);
+
+const CardStatusPill = ({ ok, label }: { ok: boolean; label: string }) => (
+  <span className={`card-status-pill ${ok ? 'is-ok' : 'is-action'}`}>
+    <span className="card-status-icon" aria-hidden="true">
+      {ok ? (
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      ) : (
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="12" y1="6" x2="12" y2="13" />
+          <circle cx="12" cy="17.5" r="0.8" fill="#ffffff" />
+        </svg>
+      )}
+    </span>
+    <span>{label}</span>
+  </span>
+);
+
 function App() {
   const [s, setS] = useState<Settings>();
   const [authLogin, setAuthLogin] = useState<string>('');
@@ -157,10 +188,20 @@ function App() {
   const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | 'vis' | null>(null);
   const [newRepoName, setNewRepoName] = useState('');
   const [newRepoPrivate, setNewRepoPrivate] = useState(false);
+  const [confirmDisconnect, setConfirmDisconnect] = useState<'logout' | 'disconnect' | null>(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [deviceCode, setDeviceCode] = useState('');
   const repoCardRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!confirmDisconnect) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setConfirmDisconnect(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [confirmDisconnect]);
 
   useEffect(() => {
     if (!openMenu) return;
@@ -243,6 +284,17 @@ function App() {
   const togglePlatform = (p: Platform, enabled: boolean) =>
     set('enabledPlatforms', { ...s.enabledPlatforms, [p]: enabled });
 
+  const handleConfirmDisconnect = async () => {
+    const mode = confirmDisconnect;
+    setConfirmDisconnect(null);
+    setError('');
+    await msg({ type: 'DISCONNECT_GITHUB' });
+    setAuthLogin('');
+    setRepos([]);
+    setBranches([]);
+    setNotice(mode === 'logout' ? 'Logged out from GitHub.' : 'Disconnected from GitHub.');
+  };
+
   const handleCreateRepo = async () => {
     setError('');
     setNotice('');
@@ -307,7 +359,7 @@ function App() {
               }}
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg className="theme-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="4" />
                   <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
                 </svg>
@@ -326,7 +378,7 @@ function App() {
               }}
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg className="theme-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                 </svg>
                 Dark
@@ -338,14 +390,7 @@ function App() {
               type="button"
               className="logout-btn"
               style={{ position: 'static' }}
-              onClick={async () => {
-                setError('');
-                await msg({ type: 'DISCONNECT_GITHUB' });
-                setAuthLogin('');
-                setRepos([]);
-                setBranches([]);
-                setNotice('Logged out from GitHub.');
-              }}
+              onClick={() => setConfirmDisconnect('logout')}
             >
               Logout
             </button>
@@ -388,7 +433,7 @@ function App() {
       </div>
 
       <div className="options-grid">
-        <section className="card">
+        <section className="card gh-conn-card">
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge card-icon-badge-github" aria-hidden="true">
@@ -405,22 +450,10 @@ function App() {
                 </p>
               </div>
             </div>
-            {authLogin ? (
-              <span className="badge-ok">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="m9 12 2 2 4-4" />
-                </svg>
-                <span>Connected</span>
-              </span>
-            ) : (
-              <span className="badge-oauth">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                <span>Verified OAuth</span>
-              </span>
-            )}
+            <CardStatusPill
+              ok={Boolean(authLogin)}
+              label={authLogin ? 'Connected' : 'Action Required'}
+            />
           </div>
           {authLogin && (
             <div className="gh-profile-card">
@@ -433,48 +466,49 @@ function App() {
                 <div className="gh-profile-avatar-wrap">
                   <img
                     className="gh-profile-avatar"
-                    src={`https://github.com/${authLogin}.png?size=128`}
+                    src={`https://github.com/${authLogin}.png?size=160`}
                     alt={authLogin}
-                    width={60}
-                    height={60}
+                    width={78}
+                    height={78}
                   />
                   <span className="gh-profile-status-dot" aria-hidden="true" />
                 </div>
                 <div className="gh-profile-info">
                   <div className="gh-profile-top">
                     <span className="gh-profile-name">{authLogin}</span>
+                  </div>
+                  <div className="gh-profile-sub">
+                    <span className="gh-profile-handle">@{authLogin}</span>
                     <span className="gh-sync-pill">
                       <span className="gh-sync-dot" aria-hidden="true" />
                       <span>Sync on</span>
                     </span>
                   </div>
-                  <div className="gh-profile-sub">
-                    <span className="gh-profile-handle">@{authLogin}</span>
-                    <span className="gh-profile-sep" aria-hidden="true">·</span>
-                    <span className="gh-profile-ready">
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" />
-                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                        <path d="M16 16h5v5" />
+                  <div className="gh-profile-ready">
+                    <span className="gh-sync-clock" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="10" fill="currentColor" />
+                        <path d="M12 7v5.2l3.4 2.1" className="gh-sync-clock-hands" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
-                      <span>{formatLastSynced(lastSyncedAt, now)}</span>
                     </span>
+                    <span>{formatLastSynced(lastSyncedAt, now)}</span>
                   </div>
                 </div>
                 <span className="gh-profile-ext-btn" aria-label="Open GitHub profile">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M7 17 17 7" />
-                    <path d="M7 7h10v10" />
+                    <path d="M8 7h9v9" />
                   </svg>
                 </span>
               </a>
               <div className="gh-profile-footer">
                 <span className="gh-oauth-privacy">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="7.5" cy="15.5" r="5.5" />
-                    <path d="m21 2-9.6 9.6" />
-                    <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="7.5" cy="15.5" r="4.5" fill="rgba(14, 165, 233, 0.15)" stroke="currentColor" strokeWidth="1.9" />
+                    <circle cx="7.5" cy="15.5" r="1.2" fill="currentColor" />
+                    <path d="M10.8 12.2 20 3" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                    <path d="m16.5 6.5 2.5 2.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                    <path d="m14 9 2 2" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
                   </svg>
                   <span>Permissions: <strong>Read &amp; write</strong> access to selected repository</span>
                 </span>
@@ -485,15 +519,12 @@ function App() {
                   rel="noreferrer"
                 >
                   <span>Need help? View docs</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M7 17 17 7" />
-                    <path d="M7 7h10v10" />
-                  </svg>
+                  <DocsBadgeArrow />
                 </a>
               </div>
             </div>
           )}
-          <div className="actions" style={{ marginBottom: '10px' }}>
+          <div className="actions" style={{ marginTop: 'auto', marginBottom: '2px' }}>
             <button
               type="button"
               className={authLogin ? 'btn-full' : 'btn-full gh-connect-btn'}
@@ -543,16 +574,8 @@ function App() {
             {authLogin && (
               <button
                 type="button"
-                className="btn-full"
-                style={{ background: '#fff', color: '#dc2626', border: '1px solid rgba(220,38,38,0.35)', borderRadius: '9999px' }}
-                onClick={async () => {
-                  setError('');
-                  await msg({ type: 'DISCONNECT_GITHUB' });
-                  setAuthLogin('');
-                  setRepos([]);
-                  setBranches([]);
-                  setNotice('Disconnected from GitHub.');
-                }}
+                className="btn-full btn-disconnect"
+                onClick={() => setConfirmDisconnect('disconnect')}
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -632,10 +655,7 @@ function App() {
                   rel="noreferrer"
                 >
                   <span>Need help? View docs</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M7 17 17 7" />
-                    <path d="M7 7h10v10" />
-                  </svg>
+                  <DocsBadgeArrow />
                 </a>
               </div>
             </div>
@@ -695,15 +715,10 @@ function App() {
                 <p className="card-sub">Choose or create a repository</p>
               </div>
             </div>
-            {s.repository && (
-              <span className="badge-active">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="m8.5 12.2 2.3 2.3 4.7-5" fill="none" stroke="#ffffff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span>Active</span>
-              </span>
-            )}
+            <CardStatusPill
+              ok={Boolean(authLogin && s.repository)}
+              label={authLogin && s.repository ? 'Active' : 'Select Repository'}
+            />
           </div>
 
           <div className="theme-segmented" style={{ width: '100%', marginBottom: '14px' }}>
@@ -1057,7 +1072,7 @@ function App() {
           })()}
         </section>
 
-        <section className="card" style={{ gridColumn: '1 / -1' }}>
+        <section className="card sync-org-card" style={{ gridColumn: '1 / -1' }}>
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge" aria-hidden="true">
@@ -1073,7 +1088,16 @@ function App() {
                 <p className="card-sub">All platforms &amp; folder structure are configured automatically</p>
               </div>
             </div>
-            <span className="badge-ok">✓ Auto-Sync Active</span>
+            <CardStatusPill
+              ok={Boolean(authLogin && s.repository && s.autoSync !== false)}
+              label={
+                !authLogin || !s.repository
+                  ? 'Setup Required'
+                  : s.autoSync === false
+                    ? 'Sync Paused'
+                    : 'Auto-Sync Active'
+              }
+            />
           </div>
 
           <div className="sync-platforms-grid">
@@ -1188,107 +1212,290 @@ function App() {
       )}
 
       <footer className="dev-footer">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <img
-            src="/icon128.png"
-            alt="CHIMATA RAGHURAM (TechBoy)"
-            width={48}
-            height={48}
-            style={{ borderRadius: '10px', objectFit: 'cover' }}
-          />
-          <div>
-            <div style={{ fontWeight: 700, fontSize: '13px', letterSpacing: '0.03em' }}>
-              CHIMATA RAGHURAM (TECHBOY)
+        <div className="dev-footer-brand">
+          <div className="dev-footer-logo-wrap">
+            <img
+              src="/icon128.png"
+              alt="CHIMATA RAGHURAM (TechBoy)"
+              width={96}
+              height={64}
+              className="dev-footer-logo"
+            />
+          </div>
+          <div className="dev-footer-info">
+            <div className="dev-footer-title-row">
+              <span className="dev-footer-name">CHIMATA RAGHURAM</span>
+              <span className="dev-footer-badge">TechBoy</span>
             </div>
-            <div className="subtitle" style={{ fontSize: '11px', fontStyle: 'italic' }}>
-              Aqua is a 100% secure extension
+            <div className="dev-footer-sub">
+              <span className="dev-footer-star" aria-hidden="true">⭐</span>
+              <span>Aqua is a 100% secure extension</span>
+              <svg className="dev-footer-shield" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2.5 4.5 5.6v5.9c0 4.9 3.2 9.3 7.5 10.6 4.3-1.3 7.5-5.7 7.5-10.6V5.6L12 2.5Z" fill="#22c55e" fillOpacity="0.2" stroke="#16a34a" strokeWidth="2" strokeLinejoin="round" />
+                <path d="m9.2 12.1 2 2 3.8-4" stroke="#16a34a" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </div>
-            <div className="subtitle" style={{ fontSize: '10px', fontStyle: 'italic', marginTop: '2px' }}>
-              👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data 🔒
+            <div className="dev-footer-sub dev-footer-sub-wrap">
+              <span className="dev-footer-sub-icons" aria-hidden="true">
+                <span className="dev-footer-star">⭐</span>
+                <span className="dev-footer-emoji">👨‍💻</span>
+              </span>
+              <span className="dev-footer-sub-lines">
+                <span className="dev-footer-sub-line">
+                  <span>Built by an</span>
+                  <svg className="dev-footer-flag" width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img">
+                    <rect width="18" height="4" fill="#FF9933" rx="0.8" />
+                    <rect y="4" width="18" height="4" fill="#FFFFFF" />
+                    <rect y="8" width="18" height="4" fill="#138808" rx="0.8" />
+                    <circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" />
+                  </svg>
+                  <span>Indian student developer</span>
+                </span>
+                <span className="dev-footer-sub-line">
+                  <span>— A student never wants your data</span>
+                  <svg className="dev-footer-lock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="4" y="11" width="16" height="10" rx="2" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                  </svg>
+                </span>
+              </span>
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'nowrap' }}>
-          <span style={{ fontSize: '11px', fontWeight: 600, color: '#475569', whiteSpace: 'nowrap' }}>⭐ Give us a star on</span>
+        <div className="dev-footer-divider" aria-hidden="true" />
+
+        <div className="dev-footer-col">
+          <div className="dev-footer-col-label">
+            <span aria-hidden="true">⭐</span>
+            <span>Give us a star on</span>
+          </div>
+          <div className="dev-footer-btn-row">
+            <a
+              href="https://github.com/chimataraghuram/Aqua"
+              target="_blank"
+              rel="noreferrer"
+              title="Star Aqua on GitHub"
+              className="dev-footer-pill"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+              </svg>
+              <span>GitHub</span>
+            </a>
+            <a
+              href="https://chromewebstore.google.com/"
+              target="_blank"
+              rel="noreferrer"
+              title="Rate on Chrome Web Store (Coming Soon)"
+              className="dev-footer-pill dev-footer-pill-cws"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="#f1f5f9" stroke="#cbd5e1" strokeWidth="1.2" />
+                <rect x="8.5" y="5" width="7" height="2" rx="1" fill="#fff" stroke="#cbd5e1" strokeWidth="0.9" />
+                <path d="M5.2 21.5a6.8 6.8 0 0 1 13.6 0" fill="#ea4335" />
+                <path d="M5.2 21.5a6.8 6.8 0 0 1 3.1-5.8L12 21.5Z" fill="#34a853" />
+                <path d="M12 14.7a6.8 6.8 0 0 1 6.8 6.8H12Z" fill="#fbbc05" />
+                <circle cx="12" cy="19.3" r="3" fill="#4285f4" stroke="#fff" strokeWidth="1" />
+              </svg>
+              <span className="dev-footer-cws-text">
+                <span>Chrome</span>
+                <span>Web Store</span>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <div className="dev-footer-divider" aria-hidden="true" />
+
+        <div className="dev-footer-col">
+          <div className="dev-footer-col-label dev-footer-col-label-stack">
+            <span>Everyone is welcome</span>
+            <span>to contribute!</span>
+          </div>
           <a
-            href="https://github.com/chimataraghuram/Aqua"
-            target="_blank"
-            rel="noreferrer"
-            title="Star Aqua on GitHub"
-            style={{ width: '28px', height: '28px', borderRadius: '9999px', background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(148,163,184,0.25)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#0f172a', textDecoration: 'none', flexShrink: 0 }}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-            </svg>
-          </a>
-          <a
-            href="https://chromewebstore.google.com/"
-            target="_blank"
-            rel="noreferrer"
-            title="Rate on Chrome Web Store (Coming Soon)"
-            style={{ width: '28px', height: '28px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(148,163,184,0.28)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', flexShrink: 0 }}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="3" fill="#f1f5f9" stroke="#cbd5e1" strokeWidth="1" />
-              <rect x="9" y="5.5" width="6" height="2" rx="1" fill="#fff" stroke="#cbd5e1" strokeWidth="0.8" />
-              <path d="M5.5 21a6.5 6.5 0 0 1 13 0" fill="#ea4335" />
-              <path d="M5.5 21a6.5 6.5 0 0 1 3-5.5L12 21Z" fill="#34a853" />
-              <path d="M12 14.5a6.5 6.5 0 0 1 6.5 6.5H12Z" fill="#fbbc05" />
-              <circle cx="12" cy="19" r="3" fill="#4285f4" stroke="#fff" strokeWidth="1" />
-            </svg>
-          </a>
-          <span aria-hidden="true" style={{ color: '#cbd5e1', fontWeight: 700, fontSize: '14px' }}>/</span>
-          <a
-            className="platform-chip"
-            style={{ textDecoration: 'none', padding: '5px 10px', fontSize: '11.5px', color: '#0284c7', whiteSpace: 'nowrap' }}
+            className="dev-footer-pill dev-footer-pill-contribute"
             href="https://github.com/chimataraghuram/Aqua/pulls"
             target="_blank"
             rel="noreferrer"
           >
-            Contribute
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="6" cy="6" r="2.5" />
+              <circle cx="6" cy="18" r="2.5" />
+              <circle cx="18" cy="9" r="2.5" />
+              <path d="M6 8.5v7" />
+              <path d="M6 12c0 0 3 0 6-1.5s4.5-1.5 3.5-1.5" />
+            </svg>
+            <span>Contribute</span>
           </a>
         </div>
 
-        <div>
-          <div style={{ fontWeight: 700, fontSize: '12px' }}>
-            Contact Me
+        <div className="dev-footer-divider" aria-hidden="true" />
+
+        <div className="dev-footer-col dev-footer-contact">
+          <div className="dev-footer-contact-heading">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              <path d="M8 10h.01" />
+              <path d="M12 10h.01" />
+              <path d="M16 10h.01" />
+            </svg>
+            <span>CONTACT ME</span>
           </div>
           <a
-            className="repo-link"
-            style={{ margin: 0, fontSize: '12px' }}
+            className="dev-footer-email"
             href="mailto:chimataraghuram02a@gmail.com"
           >
-            chimataraghuram02a@gmail.com
-          </a>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <a
-            href="https://github.com/chimataraghuram"
-            target="_blank"
-            rel="noreferrer"
-            title="GitHub"
-            style={{ color: 'inherit' }}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
             </svg>
+            <span>chimataraghuram02a@gmail.com</span>
           </a>
-          <a
-            href="https://www.linkedin.com/in/chimataraghuram"
-            target="_blank"
-            rel="noreferrer"
-            title="LinkedIn"
-            style={{ color: '#0a66c2' }}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-            </svg>
-          </a>
+          <div className="dev-footer-socials">
+            <a
+              href="https://github.com/chimataraghuram"
+              target="_blank"
+              rel="noreferrer"
+              title="GitHub"
+              className="dev-footer-social-btn"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+              </svg>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/chimataraghuram"
+              target="_blank"
+              rel="noreferrer"
+              title="LinkedIn"
+              className="dev-footer-social-btn dev-footer-social-linkedin"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+              </svg>
+            </a>
+          </div>
         </div>
       </footer>
     </main>
+    {confirmDisconnect && (
+      <div
+        className="confirm-backdrop"
+        role="presentation"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setConfirmDisconnect(null);
+        }}
+      >
+        <div
+          className="confirm-dialog"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="confirm-disconnect-title"
+          aria-describedby="confirm-disconnect-desc"
+        >
+          <button
+            type="button"
+            className="confirm-close-btn"
+            aria-label="Close"
+            onClick={() => setConfirmDisconnect(null)}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+
+          <div className="confirm-icon-wrap" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.68-.22.68-.48 0-.24-.01-1.02-.01-1.85-2.51.46-3.16-.61-3.36-1.17-.11-.29-.6-1.18-1.02-1.42-.35-.19-.85-.65-.01-.66.79-.01 1.35.72 1.54 1.02.9 1.52 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10.01 10.01 0 0 0 22 12c0-5.52-4.48-10-10-10z" />
+            </svg>
+            <span className="confirm-icon-arrow">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </span>
+          </div>
+
+          <h3 id="confirm-disconnect-title" className="confirm-title">
+            {confirmDisconnect === 'logout' ? 'Log out of GitHub?' : 'Disconnect GitHub?'}
+          </h3>
+
+          <div className="confirm-user-pill">
+            <span className="confirm-avatar-wrap">
+              <img
+                src={`https://github.com/${authLogin}.png?size=64`}
+                alt={authLogin}
+                width={22}
+                height={22}
+                className="confirm-avatar"
+              />
+              <span className="confirm-avatar-gh" aria-hidden="true">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+                </svg>
+              </span>
+            </span>
+            <span>
+              Connected as <strong>@{authLogin}</strong>
+            </span>
+          </div>
+
+          <div id="confirm-disconnect-desc" className="confirm-warning-box">
+            <div className="confirm-warning-row">
+              <svg className="confirm-warn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                <path d="M12 9v4" />
+                <path d="M12 17h.01" />
+              </svg>
+              <span>Auto-syncing accepted coding solutions will pause until you reconnect.</span>
+            </div>
+            <div className="confirm-warning-row">
+              <svg className="confirm-warn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                <path d="M12 9v4" />
+                <path d="M12 17h.01" />
+              </svg>
+              <span>
+                Your GitHub contribution for this{' '}
+                <code className="confirm-repo-chip">{s.repository ? s.repository.split('/').pop() || s.repository : 'selected'}</code>{' '}
+                repo will stop.
+              </span>
+            </div>
+            <div className="confirm-warning-row">
+              <svg className="confirm-warn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                <path d="M12 9v4" />
+                <path d="M12 17h.01" />
+              </svg>
+              <span>
+                Your GitHub contribution graph will also stop{' '}
+                <span aria-hidden="true">🛑</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="confirm-actions">
+            <button
+              type="button"
+              className="secondary confirm-cancel-btn"
+              onClick={() => setConfirmDisconnect(null)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="confirm-danger-btn"
+              onClick={handleConfirmDisconnect}
+            >
+              {confirmDisconnect === 'logout' ? 'Yes, Log out' : 'Yes, Disconnect'}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
     </>
   );
 }
