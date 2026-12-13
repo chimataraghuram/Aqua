@@ -116,12 +116,20 @@ export const repoReadme = (
   }
   const topLang = [...langCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
 
+  const diffBadge = (d?: string) => {
+    const k = (d || '').toLowerCase();
+    if (k === 'easy') return '🟢 Easy';
+    if (k === 'medium') return '🟡 Medium';
+    if (k === 'hard') return '🔴 Hard';
+    return `⚪ ${d || 'Unknown'}`;
+  };
+
   const rows = list
     .map((r, i) => {
       const p = platformLabel(r.submission.platform);
-      const d = r.submission.difficulty || 'Unknown';
-      const links = r.path ? `[Problem](${r.submission.url}) · [Solution](${r.path})` : `[Problem](${r.submission.url})`;
-      return `| ${i + 1} | **${r.submission.title}** | ${p} | ${d} | \`${r.submission.language}\` | ${links} |`;
+      const d = diffBadge(r.submission.difficulty);
+      const sol = r.path ? `[${r.submission.language}](${r.path})` : r.submission.language;
+      return `| ${i + 1} | [${r.submission.title}](${r.submission.url}) | ${p} | ${d} | ${sol} |`;
     })
     .join('\n');
 
@@ -184,14 +192,16 @@ Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw
 </tr>
 </table>
 
-## 📚 Solved Problems Catalog
+<div align="center">
+
+### 📚 Solved Problems Catalog
 
 <details>
 <summary>Click to view all ${total} solved problems</summary>
 
-| # | Problem | Platform | Difficulty | Language | Links |
-| ---: | --- | --- | --- | --- | --- |
-${rows || '| - | No problems synced yet | - | - | - | - |'}
+| # | Title | Platform | Difficulty | Solution |
+| ---: | --- | --- | --- | --- |
+${rows || '| - | No problems synced yet | - | - | - |'}
 
 </details>
 
@@ -209,6 +219,8 @@ ${(['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'] as Platform[])
   .join('\n\n')}
 
 </details>
+
+</div>
 
 ---
 
