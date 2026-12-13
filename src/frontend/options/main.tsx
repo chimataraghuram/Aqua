@@ -102,6 +102,27 @@ const formatLastSynced = (ts: number | null, now: number): string => {
   return `Last synced ${days}d ago`;
 };
 
+const GitBranchIcon = ({ size = 15 }: { size?: number }) => (
+  <svg
+    className="repo-select-icon"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.1"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="6" cy="5.5" r="2.75" />
+    <circle cx="18" cy="5.5" r="2.75" />
+    <circle cx="6" cy="18.5" r="2.75" />
+    <path d="M6 8.25v7.5" />
+    <path d="M6 15a3 3 0 0 1 3-3h5.5A3.5 3.5 0 0 0 18 8.25" />
+  </svg>
+);
+
 function App() {
   const [s, setS] = useState<Settings>();
   const [authLogin, setAuthLogin] = useState<string>('');
@@ -911,12 +932,7 @@ function App() {
                         onClick={() => setOpenMenu((m) => (m === 'branch' ? null : 'branch'))}
                       >
                         <span className="repo-select-left">
-                          <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <line x1="6" x2="6" y1="3" y2="15" />
-                            <circle cx="18" cy="6" r="3" />
-                            <circle cx="6" cy="18" r="3" />
-                            <path d="M18 9a9 9 0 0 1-9 9" />
-                          </svg>
+                          <GitBranchIcon size={15} />
                           <span className="repo-select-text">{s.branch || 'main'}</span>
                         </span>
                         <svg className={`repo-chevron${openMenu === 'branch' ? ' open' : ''}`} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -940,12 +956,7 @@ function App() {
                                 }}
                               >
                                 <span className="repo-dropdown-left">
-                                  <svg className="repo-select-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <line x1="6" x2="6" y1="3" y2="15" />
-                                    <circle cx="18" cy="6" r="3" />
-                                    <circle cx="6" cy="18" r="3" />
-                                    <path d="M18 9a9 9 0 0 1-9 9" />
-                                  </svg>
+                                  <GitBranchIcon size={14} />
                                   <span className="repo-dropdown-title">{b}</span>
                                 </span>
                                 {active && (
@@ -962,12 +973,7 @@ function App() {
                   ) : (
                     <div className="repo-select-pill">
                       <div className="repo-select-left">
-                        <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <line x1="6" x2="6" y1="3" y2="15" />
-                          <circle cx="18" cy="6" r="3" />
-                          <circle cx="6" cy="18" r="3" />
-                          <path d="M18 9a9 9 0 0 1-9 9" />
-                        </svg>
+                        <GitBranchIcon size={15} />
                         <input
                           className="repo-pill-input"
                           value={s.branch || ''}
