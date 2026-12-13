@@ -2777,6 +2777,40 @@ body.dark .sync-feature-desc {
 .repo-tree-branch-dim {
   color: #475569;
   user-select: none;
+  transition: color 0.35s ease, text-shadow 0.35s ease;
+  animation: treeLineGlow 7s ease-in-out infinite;
+}
+
+.repo-tree-lines > div:nth-child(2) .repo-tree-branch-dim {
+  animation-delay: 0s;
+}
+
+.repo-tree-lines > div:nth-child(3) .repo-tree-branch-dim {
+  animation-delay: 0.18s;
+}
+
+.repo-tree-lines > div:nth-child(4) .repo-tree-branch-dim {
+  animation-delay: 0.36s;
+}
+
+.repo-tree-lines > div:nth-child(5) .repo-tree-branch-dim {
+  animation-delay: 0.54s;
+}
+
+.repo-tree-box:hover .repo-tree-branch-dim {
+  color: #7dd3fc;
+  text-shadow: 0 0 7px rgba(56, 189, 248, 0.32);
+}
+
+@keyframes treeLineGlow {
+  0%, 64%, 90%, 100% {
+    color: #475569;
+    text-shadow: none;
+  }
+  75% {
+    color: #7dd3fc;
+    text-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+  }
 }
 
 .card-status-pill {
@@ -3693,7 +3727,8 @@ body.dark .confirm-desc strong {
 
 @media (prefers-reduced-motion: reduce) {
   .confirm-backdrop,
-  .confirm-dialog {
+  .confirm-dialog,
+  .repo-tree-branch-dim {
     animation: none;
   }
 
