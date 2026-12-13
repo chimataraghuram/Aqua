@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
 import { defaults, type Platform, type Settings, type SyncRecord } from '../../shared/types';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Particles from '../components/Particles';
 
 const hasRuntime =
@@ -110,11 +110,31 @@ function App() {
   const [repos, setRepos] = useState<any[]>([]);
   const [branches, setBranches] = useState<string[]>([]);
   const [repoSection, setRepoSection] = useState<'create' | 'existing' | 'both'>('both');
+  const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | 'vis' | null>(null);
   const [newRepoName, setNewRepoName] = useState('');
   const [newRepoPrivate, setNewRepoPrivate] = useState(true);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [deviceCode, setDeviceCode] = useState('');
+  const repoCardRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (repoCardRef.current && !repoCardRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenu(null);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openMenu]);
 
   useEffect(() => {
     if (!hasRuntime) return;
@@ -614,7 +634,11 @@ function App() {
           {error && <p className="bad" style={{ marginTop: '8px', fontSize: '12px' }}>{error}</p>}
         </section>
 
-        <section className="card">
+        <section
+          ref={repoCardRef}
+          className="card"
+          style={openMenu ? { zIndex: 25 } : undefined}
+        >
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge" aria-hidden="true">
@@ -677,29 +701,69 @@ function App() {
                   </div>
                 </div>
               </label>
-              <label className="repo-field-label">
+              <div className="repo-field-label">
                 Visibility
-                <div className="repo-select-pill">
-                  <div className="repo-select-left">
-                    <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                    </svg>
-                    <span className="repo-select-text">{newRepoPrivate ? 'Private' : 'Public'}</span>
-                  </div>
-                  <svg className="repo-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                  <select
-                    className="repo-native-select"
-                    value={newRepoPrivate ? 'private' : 'public'}
-                    onChange={(e) => setNewRepoPrivate(e.target.value === 'private')}
+                <div className="repo-select-wrap">
+                  <button
+                    type="button"
+                    className={`repo-select-pill repo-select-trigger${openMenu === 'vis' ? ' open' : ''}`}
+                    aria-haspopup="listbox"
+                    aria-expanded={openMenu === 'vis'}
+                    onClick={() => setOpenMenu((m) => (m === 'vis' ? null : 'vis'))}
                   >
-                    <option value="private">Private</option>
-                    <option value="public">Public</option>
-                  </select>
+                    <span className="repo-select-left">
+                      <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        {newRepoPrivate ? (
+                          <>
+                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                          </>
+                        ) : (
+                          <>
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M2 12h20" />
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                          </>
+                        )}
+                      </svg>
+                      <span className="repo-select-text">{newRepoPrivate ? 'Private' : 'Public'}</span>
+                    </span>
+                    <svg className={`repo-chevron${openMenu === 'vis' ? ' open' : ''}`} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                  {openMenu === 'vis' && (
+                    <div className="repo-dropdown-menu" role="listbox">
+                      {[
+                        { val: true, label: 'Private', sub: 'Only visible to you' },
+                        { val: false, label: 'Public', sub: 'Anyone on GitHub can see' },
+                      ].map((opt) => (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          role="option"
+                          aria-selected={newRepoPrivate === opt.val}
+                          className={`repo-dropdown-item${newRepoPrivate === opt.val ? ' active' : ''}`}
+                          onClick={() => {
+                            setNewRepoPrivate(opt.val);
+                            setOpenMenu(null);
+                          }}
+                        >
+                          <span className="repo-dropdown-left">
+                            <span className="repo-dropdown-title">{opt.label}</span>
+                            <span className="repo-dropdown-sub">{opt.sub}</span>
+                          </span>
+                          {newRepoPrivate === opt.val && (
+                            <svg className="repo-dropdown-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </label>
+              </div>
               <button type="button" className="btn-full" onClick={handleCreateRepo}>
                 + Create &amp; select repository
               </button>
@@ -707,122 +771,205 @@ function App() {
           ) : (
             <div>
               {(() => {
-                const selectedRepo = repos.find((r) => r.full_name === s.repository);
+                const selectedRepo = repos.find(
+                  (r) => r.full_name?.toLowerCase() === s.repository?.toLowerCase()
+                );
                 const isPriv = selectedRepo?.private;
+                const selectRepository = async (repo: string) => {
+                  setOpenMenu(null);
+                  set('repository', repo);
+                  if (repo) {
+                    setRepoSection('existing');
+                    const b = await msg({ type: 'GET_BRANCHES', repository: repo });
+                    if (Array.isArray(b)) {
+                      const names = b.map((x: any) => x.name);
+                      const nextBranch = names[0] || 'main';
+                      setBranches(names);
+                      set('branch', nextBranch);
+                      await msg({
+                        type: 'SAVE_SETTINGS',
+                        settings: { ...s, repository: repo, branch: nextBranch },
+                      });
+                      setNotice(`Selected ${repo} and updated README & platform folders.`);
+                    }
+                  } else {
+                    setBranches([]);
+                  }
+                };
+                const repoOptions = [
+                  ...(s.repository &&
+                  !repos.some((r) => r.full_name?.toLowerCase() === s.repository?.toLowerCase())
+                    ? [{ full_name: s.repository, private: undefined as boolean | undefined }]
+                    : []),
+                  ...repos,
+                ];
                 return (
-                  <label className="repo-field-label">
+                  <div className="repo-field-label">
                     Repository
-                    <div className="repo-select-pill">
-                      <div className="repo-select-left">
-                        <svg className="repo-select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
-                          <path d="M8 7h6" />
-                        </svg>
-                        <span className={`repo-select-text${s.repository ? '' : ' repo-select-placeholder'}`}>
-                          {s.repository || 'Select repository'}
-                        </span>
-                        {selectedRepo && (
-                          <span className="repo-vis-badge">
-                            {isPriv ? (
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                              </svg>
-                            ) : (
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10" />
-                                <path d="M2 12h20" />
-                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                              </svg>
-                            )}
-                            <span>{isPriv ? 'Private' : 'Public'}</span>
-                          </span>
-                        )}
-                      </div>
-                      <svg className="repo-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
-                      <select
-                        className="repo-native-select"
-                        value={s.repository || ''}
-                        onChange={async (e) => {
-                          const repo = e.target.value;
-                          set('repository', repo);
-                          if (repo) {
-                            setRepoSection('existing');
-                            const b = await msg({ type: 'GET_BRANCHES', repository: repo });
-                            if (Array.isArray(b)) {
-                              const names = b.map((x: any) => x.name);
-                              const nextBranch = names[0] || 'main';
-                              setBranches(names);
-                              set('branch', nextBranch);
-                              await msg({
-                                type: 'SAVE_SETTINGS',
-                                settings: { ...s, repository: repo, branch: nextBranch },
-                              });
-                              setNotice(`Selected ${repo} and updated README & platform folders.`);
-                            }
-                          } else {
-                            setBranches([]);
-                          }
-                        }}
+                    <div className="repo-select-wrap">
+                      <button
+                        type="button"
+                        className={`repo-select-pill repo-select-trigger${openMenu === 'repo' ? ' open' : ''}`}
+                        aria-haspopup="listbox"
+                        aria-expanded={openMenu === 'repo'}
+                        onClick={() => setOpenMenu((m) => (m === 'repo' ? null : 'repo'))}
                       >
-                        <option value="">Select repository</option>
-                        {s.repository && !repos.some((r) => r.full_name === s.repository) && (
-                          <option value={s.repository}>{s.repository}</option>
-                        )}
-                        {repos.map((r) => (
-                          <option key={r.full_name} value={r.full_name}>
-                            {r.full_name} ({r.private ? 'Private' : 'Public'})
-                          </option>
-                        ))}
-                      </select>
+                        <span className="repo-select-left">
+                          <svg className="repo-select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+                            <path d="M8 7h6" />
+                          </svg>
+                          <span className={`repo-select-text${s.repository ? '' : ' repo-select-placeholder'}`}>
+                            {s.repository || 'Select repository'}
+                          </span>
+                          {selectedRepo && (
+                            <span className="repo-vis-badge">
+                              {isPriv ? (
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg>
+                              ) : (
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <circle cx="12" cy="12" r="10" />
+                                  <path d="M2 12h20" />
+                                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                                </svg>
+                              )}
+                              <span>{isPriv ? 'Private' : 'Public'}</span>
+                            </span>
+                          )}
+                        </span>
+                        <svg className={`repo-chevron${openMenu === 'repo' ? ' open' : ''}`} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </button>
+                      {openMenu === 'repo' && (
+                        <div className="repo-dropdown-menu" role="listbox">
+                          {repoOptions.length === 0 ? (
+                            <div className="repo-dropdown-empty">
+                              No repositories loaded yet
+                            </div>
+                          ) : (
+                            repoOptions.map((r) => {
+                              const active = r.full_name?.toLowerCase() === s.repository?.toLowerCase();
+                              return (
+                                <button
+                                  key={r.full_name}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={active}
+                                  className={`repo-dropdown-item${active ? ' active' : ''}`}
+                                  onClick={() => selectRepository(r.full_name)}
+                                >
+                                  <span className="repo-dropdown-left">
+                                    <svg className="repo-select-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+                                    </svg>
+                                    <span className="repo-dropdown-title">{r.full_name}</span>
+                                    {typeof r.private === 'boolean' && (
+                                      <span className="repo-vis-badge">
+                                        <span>{r.private ? 'Private' : 'Public'}</span>
+                                      </span>
+                                    )}
+                                  </span>
+                                  {active && (
+                                    <svg className="repo-dropdown-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                      <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                  )}
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                      )}
                     </div>
-                  </label>
+                  </div>
                 );
               })()}
 
-              <label className="repo-field-label" style={{ marginBottom: 0 }}>
+              <div className="repo-field-label" style={{ marginBottom: 0 }}>
                 Branch
-                <div className="repo-select-pill">
-                  <div className="repo-select-left">
-                    <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <line x1="6" x2="6" y1="3" y2="15" />
-                      <circle cx="18" cy="6" r="3" />
-                      <circle cx="6" cy="18" r="3" />
-                      <path d="M18 9a9 9 0 0 1-9 9" />
-                    </svg>
-                    {branches.length > 0 ? (
-                      <span className="repo-select-text">{s.branch || 'main'}</span>
-                    ) : (
-                      <input
-                        className="repo-pill-input"
-                        value={s.branch || ''}
-                        onChange={(e) => set('branch', e.target.value)}
-                        placeholder="main"
-                      />
-                    )}
-                  </div>
-                  {branches.length > 0 && (
+                <div className="repo-select-wrap">
+                  {branches.length > 0 ? (
                     <>
-                      <svg className="repo-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
-                      <select
-                        className="repo-native-select"
-                        value={s.branch || ''}
-                        onChange={(e) => set('branch', e.target.value)}
+                      <button
+                        type="button"
+                        className={`repo-select-pill repo-select-trigger${openMenu === 'branch' ? ' open' : ''}`}
+                        aria-haspopup="listbox"
+                        aria-expanded={openMenu === 'branch'}
+                        onClick={() => setOpenMenu((m) => (m === 'branch' ? null : 'branch'))}
                       >
-                        {branches.map((b) => (
-                          <option key={b} value={b}>
-                            {b}
-                          </option>
-                        ))}
-                      </select>
+                        <span className="repo-select-left">
+                          <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <line x1="6" x2="6" y1="3" y2="15" />
+                            <circle cx="18" cy="6" r="3" />
+                            <circle cx="6" cy="18" r="3" />
+                            <path d="M18 9a9 9 0 0 1-9 9" />
+                          </svg>
+                          <span className="repo-select-text">{s.branch || 'main'}</span>
+                        </span>
+                        <svg className={`repo-chevron${openMenu === 'branch' ? ' open' : ''}`} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </button>
+                      {openMenu === 'branch' && (
+                        <div className="repo-dropdown-menu" role="listbox">
+                          {branches.map((b) => {
+                            const active = (s.branch || '') === b;
+                            return (
+                              <button
+                                key={b}
+                                type="button"
+                                role="option"
+                                aria-selected={active}
+                                className={`repo-dropdown-item${active ? ' active' : ''}`}
+                                onClick={() => {
+                                  set('branch', b);
+                                  setOpenMenu(null);
+                                }}
+                              >
+                                <span className="repo-dropdown-left">
+                                  <svg className="repo-select-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <line x1="6" x2="6" y1="3" y2="15" />
+                                    <circle cx="18" cy="6" r="3" />
+                                    <circle cx="6" cy="18" r="3" />
+                                    <path d="M18 9a9 9 0 0 1-9 9" />
+                                  </svg>
+                                  <span className="repo-dropdown-title">{b}</span>
+                                </span>
+                                {active && (
+                                  <svg className="repo-dropdown-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <polyline points="20 6 9 17 4 12" />
+                                  </svg>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </>
+                  ) : (
+                    <div className="repo-select-pill">
+                      <div className="repo-select-left">
+                        <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <line x1="6" x2="6" y1="3" y2="15" />
+                          <circle cx="18" cy="6" r="3" />
+                          <circle cx="6" cy="18" r="3" />
+                          <path d="M18 9a9 9 0 0 1-9 9" />
+                        </svg>
+                        <input
+                          className="repo-pill-input"
+                          value={s.branch || ''}
+                          onChange={(e) => set('branch', e.target.value)}
+                          placeholder="main"
+                        />
+                      </div>
+                    </div>
                   )}
                 </div>
-              </label>
+              </div>
             </div>
           )}
 

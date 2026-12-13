@@ -2781,28 +2781,137 @@ body.dark .repo-vis-badge {
 .repo-chevron {
   color: #64748b;
   flex-shrink: 0;
+  transition: transform 0.18s ease, color 0.16s ease;
 }
 
-.repo-native-select {
-  position: absolute;
-  inset: 0;
+.repo-chevron.open {
+  transform: rotate(180deg);
+  color: #0284c7;
+}
+
+.repo-select-wrap {
+  position: relative;
+}
+
+.repo-select-trigger {
   width: 100%;
-  height: 100%;
-  opacity: 0;
+  text-align: left;
   cursor: pointer;
-  z-index: 2;
-  margin: 0 !important;
-  padding: 0 !important;
+  font-family: inherit;
 }
 
-.repo-native-select option {
-  background: #ffffff;
+.repo-select-pill.open {
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+}
+
+.repo-dropdown-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  padding: 6px;
+  border-radius: 16px;
+  max-height: 220px;
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: glassFadeIn 0.16s ease both;
+}
+
+body.dark .repo-dropdown-menu {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: rgba(148, 163, 184, 0.26);
+  box-shadow: 0 16px 40px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.repo-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px !important;
+  border-radius: 11px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
   color: #0f172a;
+  font-size: 13px !important;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
 
-body.dark .repo-native-select option {
-  background: #0f172a;
-  color: #f8fafc;
+.repo-dropdown-item:hover {
+  background: rgba(56, 189, 248, 0.12) !important;
+  transform: none !important;
+}
+
+.repo-dropdown-item.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(37, 99, 235, 0.1)) !important;
+  border-color: rgba(56, 189, 248, 0.32) !important;
+  font-weight: 600;
+}
+
+body.dark .repo-dropdown-item {
+  color: #e2e8f0;
+}
+
+body.dark .repo-dropdown-item:hover {
+  background: rgba(56, 189, 248, 0.16) !important;
+}
+
+body.dark .repo-dropdown-item.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(37, 99, 235, 0.18)) !important;
+  border-color: rgba(56, 189, 248, 0.36) !important;
+}
+
+.repo-dropdown-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.repo-dropdown-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.repo-dropdown-sub {
+  font-size: 11px;
+  color: #64748b;
+}
+
+body.dark .repo-dropdown-sub {
+  color: #94a3b8;
+}
+
+.repo-dropdown-check {
+  color: #0284c7;
+  flex-shrink: 0;
+}
+
+body.dark .repo-dropdown-check {
+  color: #38bdf8;
+}
+
+.repo-dropdown-empty {
+  padding: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
 }
 
 .repo-pill-input {
