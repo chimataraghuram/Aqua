@@ -33,38 +33,48 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     id: 'geeksforgeeks',
     label: 'GeeksforGeeks',
     color: '#16a34a',
-    tileBg: 'linear-gradient(135deg, #22c55e, #15803d)',
-    tileColor: '#ffffff',
+    tileBg: '#ffffff',
+    tileColor: '#16a34a',
     svg: (
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9.5 9.5A3.5 3.5 0 1 0 6 13h3.5v3" />
-        <path d="M18.5 9.5A3.5 3.5 0 1 0 15 13h3.5v3" />
-      </svg>
+      <img
+        src="/gfg.png"
+        alt="GeeksforGeeks"
+        width={26}
+        height={26}
+        style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '2px', borderRadius: '9px', border: '1px solid rgba(22, 163, 74, 0.22)' }}
+      />
     ),
   },
   {
     id: 'codechef',
     label: 'CodeChef',
     color: '#92400e',
-    tileBg: 'linear-gradient(135deg, #92400e, #78350f)',
-    tileColor: '#ffffff',
+    tileBg: '#ffffff',
+    tileColor: '#92400e',
     svg: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z" />
-        <path d="M6 17h12" />
-      </svg>
+      <img
+        src="/codechef.png"
+        alt="CodeChef"
+        width={28}
+        height={28}
+        style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '1px', borderRadius: '9px', border: '1px solid rgba(146, 64, 14, 0.22)' }}
+      />
     ),
   },
   {
     id: 'hackerrank',
     label: 'HackerRank',
     color: '#10b981',
-    tileBg: 'linear-gradient(135deg, #10b981, #059669)',
+    tileBg: '#0e141e',
     tileColor: '#ffffff',
     svg: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 0c1.285 0 9.75 4.886 10.392 6 .645 1.115.645 10.885 0 12S13.287 24 12 24s-9.75-4.885-10.395-6c-.641-1.115-.641-10.885 0-12C2.25 4.886 10.715 0 12 0zm2.295 6.799c-.141 0-.258.115-.258.258v3.875H9.963V6.908h.701c.141 0 .254-.115.254-.258 0-.094-.049-.176-.123-.221L9.223 4.856a.26.26 0 0 0-.368 0L7.283 6.429a.257.257 0 0 0 .131.479h.701v10.184c0 .143.115.258.258.258h1.333a.257.257 0 0 0 .257-.258v-4.084h4.074v4.084c0 .143.115.258.258.258h1.333a.257.257 0 0 0 .257-.258V7.057a.257.257 0 0 0-.257-.258z" />
-      </svg>
+      <img
+        src="/hackerrank.png"
+        alt="HackerRank"
+        width={30}
+        height={30}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '9px' }}
+      />
     ),
   },
 ];
@@ -770,6 +780,7 @@ function App() {
                       background: p.tileBg,
                       color: p.tileColor,
                       flexShrink: 0,
+                      overflow: 'hidden',
                       boxShadow: `0 4px 12px ${p.color}38`,
                     }}
                   >
