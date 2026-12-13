@@ -1013,8 +1013,10 @@ function App() {
             </div>
           )}
 
-          {s.repository && (() => {
-            const selectedRepo = repos.find((r) => r.full_name === s.repository);
+          {repoSection !== 'create' && s.repository && (() => {
+            const selectedRepo = repos.find(
+              (r) => r.full_name?.toLowerCase() === s.repository?.toLowerCase()
+            );
             const isPriv = selectedRepo?.private;
             return (
               <div className="repo-active-banner">
