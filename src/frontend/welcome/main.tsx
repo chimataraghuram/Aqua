@@ -1,9 +1,7 @@
 import { createRoot } from 'react-dom/client';
-import { useEffect, useRef, useState } from 'react';
-import lottie from 'lottie-web';
+import { useEffect, useState } from 'react';
 import '../popup/style.css';
 import Particles from '../components/Particles';
-import welcomeAnimationData from './welcome-lottie.json';
 
 const CELEBRATION_EMOJIS = ['👋', '🎉', '✨', '🚀'];
 
@@ -153,35 +151,13 @@ const STEPS = [
 
 function HelloSplash({ dark, onDone }: { dark: boolean; onDone: () => void }) {
   const [fading, setFading] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const anim = lottie.loadAnimation({
-      container: el,
-      renderer: 'svg',
-      loop: false,
-      autoplay: true,
-      animationData: welcomeAnimationData,
-    });
-    anim.setSpeed(3);
-
-    let doneTimer: number | undefined;
-    const handleComplete = () => {
-      setFading(true);
-      doneTimer = window.setTimeout(onDone, 400);
-    };
-    anim.addEventListener('complete', handleComplete);
-
-    const fallbackTimer = window.setTimeout(handleComplete, 3200);
-
+    const fadeTimer = window.setTimeout(() => setFading(true), 2100);
+    const doneTimer = window.setTimeout(onDone, 2500);
     return () => {
-      anim.removeEventListener('complete', handleComplete);
-      anim.destroy();
-      window.clearTimeout(fallbackTimer);
-      if (doneTimer !== undefined) window.clearTimeout(doneTimer);
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(doneTimer);
     };
   }, [onDone]);
 
@@ -211,14 +187,56 @@ function HelloSplash({ dark, onDone }: { dark: boolean; onDone: () => void }) {
         transition: 'opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
       }}
     >
-      <div
-        ref={containerRef}
-        style={{
-          width: 'min(520px, 82vw)',
-          height: 'auto',
-          filter: dark ? 'invert(1) brightness(1.15)' : 'none',
-        }}
-      />
+      <style>{`
+        @keyframes aqua-welcome-draw {
+          0% {
+            stroke-dashoffset: 620;
+            fill-opacity: 0;
+          }
+          70% {
+            stroke-dashoffset: 0;
+            fill-opacity: 0;
+          }
+          100% {
+            stroke-dashoffset: 0;
+            fill-opacity: 1;
+          }
+        }
+      `}</style>
+      <svg
+        viewBox="0 0 520 130"
+        style={{ width: 'min(520px, 84vw)', height: 'auto', overflow: 'visible' }}
+        aria-label="Welcome"
+      >
+        <defs>
+          <linearGradient id="aqua-welcome-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={dark ? '#f8fafc' : '#0f172a'} />
+            <stop offset="55%" stopColor="#0284c7" />
+            <stop offset="100%" stopColor="#38bdf8" />
+          </linearGradient>
+        </defs>
+        <text
+          x="50%"
+          y="64%"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          style={{
+            fontFamily: "'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive",
+            fontSize: '96px',
+            fontWeight: 500,
+            fill: 'url(#aqua-welcome-grad)',
+            stroke: 'url(#aqua-welcome-grad)',
+            strokeWidth: 2.2,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+            strokeDasharray: 620,
+            strokeDashoffset: 620,
+            animation: 'aqua-welcome-draw 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+          }}
+        >
+          Welcome
+        </text>
+      </svg>
     </div>
   );
 }
