@@ -173,12 +173,12 @@ Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw
 </td>
 <td width="50%" valign="top">
 
-| Difficulty | Solved | Ratio | Progress |
+| ${platImg('LeetCode', 'leetcode.png')} LeetCode | Solved | Ratio | Progress Bar |
 | --- | ---: | ---: | --- |
 | 🟢 Easy | ${easy} | ${pct(easy)} | \`${bar(easy)}\` |
 | 🟡 Medium | ${medium} | ${pct(medium)} | \`${bar(medium)}\` |
 | 🔴 Hard | ${hard} | ${pct(hard)} | \`${bar(hard)}\` |
-| 🏆 **Total** | **${total}** | **100%** | ${topLang || '-'} |
+| 🏆 **Total** | **${total}** | **100%** | **${topLang ? `${topLang} Solutions` : 'All Solutions'}** |
 
 </td>
 </tr>
