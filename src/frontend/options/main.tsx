@@ -800,7 +800,26 @@ function App() {
             <div>
               <div className="sync-auto-head">
                 <span className="sync-auto-title">Handled automatically for you</span>
-                <span className="sync-automated-pill">✦ AUTOMATED</span>
+                <span className="sync-automated-pill">
+                  <svg className="sync-automated-sparkle" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="aquaAutoSpark" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#0ea5e9" />
+                        <stop offset="55%" stopColor="#2563eb" />
+                        <stop offset="100%" stopColor="#6366f1" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M11 2.5 13.1 8.9 19.5 11l-6.4 2.1L11 19.5l-2.1-6.4L2.5 11l6.4-2.1L11 2.5Z"
+                      fill="url(#aquaAutoSpark)"
+                    />
+                    <path
+                      d="M19.5 2.5 20.3 4.7 22.5 5.5l-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"
+                      fill="#38bdf8"
+                    />
+                  </svg>
+                  <span className="sync-automated-text">AUTOMATED</span>
+                </span>
               </div>
               <div className="sync-feature-list">
                 {[
