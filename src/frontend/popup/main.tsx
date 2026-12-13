@@ -623,11 +623,11 @@ function App() {
                 )}
 
                 {isConfetti && (
-                  <svg className="streak-confetti-svg" width="164" height="108" viewBox="0 0 164 108" fill="none" aria-hidden="true">
-                    <path className="cf-ribbon r-left" d="M56 56 C44 48, 36 36, 40 24" stroke="url(#cfGold)" strokeWidth="2" strokeLinecap="round" />
-                    <path className="cf-ribbon r-right" d="M108 56 C120 48, 128 36, 124 24" stroke="url(#cfCoral)" strokeWidth="2" strokeLinecap="round" />
-                    <path className="cf-ribbon r-top-l" d="M62 34 C56 22, 46 16, 36 14" stroke="url(#cfSky)" strokeWidth="1.6" strokeLinecap="round" />
-                    <path className="cf-ribbon r-top-r" d="M102 34 C108 22, 118 16, 128 14" stroke="url(#cfGold)" strokeWidth="1.6" strokeLinecap="round" />
+                  <svg className="streak-confetti-svg" width="156" height="88" viewBox="0 0 156 88" fill="none" aria-hidden="true">
+                    <path className="cf-ribbon r-left" d="M52 50 C40 43, 33 33, 38 22" stroke="url(#cfGold)" strokeWidth="2" strokeLinecap="round" />
+                    <path className="cf-ribbon r-right" d="M104 50 C116 43, 123 33, 118 22" stroke="url(#cfCoral)" strokeWidth="2" strokeLinecap="round" />
+                    <path className="cf-ribbon r-top-l" d="M58 30 C51 20, 42 15, 32 14" stroke="url(#cfSky)" strokeWidth="1.6" strokeLinecap="round" />
+                    <path className="cf-ribbon r-top-r" d="M98 30 C105 20, 114 15, 124 14" stroke="url(#cfGold)" strokeWidth="1.6" strokeLinecap="round" />
                     <defs>
                       <linearGradient id="cfGold" x1="0" y1="0" x2="1" y2="1">
                         <stop offset="0%" stopColor="#fde047" />
@@ -643,112 +643,117 @@ function App() {
                       </linearGradient>
                     </defs>
                     <g className="cf-shard-group">
-                      <rect className="cf-shard sh1" x="34" y="22" width="5" height="2.6" rx="1" fill="#fbbf24" />
-                      <rect className="cf-shard sh2" x="125" y="22" width="5" height="2.6" rx="1" fill="#fb7185" />
-                      <rect className="cf-shard sh3" x="26" y="48" width="4.5" height="2.4" rx="1" fill="#38bdf8" />
-                      <rect className="cf-shard sh4" x="133" y="48" width="4.5" height="2.4" rx="1" fill="#f97316" />
-                      <circle className="cf-shard sh5" cx="46" cy="14" r="1.8" fill="#fde047" />
-                      <circle className="cf-shard sh6" cx="118" cy="14" r="1.8" fill="#34d399" />
-                      <circle className="cf-shard sh7" cx="38" cy="64" r="1.6" fill="#fb923c" />
-                      <circle className="cf-shard sh8" cx="126" cy="64" r="1.6" fill="#38bdf8" />
+                      <rect className="cf-shard sh1" x="30" y="20" width="5" height="2.6" rx="1" fill="#fbbf24" />
+                      <rect className="cf-shard sh2" x="121" y="20" width="5" height="2.6" rx="1" fill="#fb7185" />
+                      <rect className="cf-shard sh3" x="22" y="42" width="4.5" height="2.4" rx="1" fill="#38bdf8" />
+                      <rect className="cf-shard sh4" x="129" y="42" width="4.5" height="2.4" rx="1" fill="#f97316" />
+                      <circle className="cf-shard sh5" cx="44" cy="14" r="1.8" fill="#fde047" />
+                      <circle className="cf-shard sh6" cx="112" cy="14" r="1.8" fill="#34d399" />
+                      <circle className="cf-shard sh7" cx="34" cy="58" r="1.6" fill="#fb923c" />
+                      <circle className="cf-shard sh8" cx="122" cy="58" r="1.6" fill="#38bdf8" />
                     </g>
                   </svg>
                 )}
 
                 {/* Layer 1: Matte Slate Unlit Flame (fades smoothly during Stage 2) */}
                 {(isUnlit || isIgniting) && (
-                  <svg
-                    className={`streak-svg streak-layer streak-layer-unlit${isIgniting ? ' is-fading' : ''}`}
-                    width="58"
-                    height="62"
-                    viewBox="0 0 64 72"
-                    fill="none"
-                    style={{ filter: 'drop-shadow(0 5px 10px rgba(15,23,42,0.16))' }}
-                  >
-                    <ellipse cx="32" cy="63" rx="15" ry="3.8" fill="#1e293b" opacity="0.88" />
-                    <path
-                      d="M32 6 C32 6, 45 17, 44 31 C47 28 49 23 49 23 C49 23, 55 32, 54 44 C53.5 55.5, 44 63, 32 63 C20 63, 10.5 55.5, 10 44 C9.5 32, 18 20, 18 20 C18 20, 19 26, 22 28 C21 18, 32 6, 32 6 Z"
-                      fill="#475569"
-                    />
-                    <path
-                      d="M32 29 C32 29, 38 36, 38 45 C38 51.5, 35.2 56.5, 32 56.5 C28.8 56.5, 26 51.5, 26 45 C26 38, 29 33, 32 29 Z"
-                      fill="#334155"
-                    />
-                  </svg>
+                  <div className={`streak-layer streak-layer-unlit${isIgniting ? ' is-fading' : ''}`}>
+                    <svg
+                      width="58"
+                      height="62"
+                      viewBox="0 0 64 72"
+                      fill="none"
+                      style={{ display: 'block', filter: 'drop-shadow(0 5px 10px rgba(15,23,42,0.16))' }}
+                    >
+                      <ellipse cx="32" cy="63" rx="15" ry="3.8" fill="#1e293b" opacity="0.88" />
+                      <path
+                        d="M32 6 C32 6, 45 17, 44 31 C47 28 49 23 49 23 C49 23, 55 32, 54 44 C53.5 55.5, 44 63, 32 63 C20 63, 10.5 55.5, 10 44 C9.5 32, 18 20, 18 20 C18 20, 19 26, 22 28 C21 18, 32 6, 32 6 Z"
+                        fill="#475569"
+                      />
+                      <path
+                        d="M32 29 C32 29, 38 36, 38 45 C38 51.5, 35.2 56.5, 32 56.5 C28.8 56.5, 26 51.5, 26 45 C26 38, 29 33, 32 29 Z"
+                        fill="#334155"
+                      />
+                    </svg>
+                  </div>
                 )}
 
                 {/* Layer 2: Sleek Luminous Ignition (Stage 2) */}
                 {isIgniting && (
-                  <svg
-                    className="streak-svg streak-layer streak-layer-ignition"
-                    width="62"
-                    height="66"
-                    viewBox="0 0 64 72"
-                    fill="none"
-                  >
-                    <defs>
-                      <radialGradient id="igniteGlowGrad" cx="50%" cy="75%" r="55%">
-                        <stop offset="0%" stopColor="#fef08a" />
-                        <stop offset="55%" stopColor="#f97316" />
-                        <stop offset="100%" stopColor="rgba(234,88,12,0)" />
-                      </radialGradient>
-                    </defs>
-                    <ellipse cx="32" cy="63" rx="14" ry="3.6" fill="#78350f" opacity="0.55" />
-                    <g className="ignite-base-fire">
-                      <path d="M32 42 C35 47, 40 52, 39 58 C38.5 62, 35 64, 32 64 C28 64, 25 61, 25.5 57 C26 52, 29.5 47, 32 42 Z" fill="url(#igniteGlowGrad)" />
-                      <path d="M32 48 C33.8 51.5, 36 55, 35.5 58.5 C35 61, 33.5 62.5, 32 62.5 C30 62.5, 28.8 60.5, 29 58 C29.2 55, 30.8 51.5, 32 48 Z" fill="#fef9c3" />
-                    </g>
-                    <g className="ignite-floating-ember">
-                      <path d="M32 14 C35 19, 38 23, 37.5 27.5 C37 31, 34.5 33, 32 33 C29.5 33, 27 31, 26.5 27.5 C26 23, 29 19, 32 14 Z" fill="#fb923c" />
-                      <path d="M32 20 C33.5 23, 34.8 25, 34.5 27.5 C34.2 29.5, 33.2 30.5, 32 30.5 C30.8 30.5, 29.8 29.5, 29.5 27.5 C29.2 25, 30.5 23, 32 20 Z" fill="#fffbeb" />
-                    </g>
-                    <line className="ignite-streak st1" x1="34" y1="54" x2="43" y2="34" stroke="#fde047" strokeWidth="1.8" strokeLinecap="round" />
-                    <line className="ignite-streak st2" x1="30" y1="52" x2="21" y2="34" stroke="#fb923c" strokeWidth="1.5" strokeLinecap="round" />
-                    <line className="ignite-streak st3" x1="39" y1="32" x2="44" y2="18" stroke="#fde047" strokeWidth="1.4" strokeLinecap="round" />
-                    <circle className="ignite-streak st4" cx="45" cy="14" r="1.4" fill="#fef08a" />
-                    <circle className="ignite-streak st5" cx="20" cy="22" r="1.3" fill="#fb923c" />
-                  </svg>
+                  <div className="streak-layer streak-layer-ignition">
+                    <svg
+                      width="62"
+                      height="66"
+                      viewBox="0 0 64 72"
+                      fill="none"
+                      style={{ display: 'block' }}
+                    >
+                      <defs>
+                        <radialGradient id="igniteGlowGrad" cx="50%" cy="75%" r="55%">
+                          <stop offset="0%" stopColor="#fef08a" />
+                          <stop offset="55%" stopColor="#f97316" />
+                          <stop offset="100%" stopColor="rgba(234,88,12,0)" />
+                        </radialGradient>
+                      </defs>
+                      <ellipse cx="32" cy="63" rx="14" ry="3.6" fill="#78350f" opacity="0.55" />
+                      <g className="ignite-base-fire">
+                        <path d="M32 42 C35 47, 40 52, 39 58 C38.5 62, 35 64, 32 64 C28 64, 25 61, 25.5 57 C26 52, 29.5 47, 32 42 Z" fill="url(#igniteGlowGrad)" />
+                        <path d="M32 48 C33.8 51.5, 36 55, 35.5 58.5 C35 61, 33.5 62.5, 32 62.5 C30 62.5, 28.8 60.5, 29 58 C29.2 55, 30.8 51.5, 32 48 Z" fill="#fef9c3" />
+                      </g>
+                      <g className="ignite-floating-ember">
+                        <path d="M32 14 C35 19, 38 23, 37.5 27.5 C37 31, 34.5 33, 32 33 C29.5 33, 27 31, 26.5 27.5 C26 23, 29 19, 32 14 Z" fill="#fb923c" />
+                        <path d="M32 20 C33.5 23, 34.8 25, 34.5 27.5 C34.2 29.5, 33.2 30.5, 32 30.5 C30.8 30.5, 29.8 29.5, 29.5 27.5 C29.2 25, 30.5 23, 32 20 Z" fill="#fffbeb" />
+                      </g>
+                      <line className="ignite-streak st1" x1="34" y1="54" x2="43" y2="34" stroke="#fde047" strokeWidth="1.8" strokeLinecap="round" />
+                      <line className="ignite-streak st2" x1="30" y1="52" x2="21" y2="34" stroke="#fb923c" strokeWidth="1.5" strokeLinecap="round" />
+                      <line className="ignite-streak st3" x1="39" y1="32" x2="44" y2="18" stroke="#fde047" strokeWidth="1.4" strokeLinecap="round" />
+                      <circle className="ignite-streak st4" cx="45" cy="14" r="1.4" fill="#fef08a" />
+                      <circle className="ignite-streak st5" cx="20" cy="22" r="1.3" fill="#fb923c" />
+                    </svg>
+                  </div>
                 )}
 
                 {/* Layer 3: Sleek Lit Gradient Flame (Stage 3, Stage 4, and Static Idle) */}
-                {!isUnlit && (
-                  <svg
-                    className={`streak-svg${isIgniting ? ' streak-layer streak-layer-lit-hidden' : ''}${animPhase === 'stage3' ? ' streak-svg-pop' : ''}${isTicked && !isAnimating ? ' streak-svg-alive' : ''}`}
-                    width="58"
-                    height="62"
-                    viewBox="0 0 64 72"
-                    fill="none"
-                    style={{ filter: 'drop-shadow(0 8px 16px rgba(249,115,22,0.38))' }}
-                  >
-                    <defs>
-                      <radialGradient id="aquaFlameRadial" cx="50%" cy="68%" r="60%">
-                        <stop offset="0%" stopColor="#fef9c3" />
-                        <stop offset="35%" stopColor="#fde047" />
-                        <stop offset="68%" stopColor="#f97316" />
-                        <stop offset="100%" stopColor="#ea580c" />
-                      </radialGradient>
-                      <linearGradient id="aquaFlameGloss" x1="20" y1="12" x2="40" y2="56" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stopColor="rgba(255,255,255,0.55)" />
-                        <stop offset="50%" stopColor="rgba(255,255,255,0.1)" />
-                        <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-                      </linearGradient>
-                    </defs>
-                    <ellipse cx="32" cy="64" rx="15" ry="3.5" fill="rgba(234,88,12,0.22)" />
-                    <path
-                      d="M30 4C30 4 42 15 41 29C44 26 47 21 47 21C47 21 54 31 54 43C54 56 44 65 32 65C20 65 10 56 10 43C10 31 18 19 18 19C18 19 19 25 22 27C21 17 30 4 30 4Z"
-                      fill="url(#aquaFlameRadial)"
-                    />
-                    <path
-                      className={isTicked ? 'flame-inner-breathe' : undefined}
-                      d="M31 28C31 28 38 35 38 45C38 51.5 35.5 57 32 57C28.5 57 26 51.5 26 45C26 38 28.5 32 31 28Z"
-                      fill="#fef9c3"
-                      opacity="0.88"
-                    />
-                    <path
-                      d="M18 22C14.5 29 13 37 15 45C13.5 37 15.5 29.5 19.5 24C19 23 18.5 22.4 18 22Z"
-                      fill="url(#aquaFlameGloss)"
-                    />
-                  </svg>
+                {!isUnlit && !isIgniting && (
+                  <div className={`streak-layer${animPhase === 'stage3' ? ' streak-svg-pop' : ''}${!isAnimating ? ' streak-svg-alive' : ''}`}>
+                    <svg
+                      className={!isAnimating ? 'streak-svg' : undefined}
+                      width="58"
+                      height="62"
+                      viewBox="0 0 64 72"
+                      fill="none"
+                      style={{ display: 'block', filter: 'drop-shadow(0 8px 16px rgba(249,115,22,0.38))' }}
+                    >
+                      <defs>
+                        <radialGradient id="aquaFlameRadial" cx="50%" cy="68%" r="60%">
+                          <stop offset="0%" stopColor="#fef9c3" />
+                          <stop offset="35%" stopColor="#fde047" />
+                          <stop offset="68%" stopColor="#f97316" />
+                          <stop offset="100%" stopColor="#ea580c" />
+                        </radialGradient>
+                        <linearGradient id="aquaFlameGloss" x1="20" y1="12" x2="40" y2="56" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stopColor="rgba(255,255,255,0.55)" />
+                          <stop offset="50%" stopColor="rgba(255,255,255,0.1)" />
+                          <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+                        </linearGradient>
+                      </defs>
+                      <ellipse cx="32" cy="64" rx="15" ry="3.5" fill="rgba(234,88,12,0.22)" />
+                      <path
+                        d="M30 4C30 4 42 15 41 29C44 26 47 21 47 21C47 21 54 31 54 43C54 56 44 65 32 65C20 65 10 56 10 43C10 31 18 19 18 19C18 19 19 25 22 27C21 17 30 4 30 4Z"
+                        fill="url(#aquaFlameRadial)"
+                      />
+                      <path
+                        className={isTicked ? 'flame-inner-breathe' : undefined}
+                        d="M31 28C31 28 38 35 38 45C38 51.5 35.5 57 32 57C28.5 57 26 51.5 26 45C26 38 28.5 32 31 28Z"
+                        fill="#fef9c3"
+                        opacity="0.88"
+                      />
+                      <path
+                        d="M18 22C14.5 29 13 37 15 45C13.5 37 15.5 29.5 19.5 24C19 23 18.5 22.4 18 22Z"
+                        fill="url(#aquaFlameGloss)"
+                      />
+                    </svg>
+                  </div>
                 )}
               </div>
 
@@ -782,20 +787,20 @@ function App() {
                     <span className="num-spark ns3">✦</span>
                   </span>
                 )}
-                {isAnimating ? (
-                  <span className="hero-streak-num streak-num-window" style={{ fontSize: '30px', lineHeight: 1 }}>
-                    {animPhase === 'stage1' || animPhase === 'stage2' ? (
+                <span className="hero-streak-num streak-num-window" style={{ fontSize: '30px', lineHeight: 1 }}>
+                  {isAnimating ? (
+                    animPhase === 'stage1' || animPhase === 'stage2' ? (
                       <span>{prevVal}</span>
                     ) : (
                       <span className="streak-num-ticker">
                         <span className="streak-num-old">{prevVal}</span>
                         <span className="streak-num-new">{nextVal}</span>
                       </span>
-                    )}
-                  </span>
-                ) : (
-                  <span className="hero-streak-num" style={{ fontSize: '30px', lineHeight: 1 }}>{streak}</span>
-                )}
+                    )
+                  ) : (
+                    <span>{streak}</span>
+                  )}
+                </span>
                 <span className="hero-streak-title" style={{ fontSize: '19px', fontWeight: 800 }}>Day Streak</span>
               </div>
 

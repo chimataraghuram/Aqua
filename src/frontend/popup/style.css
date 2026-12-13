@@ -4321,9 +4321,10 @@ body.dark .dev-footer-social-linkedin {
 
 .streak-layer {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .streak-layer-unlit {
@@ -4332,13 +4333,7 @@ body.dark .dev-footer-social-linkedin {
 
 .streak-layer-unlit.is-fading {
   opacity: 0;
-  transform: translate(-50%, -50%) scale(0.84);
-}
-
-.streak-layer-lit-hidden {
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.55);
-  pointer-events: none;
+  transform: scale(0.84);
 }
 
 .streak-flame-glow {
@@ -4487,7 +4482,7 @@ body.dark .dev-footer-social-linkedin {
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -56%);
+  transform: translate(-50%, -44%);
   pointer-events: none;
   z-index: 2;
 }
@@ -4563,9 +4558,13 @@ body.dark .dev-footer-social-linkedin {
 
 .streak-num-window {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
-  height: 32px;
+  min-width: 1.05ch;
+  height: 38px;
+  padding: 4px 2px;
+  margin: -4px 0;
+  font-variant-numeric: tabular-nums;
   overflow: hidden;
   vertical-align: bottom;
 }
