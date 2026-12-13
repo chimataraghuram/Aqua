@@ -313,7 +313,14 @@ function WelcomeApp() {
               fontSize: '12px',
             }}
           >
-            <span>🔒 <strong>Aqua is a 100% secure extension</strong></span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" />
+              </svg>
+              <strong>Aqua is a 100% secure extension</strong>
+            </span>
             <span className="subtitle" style={{ margin: '0 8px' }}>•</span>
             <span className="subtitle">👨‍💻 Built by an 🇮🇳 Indian student developer — A student never wants your data</span>
           </div>
@@ -329,7 +336,7 @@ function WelcomeApp() {
             }}
             className="subtitle"
           >
-            🔔 Notifications are enabled automatically for sync &amp; device-code alerts
+            🚨 Notifications are enabled automatically for sync &amp; device-code alerts
           </div>
 
           <div style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.05em', color: '#ef4444' }}>
