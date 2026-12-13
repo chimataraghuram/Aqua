@@ -4308,59 +4308,91 @@ body.dark .dev-footer-social-linkedin {
   }
 }
 
-/* ── 4-Stage Daily Streak Increment Animation (GPU-only) ── */
+/* ── 4-Stage Daily Streak Increment Animation (Sleek Non-Cartoon, GPU-only) ── */
 .streak-flame-stage {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 68px;
-  margin-bottom: 2px;
+  height: 66px;
+  width: 72px;
+  margin: 0 auto 2px;
+}
+
+.streak-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.streak-layer-unlit {
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.streak-layer-unlit.is-fading {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.84);
+}
+
+.streak-layer-lit-hidden {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.55);
+  pointer-events: none;
 }
 
 .streak-flame-glow {
   position: absolute;
-  width: 82px;
-  height: 82px;
+  width: 84px;
+  height: 84px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(250, 204, 21, 0.5) 0%, rgba(251, 146, 60, 0.22) 52%, transparent 72%);
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.48) 0%, rgba(249, 115, 22, 0.18) 54%, transparent 72%);
   pointer-events: none;
-  animation: streakGlowPulse 0.55s ease-out both;
+  animation: streakGlowPulse 0.6s ease-out both;
 }
 
-.streak-svg-unlit {
-  transform: scale(0.96);
-  opacity: 0.94;
+.streak-flame-glow.is-warming {
+  opacity: 0.45;
+  transform: scale(0.75);
 }
 
 .streak-svg-pop {
-  transform-origin: 50% 82%;
-  animation: flamePopIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transform-origin: 50% 80%;
+  animation: flamePopIn 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.streak-svg-alive {
+  transform-origin: 50% 85%;
+  animation: flameOrganicSway 3.4s ease-in-out infinite;
+}
+
+.flame-inner-breathe {
+  transform-origin: 32px 54px;
+  animation: flameCoreBreathe 2.6s ease-in-out infinite;
 }
 
 .ignite-base-fire {
-  transform-origin: 30px 64px;
-  animation: igniteBaseFlicker 0.48s ease-out both;
+  transform-origin: 32px 62px;
+  animation: igniteBaseFlicker 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ignite-floating-ember {
-  transform-origin: 31px 24px;
-  animation: igniteEmberFloat 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: 32px 26px;
+  animation: igniteEmberFloat 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ignite-streak {
-  animation: igniteStreakShoot 0.48s ease-out both;
+  animation: igniteStreakShoot 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ignite-streak.st2 { animation-delay: 0.04s; }
 .ignite-streak.st3 { animation-delay: 0.08s; }
-.ignite-streak.st4 { animation-delay: 0.06s; }
-.ignite-streak.st5 { animation-delay: 0.1s; }
-.ignite-streak.st6 { animation-delay: 0.12s; }
+.ignite-streak.st4 { animation-delay: 0.1s; }
+.ignite-streak.st5 { animation-delay: 0.12s; }
 
 @keyframes streakGlowPulse {
   0% {
-    transform: scale(0.45);
+    transform: scale(0.5);
     opacity: 0;
   }
   55% {
@@ -4375,11 +4407,11 @@ body.dark .dev-footer-social-linkedin {
 
 @keyframes flamePopIn {
   0% {
-    transform: scale(0.7);
-    opacity: 0.7;
+    transform: scale(0.52);
+    opacity: 0;
   }
   58% {
-    transform: scale(1.16);
+    transform: scale(1.14);
     opacity: 1;
   }
   100% {
@@ -4388,13 +4420,33 @@ body.dark .dev-footer-social-linkedin {
   }
 }
 
+@keyframes flameOrganicSway {
+  0%, 100% {
+    transform: scaleY(1) rotate(0deg);
+  }
+  50% {
+    transform: scaleY(1.03) rotate(1.1deg);
+  }
+}
+
+@keyframes flameCoreBreathe {
+  0%, 100% {
+    transform: scaleY(1);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scaleY(1.06);
+    opacity: 0.96;
+  }
+}
+
 @keyframes igniteBaseFlicker {
   0% {
-    transform: scale(0.3) translateY(8px);
+    transform: scale(0.35) translateY(8px);
     opacity: 0;
   }
-  35% {
-    transform: scale(1.1) translateY(0);
+  40% {
+    transform: scale(1.08) translateY(0);
     opacity: 1;
   }
   100% {
@@ -4405,29 +4457,29 @@ body.dark .dev-footer-social-linkedin {
 
 @keyframes igniteEmberFloat {
   0% {
-    transform: translateY(22px) scale(0.45);
+    transform: translateY(20px) scale(0.45);
     opacity: 0;
   }
-  35% {
+  38% {
     opacity: 1;
   }
   100% {
-    transform: translateY(-4px) scale(1);
+    transform: translateY(-4px) scale(1.08);
     opacity: 1;
   }
 }
 
 @keyframes igniteStreakShoot {
   0% {
-    transform: translate(-6px, 14px) scale(0.5);
+    transform: translateY(10px) scale(0.5);
     opacity: 0;
   }
-  40% {
+  35% {
     opacity: 1;
   }
   100% {
-    transform: translate(4px, -10px) scale(1);
-    opacity: 0.9;
+    transform: translateY(-10px) scale(1);
+    opacity: 0.15;
   }
 }
 
@@ -4441,49 +4493,61 @@ body.dark .dev-footer-social-linkedin {
 }
 
 .cf-ribbon {
-  animation: confettiRibbonBurst 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  stroke-dasharray: 64;
+  stroke-dashoffset: 64;
+  animation: ribbonDrawOut 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.cf-ribbon.r-left { transform-origin: 48px 54px; }
-.cf-ribbon.r-right { transform-origin: 112px 42px; }
-
-.cf-bit {
-  transform-origin: 80px 52px;
-  animation: confettiBitBurst 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.cf-ribbon.r-top-l,
+.cf-ribbon.r-top-r {
+  animation-delay: 0.06s;
 }
 
-@keyframes confettiRibbonBurst {
+.cf-shard {
+  transform-origin: 82px 54px;
+  animation: shardGravityArc 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cf-shard.sh2,
+.cf-shard.sh6 { animation-delay: 0.04s; }
+.cf-shard.sh3,
+.cf-shard.sh7 { animation-delay: 0.08s; }
+.cf-shard.sh4,
+.cf-shard.sh8 { animation-delay: 0.1s; }
+
+@keyframes ribbonDrawOut {
   0% {
-    transform: scale(0.35);
+    stroke-dashoffset: 64;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  72% {
+    stroke-dashoffset: 0;
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: -12;
+    opacity: 0;
+  }
+}
+
+@keyframes shardGravityArc {
+  0% {
+    transform: translateY(6px) scale(0.4);
     opacity: 0;
   }
   25% {
+    transform: translateY(-4px) scale(1.05);
     opacity: 1;
   }
   75% {
-    transform: scale(1.06);
-    opacity: 0.95;
+    transform: translateY(4px) scale(1);
+    opacity: 0.9;
   }
   100% {
-    transform: scale(1.14) translateY(4px);
-    opacity: 0;
-  }
-}
-
-@keyframes confettiBitBurst {
-  0% {
-    transform: scale(0.3);
-    opacity: 0;
-  }
-  22% {
-    opacity: 1;
-  }
-  75% {
-    transform: scale(1.08);
-    opacity: 0.95;
-  }
-  100% {
-    transform: scale(1.16) translateY(6px);
+    transform: translateY(12px) scale(0.75);
     opacity: 0;
   }
 }
@@ -4521,27 +4585,38 @@ body.dark .dev-footer-social-linkedin {
 }
 
 .streak-num-new {
-  animation: numInUp 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: numInUp 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 @keyframes numOutUp {
   0% {
     transform: translateY(0);
+    filter: blur(0px);
     opacity: 1;
   }
   100% {
-    transform: translateY(-100%);
+    transform: translateY(-105%);
+    filter: blur(1.5px);
     opacity: 0;
   }
 }
 
 @keyframes numInUp {
   0% {
-    transform: translateY(100%);
+    transform: translateY(105%) scale(0.92);
+    filter: blur(1.5px);
+    color: #f97316;
     opacity: 0;
   }
+  60% {
+    transform: translateY(-2px) scale(1.16);
+    filter: blur(0px);
+    color: #f97316;
+    opacity: 1;
+  }
   100% {
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
     opacity: 1;
   }
 }
@@ -4632,11 +4707,13 @@ body.dark .dev-footer-social-linkedin {
 @media (prefers-reduced-motion: reduce) {
   .streak-flame-glow,
   .streak-svg-pop,
+  .streak-svg-alive,
+  .flame-inner-breathe,
   .ignite-base-fire,
   .ignite-floating-ember,
   .ignite-streak,
   .cf-ribbon,
-  .cf-bit,
+  .cf-shard,
   .streak-num-old,
   .streak-num-new,
   .num-spark,
