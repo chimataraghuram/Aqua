@@ -103,12 +103,28 @@ export const repoReadme = (
   const medium = diffCount('medium');
   const hard = diffCount('hard');
 
+  const bar = (n: number) => {
+    const filled = total ? Math.round((n / total) * 8) : 0;
+    return `${'█'.repeat(filled)}${'░'.repeat(8 - filled)}`;
+  };
+  const lastSynced = new Date().toISOString().slice(0, 10);
+
+  const recentRows = list
+    .slice(0, 5)
+    .map((r) => {
+      const p = platformLabel(r.submission.platform);
+      const d = r.submission.difficulty || 'Unknown';
+      const sol = r.path ? `[Solution](${r.path})` : '-';
+      return `| [${r.submission.title}](${r.submission.url}) | ${p} | ${d} | \`${r.submission.language}\` | ${sol} |`;
+    })
+    .join('\n');
+
   const rows = list
     .map((r, i) => {
       const p = platformLabel(r.submission.platform);
       const d = r.submission.difficulty || 'Unknown';
-      const sol = r.path ? `[Solution](${r.path})` : '-';
-      return `| ${i + 1} | [${r.submission.title}](${r.submission.url}) | ${p} | ${d} | ${r.submission.language} | ${sol} |`;
+      const links = r.path ? `[Problem](${r.submission.url}) · [Solution](${r.path})` : `[Problem](${r.submission.url})`;
+      return `| ${i + 1} | **${r.submission.title}** | ${p} | ${d} | \`${r.submission.language}\` | ${links} |`;
     })
     .join('\n');
 
@@ -125,8 +141,6 @@ export const repoReadme = (
   <a href="https://www.geeksforgeeks.org/"><img src="https://img.shields.io/badge/GEEKSFORGEEKS-2F8D46?style=for-the-badge&logo=geeksforgeeks&logoColor=white" alt="GeeksforGeeks" /></a>
   <a href="https://www.codechef.com/"><img src="https://img.shields.io/badge/CODECHEF-5B4638?style=for-the-badge&logo=codechef&logoColor=white" alt="CodeChef" /></a>
   <a href="https://www.hackerrank.com/"><img src="https://img.shields.io/badge/HACKERRANK-00EA64?style=for-the-badge&logo=hackerrank&logoColor=black" alt="HackerRank" /></a>
-  <a href="https://github.com/${login}"><img src="https://img.shields.io/badge/GITHUB-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /></a>
-  <a href="https://github.com/chimataraghuram/Aqua"><img src="https://img.shields.io/badge/AQUA-0284C7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Aqua" /></a>
 </p>
 
 <p>
@@ -134,13 +148,18 @@ export const repoReadme = (
   <img src="https://img.shields.io/badge/Easy-${easy}-16a34a?style=flat-square" alt="Easy" />
   <img src="https://img.shields.io/badge/Medium-${medium}-d97706?style=flat-square" alt="Medium" />
   <img src="https://img.shields.io/badge/Hard-${hard}-dc2626?style=flat-square" alt="Hard" />
+  <img src="https://img.shields.io/badge/Last%20Synced-${lastSynced}-475569?style=flat-square" alt="Last Synced" />
 </p>
 
 > 🚀 A centralized, multi-platform repository for Data Structures & Algorithms solutions across **LeetCode**, **GeeksforGeeks**, **CodeChef**, and **HackerRank**.
 
 </div>
 
-## 🌐 Platforms & Structure
+<table width="100%">
+<tr>
+<td width="50%" valign="top">
+
+### 🌐 Platforms & Structure
 
 | Platform | Solved | Status |
 | --- | ---: | --- |
@@ -149,21 +168,34 @@ export const repoReadme = (
 | CodeChef | ${platCount('codechef')} | ${platCount('codechef') > 0 ? '🟢 Active' : '🟡 Ready'} |
 | HackerRank | ${platCount('hackerrank')} | ${platCount('hackerrank') > 0 ? '🟢 Active' : '🟡 Ready'} |
 
-## 📊 Progress
+</td>
+<td width="50%" valign="top">
 
-| Difficulty | Solved | Ratio |
-| --- | ---: | ---: |
-| 🟢 Easy | ${easy} | ${pct(easy)} |
-| 🟡 Medium | ${medium} | ${pct(medium)} |
-| 🔴 Hard | ${hard} | ${pct(hard)} |
+### 📊 Progress
+
+| Difficulty | Solved | Progress |
+| --- | ---: | --- |
+| 🟢 Easy | ${easy} | \`${bar(easy)}\` ${pct(easy)} |
+| 🟡 Medium | ${medium} | \`${bar(medium)}\` ${pct(medium)} |
+| 🔴 Hard | ${hard} | \`${bar(hard)}\` ${pct(hard)} |
 | 🏆 **Total** | **${total}** | **100%** |
+
+</td>
+</tr>
+</table>
+
+## ⚡ Recent Submissions
+
+| Problem | Platform | Difficulty | Language | Solution |
+| --- | --- | --- | --- | --- |
+${recentRows || '| No problems synced yet | - | - | - | - |'}
 
 ## 📚 Solved Problems Catalog
 
 <details>
 <summary>Click to view all ${total} solved problems</summary>
 
-| # | Problem | Platform | Difficulty | Language | Solution |
+| # | Problem | Platform | Difficulty | Language | Links |
 | ---: | --- | --- | --- | --- | --- |
 ${rows || '| - | No problems synced yet | - | - | - | - |'}
 
