@@ -130,7 +130,7 @@ your-repo/
 
 | Area | How Aqua Handles It |
 | :--- | :--- |
-| **Editor Extraction** | Platform-specific adapters extract code cleanly from Monaco, CodeMirror, and Ace editors across LeetCode, GeeksforGeeks, CodeChef, and HackerRank. |
+| **Editor Extraction** | Reads directly from editor models when available (Monaco `getValue()`, Ace `getValue()`, CodeMirror `doc.toString()`) with DOM fallbacks across LeetCode, GeeksforGeeks, CodeChef, and HackerRank. |
 | **Accepted-Submission Detection** | Syncing triggers **only** after verifying an **Accepted** verdict (never merely on clicking Submit). |
 | **SPA Navigation** | Listens to history/URL changes across single-page apps so switching problems re-binds cleanly without a full page reload. |
 | **Observer Cleanup** | Disconnects and cleans up previous `MutationObserver` / event listeners on route changes to prevent duplicate or stale triggers. |

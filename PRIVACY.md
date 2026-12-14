@@ -75,6 +75,12 @@ Aqua interacts directly with **GitHub** (`github.com` / `api.github.com`) and ru
 
 ---
 
-## 7. Contact
+## 7. Chrome Web Store Limited Use Compliance
+
+Aqua&apos;s use and transfer of information received from Google/Chrome APIs and supported coding platforms adheres to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the **Limited Use** requirements: data is used solely to provide Aqua&apos;s GitHub solution-syncing functionality, is never sold or transferred to third parties, and is never used for advertising or profiling.
+
+---
+
+## 8. Contact
 
 For privacy questions or concerns, please open an issue on [GitHub Issues](https://github.com/chimataraghuram/Aqua/issues) or email `chimataraghuram02a@gmail.com`.
