@@ -28,10 +28,12 @@ Aqua is a privacy-first, all-in-one browser extension that automatically syncs y
 - **All-in-One Multi-Platform Sync**: Automatically detects accepted submissions on **LeetCode**, **GeeksforGeeks**, **CodeChef**, and **HackerRank**—toggle any or all platforms in Settings.
 - **Instant GitHub Connection**: Connect in seconds with a **Personal Access Token** (`repo` scope) or **GitHub OAuth Device Flow** (no backend server, no embedded secret).
 - **Create or Select Repository**: Create a new Private/Public repository (with an auto-generated root `README.md`, **About** description, and **GitHub Topics** tags) or pick an existing repository and branch.
+- **Fully Managed Root `README.md` (Default)**: Aqua automatically generates, updates, and maintains your linked repository's root `README.md` (live coding statistics, problem catalog, and activity) without manual confirmation—preventing formatting/sync conflicts so you can stay focused on solving problems.
 - **Automatic File Organization**: Saves solutions cleanly under `<Platform>/<id>-<slug>/<id>-<slug>.<ext>` with an auto-generated `README.md` per problem (including **Runtime** and **Memory** stats).
 - **Versioned / Optimal Solutions & Auto-PR Mode**: Keep multiple approaches (`-v2`, `-v3`) without overwriting, and automatically push to a branch + open a **Pull Request** if your target branch is protected.
 - **Progress Tracking Popup**: View **Daily Streak**, **Problems Solved**, **Easy / Medium / Hard** counts, per-platform breakdowns (`LC · GfG · CC · HR`), **Recent Syncs** with clickable GitHub links, **Sync from GitHub** cross-device history recovery, and one-click **GitHub Gist** export.
-- **Floating Aqua Status Pill**: Liquid-glass capsule that automatically expands with a smooth jelly animation (`Syncing…` → `✓ Synced`) only after you click **Submit** and your solution is accepted, and opens your pushed file on GitHub when clicked.
+- **Automatic Accepted-Only Sync**: Aqua detects when a submission is **Accepted** (never syncing merely on clicking Submit) and pushes it to GitHub automatically—no manual push button needed.
+- **Floating Aqua Status Pill**: A live synchronization and progress indicator (`Waiting` → `Syncing` → `Synced`, plus `Failed` / `Retry` states) that expands with a smooth jelly animation during an accepted submission and opens your pushed file on GitHub when clicked.
 - **Cross-Browser MV3**: Native builds for Chrome, Edge, Brave, Opera, Vivaldi, Firefox, and Safari source packaging.
 
 ---
@@ -123,6 +125,22 @@ your-repo/
 ```
 
 ---
+
+## Reliability & Edge-Case Handling
+
+| Area | How Aqua Handles It |
+| :--- | :--- |
+| **Editor Extraction** | Platform-specific adapters extract code cleanly from Monaco, CodeMirror, and Ace editors across LeetCode, GeeksforGeeks, CodeChef, and HackerRank. |
+| **Accepted-Submission Detection** | Syncing triggers **only** after verifying an **Accepted** verdict (never merely on clicking Submit). |
+| **SPA Navigation** | Listens to history/URL changes across single-page apps so switching problems re-binds cleanly without a full page reload. |
+| **Observer Cleanup** | Disconnects and cleans up previous `MutationObserver` / event listeners on route changes to prevent duplicate or stale triggers. |
+| **Duplicate Submissions** | Deduplicates identical problem + code submissions so repeated clicks or re-renders don't create duplicate GitHub commits. |
+| **Retry Handling** | Failed syncs surface a **Retry** state on the floating Aqua pill and can be retried cleanly without losing your solution. |
+| **GitHub Pagination** | Paginates GitHub API requests when listing repositories, branches, and synced files so large accounts are retrieved completely. |
+| **Sync History** | Local popup history is intentionally capped at the **50 most recent syncs** for fast storage/UI performance, while **Sync from GitHub** recovers full repository stats anytime. |
+| **Token Boundary & Storage** | GitHub tokens stay in `chrome.storage.local`, are accessed only by the background service worker for GitHub API calls, and are never logged or sent to external services. |
+| **Automated Test Suite** | Vitest suite (`npm test`) verifies platform adapters, path/README generation, auth, repo/branch/PR workflows, failure fallbacks, and duplicate/retry handling. |
+| **Auto-PR Fallback & Error Reporting** | Attempts a direct push first; on any error, automatically creates a new branch, pushes the solution, and opens a PR targeting the selected branch—reporting the actual fallback error if the fallback itself fails. |
 
 ## Documentation & Support
 

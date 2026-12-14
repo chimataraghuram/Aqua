@@ -235,7 +235,7 @@ function UninstallApp() {
             }}
           >
             <p style={{ margin: '0 0 6px', fontSize: '12.5px', fontWeight: 700 }}>
-              👨‍💻 Built by an 🇮🇳 Indian student developer — A student never wants your data
+              👨‍💻 Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer — A student never wants your data
             </p>
             <p className="subtitle" style={{ margin: 0, fontSize: '12px', lineHeight: 1.5 }}>
               We know we&apos;re still new in development and may not be perfect yet — we&apos;re learning every day and truly hope Aqua was useful to you.
