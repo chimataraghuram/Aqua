@@ -69,7 +69,7 @@ Aqua interacts directly with **GitHub** (`github.com` / `api.github.com`) and ru
 ## 6. Your Rights & Controls
 
 - **Toggle Platforms**: Disable any coding platform in **Settings**.
-- **Disable Auto-Sync**: Turn off automatic syncing in **Settings** and use manual push only.
+- **Disable Auto-Sync**: Turn off automatic syncing in **Settings** to pause automatic uploads.
 - **Revoke Access**: Click **Logout** in **Settings** to remove your stored token, or revoke the PAT/OAuth app directly in your GitHub Account Settings.
 - **Delete Data**: Uninstalling the extension removes all `chrome.storage.local` data from your browser.
 

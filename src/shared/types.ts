@@ -47,6 +47,27 @@ export interface SyncRecord {
   commitUrl?: string;
   error?: string;
   timestamp: number;
+  destination?: SyncDestination;
+  writeBranch?: string;
+}
+
+export interface SyncDestination {
+  login: string;
+  repository: string;
+  branch: string;
+}
+
+export function matchesSyncDestination(
+  destination: SyncDestination | undefined,
+  login: string | undefined,
+  settings: Pick<Settings, 'repository' | 'branch'>,
+): boolean {
+  return Boolean(
+    destination && login && settings.repository &&
+    destination.login.toLowerCase() === login.toLowerCase() &&
+    destination.repository.toLowerCase() === settings.repository.toLowerCase() &&
+    destination.branch === settings.branch
+  );
 }
 
 export interface Auth {
@@ -87,6 +108,7 @@ export type Message =
   | { type: 'GET_BRANCHES'; repository: string }
   | { type: 'SYNC'; submission: Submission }
   | { type: 'RETRY'; id: string }
+  | { type: 'CLEAR_PENDING' }
   | { type: 'SYNC_FROM_GITHUB' }
   | { type: 'CREATE_GIST'; submission: Submission }
   | { type: 'SUBMISSION_ACCEPTED'; submission: Submission }
@@ -107,6 +129,7 @@ export const isMessage = (x: unknown): x is Message =>
     'GET_BRANCHES',
     'SYNC',
     'RETRY',
+    'CLEAR_PENDING',
     'SYNC_FROM_GITHUB',
     'CREATE_GIST',
     'SUBMISSION_ACCEPTED',

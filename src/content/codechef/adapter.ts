@@ -1,10 +1,16 @@
 import type { Submission } from '../../shared/types';
+import { observeSubmission } from '../observe-submission';
 import { queryText, readEditorCode, type PlatformAdapter } from '../types';
+
+const verdictSelectors = [
+  '[data-testid="verdict"]',
+  '[class*="status-text"]',
+  '[class*="verdict"]',
+  '.correct-answer',
+];
 
 export class CodeChefAdapter implements PlatformAdapter {
   readonly platform = 'codechef' as const;
-  private last = '';
-  private armed = false;
 
   isPage(): boolean {
     return (
@@ -15,16 +21,6 @@ export class CodeChefAdapter implements PlatformAdapter {
   }
 
   submission(): Submission | null {
-    const status = queryText([
-      '[class*="status-text"]',
-      '[class*="verdict"]',
-      '.correct-answer',
-      '[data-testid="verdict"]',
-    ]);
-    if (!/correct answer|\baccepted\b|\bac\b/i.test(status)) {
-      return null;
-    }
-
     const parts = location.pathname.split('/').filter(Boolean);
     const idx = parts.indexOf('problems');
     const slug = (idx >= 0 ? parts[idx + 1] : parts[parts.length - 1]) || '';
@@ -60,33 +56,7 @@ export class CodeChefAdapter implements PlatformAdapter {
     };
   }
 
-  observe(send: (submission: Submission) => void): void {
-    document.addEventListener(
-      'click',
-      (e) => {
-        const target = e.target as HTMLElement | null;
-        const btn = target?.closest('button, [role="button"]');
-        if (btn && /submit/i.test(btn.textContent || '')) {
-          this.armed = true;
-          this.last = '';
-        }
-      },
-      true
-    );
-
-    new MutationObserver(() => {
-      if (!this.armed) return;
-      const submission = this.submission();
-      const key = submission ? `${submission.slug}:${submission.code}` : '';
-      if (submission && key !== this.last) {
-        this.last = key;
-        this.armed = false;
-        send(submission);
-      }
-    }).observe(document.body, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    });
+  observe(send: (submission: Submission) => void, onMissingCode: () => void): () => void {
+    return observeSubmission(this, verdictSelectors, /^(?:correct answer|accepted|ac)\b/i, send, onMissingCode);
   }
 }
