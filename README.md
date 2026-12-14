@@ -32,7 +32,8 @@ Aqua is a privacy-first, all-in-one browser extension that automatically syncs y
 - **Automatic File Organization**: Saves solutions cleanly under `<Platform>/<id>-<slug>/<id>-<slug>.<ext>` with an auto-generated `README.md` per problem (including **Runtime** and **Memory** stats).
 - **Versioned / Optimal Solutions & Auto-PR Mode**: Keep multiple approaches (`-v2`, `-v3`) without overwriting, and automatically push to a branch + open a **Pull Request** if your target branch is protected.
 - **Progress Tracking Popup**: View **Daily Streak**, **Problems Solved**, **Easy / Medium / Hard** counts, per-platform breakdowns (`LC · GfG · CC · HR`), **Recent Syncs** with clickable GitHub links, **Sync from GitHub** cross-device history recovery, and one-click **GitHub Gist** export.
-- **Floating Aqua Status Pill**: Liquid-glass capsule that automatically expands with a smooth jelly animation (`Syncing…` → `✓ Synced`) only after you click **Submit** and your solution is accepted, and opens your pushed file on GitHub when clicked.
+- **Automatic Accepted-Only Sync**: Aqua detects when a submission is **Accepted** (never syncing merely on clicking Submit) and pushes it to GitHub automatically—no manual push button needed.
+- **Floating Aqua Status Pill**: A live synchronization and progress indicator (`Waiting` → `Syncing` → `Synced`, plus `Failed` / `Retry` states) that expands with a smooth jelly animation during an accepted submission and opens your pushed file on GitHub when clicked.
 - **Cross-Browser MV3**: Native builds for Chrome, Edge, Brave, Opera, Vivaldi, Firefox, and Safari source packaging.
 
 ---
