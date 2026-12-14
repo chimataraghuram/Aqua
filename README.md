@@ -126,6 +126,19 @@ your-repo/
 
 ---
 
+## Reliability & Edge-Case Handling
+
+| Area | How Aqua Handles It |
+| :--- | :--- |
+| **Editor Extraction** | Platform-specific adapters extract code cleanly from Monaco, CodeMirror, and Ace editors across LeetCode, GeeksforGeeks, CodeChef, and HackerRank. |
+| **Accepted-Submission Detection** | Syncing triggers **only** after verifying an **Accepted** verdict (never merely on clicking Submit). |
+| **SPA Navigation** | Listens to history/URL changes across single-page apps so switching problems re-binds cleanly without a full page reload. |
+| **Observer Cleanup** | Disconnects and cleans up previous `MutationObserver` / event listeners on route changes to prevent duplicate or stale triggers. |
+| **Duplicate Submissions** | Deduplicates identical problem + code submissions so repeated clicks or re-renders don't create duplicate GitHub commits. |
+| **Retry Handling** | Failed syncs surface a **Retry** state on the floating Aqua pill and can be retried cleanly without losing your solution. |
+| **GitHub Pagination** | Paginates GitHub API requests when listing repositories, branches, and synced files so large accounts are retrieved completely. |
+| **Sync History** | Local popup history is intentionally capped at the **50 most recent syncs** for fast storage/UI performance, while **Sync from GitHub** recovers full repository stats anytime. |
+
 ## Documentation & Support
 
 - [Installation Guide](docs/installation.md) — Build from source and load in Chrome/Edge/Brave
