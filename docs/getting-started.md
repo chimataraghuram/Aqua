@@ -27,13 +27,15 @@ In the **Repository** card:
 - **Create New Repository**: Enter a name (for example, `DSA-Solutions`), choose **Private** or **Public**, and click **Create**. Aqua automatically creates the repo with a live progress `README.md` and platform folders.
 - **Or Select Existing**: Pick one of your existing repositories and branch (for example, `main`).
 
+Aqua manages the entire root `README.md` by default. Linking an existing branch replaces its root README with Aqua’s progress page.
+
 ---
 
 ## Step 4: Solve & Sync!
 
 1. Open any problem on **LeetCode**, **GeeksforGeeks**, **CodeChef**, or **HackerRank**.
 2. Submit an accepted solution.
-3. Watch the floating **Push** pill in the bottom-right corner:
+3. Watch the floating **Aqua** pill:
    - `Syncing…` → `✓ Synced`
    - Click `✓ Synced` right away to open your new file on GitHub!
 

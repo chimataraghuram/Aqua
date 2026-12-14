@@ -10,9 +10,9 @@ Having trouble syncing? Check these common solutions first.
 
 ---
 
-## 2. "No accepted code" When Clicking Push
-**Cause:** Aqua only syncs when an accepted verdict is visible on the page and the code editor contains code.  
-**Fix:** Submit your solution first and wait for the **Accepted / Correct Answer** verdict to appear, then click **Push** if auto-sync did not already run.
+## 2. "Could not read the full editor"
+
+Aqua captures the editor when you submit and waits for a fresh accepted result. If Aqua cannot read the complete editor, it leaves the solution unsynced. Reload the page and resubmit. If the error persists, report the platform and editor in [GitHub Issues](https://github.com/chimataraghuram/Aqua/issues).
 
 ---
 
@@ -21,6 +21,8 @@ Check these settings in Aqua **Settings**:
 - Is **Auto-sync on accepted submission** enabled?
 - Is the platform (LeetCode, GeeksforGeeks, CodeChef, HackerRank) toggled **ON**?
 - Have you selected both a **Repository** and a **Branch**?
+
+If the popup shows a pending sync, reconnect the original GitHub account and select the original repository and branch before retrying. Older queue entries without a saved destination stay on your device until you clear them. Resubmit an older solution to create a sync for the destination you select now.
 
 ---
 

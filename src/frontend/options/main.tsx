@@ -731,7 +731,7 @@ function App() {
               </span>
               <div>
                 <h2>Repository</h2>
-                <p className="card-sub">Choose or create a repository</p>
+                <p className="card-sub">Aqua replaces and maintains the root README on the branch you link.</p>
               </div>
             </div>
             <CardStatusPill
@@ -1104,7 +1104,7 @@ function App() {
               </span>
               <div>
                 <h2>Sync &amp; Organization</h2>
-                <p className="card-sub">All platforms &amp; folder structure are configured automatically</p>
+                <p className="card-sub">Choose which platforms can sync accepted solutions.</p>
               </div>
             </div>
             <CardStatusPill
@@ -1119,9 +1119,18 @@ function App() {
             />
           </div>
 
+          <label className="sync-platform-card" style={{ marginBottom: '12px' }}>
+            <span className="sync-platform-name">Auto-sync accepted submissions</span>
+            <input
+              type="checkbox"
+              checked={s.autoSync}
+              onChange={event => set('autoSync', event.currentTarget.checked)}
+            />
+          </label>
+
           <div className="sync-platforms-grid">
             {PLATFORMS.map((p) => (
-              <div key={p.id} className="sync-platform-card">
+              <label key={p.id} className="sync-platform-card">
                 <div className="sync-platform-left">
                   <span
                     style={{
@@ -1142,11 +1151,12 @@ function App() {
                   </span>
                   <span className="sync-platform-name">{p.label}</span>
                 </div>
-                <span className="sync-platform-status">
-                  <span>Synced</span>
-                  <span className="sync-platform-dot" aria-hidden="true" />
-                </span>
-              </div>
+                <input
+                  type="checkbox"
+                  checked={s.enabledPlatforms[p.id] !== false}
+                  onChange={event => togglePlatform(p.id, event.currentTarget.checked)}
+                />
+              </label>
             ))}
           </div>
 

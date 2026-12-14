@@ -1,3 +1,43 @@
-import {defaults,type Auth,type Settings,type SyncRecord} from '../../shared/types';
-const area=chrome.storage.local;
-export const storage={async settings(){return {...defaults,...((await area.get('settings')).settings||{})} as Settings},async saveSettings(settings:Settings){await area.set({settings})},async auth(){return ((await area.get('auth')).auth||null) as Auth|null},async saveAuth(auth:Auth|null){await area.set({auth})},async history(){return ((await area.get('history')).history||[]) as SyncRecord[]},async add(record:SyncRecord){const h=await this.history(); await area.set({history:[record,...h].slice(0,50)})},async pending(){return ((await area.get('pending')).pending||[]) as SyncRecord[]},async savePending(r:SyncRecord){const p=await this.pending();await area.set({pending:[r,...p.filter(x=>x.id!==r.id)]})},async removePending(id:string){await area.set({pending:(await this.pending()).filter(x=>x.id!==id)})}};
+import { defaults, type Auth, type Settings, type SyncRecord } from '../../shared/types';
+
+const area = chrome.storage.local;
+
+export const storage = {
+  async settings(): Promise<Settings> {
+    return { ...defaults, ...(await area.get('settings')).settings };
+  },
+  async saveSettings(settings: Settings) {
+    await area.set({ settings });
+  },
+  async auth(): Promise<Auth | null> {
+    return (await area.get('auth')).auth || null;
+  },
+  async saveAuth(auth: Auth | null) {
+    await area.set({ auth });
+  },
+  async history(): Promise<SyncRecord[]> {
+    return (await area.get('history')).history || [];
+  },
+  async pending(): Promise<SyncRecord[]> {
+    return (await area.get('pending')).pending || [];
+  },
+  async add(record: SyncRecord) {
+    const history = await this.history();
+    await area.set({ history: [record, ...history.filter(item => item.id !== record.id)].slice(0, 50) });
+  },
+  async savePending(record: SyncRecord) {
+    const pending = await this.pending();
+    if (pending.some(item => item.id === record.id)) {
+      await area.set({ pending: pending.map(item => item.id === record.id ? record : item) });
+    } else {
+      await area.set({ pending: [record, ...pending] });
+    }
+  },
+  async removePending(id: string) {
+    const pending = await this.pending();
+    await area.set({ pending: pending.filter(item => item.id !== id) });
+  },
+  async clearPending() {
+    await area.set({ pending: [] });
+  },
+};

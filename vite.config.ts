@@ -1,3 +1,53 @@
-import { defineConfig } from 'vite'; import react from '@vitejs/plugin-react'; import { cpSync, mkdirSync, existsSync } from 'node:fs';
-const target = process.env.npm_config_mode || process.argv.includes('--mode') && process.argv[process.argv.indexOf('--mode')+1] || 'chrome';
-export default defineConfig({plugins:[react(),{name:'manifest',closeBundle(){const out=`dist/${target}`; mkdirSync(out,{recursive:true}); cpSync(`manifest/manifest.${target}.json`,`${out}/manifest.json`); if(existsSync('public')) cpSync('public',out,{recursive:true});}}],build:{outDir:`dist/${target}`,emptyOutDir:true,rollupOptions:{input:{popup:'popup.html',options:'options.html',welcome:'welcome.html',uninstall:'uninstall.html',background:'src/backend/index.ts',content:'src/content/index.ts'},output:{entryFileNames:(x)=>x.name==='background'?'background.js':x.name==='content'?'content.js':'assets/[name]-[hash].js'}}}});
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig(({ mode }) => {
+  const target = process.env.npm_config_mode || (mode === 'production' ? 'chrome' : mode);
+  const outDir = `dist/${target}`;
+  const usesPageEditor = target !== 'firefox' && target !== 'safari-source';
+
+  return {
+    plugins: [react(), {
+      name: 'manifest',
+      closeBundle() {
+        const source = `manifest/manifest.${target}.json`;
+        if (!usesPageEditor) {
+          cpSync(source, `${outDir}/manifest.json`);
+          return;
+        }
+        const manifest = JSON.parse(readFileSync(source, 'utf8'));
+        const codingPages = manifest.content_scripts.find(
+          (script: { js: string[] }) => script.js.includes('content.js'),
+        ).matches as string[];
+        manifest.content_scripts.unshift({
+          matches: codingPages,
+          js: ['editor.js'],
+          run_at: 'document_start',
+          world: 'MAIN',
+        });
+        writeFileSync(`${outDir}/manifest.json`, JSON.stringify(manifest, null, 2));
+      },
+    }],
+    build: {
+      outDir,
+      emptyOutDir: true,
+      rollupOptions: {
+        input: {
+          popup: 'popup.html',
+          options: 'options.html',
+          welcome: 'welcome.html',
+          uninstall: 'uninstall.html',
+          background: 'src/backend/index.ts',
+          content: 'src/content/index.ts',
+          ...(usesPageEditor ? { editor: 'src/content/editor.ts' } : {}),
+        },
+        output: {
+          entryFileNames: ({ name }) => ['background', 'content', 'editor'].includes(name)
+            ? `${name}.js`
+            : 'assets/[name]-[hash].js',
+        },
+      },
+    },
+  };
+});

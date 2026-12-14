@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import './style.css';
-import type { SyncRecord } from '../../shared/types';
+import { matchesSyncDestination, type SyncRecord } from '../../shared/types';
 import { useEffect, useRef, useState } from 'react';
 import Particles from '../components/Particles';
 
@@ -170,6 +170,7 @@ function App() {
   const [data, setData] = useState<any>();
   const [onCodingSite, setOnCodingSite] = useState<boolean>(true);
   const [error, setError] = useState('');
+  const [pendingAction, setPendingAction] = useState(false);
 
   const load = () =>
     msg({ type: 'GET_STATE' }).then((d) => {
@@ -377,6 +378,9 @@ function App() {
 
   /* ── Stats ─────────────────────────────────────────────── */
   const history = (data.history || []) as SyncRecord[];
+  const pending = (data.pending || []) as SyncRecord[];
+  const nextRetry = pending.find(record => matchesSyncDestination(record.destination, data.auth?.login, data.settings));
+  const waitingDestination = pending.find(record => record.destination)?.destination;
   const solved = new Map<string, SyncRecord>();
   const todaySolved = new Set<string>();
   const today = dayKey(Date.now());
@@ -983,7 +987,7 @@ function App() {
         </div>
       )}
 
-      {data.auth && Array.isArray(data.pending) && data.pending.length > 0 && (
+      {data.auth && pending.length > 0 && (
         <div
           style={{
             display: 'flex',
@@ -998,21 +1002,33 @@ function App() {
             fontSize: '12px',
           }}
         >
-          <span>⚠ {data.pending.length} pending sync(s)</span>
+          <span>
+            ⚠ {pending.length} pending sync(s)
+            {!nextRetry && (
+              <small style={{ display: 'block' }}>
+                {waitingDestination
+                  ? `Select ${waitingDestination.repository} (${waitingDestination.branch}) as ${waitingDestination.login} to retry.`
+                  : 'Resubmit older pending solutions on the coding site.'}
+              </small>
+            )}
+          </span>
           <div style={{ display: 'flex', gap: '6px' }}>
             <button
               type="button"
               className="secondary"
               style={{ padding: '4px 10px', fontSize: '11px' }}
+              disabled={!nextRetry || pendingAction}
               onClick={async () => {
+                if (!nextRetry) return;
                 setError('');
-                const first = data.pending[0];
-                const res = await msg({ type: 'RETRY', id: first.id });
-                if (res?.error) {
-                  setError(res.error);
-                  return;
+                setPendingAction(true);
+                try {
+                  const res = await msg({ type: 'RETRY', id: nextRetry.id });
+                  if (res?.error) setError(res.error);
+                  await load();
+                } finally {
+                  setPendingAction(false);
                 }
-                await load();
               }}
             >
               ↻ Retry
@@ -1022,10 +1038,17 @@ function App() {
               className="secondary"
               title="Clear pending syncs"
               style={{ padding: '4px 8px', fontSize: '11px' }}
+              disabled={pendingAction}
               onClick={async () => {
                 setError('');
-                await chrome.storage.local.set({ pending: [] });
-                await load();
+                setPendingAction(true);
+                try {
+                  const res = await msg({ type: 'CLEAR_PENDING' });
+                  if (res?.error) setError(res.error);
+                  await load();
+                } finally {
+                  setPendingAction(false);
+                }
               }}
             >
               ✕

@@ -28,7 +28,7 @@ Aqua is a privacy-first, all-in-one browser extension that automatically syncs y
 - **All-in-One Multi-Platform Sync**: Automatically detects accepted submissions on **LeetCode**, **GeeksforGeeks**, **CodeChef**, and **HackerRank**—toggle any or all platforms in Settings.
 - **Instant GitHub Connection**: Connect in seconds with a **Personal Access Token** (`repo` scope) or **GitHub OAuth Device Flow** (no backend server, no embedded secret).
 - **Create or Select Repository**: Create a new Private/Public repository (with an auto-generated root `README.md`, **About** description, and **GitHub Topics** tags) or pick an existing repository and branch.
-- **Fully Managed Root `README.md` (Default)**: Aqua automatically generates, updates, and maintains your linked repository's root `README.md` (live coding statistics, problem catalog, and activity) without manual confirmation—preventing formatting/sync conflicts so you can stay focused on solving problems.
+- **Fully Managed Root `README.md` (Default)**. Aqua generates and maintains the entire root README on the GitHub branch you link. It replaces any existing README on that branch with your coding statistics, problem catalog, and activity so you can focus on solving problems instead of maintaining a progress page.
 - **Automatic File Organization**: Saves solutions cleanly under `<Platform>/<id>-<slug>/<id>-<slug>.<ext>` with an auto-generated `README.md` per problem (including **Runtime** and **Memory** stats).
 - **Versioned / Optimal Solutions & Auto-PR Mode**: Keep multiple approaches (`-v2`, `-v3`) without overwriting, and automatically push to a branch + open a **Pull Request** if your target branch is protected.
 - **Progress Tracking Popup**: View **Daily Streak**, **Problems Solved**, **Easy / Medium / Hard** counts, per-platform breakdowns (`LC · GfG · CC · HR`), **Recent Syncs** with clickable GitHub links, **Sync from GitHub** cross-device history recovery, and one-click **GitHub Gist** export.
@@ -110,7 +110,8 @@ Aqua is a pure Manifest V3 WebExtension with zero native OS binaries, so it runs
 
 1. **Connect GitHub** — Click **Connect with GitHub** (1-click OAuth Device Flow) or sign in with a Personal Access Token (`repo` scope).
 2. **Solve a Problem** — Code as usual on LeetCode, GeeksforGeeks, CodeChef, or HackerRank.
-3. **Auto-Synced** — Aqua detects accepted submissions (or click the floating **Push** pill) and organizes your code into GitHub:
+3. **Link your solution repository.** Aqua takes over its root `README.md` by default. Choose a repository and branch where you want Aqua to manage the whole progress page.
+4. **Submit a solution.** After Aqua detects a fresh accepted result, it sends the code captured when you pressed Submit to GitHub. The floating pill shows the outcome and links to GitHub after a successful sync.
 
 ```text
 your-repo/
@@ -130,16 +131,14 @@ your-repo/
 
 | Area | How Aqua Handles It |
 | :--- | :--- |
-| **Editor Extraction** | Reads directly from editor models when available (Monaco `getValue()`, Ace `getValue()`, CodeMirror `doc.toString()`) with DOM fallbacks across LeetCode, GeeksforGeeks, CodeChef, and HackerRank. |
-| **Accepted-Submission Detection** | Syncing triggers **only** after verifying an **Accepted** verdict (never merely on clicking Submit). |
-| **SPA Navigation** | Listens to history/URL changes across single-page apps so switching problems re-binds cleanly without a full page reload. |
-| **Observer Cleanup** | Disconnects and cleans up previous `MutationObserver` / event listeners on route changes to prevent duplicate or stale triggers. |
-| **Duplicate Submissions** | Deduplicates identical problem + code submissions so repeated clicks or re-renders don't create duplicate GitHub commits. |
-| **Retry Handling** | Failed syncs surface a **Retry** state on the floating Aqua pill and can be retried cleanly without losing your solution. |
+| **Editor Extraction** | Captures code on Submit. Chromium builds read supported full editor models when available, and Aqua can also read plain textareas. Aqua reports an error when the complete editor contents are unavailable. |
+| **Accepted-Submission Detection** | Waits for a fresh accepted verdict. An accepted result left over from an earlier submission cannot trigger another sync on its own. |
+| **SPA Navigation** | Drops the previous submission observer when you switch problems or leave a supported problem page. |
+| **Retry Handling** | Each failed sync stays in the popup queue with its original GitHub account, repository, and branch. Repeated failures update the same item. To recover an old entry without a saved destination, resubmit the solution after selecting the intended repository. |
 | **GitHub Pagination** | Paginates GitHub API requests when listing repositories, branches, and synced files so large accounts are retrieved completely. |
 | **Sync History** | Local popup history is intentionally capped at the **50 most recent syncs** for fast storage/UI performance, while **Sync from GitHub** recovers full repository stats anytime. |
 | **Token Boundary & Storage** | GitHub tokens stay in `chrome.storage.local`, are accessed only by the background service worker for GitHub API calls, and are never logged or sent to external services. |
-| **Automated Test Suite** | Vitest suite (`npm test`) verifies platform adapters, path/README generation, auth, repo/branch/PR workflows, failure fallbacks, and duplicate/retry handling. |
+| **Automated Test Suite** | `npm test` checks supported problem URLs, path and README generation, and the retry queue's destination and failure handling. |
 | **Auto-PR Fallback & Error Reporting** | Attempts a direct push first; on any error, automatically creates a new branch, pushes the solution, and opens a PR targeting the selected branch—reporting the actual fallback error if the fallback itself fails. |
 
 ## Documentation & Support
