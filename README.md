@@ -140,6 +140,7 @@ your-repo/
 | **Sync History** | Local popup history is intentionally capped at the **50 most recent syncs** for fast storage/UI performance, while **Sync from GitHub** recovers full repository stats anytime. |
 | **Token Boundary & Storage** | GitHub tokens stay in `chrome.storage.local`, are accessed only by the background service worker for GitHub API calls, and are never logged or sent to external services. |
 | **Automated Test Suite** | Vitest suite (`npm test`) verifies platform adapters, path/README generation, auth, repo/branch/PR workflows, failure fallbacks, and duplicate/retry handling. |
+| **Auto-PR Fallback & Error Reporting** | Attempts a direct push first; on any error, automatically creates a new branch, pushes the solution, and opens a PR targeting the selected branch—reporting the actual fallback error if the fallback itself fails. |
 
 ## Documentation & Support
 
