@@ -14,6 +14,25 @@ export const queryText = (selectors: string[]): string =>
 
 export const readEditorCode = (): string => {
   const clean = (s: string) => s.replace(/\u00a0/g, ' ');
+
+  const w = window as unknown as {
+    monaco?: { editor?: { getModels?: () => Array<{ getValue?: () => string }> } };
+  };
+  const monacoModelVal = w.monaco?.editor?.getModels?.()?.[0]?.getValue?.();
+  if (monacoModelVal && monacoModelVal.trim().length > 0) return clean(monacoModelVal);
+
+  const aceEl = document.querySelector('.ace_editor') as unknown as { env?: { editor?: { getValue?: () => string } } } | null;
+  const aceVal = aceEl?.env?.editor?.getValue?.();
+  if (aceVal && aceVal.trim().length > 0) return clean(aceVal);
+
+  const cm5El = document.querySelector('.CodeMirror') as unknown as { CodeMirror?: { getValue?: () => string } } | null;
+  const cm5Val = cm5El?.CodeMirror?.getValue?.();
+  if (cm5Val && cm5Val.trim().length > 0) return clean(cm5Val);
+
+  const cm6El = document.querySelector('.cm-content') as unknown as { cmView?: { view?: { state?: { doc?: { toString?: () => string } } } } } | null;
+  const cm6Val = cm6El?.cmView?.view?.state?.doc?.toString?.();
+  if (cm6Val && cm6Val.trim().length > 0) return clean(cm6Val);
+
   const monacoTa = (
     document.querySelector('.monaco-editor textarea.inputarea') as HTMLTextAreaElement | null
   )?.value;
