@@ -1246,14 +1246,6 @@ function App() {
               <span className="dev-footer-name">CHIMATA RAGHURAM</span>
               <span className="dev-footer-badge">TechBoy</span>
             </div>
-            <div className="dev-footer-sub">
-              <span className="dev-footer-star" aria-hidden="true">⭐</span>
-              <span>Aqua is a 100% secure extension</span>
-              <svg className="dev-footer-shield" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 2.5 4.5 5.6v5.9c0 4.9 3.2 9.3 7.5 10.6 4.3-1.3 7.5-5.7 7.5-10.6V5.6L12 2.5Z" fill="#22c55e" fillOpacity="0.2" stroke="#16a34a" strokeWidth="2" strokeLinejoin="round" />
-                <path d="m9.2 12.1 2 2 3.8-4" stroke="#16a34a" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
             <div className="dev-footer-sub dev-footer-sub-wrap">
               <span className="dev-footer-sub-icons" aria-hidden="true">
                 <span className="dev-footer-star">⭐</span>
@@ -1327,7 +1319,7 @@ function App() {
           </div>
           <a
             className="dev-footer-pill dev-footer-pill-contribute"
-            href="https://github.com/chimataraghuram/Aqua/pulls"
+            href="https://github.com/chimataraghuram/Aqua"
             target="_blank"
             rel="noreferrer"
           >
