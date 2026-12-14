@@ -138,6 +138,8 @@ your-repo/
 | **Retry Handling** | Failed syncs surface a **Retry** state on the floating Aqua pill and can be retried cleanly without losing your solution. |
 | **GitHub Pagination** | Paginates GitHub API requests when listing repositories, branches, and synced files so large accounts are retrieved completely. |
 | **Sync History** | Local popup history is intentionally capped at the **50 most recent syncs** for fast storage/UI performance, while **Sync from GitHub** recovers full repository stats anytime. |
+| **Token Boundary & Storage** | GitHub tokens stay in `chrome.storage.local`, are accessed only by the background service worker for GitHub API calls, and are never logged or sent to external services. |
+| **Automated Test Suite** | Vitest suite (`npm test`) verifies platform adapters, path/README generation, auth, repo/branch/PR workflows, failure fallbacks, and duplicate/retry handling. |
 
 ## Documentation & Support
 
