@@ -3,6 +3,7 @@ import { observeSubmission } from '../observe-submission';
 import { queryText, readEditorCode, type PlatformAdapter } from '../types';
 
 const verdictSelectors = [
+  '[class*="_run__container_"]:has(a[href*="/viewsolution/"]) [class*="_status__container_"] > span',
   '[data-testid="verdict"]',
   '[class*="status-text"]',
   '[class*="verdict"]',
@@ -46,6 +47,7 @@ export class CodeChefAdapter implements PlatformAdapter {
       ]),
       language:
         queryText([
+          '[role="combobox"].MuiSelect-outlined',
           '#language-select',
           '[class*="language-select"]',
           'select[id*="language"]',

@@ -84,6 +84,8 @@ See [PRIVACY.md](PRIVACY.md), [Permissions](docs/permissions-reference.md), [SEC
 | **CodeChef** | ✅ | ✅ | ✅ |
 | **HackerRank** | ✅ | ✅ | ✅ |
 
+The Aqua sync pill keeps its usual position on each platform and scales down in narrow or short browser windows.
+
 ---
 
 ## Supported Browsers

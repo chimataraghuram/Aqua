@@ -63,12 +63,25 @@ export function observeSubmission(
       sawClearVerdict: !isAccepted(status),
       submission: adapter.submission(),
     };
+    if (adapter.platform === 'leetcode' || adapter.platform === 'hackerrank') {
+      document.dispatchEvent(new Event('aqua:watch-submit'));
+    }
+  };
+
+  const onSubmittedCode = (event: Event) => {
+    const code: unknown = (event as CustomEvent).detail;
+    if (attempt?.submission && attempt.problem === problemKey() && Date.now() <= attempt.expires &&
+        typeof code === 'string' && code.trim()) {
+      attempt.submission.code = code;
+    }
   };
 
   document.addEventListener('click', onClick, true);
+  document.addEventListener('aqua:submitted-code', onSubmittedCode);
   observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-hidden'] });
   return () => {
     observer.disconnect();
     document.removeEventListener('click', onClick, true);
+    document.removeEventListener('aqua:submitted-code', onSubmittedCode);
   };
 }

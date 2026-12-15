@@ -36,3 +36,77 @@ document.addEventListener('aqua:read-editor', () => {
     // The editor may be unmounted or still loading.
   }
 });
+
+// Some Monaco builds keep their models private. Read only the code field of
+// the actual same-origin practice submission after an Aqua-observed click.
+const submissionPaths = {
+  'leetcode.com': /^\/problems\/([^/]+)\/submit\/?$/,
+  'www.hackerrank.com': /^\/rest\/contests\/master\/challenges\/([^/]+)\/submissions\/?$/,
+} as const;
+const submissionPath = submissionPaths[location.hostname as keyof typeof submissionPaths];
+
+if (submissionPath) {
+  let watchedProblem = '';
+  let watchUntil = 0;
+  document.addEventListener('aqua:watch-submit', () => {
+    watchedProblem = location.pathname.split('/')[2] ?? '';
+    watchUntil = Date.now() + 10_000;
+  });
+
+  const isWatchedSubmission = (method: string, input: string | URL) => {
+    if (!watchedProblem || Date.now() > watchUntil || method.toUpperCase() !== 'POST') return false;
+    try {
+      const url = new URL(input, location.href);
+      return url.origin === location.origin && submissionPath.exec(url.pathname)?.[1] === watchedProblem;
+    } catch {
+      return false;
+    }
+  };
+
+  const captureCode = (body: unknown) => {
+    try {
+      const field = location.hostname === 'leetcode.com' ? 'typed_code' : 'code';
+      const fields = typeof body === 'string' ? JSON.parse(body) : body;
+      const code: unknown = fields instanceof FormData || fields instanceof URLSearchParams
+        ? fields.get(field)
+        : fields?.[field];
+      if (typeof code === 'string' && code.trim()) {
+        document.dispatchEvent(new CustomEvent('aqua:submitted-code', { detail: code }));
+      }
+    } catch {
+      // An unexpected body must never interfere with the site's submission.
+    }
+  };
+
+  const fetchRequest = window.fetch;
+  window.fetch = function (input, init) {
+    const request = input instanceof Request ? input : undefined;
+    if (isWatchedSubmission(init?.method ?? request?.method ?? 'GET', request?.url ?? String(input))) {
+      if (init?.body != null) captureCode(init.body);
+      else if (request) {
+        try {
+          void request.clone().text().then(captureCode).catch(() => {});
+        } catch {
+          // Leave streams that cannot be cloned untouched.
+        }
+      }
+    }
+    return fetchRequest.call(this, input, init);
+  };
+
+  const xhrOpen = XMLHttpRequest.prototype.open;
+  const xhrSend = XMLHttpRequest.prototype.send;
+  const requests = new WeakMap<XMLHttpRequest, { method: string; url: string | URL }>();
+  XMLHttpRequest.prototype.open = function (
+    this: XMLHttpRequest,
+    ...args: [string, string | URL] | Parameters<typeof xhrOpen>
+  ) {
+    Reflect.apply(xhrOpen, this, args);
+    requests.set(this, { method: args[0], url: args[1] });
+  };
+  XMLHttpRequest.prototype.send = function (body) {
+    const request = requests.get(this);
+    if (request && isWatchedSubmission(request.method, request.url)) captureCode(body);
+    return xhrSend.call(this, body);
+  };
+}

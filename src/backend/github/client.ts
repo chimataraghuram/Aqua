@@ -74,6 +74,7 @@ export class GitHubClient {
 
   async conditionalFile(repo: string, path: string, branch: string, etag?: string) {
     const response = await this.fetch(contentsPath(repo, path) + '?ref=' + encodeURIComponent(branch), {
+      cache: etag ? 'no-cache' : 'no-store',
       headers: {
         Accept: 'application/vnd.github.object+json',
         ...(etag ? { 'If-None-Match': etag } : {}),

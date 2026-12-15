@@ -19,6 +19,73 @@ const sample = (platform: Platform, overrides: Partial<Submission> = {}): Submis
 });
 
 describe('multi-platform sync helpers', () => {
+  it.each([
+    [new LeetCodeAdapter(), '[data-e2e-locator="submission-result"]', 'Accepted'],
+    [new GeeksforGeeksAdapter(), '[class*="problems_problem_solved_successfully__"] h3', 'Problem Solved Successfully'],
+    [new CodeChefAdapter(), '[class*="_run__container_"]:has(a[href*="/viewsolution/"]) [class*="_status__container_"] > span', 'Correct Answer'],
+    [new HackerRankAdapter(), '.submission-wrapper .congrats-heading', 'Congratulations'],
+  ] as const)('captures a fresh accepted result on $platform', (adapter, verdictSelector, verdict) => {
+    let status = '';
+    let onMutation = () => {};
+    let onClick = (_event: { target: object }) => {};
+    let onSubmittedCode = (_event: { detail: string }) => {};
+    class SubmitButton {
+      textContent = 'Submit';
+      closest() { return this; }
+      getAttribute() { return null; }
+    }
+    const send = vi.fn();
+    const submission = sample(adapter.platform);
+    const usesSubmittedCode = adapter.platform === 'leetcode' || adapter.platform === 'hackerrank';
+    const capture = vi.spyOn(adapter, 'submission').mockReturnValue({
+      ...submission,
+      code: usesSubmittedCode ? '' : submission.code,
+    });
+    const isPage = vi.spyOn(adapter, 'isPage').mockReturnValue(true);
+    vi.stubGlobal('location', { pathname: '/problems/two-sum/' });
+    vi.stubGlobal('Element', SubmitButton);
+    vi.stubGlobal('HTMLSelectElement', class {});
+    vi.stubGlobal('MutationObserver', class {
+      constructor(callback: () => void) { onMutation = callback; }
+      observe() {}
+      disconnect() {}
+    });
+    vi.stubGlobal('document', {
+      body: { innerText: '' },
+      querySelector: (selector: string) => selector === verdictSelector ? { textContent: status } : null,
+      addEventListener: (name: string, listener: typeof onClick | typeof onSubmittedCode) => {
+        if (name === 'click') onClick = listener as typeof onClick;
+        if (name === 'aqua:submitted-code') onSubmittedCode = listener as typeof onSubmittedCode;
+      },
+      dispatchEvent: () => {},
+      removeEventListener: () => {},
+    });
+
+    try {
+      const stop = adapter.observe(send, vi.fn());
+      status = verdict;
+      onMutation();
+      expect(send).not.toHaveBeenCalled();
+
+      onClick({ target: new SubmitButton() });
+      if (usesSubmittedCode) onSubmittedCode({ detail: submission.code });
+      onMutation();
+      expect(send).not.toHaveBeenCalled();
+
+      status = '';
+      onMutation();
+      status = verdict;
+      onMutation();
+      onMutation();
+      expect(send).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ code: submission.code }));
+      stop();
+    } finally {
+      capture.mockRestore();
+      isPage.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('builds platform-specific folder paths', () => {
     expect(solutionPath(sample('leetcode', { id: '1' }), defaults)).toBe(
       'LeetCode/0001-two-sum/0001-two-sum.cpp'
