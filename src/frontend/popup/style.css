@@ -1808,6 +1808,57 @@ body.dark .ustat-lbl { color: #94a3b8; }
 
 body.dark .ustat-val { color: #f8fafc; }
 
+.difficulty-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.difficulty-stats .ustat-icon {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.difficulty-stats .ustat-val,
+.total-solved-val {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.difficulty-stats[data-wide-counts="true"] .unified-stat {
+  display: grid;
+  grid-template: "icon label" 14px "value value" 17px / 14px max-content;
+  justify-items: center;
+  gap: 0 4px;
+}
+
+.difficulty-stats[data-wide-counts="true"] .ustat-icon {
+  grid-area: icon;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  font-size: 7px;
+}
+
+.difficulty-stats[data-wide-counts="true"] .ustat-icon svg {
+  width: 9px;
+  height: 9px;
+}
+
+.difficulty-stats[data-wide-counts="true"] .ustat-value-group {
+  display: contents;
+}
+
+.difficulty-stats[data-wide-counts="true"] .ustat-lbl {
+  grid-area: label;
+  justify-self: start;
+}
+.difficulty-stats[data-wide-counts="true"] .ustat-val { grid-area: value; }
+
 .cta-sync-btn {
   width: 100%;
   display: flex;
@@ -4370,418 +4421,255 @@ body.dark .dev-footer-social-linkedin {
   }
 }
 
-/* ── 4-Stage Daily Streak Increment Animation (Sleek Non-Cartoon, GPU-only) ── */
+/* Streak card */
 .streak-flame-stage {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 66px;
-  width: 72px;
-  margin: 0 auto 2px;
-}
-
-.streak-layer {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.streak-layer-unlit {
-  transition: opacity 0.28s ease, transform 0.28s ease;
-}
-
-.streak-layer-unlit.is-fading {
-  opacity: 0;
-  transform: scale(0.84);
-}
-
-.streak-flame-glow {
-  position: absolute;
+  display: grid;
+  place-items: center;
   width: 84px;
-  height: 84px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.48) 0%, rgba(249, 115, 22, 0.18) 54%, transparent 72%);
-  pointer-events: none;
-  animation: streakGlowPulse 0.6s ease-out both;
+  height: 66px;
+  margin: 0 auto 2px;
+  isolation: isolate;
 }
 
-.streak-flame-glow.is-warming {
-  opacity: 0.45;
-  transform: scale(0.75);
+.streak-flame-icon {
+  display: block;
+  overflow: visible;
+  transform-origin: 50% 87%;
+  filter: drop-shadow(0 5px 7px rgba(234, 88, 12, .28));
 }
 
-.streak-svg-pop {
-  transform-origin: 50% 80%;
-  animation: flamePopIn 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+.streak-flame-body,
+.streak-flame-core {
+  transform-box: fill-box;
+  transform-origin: center bottom;
 }
 
-.streak-svg-alive {
-  transform-origin: 50% 85%;
-  animation: flameOrganicSway 3.4s ease-in-out infinite;
+.streak-flame-shadow {
+  opacity: .24;
 }
 
-.flame-inner-breathe {
-  transform-origin: 32px 54px;
-  animation: flameCoreBreathe 2.6s ease-in-out infinite;
+.streak-flame-stage[data-live="true"] .streak-flame-body {
+  animation: streak-flame-flicker 2.4s ease-in-out infinite;
 }
 
-.ignite-base-fire {
-  transform-origin: 32px 62px;
-  animation: igniteBaseFlicker 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+.streak-flame-stage[data-live="true"] .streak-flame-core {
+  animation: streak-core-flicker 1.8s ease-in-out infinite;
 }
 
-.ignite-floating-ember {
-  transform-origin: 32px 26px;
-  animation: igniteEmberFloat 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+.streak-flame-stage[data-live="false"] .streak-flame-icon {
+  filter: grayscale(1);
+  opacity: .52;
 }
 
-.ignite-streak {
-  animation: igniteStreakShoot 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.ignite-streak.st2 { animation-delay: 0.04s; }
-.ignite-streak.st3 { animation-delay: 0.08s; }
-.ignite-streak.st4 { animation-delay: 0.1s; }
-.ignite-streak.st5 { animation-delay: 0.12s; }
-
-@keyframes streakGlowPulse {
-  0% {
-    transform: scale(0.5);
-    opacity: 0;
-  }
-  55% {
-    transform: scale(1.16);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 0.78;
-  }
-}
-
-@keyframes flamePopIn {
-  0% {
-    transform: scale(0.52);
-    opacity: 0;
-  }
-  58% {
-    transform: scale(1.14);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes flameOrganicSway {
-  0%, 100% {
-    transform: scaleY(1) rotate(0deg);
-  }
-  50% {
-    transform: scaleY(1.03) rotate(1.1deg);
-  }
-}
-
-@keyframes flameCoreBreathe {
-  0%, 100% {
-    transform: scaleY(1);
-    opacity: 0.88;
-  }
-  50% {
-    transform: scaleY(1.06);
-    opacity: 0.96;
-  }
-}
-
-@keyframes igniteBaseFlicker {
-  0% {
-    transform: scale(0.35) translateY(8px);
-    opacity: 0;
-  }
-  40% {
-    transform: scale(1.08) translateY(0);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.22) translateY(-4px);
-    opacity: 0.95;
-  }
-}
-
-@keyframes igniteEmberFloat {
-  0% {
-    transform: translateY(20px) scale(0.45);
-    opacity: 0;
-  }
-  38% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-4px) scale(1.08);
-    opacity: 1;
-  }
-}
-
-@keyframes igniteStreakShoot {
-  0% {
-    transform: translateY(10px) scale(0.5);
-    opacity: 0;
-  }
-  35% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-10px) scale(1);
-    opacity: 0.15;
-  }
-}
-
-.streak-confetti-svg {
+.streak-flame-halo,
+.streak-flame-seed,
+.streak-flame-sparks {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -44%);
   pointer-events: none;
-  z-index: 2;
+  opacity: 0;
 }
 
-.cf-ribbon {
-  stroke-dasharray: 64;
-  stroke-dashoffset: 64;
-  animation: ribbonDrawOut 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.streak-flame-halo {
+  width: 140px;
+  height: 104px;
+  background: radial-gradient(ellipse at 50% 62%, rgba(255, 179, 66, .62), rgba(249, 115, 22, .17) 43%, transparent 69%);
+  z-index: -1;
 }
 
-.cf-ribbon.r-top-l,
-.cf-ribbon.r-top-r {
-  animation-delay: 0.06s;
+.streak-flame-seed {
+  bottom: 11px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff3c4;
+  box-shadow: 0 0 3px 2px #ffb84e, 0 0 15px 5px #fb923c;
 }
 
-.cf-shard {
-  transform-origin: 82px 54px;
-  animation: shardGravityArc 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.cf-shard.sh2,
-.cf-shard.sh6 { animation-delay: 0.04s; }
-.cf-shard.sh3,
-.cf-shard.sh7 { animation-delay: 0.08s; }
-.cf-shard.sh4,
-.cf-shard.sh8 { animation-delay: 0.1s; }
-
-@keyframes ribbonDrawOut {
-  0% {
-    stroke-dashoffset: 64;
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  72% {
-    stroke-dashoffset: 0;
-    opacity: 0.9;
-  }
-  100% {
-    stroke-dashoffset: -12;
-    opacity: 0;
-  }
-}
-
-@keyframes shardGravityArc {
-  0% {
-    transform: translateY(6px) scale(0.4);
-    opacity: 0;
-  }
-  25% {
-    transform: translateY(-4px) scale(1.05);
-    opacity: 1;
-  }
-  75% {
-    transform: translateY(4px) scale(1);
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateY(12px) scale(0.75);
-    opacity: 0;
-  }
+.streak-flame-sparks {
+  top: -3px;
+  left: 50%;
+  translate: -50% 0;
+  overflow: visible;
 }
 
 .streak-title-row {
   position: relative;
   display: flex;
-  align-items: baseline;
   justify-content: center;
-  gap: 8px;
-  margin-top: 2px;
+  align-items: baseline;
+  gap: 7px;
 }
 
 .streak-num-window {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.3ch;
-  height: 38px;
-  padding: 4px 2px;
-  margin: -4px 0;
-  font-variant-numeric: tabular-nums;
+  display: inline-grid;
+  position: relative;
   overflow: hidden;
-  vertical-align: bottom;
+  height: 1.12em;
+  font-size: 30px;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .streak-num-ticker {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
+  display: grid;
+  text-align: center;
+  align-content: start;
 }
 
-.streak-num-ticker > span {
-  grid-area: 1 / 1;
-}
-
-.streak-num-old {
-  animation: numOutUp 0.36s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.streak-num-new {
-  animation: numInUp 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-@keyframes numOutUp {
-  0% {
-    transform: translateY(0);
-    filter: blur(0px);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-105%);
-    filter: blur(1.5px);
-    opacity: 0;
-  }
-}
-
-@keyframes numInUp {
-  0% {
-    transform: translateY(105%) scale(0.92);
-    filter: blur(1.5px);
-    color: #f97316;
-    opacity: 0;
-  }
-  60% {
-    transform: translateY(-2px) scale(1.16);
-    filter: blur(0px);
-    color: #f97316;
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(0) scale(1);
-    filter: blur(0px);
-    opacity: 1;
-  }
-}
-
-.streak-num-sparkles {
+.streak-count-announcement {
   position: absolute;
-  inset: -4px -26px;
-  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.num-spark {
-  position: absolute;
-  font-size: 13px;
-  color: #f59e0b;
-  animation: sparklePop 0.72s ease-out forwards;
+[data-celebrating="true"] .streak-flame-icon {
+  animation: streak-ignite 1.18s both;
 }
 
-.num-spark.ns1 { left: 10%; top: 8px; color: #f59e0b; }
-.num-spark.ns2 { right: 10%; top: 6px; animation-delay: 0.06s; color: #f59e0b; }
-.num-spark.ns3 { left: 16%; top: -4px; animation-delay: 0.12s; font-size: 10px; color: #fb923c; }
+[data-celebrating="true"] .streak-flame-body {
+  animation: none;
+}
 
-@keyframes sparklePop {
-  0% {
-    transform: scale(0.2) translateY(4px);
-    opacity: 0;
-  }
-  35% {
-    transform: scale(1.2) translateY(-1px);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(0.6) translateY(-6px);
-    opacity: 0;
-  }
+[data-celebrating="true"] .streak-flame-halo {
+  animation: streak-halo-burst .9s 190ms ease-out both;
+}
+
+[data-celebrating="true"] .streak-flame-seed {
+  animation: streak-seed-rise .43s ease-out both;
+}
+
+[data-celebrating="true"] .streak-flame-sparks {
+  opacity: 1;
+}
+
+[data-celebrating="true"] .streak-flame-sparks circle {
+  animation: streak-spark-burst .66s calc(385ms + var(--spark-delay)) cubic-bezier(.16,.74,.23,1) both;
+}
+
+[data-celebrating="true"] .streak-num-ticker {
+  animation: streak-number-roll .43s 490ms cubic-bezier(.17,.78,.22,1.12) both;
+}
+
+[data-celebrating="true"] .streak-num-ticker span:last-child {
+  color: #b84d09;
+}
+
+body.dark [data-celebrating="true"] .streak-num-ticker span:last-child {
+  color: #ffc36e;
 }
 
 .today-dot-pop {
-  animation: todayPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: streak-day-pop .36s 730ms both;
+}
+
+.today-dot-pop::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle, #fff 0 11%, transparent 14%), #0ea5e9;
+  content: '';
+  animation: streak-day-reveal .16s 730ms ease-out both;
 }
 
 .today-dot-ripple {
   position: absolute;
-  inset: -2px;
-  border-radius: 9999px;
-  border: 2px solid rgba(22, 163, 74, 0.75);
+  inset: 0;
+  border: 1.5px solid #34d399;
+  border-radius: inherit;
   pointer-events: none;
-  animation: todayRipple 0.58s ease-out forwards;
+  animation: streak-day-ring .52s 750ms ease-out both;
 }
 
-@keyframes todayPop {
-  0% {
-    transform: scale(0.65);
-  }
-  60% {
-    transform: scale(1.22);
-  }
-  100% {
-    transform: scale(1);
-  }
+.streak-message-reveal {
+  display: inline-block;
+  animation: streak-message-in .24s 780ms ease-out both;
 }
 
-@keyframes todayRipple {
-  0% {
-    transform: scale(1);
-    opacity: 0.85;
-  }
-  100% {
-    transform: scale(2.1);
-    opacity: 0;
-  }
+@keyframes streak-flame-flicker {
+  0%, 100% { transform: rotate(-1deg) scale(1); }
+  30% { transform: rotate(1deg) scale(.98, 1.035); }
+  57% { transform: rotate(-1.5deg) scale(1.015, .99); }
+  76% { transform: rotate(.5deg) scale(.99, 1.04); }
 }
 
-.hero-streak-sub-fade {
-  animation: subFadeIn 0.35s ease both;
+@keyframes streak-core-flicker {
+  0%, 100% { transform: scale(1); opacity: .95; }
+  48% { transform: scale(.94, 1.12); opacity: 1; }
+  72% { transform: scale(1.04, .97); opacity: .83; }
 }
 
-@keyframes subFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes streak-seed-rise {
+  0% { opacity: 0; transform: translateY(4px) scale(.35); }
+  34% { opacity: 1; transform: translateY(0) scale(1); }
+  75% { opacity: 1; transform: translateY(-16px) scale(.69); }
+  100% { opacity: 0; transform: translateY(-29px) scale(.45); }
+}
+
+@keyframes streak-ignite {
+  0%, 11% { transform: scale(.89); filter: grayscale(.85); opacity: .52; }
+  27% { transform: scale(1.13, .78); filter: grayscale(.18); opacity: .85; }
+  43% { transform: translateY(-5px) scale(.91, 1.29); filter: drop-shadow(0 0 8px rgba(249, 115, 22, .65)); opacity: 1; }
+  58% { transform: translateY(-1px) scale(1.12, 1.01); }
+  76% { transform: scale(.98, 1.025); }
+  100% { transform: scale(1); filter: drop-shadow(0 5px 7px rgba(234, 88, 12, .28)); opacity: 1; }
+}
+
+@keyframes streak-halo-burst {
+  0% { opacity: 0; transform: scale(.38); }
+  40% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+
+@keyframes streak-spark-burst {
+  0% { transform: translate(0, -9px) scale(.65); opacity: 0; }
+  16% { opacity: 1; }
+  45% { opacity: .98; }
+  100% { transform: translate(var(--spark-x), var(--spark-y)) scale(.55); opacity: 0; }
+}
+
+@keyframes streak-number-roll {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.12em); }
+}
+
+@keyframes streak-day-pop {
+  0% { transform: scale(1); }
+  52% { transform: scale(1.23); }
+  100% { transform: scale(1); }
+}
+
+@keyframes streak-day-reveal {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes streak-day-ring {
+  from { opacity: .9; transform: scale(1); }
+  to { opacity: 0; transform: scale(2.05); }
+}
+
+@keyframes streak-message-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .streak-flame-glow,
-  .streak-svg-pop,
-  .streak-svg-alive,
-  .flame-inner-breathe,
-  .ignite-base-fire,
-  .ignite-floating-ember,
-  .ignite-streak,
-  .cf-ribbon,
-  .cf-shard,
-  .streak-num-old,
-  .streak-num-new,
-  .num-spark,
-  .today-dot-pop,
-  .today-dot-ripple,
-  .hero-streak-sub-fade {
+  .hero-streak *,
+  .today-dot-pop::after {
     animation: none !important;
+  }
+
+  [data-celebrating="true"] .streak-num-ticker {
+    transform: translateY(-1.12em);
+  }
+
+  .today-dot-pop::after {
+    display: none;
   }
 }
 
