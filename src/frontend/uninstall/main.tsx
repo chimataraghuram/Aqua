@@ -109,7 +109,7 @@ function UninstallApp() {
           </div>
           <div style={{ display: 'inline-flex', padding: '4px', borderRadius: '20px', background: 'linear-gradient(135deg, rgba(56,189,248,0.35), rgba(37,99,235,0.18))', boxShadow: '0 10px 26px rgba(2,132,199,0.22)', marginBottom: '14px' }}>
             <img
-              src="/icon128.png"
+              src={`${import.meta.env.BASE_URL}icon128.png`}
               alt="Aqua"
               width={108}
               height={68}
@@ -118,7 +118,7 @@ function UninstallApp() {
           </div>
 
           <h1 style={{ margin: '0 0 8px', fontSize: '26px', fontWeight: 800, letterSpacing: '-0.02em' }}>
-            We&apos;re Missing You Already 🥺
+            See You Around
           </h1>
           <p className="subtitle" style={{ margin: '0 auto 22px', maxWidth: '520px', fontSize: '13.5px', lineHeight: 1.55 }}>
             Thank you for trying <strong>Aqua</strong>. Your coding journey matters to us — hope to see you back soon! 😊
@@ -261,7 +261,7 @@ function UninstallApp() {
                 boxShadow: '0 8px 20px rgba(37, 99, 235, 0.35)',
               }}
             >
-              <img src="/images/ui/chrome-web-store.png" alt="Chrome Web Store" width={18} height={18} style={{ objectFit: 'contain' }} />
+              <img src={`${import.meta.env.BASE_URL}images/ui/chrome-web-store.png`} alt="Chrome Web Store" width={18} height={18} style={{ objectFit: 'contain' }} />
               <span>Reinstall Aqua on Chrome Web Store</span>
               <span aria-hidden="true">→</span>
             </a>
@@ -274,7 +274,7 @@ function UninstallApp() {
                 className="dev-footer-pill"
                 style={{ height: '36px', padding: '0 14px', gap: '6px', fontSize: '12px' }}
               >
-                <img src="/images/ui/chrome-web-store.png" alt="" width={15} height={15} style={{ objectFit: 'contain' }} />
+                <img src={`${import.meta.env.BASE_URL}images/ui/chrome-web-store.png`} alt="" width={15} height={15} style={{ objectFit: 'contain' }} />
                 <span>Star on Chrome Web Store</span>
               </a>
               <a

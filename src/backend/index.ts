@@ -1,6 +1,7 @@
-import { isMessage, matchesSyncDestination, type Auth, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
+import { defaults, isMessage, matchesSyncDestination, type Auth, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
 import { storage } from './storage';
-import { deviceAuth, GitHubClient, GitHubError } from './github/client';
+import { GitHubClient, GitHubError } from './github/client';
+import { cancelGitHubConnection, githubConnectionState, startGitHubConnection } from './github/connect';
 import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecords, publishProgress, solutionUrl } from './progress';
 import { findCatalogProblem, problemFromUrl, problemId, progressWithCatalog, readSolutionCatalog } from './catalog';
 import { commitMessage, readme, repoReadme, solutionPath } from '../shared/utils';
@@ -168,7 +169,7 @@ const CODING_HOSTS=['leetcode.com','geeksforgeeks.org','codechef.com','hackerran
 const isCoding=(url?:string)=>{if(!url)return false;try{const h=new URL(url).hostname;return CODING_HOSTS.some(d=>h===d||h.endsWith(`.${d}`))}catch{return false}};
 const updateIcon=(tabId:number,url?:string)=>{try{if(isCoding(url)){chrome.action.setBadgeText({tabId,text:''});chrome.action.setTitle({tabId,title:'Aqua by TechBoy — Active'})}else{chrome.action.setBadgeText({tabId,text:'🔒'});chrome.action.setBadgeBackgroundColor({tabId,color:'#64748b'});chrome.action.setTitle({tabId,title:'Aqua — Privacy Zone (works only on coding sites)'})}}catch{}};
 chrome.runtime.onInstalled.addListener(async details => {
-  try { chrome.runtime.setUninstallURL('https://chimataraghuram.github.io/Aqua/uninstall.html'); } catch {}
+  try { await chrome.runtime.setUninstallURL('https://chimataraghuram.github.io/Aqua/uninstall.html'); } catch {}
   if (details.reason === 'install') {
     try { await chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') }); } catch {}
   }
@@ -276,7 +277,7 @@ async function refreshProgress() {
   };
 }
 
-async function handleMessage(message: Message): Promise<unknown> {
+async function handleMessage(message: Message, sender: chrome.runtime.MessageSender): Promise<unknown> {
   switch (message.type) {
     case 'GET_STATE': {
       const [settings, auth, history, pending] = await Promise.all([
@@ -288,7 +289,7 @@ async function handleMessage(message: Message): Promise<unknown> {
       const progress = destination
         ? progressRecords(progressWithCatalog(mergeProgress(cached?.entries ?? [], localProgress(history, destination)), cached?.catalog ?? []), destination)
         : [];
-      return { settings, auth, history, pending, progress, progressKey: key };
+      return { settings, auth, history, pending, progress, progressKey: key, githubConnection: await githubConnectionState() };
     }
     case 'REFRESH_PROGRESS':
     case 'SYNC_FROM_GITHUB':
@@ -315,19 +316,20 @@ async function handleMessage(message: Message): Promise<unknown> {
       });
     case 'CONNECT_GITHUB': {
       const settings = await storage.settings();
-      const auth = await deviceAuth(settings.githubClientId);
-      await serialize(() => storage.saveAuth(auth));
-      return { auth };
+      const hubTab = sender.url?.startsWith(chrome.runtime.getURL('options.html')) ? sender.tab?.id : undefined;
+      return startGitHubConnection(settings.githubClientId || defaults.githubClientId, hubTab);
     }
     case 'CONNECT_PAT': {
       const token = message.token.trim();
       if (!token) throw new Error('Enter a GitHub Personal Access Token.');
       const { login } = await new GitHubClient(token).user();
       const auth = { token, login };
+      await cancelGitHubConnection();
       await serialize(() => storage.saveAuth(auth));
       return { auth };
     }
     case 'DISCONNECT_GITHUB':
+      await cancelGitHubConnection();
       await serialize(() => storage.saveAuth(null));
       return { ok: true };
     case 'GET_REPOS': {
@@ -378,12 +380,12 @@ async function handleMessage(message: Message): Promise<unknown> {
   }
 }
 
-chrome.runtime.onMessage.addListener((raw, _sender, respond) => {
+chrome.runtime.onMessage.addListener((raw, sender, respond) => {
   if (!isMessage(raw)) {
     respond({ error: 'Invalid message' });
     return;
   }
-  handleMessage(raw).then(respond, error => {
+  handleMessage(raw, sender).then(respond, error => {
     respond({ error: error instanceof Error ? error.message : 'Unexpected error' });
   });
   return true;

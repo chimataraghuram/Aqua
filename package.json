@@ -7,6 +7,7 @@
     "dev": "vite build --watch --mode chrome",
     "build": "npm run build:chrome && npm run build:edge && npm run build:firefox && npm run build:brave && npm run build:opera && npm run build:vivaldi && npm run build:comet && npm run build:arc && npm run build:uc && npm run build:chromium && npm run build:safari-source",
     "build:chrome": "vite build --mode chrome",
+    "build:pages": "vite build --mode pages",
     "build:edge": "vite build --mode edge",
     "build:firefox": "vite build --mode firefox",
     "build:brave": "vite build --mode brave",

@@ -4,18 +4,19 @@ Once you have installed Aqua ([Installation Guide](installation.md)), follow the
 
 ---
 
-## Step 1: Open Settings
+## Step 1: Open Aqua
 
-1. Click the **Aqua** icon in your browser toolbar.
-2. Click **Get Started — Setup GitHub →** (or **Settings**).
+1. Pin **Aqua** from your browser’s extensions menu, then click its toolbar icon.
+2. Click **Connect with GitHub**. Approve Aqua in the GitHub tab. If GitHub asks for a code, reopen Aqua’s popup and copy the displayed code.
+3. Aqua opens **Aqua Hub** after GitHub confirms the connection. Choose a repository and branch to start syncing.
 
 ---
 
 ## Step 2: Connect GitHub
 
-Choose either method in the **GitHub Connection** card:
+If you open the **GitHub Connection** card in Aqua Hub directly, you can also connect from there:
 - **Personal Access Token (Fastest)**: Paste a GitHub PAT with `repo` scope and click **Connect**.
-- **GitHub OAuth Device Flow**: Enter your GitHub OAuth Client ID and click **Connect with GitHub**.
+- **GitHub OAuth Device Flow**: Use **Connect with GitHub**. Aqua supplies its OAuth client ID by default.
 
 See [GitHub Setup](github-setup.md) for detailed token creation steps.
 

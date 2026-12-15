@@ -3,6 +3,13 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig(({ mode }) => {
+  if (mode === 'pages') {
+    return {
+      base: './',
+      plugins: [react()],
+      build: { outDir: 'dist/pages', rollupOptions: { input: 'uninstall.html' } },
+    };
+  }
   const target = process.env.npm_config_mode || (mode === 'production' ? 'chrome' : mode);
   const outDir = `dist/${target}`;
   const usesPageEditor = target !== 'firefox' && target !== 'safari-source';

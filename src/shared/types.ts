@@ -74,6 +74,11 @@ export interface Auth {
   login: string;
 }
 
+export type GitHubConnectionState =
+  | { status: 'idle' }
+  | { status: 'pending'; userCode: string }
+  | { status: 'error'; error: string };
+
 export const defaults: Settings = {
   githubClientId: 'Ov23lie7mYIZfnbEPDsK',
   rootFolder: '',

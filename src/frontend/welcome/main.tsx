@@ -118,7 +118,7 @@ const STEPS = [
       </svg>
     ),
     title: 'Click Aqua — Connect GitHub',
-    desc: 'Click the pinned Aqua icon in your toolbar and hit Connect GitHub (or use the button below) to link your repository.',
+    desc: 'Click the pinned Aqua icon and select Connect with GitHub. Aqua Hub opens after you approve the connection, so you can choose a repository.',
   },
   {
     badge: 'STEP 3',
@@ -165,14 +165,6 @@ function WelcomeApp() {
   useEffect(() => {
     document.body.classList.toggle('dark', dark);
   }, [dark]);
-
-  const openOptions = () => {
-    if (typeof chrome !== 'undefined' && chrome?.runtime?.openOptionsPage) {
-      chrome.runtime.openOptionsPage();
-    } else {
-      window.location.href = '/options.html';
-    }
-  };
 
   return (
     <>
