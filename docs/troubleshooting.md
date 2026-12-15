@@ -17,12 +17,9 @@ Aqua captures the editor when you submit and waits for a fresh accepted result. 
 ---
 
 ## 3. Solution Didn't Auto-Sync
-Check these settings in Aqua **Settings**:
-- Is **Auto-sync on accepted submission** enabled?
-- Is the platform (LeetCode, GeeksforGeeks, CodeChef, HackerRank) toggled **ON**?
-- Have you selected both a **Repository** and a **Branch**?
+Open **Aqua Hub** and check that GitHub is connected and both a **Repository** and a **Branch** are linked. Auto-sync is on for all four supported platforms once you link a destination. Confirm the judge accepted the submission and that the solution is new to the linked branch.
 
-If the popup shows a pending sync, reconnect the original GitHub account and select the original repository and branch before retrying. Older queue entries without a saved destination stay on your device until you clear them. Resubmit an older solution to create a sync for the destination you select now.
+If the popup shows a pending sync, reconnect the original GitHub account and select the original repository and branch before retrying. For an older queue entry without a saved destination, resubmit the solution after selecting the intended repository and branch.
 
 ---
 
@@ -35,8 +32,9 @@ If the popup shows a pending sync, reconnect the original GitHub account and sel
 ---
 
 ## 5. Extension Popup Shows "Privacy Zone"
-**Cause:** You are not currently on a supported coding website.  
-**Fix:** Navigate to LeetCode, GeeksforGeeks, CodeChef, or HackerRank. **Settings** remain accessible from the Privacy Zone screen anytime.
+**Cause:** The current page is outside Aqua’s regular popup contexts.
+
+**Fix:** Open a problem on LeetCode, GeeksforGeeks, CodeChef, or HackerRank to use coding sync. [Privacy Zone behavior](privacy-and-data.md)
 
 ---
 

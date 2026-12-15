@@ -1,6 +1,6 @@
 # Supported Platforms
 
-Aqua supports automatic and manual syncing on four competitive programming and interview prep platforms in **Chrome MV3** (`manifest/manifest.chrome.json`).
+Aqua automatically syncs accepted submissions from four coding platforms in **Chrome MV3**.
 
 ---
 
@@ -18,7 +18,7 @@ Aqua supports automatic and manual syncing on four competitive programming and i
 ## How Detection Works
 
 - Each platform has an isolated adapter in `src/content/<platform>/adapter.ts`.
-- When you submit code, Aqua checks the page's verdict/status element for an accepted state (e.g., `Accepted`, `Problem Solved Successfully`, `Correct Answer`, `Congratulations`).
-- Once detected, Aqua reads the problem title, difficulty, language, URL, and editor code (`textarea`, Monaco, Ace, or CodeMirror) and sends it to the background service worker for syncing.
+- Once a destination is linked, Aqua captures the source and problem details when you submit. It can also obtain the source from the outgoing practice submission on LeetCode and HackerRank.
+- The content script sends the submission to the extension worker only after a fresh accepted verdict. The pill shows sync status and opens the saved file when one is available.
 
-> **Privacy Note:** On all non-coding websites, Aqua's content scripts do not run and the popup displays **Privacy Zone**.
+> **Privacy Note:** Aqua’s site scripts run only on the routes listed above. Browser pages, GitHub, and some learning sites can show the regular popup without submission capture. [Popup and data handling](privacy-and-data.md)

@@ -2,16 +2,16 @@
 
 ## Current release decision
 
-**Candidate: Chrome 1.0.0.** The source is ready for candidate validation. Before public submission, confirm rights to the assets actually shipped, use the final logo and screenshots, run the exact ZIP through live GitHub and judge tests, and complete the Developer Dashboard. See the [review notes](chrome-store-review.md).
+**Candidate: Chrome 1.0.0.** Start with the [current reviewer checklist](chrome-store-review.md), [privacy policy](../PRIVACY.md), and [permission reference](permissions-reference.md). The historical audit below records earlier builds and is superseded by this section for release status.
 
 | Area | Current result |
 | --- | --- |
-| Consent and privacy | All four platforms sync by default once a GitHub repository and branch are linked. New repositories default to public and offer a private alternative. The GitHub Connection card links to the privacy section of the README. The repository controls disclose automatic GitHub uploads, root README management, and the visibility of public files. Uninstalling clears local data. |
+| Consent and privacy | The four platforms sync once the user links a GitHub repository and branch. New repos default to Public and offer a Private option. The repository controls disclose automatic uploads, root README management, and public visibility. Uninstalling clears local data. |
 | Credentials | Chrome local storage is limited to trusted contexts. The worker validates message sender and payload, and exposes only the connected username to the UI. Aqua Hub uses GitHub OAuth for new connections. |
 | Package | `npm run package:chrome` checks the Manifest V3 ZIP, required files, and dynamic or remote script patterns, then writes a checksum. Aqua opens onboarding and Aqua Hub directly and bundles all runtime license notices. The previous Lottie works are excluded from release output. The UI contains compatibility icons, whose distribution rights should be confirmed for the upload. |
-| Source and dependency checks | Local checks passed with 64 tests, TypeScript, ESLint, the browser and Pages builds, and Chrome packaging. The dependency audit reported zero known vulnerabilities at the time of verification. Rebuild the ZIP after changing the final logo. |
-| Browser verification | Earlier candidates were extracted and tested in fresh Chrome for Testing 149 and Edge 159 profiles with synthetic editor verdicts and a mocked GitHub API. Tests covered OAuth-to-Hub navigation, opt-in, pause by platform, original code capture, duplicate detection, shared progress, and local deletion. An unpacked version upgrade retained the account, repository, and pending item while requiring new upload consent. GitHub's live device-code endpoint also accepted Aqua's public client ID. The current ZIP passed an isolated Chrome smoke test for repository disclosures, the privacy link, default-branch selection, managed README creation, and the About website field using mocked GitHub responses. |
-| Still pending | Live authorization and real judge submissions require disposable GitHub and coding-platform accounts. Verify a store-delivered upgrade when a prior store version exists, and confirm the final Aqua logo and screenshots are cleared for use. The machine's application-control policy blocked the downloaded Chrome 159 executable, so the Chrome fixture run used Chrome 149. |
+| Source and package checks | 68 automated tests cover, among other things, accepted verdict capture, duplicate detection, the sync queue, and shared progress. Rebuild the ZIP after changing any bundled file, including the logo. |
+| Live Chrome-compatible browser test | GitHub device sign-in and linking worked. The public test repo contains one live accepted submission from each of the four platforms. HackerRank initially hit a GitHub conflict after writing its solution. The pending retry completed and the root README showed all four solves. [Test repo](https://github.com/chimataraghuram/testing) |
+| Still pending | Visually verify the latest HackerRank and LeetCode pill placements after reloading the latest unpacked build. Complete the Store dashboard and check the public privacy policy and Pages deployment after merging. Confirm distribution rights for the bundled artwork. Store review and store-delivered updates have yet to be verified. |
 
 ## Historical audit
 

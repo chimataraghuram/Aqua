@@ -1,6 +1,6 @@
 # Permissions Explained (Beginner Guide)
 
-When you install a browser extension, the browser warns you about the permissions it requests. Here is exactly what **Aqua** asks for in Chrome (`manifest/manifest.chrome.json`) and why:
+Chrome can show permission warnings when you install Aqua. Here is what the packaged extension requests and how it uses each grant.
 
 ---
 
@@ -14,4 +14,4 @@ When you install a browser extension, the browser warns you about the permission
 - **Coding Sites (`leetcode.com`, `geeksforgeeks.org`, `codechef.com`, `hackerrank.com`)**: Reads problem details and editor code when you submit on supported pages after linking a repo. GitHub receives the code only after an accepted verdict.
 - **GitHub (`api.github.com`, `github.com`)**: Sends your code directly to your GitHub repository.
 
-Aqua **never** requests `<all_urls>` and **cannot** read your emails, banking sites, or unrelated browsing history. For full technical details, see [Permissions Reference](permissions-reference.md).
+Aqua’s site scripts run on supported coding pages. The popup uses the active tab address to select its layout. See [Permissions Reference](permissions-reference.md) for Chrome’s grants and [GitHub Setup](github-setup.md) for the separate OAuth authorization.

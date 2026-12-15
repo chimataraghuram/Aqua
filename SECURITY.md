@@ -28,7 +28,7 @@ We aim to acknowledge reports within **72 hours** and work with you on a coordin
 ## Security Architecture & Practices
 
 - **No Backend Server**: Aqua runs 100% client-side inside your browser. There is no intermediate server handling your GitHub tokens or source code.
-- **Minimal Permissions**: Only `storage`, `notifications`, `activeTab`, `alarms`, and host permissions strictly scoped to the 4 supported coding platforms and GitHub are requested in Chrome MV3 (`manifest/manifest.chrome.json`). Never `<all_urls>`.
+- **Browser permissions**: The packaged Chrome manifest requests `storage`, `alarms`, `notifications`, `activeTab`, `clipboardWrite`, and `offscreen`, plus host access for the supported coding sites and GitHub. [Permission and code references](docs/permissions-reference.md)
 - **No Secret Embedding**: Aqua ships a public GitHub OAuth client ID and supports a custom Client ID. No OAuth client secrets are embedded in the extension bundle.
 - **No `innerHTML` Sinks in Content Script**: DOM updates in the injected push pill use `createElement` and `textContent` / `replaceChildren`.
 - **Credential Handling**: Chrome restricts local storage to trusted extension contexts. The worker validates message senders and payloads. Tokens do not appear in UI responses or site scripts.
@@ -37,4 +37,4 @@ We aim to acknowledge reports within **72 hours** and work with you on a coordin
 
 ## User Best Practices
 
-- If a device is lost or compromised, revoke your token immediately at **GitHub → Settings → Developer settings → Personal access tokens** (or Authorized OAuth Apps).
+- If a device is lost or compromised, revoke Aqua under **GitHub Settings → Applications → Authorized OAuth Apps**.

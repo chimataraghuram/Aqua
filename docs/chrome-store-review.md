@@ -8,7 +8,8 @@ Run `npm ci` and `npm run package:chrome` with Node 22.12+ and PowerShell 7. The
 - **Privacy policy** — [Aqua Privacy Policy](https://github.com/chimataraghuram/Aqua/blob/main/PRIVACY.md). Use the live URL after the release branch is merged.
 - **Support** — [Aqua GitHub issues](https://github.com/chimataraghuram/Aqua/issues).
 - **Distribution** — Free. Choose the intended regions, set the primary category and language, and complete the publisher's contact and verification fields.
-- **Privacy disclosure** — Use the dashboard definitions to disclose the GitHub account identifier and authentication information, editor source and problem metadata, and the submission activity used to detect acceptance. Account credentials and solution data go directly to GitHub. The active-tab address controls Privacy Zone. See the [permission justifications](permissions-reference.md) for the manifest grants.
+- **Privacy disclosure** — Use the dashboard definitions to disclose GitHub account identifiers and authentication information, submitted source code and problem metadata, and the website activity used to detect acceptance. Explain that the committed active-tab address controls Privacy Zone locally. The developer does not receive this data. GitHub receives authentication and sync data. See the [permission justifications](permissions-reference.md) for every grant in the ZIP.
+- **Publisher checklist** — Confirm publisher registration and 2-Step Verification, provide current contact details, and choose the listing category, language, visibility, and regions. Complete the Privacy practices and Test instructions tabs before submitting for review. [Publishing guide](https://developer.chrome.com/docs/webstore/publish)
 - **Remote code** — Aqua ships its executable code in the ZIP. GitHub responses, the profile image, and links are data or navigation. The packaging check verifies local entry points and fails on remote script tags or dynamic JavaScript evaluation in the compiled ZIP contents. [Chrome Manifest V3 requirements](https://developer.chrome.com/docs/webstore/program-policies/mv3-requirements)
 
 ## Store listing disclosure
@@ -31,5 +32,5 @@ Provide test-only access through the dashboard if a reviewer needs it. Keep pass
 ## Before submitting
 
 - Use your own Aqua logo and screenshots or assets you have permission to distribute. Aqua ships platform compatibility icons, and an original Privacy Zone illustration.
-- Repeat the walkthrough against actual coding judges with disposable accounts and check an update from the previous installed version in Chrome Stable. A fixture run verifies compiled extension behavior without authenticating or submitting to external sites.
+- A live test verified one accepted submission from each supported judge in the [test repo](https://github.com/chimataraghuram/testing). When the upload ZIP changes, smoke-test the changed surfaces from the unpacked build. Verify store-delivered updates after a prior store version exists.
 - Add the store icon and screenshots. When the direct Aqua listing URL exists, replace the store update links that currently point to the project’s installation instructions.

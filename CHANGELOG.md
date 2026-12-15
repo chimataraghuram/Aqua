@@ -6,16 +6,16 @@ All notable changes to **Aqua by TechBoy** are documented in this file.
 
 ### Added
 - **Multi-Platform Support**: Content script adapters for **LeetCode**, **GeeksforGeeks**, **CodeChef**, and **HackerRank**.
-- **GitHub Authentication**: Support for GitHub Personal Access Token (PAT) and GitHub OAuth Device Flow (`repo` scope).
+- **GitHub Authentication**: GitHub OAuth Device Flow with a verification notification and optional clipboard copy. [GitHub access details](docs/github-setup.md)
 - **Repository Management**: Create new Public/Private repositories or select existing repositories and branches from Settings.
 - **Automatic File Organization**: Saves solutions under `<Platform>/<id>-<slug>/<id>-<slug>.<ext>` with optional problem `README.md`, language folders, and difficulty folders.
 - **Root Progress `README.md`**: Auto-generates and updates a live progress table, stats, and problem catalog in your GitHub repo.
 - **GitHub API Enhancements**:
   - Protected-branch **Auto-PR fallback** (`aqua/<slug>-<id>` branch + Pull Request).
-  - **Versioned / Optimal Solutions** (`-v2`, `-v3`) option alongside default overwrite and skip modes.
-  - **Sync from GitHub** cross-device history recovery in the Popup.
-  - **Recent Syncs** feed with clickable GitHub links and one-click **GitHub Gist** export.
+  - Repository checks skip problems that already have a confirmed solution.
+  - Progress follows the linked GitHub repository and branch across browsers.
+  - **Recent Syncs** feed with clickable GitHub links.
   - Auto-populated repository **About** description and **Topics** (`leetcode`, `geeksforgeeks`, `codechef`, `hackerrank`, `dsa`, `competitive-programming`).
-- **Floating Push Pill**: On-page status pill (`Push` → `Syncing…` → `✓ Synced`) with clickable GitHub link after sync.
+- **On-page sync pill**: Shows sync progress, errors, and existing solutions, with a link to GitHub when available.
 - **Popup & Options UI**: Glassmorphic UI with Dark Mode toggle, Daily Streak counter, difficulty/platform breakdowns, Privacy Zone protection, and responsive Mobile/Tablet/Desktop layouts.
 - **Cross-Browser Manifests**: Build targets for Chrome, Edge, Brave, Opera, Vivaldi, Firefox, and Safari source packaging.

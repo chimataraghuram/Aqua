@@ -49,13 +49,21 @@ Aqua is a privacy-first, all-in-one browser extension that automatically syncs y
 
 ## Why Aqua?
 
-> Your hard work deserves to be seen. — Chimata Raghuram, Aqua’s developer
+As an Indian student developer, I know how challenging it is to balance college life and daily responsibilities. Solving problems on coding platforms takes time and focus — understanding the problem, exploring possible approaches, choosing the right algorithm or data structure, writing the code, and finally submitting it. Sometimes, on busy days, I would find myself rushing to solve a problem late at night just to keep my coding streak alive.
 
-I’m an Indian student developer. On busy days, I’d spend hours learning and solving a problem, sometimes right up to midnight. Copying the code, organizing files, and pushing a commit was one more chore when I’d already done the hard part. I built Aqua so students can keep a record of their practice with less work after each solve.
+But even after successfully solving the problem, the work wasn't over. I still had to manually copy the code, note the problem ID and platform name, organize files, add the necessary details, and push everything to GitHub to keep my contribution graph active and growing. Over time, I realized I was spending almost as much energy managing my solutions as solving them.
 
-I named it **Aqua** because water takes the shape of the container it flows into. I wanted saving a solution to fit naturally into the way you already practice. Today, Aqua detects accepted submissions on **LeetCode, GeeksforGeeks, CodeChef, and HackerRank** and saves them to the GitHub repository you choose.
+I also knew Aqua wasn't the first extension built to solve this problem. I had personally used several similar tools and appreciated their convenience. However, some included advertisements, paid features, or usage tracking. As a student myself, I wanted to build something I would feel comfortable using every day — **completely free, ad-free, tracker-free, privacy-focused, and simple enough for beginners.** My intention was never to compete with other extensions or convince everyone to switch to Aqua. I simply wanted to solve a real problem I personally faced and help other students who might experience the same challenges.
 
-I built Aqua to stay **free to use, ad-free, and tracker-free**. The developer doesn’t receive or sell your data. I want beginners to be able to take their first steps without paying for the extension or giving up their privacy.
+**And that's what inspired me to build Aqua.**
+
+I named this extension **Aqua**, derived from the Latin word for water, because of its natural ability to flow and adapt. Water is not restricted to a particular shape. Whether poured into a rectangular, circular, or triangular container, it effortlessly adapts to its shape and flows naturally. Aqua follows the same philosophy. Rather than being restricted to a single coding platform, it seamlessly adapts across different supported platforms — LeetCode, GeeksforGeeks, CodeChef, and HackerRank — allowing verified, accepted solutions to flow directly into GitHub.
+
+This philosophy extends beyond synchronization to the entire user experience. I designed Aqua with a clean, intuitive interface and a simple one-time setup, especially for students and beginners. Just install the extension, connect your GitHub account, and select your preferred repository. Aqua takes care of the rest. With its dedicated **Privacy Zone**, Aqua remains inactive on unrelated websites, respecting your browsing privacy. Your personal data is neither collected by the developer nor sold.
+
+No complicated configurations. No unnecessary steps. No manual management. Everything is designed to flow naturally, allowing students to focus on what truly matters — learning, coding, and solving problems.
+
+**Aqua — Solve more. Code more. Manage less.**
 
 ---
 
@@ -151,6 +159,7 @@ your-repo/
 
 - [Installation Guide](docs/installation.md) — Build from source and load in Chrome/Edge/Brave
 - [Privacy Policy](PRIVACY.md) — What Aqua reads, sends to GitHub, and keeps locally
+- [Permissions Reference](docs/permissions-reference.md) — Each Chrome grant, its purpose, and the code that uses it
 - [Getting Started](docs/getting-started.md) — Connect GitHub and sync your first solution
 - [Chrome Release & Review](docs/chrome-store-review.md) — Build the upload ZIP and test the review flow
 - [GitHub Setup](docs/github-setup.md) — OAuth Device Flow and Auto-PR

@@ -1,10 +1,12 @@
 # Browser Permissions — Aqua by TechBoy
 
-Aqua follows the principle of **least privilege**. It never requests `<all_urls>` and only asks for permissions strictly required to detect accepted submissions and sync them to GitHub.
+Aqua narrows site scripts to supported problem and challenge routes. The permissions below also cover sign-in, clipboard, popup behavior, and background progress. The Chrome build has no `<all_urls>`, `tabs`, or clipboard-read grant.
 
 ---
 
-## API Permissions (`manifest/manifest.chrome.json`)
+## Packaged Chrome API permissions
+
+The [Chrome manifest](../manifest/manifest.chrome.json) and [build configuration](../vite.config.ts) together define the permissions in the ZIP. The build adds `offscreen`, `clipboardWrite`, and the editor bridge entry.
 
 | Permission | Why It Is Needed | How Aqua Uses It |
 | :--- | :--- | :--- |
@@ -27,4 +29,6 @@ Aqua follows the principle of **least privilege**. It never requests `<all_urls>
 | `https://api.github.com/*` | Push solution files, `README.md` files, branches/PRs, repo topics, and shared progress directly from your browser to GitHub. |
 | `https://github.com/*` | Complete GitHub OAuth Device Flow authentication (`github.com/login/device/code` & `github.com/login/oauth/access_token`). |
 
----
+Chrome grants coding-site access at the host level. The packaged `content_scripts.matches` limits where the scripts are injected. The worker also uses those matching URLs to notify open problem tabs when the linked destination changes. The editor bridge can obtain submitted source on LeetCode and HackerRank. It passes source code to the content script, and the worker receives the submission only after an accepted verdict. [Manifest](../manifest/manifest.chrome.json) · [Editor bridge](../src/content/editor.ts) · [Submission observer](../src/content/observe-submission.ts)
+
+Chrome permissions and GitHub authorization are separate grants. For the full reach of GitHub’s `repo` scope and how to revoke it, see [GitHub setup](github-setup.md).
