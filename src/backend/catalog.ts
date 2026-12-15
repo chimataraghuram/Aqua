@@ -79,24 +79,31 @@ function isSolutionPath(path: string) {
 
 function catalogLinks(markdown: string, target: SyncDestination, files: Map<string, GitTreeEntry>, solves: Map<string, ProgressEntry>) {
   for (const line of markdown.split('\n')) {
-    if (!line.trimStart().startsWith('|')) continue;
-    const [challenge, solution] = [...line.matchAll(/\[([^\]]+)\]\(<?([^)>]+)>?\)/g)];
-    if (!challenge || !solution) continue;
-    const problem = problemFromUrl(challenge[2]);
-    if (!problem) continue;
-    try {
-      let relative = decodeURIComponent(solution[2].split('#', 1)[0]).replace(/^\.\//, '');
-      if (relative.startsWith('https://github.com/')) {
-        const prefix = `https://github.com/${target.repository}/blob/${target.branch}/`;
-        if (!relative.startsWith(prefix)) continue;
-        relative = relative.slice(prefix.length);
+    if (!/^\s*(\||[-*]\s|\d+\.\s)/.test(line)) continue;
+    const links = [...line.matchAll(/\[([^\]]+)\]\(<?([^)>]+)>?\)/g)];
+    const challenges = links.flatMap(link => {
+      const problem = problemFromUrl(link[2]);
+      return problem ? [{ problem, title: link[1] }] : [];
+    });
+    if (challenges.length !== 1) continue;
+    const { problem, title } = challenges[0];
+    for (const link of links) {
+      try {
+        let relative = decodeURIComponent(link[2].split('#', 1)[0]).replace(/^\.\//, '');
+        if (relative.startsWith('https://github.com/')) {
+          const prefix = `https://github.com/${target.repository}/blob/${target.branch}/`;
+          if (!relative.startsWith(prefix)) continue;
+          relative = relative.slice(prefix.length);
+        }
+        if (/^[a-z][a-z\d+.-]*:/i.test(relative) || relative.startsWith('/')) continue;
+        const path = safePath(relative);
+        if (!files.has(path) || !isSolutionPath(path)) continue;
+        const key = problemId(problem);
+        if (!solves.has(key)) solves.set(key, legacyEntry(problem, path, title));
+        break;
+      } catch {
+        continue;
       }
-      const path = safePath(relative);
-      if (files.has(path) && isSolutionPath(path)) {
-        solves.set(problemId(problem), legacyEntry(problem, path, challenge[1]));
-      }
-    } catch {
-      continue;
     }
   }
 }

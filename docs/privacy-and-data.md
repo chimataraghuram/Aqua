@@ -18,7 +18,7 @@ This guide summarizes how **Aqua** handles your data in plain language. For the 
 
 ## What Happens on Non-Coding Websites?
 
-Aqua's content scripts are scoped to the four supported coding platforms. On other tabs, the popup enters **Privacy Zone**. If you are connected to a repository, opening the popup refreshes your progress from GitHub without reading page content from that tab.
+Aqua's content scripts are scoped to the four supported coding platforms. The regular popup can also open on GitHub, LinkedIn, selected learning sites, browser pages, and Aqua pages. Other websites show **Privacy Zone**. The popup uses the committed tab address and skips refresh if the address is unavailable or the tab is in Privacy Zone. The periodic background refresh reads your selected GitHub repository independently of your browsing.
 
 ---
 

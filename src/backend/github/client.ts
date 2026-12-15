@@ -66,6 +66,14 @@ export class GitHubClient {
     return response.text();
   }
 
+  async branchHead(repo: string, branch: string) {
+    const ref = await this.request<{ object: { sha: string } }>(
+      `/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`,
+      { signal: AbortSignal.timeout(8000) },
+    );
+    return ref.object.sha;
+  }
+
   async conditionalFile(repo: string, path: string, branch: string, etag?: string) {
     const response = await this.fetch(contentsPath(repo, path) + '?ref=' + encodeURIComponent(branch), {
       headers: {

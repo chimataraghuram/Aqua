@@ -8,6 +8,7 @@ export interface ProgressEntry {
   title: string;
   url: string;
   language: string;
+  problemNumber?: string;
   difficulty?: string;
   tags?: string[];
   path: string;
@@ -50,6 +51,7 @@ export function localProgress(records: SyncRecord[], destination: SyncDestinatio
       title: submission.title,
       url: submission.url,
       language: submission.language,
+      problemNumber: submission.id,
       difficulty: submission.difficulty,
       tags: submission.tags,
       path,
@@ -69,9 +71,9 @@ export function mergeProgress(...lists: ProgressEntry[][]): ProgressEntry[] {
 }
 
 export function progressRecords(entries: ProgressEntry[], destination: SyncDestination): SyncRecord[] {
-  return entries.map(({ id, path, timestamp, ...submission }) => ({
+  return entries.map(({ id, path, timestamp, problemNumber, ...submission }) => ({
     id, path, timestamp,
-    submission: { ...submission, timestamp, code: '' },
+    submission: { ...submission, id: problemNumber, timestamp, code: '' },
     status: 'success',
     commitUrl: solutionUrl(destination, path),
   }));
@@ -82,6 +84,7 @@ function isProgressEntry(value: unknown): value is ProgressEntry {
   return !!entry && ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'].includes(entry.platform ?? '') &&
     typeof entry.id === 'string' && typeof entry.slug === 'string' && typeof entry.title === 'string' &&
     typeof entry.url === 'string' && entry.url.startsWith('https://') && typeof entry.language === 'string' &&
+    (entry.problemNumber === undefined || typeof entry.problemNumber === 'string') &&
     (entry.difficulty === undefined || typeof entry.difficulty === 'string') &&
     (entry.tags === undefined || (Array.isArray(entry.tags) && entry.tags.every(tag => typeof tag === 'string'))) &&
     typeof entry.path === 'string' &&

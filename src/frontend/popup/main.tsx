@@ -5,6 +5,7 @@ import { slugify } from '../../shared/utils';
 import { useEffect, useRef, useState } from 'react';
 import Particles from '../components/Particles';
 import StreakFlame from './StreakFlame';
+import { popupContext, type PopupContext } from '../../shared/popup-context';
 
 const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
@@ -53,29 +54,11 @@ const msg = (x: unknown) =>
         (x as { type?: string })?.type === 'GET_STATE' ? PREVIEW_STATE : { ok: true }
       );
 
-const CODING_HOSTS = [
-  'leetcode.com',
-  'geeksforgeeks.org',
-  'codechef.com',
-  'hackerrank.com',
-  'github.com',
-];
-
 const PLATFORM_META: Record<string, { color: string; icon: string }> = {
   leetcode: { color: '#f59e0b', icon: 'LC' },
   geeksforgeeks: { color: '#16a34a', icon: 'GG' },
   codechef: { color: '#92400e', icon: '</>' },
   hackerrank: { color: '#10b981', icon: 'H' },
-};
-
-const isCodingUrl = (url?: string): boolean => {
-  if (!url) return false;
-  try {
-    const host = new URL(url).hostname;
-    return CODING_HOSTS.some((d) => host === d || host.endsWith(`.${d}`));
-  } catch {
-    return false;
-  }
 };
 
 const localDateStr = (ts: number): string => {
@@ -171,7 +154,8 @@ const StarLinksRow = ({ margin = '8px 0 0' }: { margin?: string }) => (
 
 function App() {
   const [data, setData] = useState<any>();
-  const [onCodingSite, setOnCodingSite] = useState<boolean>(true);
+  const [context, setContext] = useState<PopupContext | null>(hasRuntime ? null : 'dashboard');
+  const canRefreshProgress = context === 'coding' || context === 'dashboard';
   const [error, setError] = useState('');
   const [pendingAction, setPendingAction] = useState(false);
   const [connecting, setConnecting] = useState(false);
@@ -203,7 +187,7 @@ function App() {
     document.body.classList.toggle('dark', Boolean(state.settings?.darkMode));
     document.body.classList.toggle('no-glass', state.settings?.liquidGlass === false);
     setData(state);
-    if (!state.progressKey) {
+    if (!canRefreshProgress || !state.progressKey) {
       setProgressStatus('ready');
       return;
     }
@@ -229,7 +213,7 @@ function App() {
   const [playedHere, setPlayedHere] = useState(false);
   const celebrationTimer = useRef<number | undefined>(undefined);
   const celebrationChecked = useRef(false);
-  const shouldCelebrate = Boolean(hasRuntime && data?.auth && hasTodaySolved && streak > 0 && celebratedDay !== todayDate);
+  const shouldCelebrate = Boolean(hasRuntime && canRefreshProgress && data?.auth && hasTodaySolved && streak > 0 && celebratedDay !== todayDate);
   const waitingToCelebrate = shouldCelebrate && !celebrationChecked.current;
 
   const skipStreakAnimation = () => {
@@ -268,15 +252,35 @@ function App() {
   }, []);
 
   useEffect(() => {
-    load();
-    if (typeof chrome !== 'undefined' && chrome?.tabs?.query) {
-      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        setOnCodingSite(isCodingUrl(tabs[0]?.url));
+    if (!hasRuntime) return;
+    let request = 0;
+    const updateContext = () => {
+      const current = ++request;
+      chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
+        const queryFailed = Boolean(chrome.runtime.lastError);
+        if (current !== request) return;
+        // Use the committed page. A pending navigation does not change Privacy Zone.
+        const url = queryFailed ? undefined : tabs?.[0]?.url;
+        setContext(popupContext(url, chrome.runtime.getURL('/')));
       });
-    } else {
-      setOnCodingSite(true);
-    }
+    };
+    const onUpdated: Parameters<typeof chrome.tabs.onUpdated.addListener>[0] = (_tabId, change, tab) => {
+      if (tab.active && (change.url || change.status === 'complete')) updateContext();
+    };
+    chrome.tabs.onActivated.addListener(updateContext);
+    chrome.tabs.onUpdated.addListener(onUpdated);
+    updateContext();
+    return () => {
+      request++;
+      chrome.tabs.onActivated.removeListener(updateContext);
+      chrome.tabs.onUpdated.removeListener(onUpdated);
+    };
   }, []);
+
+  useEffect(() => {
+    if (context !== null) void load();
+    return () => { loadId.current++; };
+  }, [context]);
 
   useEffect(() => {
     if (!shouldCelebrate || celebrationChecked.current || celebratedDay === undefined || progressStatus === 'checking') return;
@@ -287,33 +291,7 @@ function App() {
     startStreakAnimation(streak - 1, streak);
   }, [shouldCelebrate, celebratedDay, progressStatus, todayDate, streak]);
 
-  if (!data)
-    return (
-      <main>
-        <div className="glass-loader">
-          <div className="loader-ring" />
-          <p className="subtitle" style={{ marginTop: '12px' }}>
-            {progressStatus === 'failed' ? 'Could not load Aqua.' : 'Loading Aqua…'}
-          </p>
-          {progressStatus === 'failed' && <button className="secondary" onClick={load}>Retry</button>}
-        </div>
-      </main>
-    );
-
-  /* ── Not on a coding site ───────────────────────────────── */
-  if (data.auth && !data.settings?.repository) {
-    return (
-      <main>
-        <div className="glass-panel" style={{ margin: '12px', padding: '20px', textAlign: 'center' }}>
-          <h2 className="welcome-title">GitHub connected</h2>
-          <p className="subtitle">Choose a repository and branch in Aqua Hub to start syncing solutions.</p>
-          <button type="button" className="secondary" onClick={() => chrome.runtime.openOptionsPage()}>Open Aqua Hub</button>
-        </div>
-      </main>
-    );
-  }
-
-  if (!onCodingSite && data.auth && !data.progressKey) {
+  if (context === 'privacy') {
     const SITES = [
       {
         name: 'LeetCode',
@@ -376,14 +354,14 @@ function App() {
             </svg>
           </h1>
           <p className="pz-desc">
-            Aqua only runs on coding sites — your browsing stays private.
+            Aqua does not track activity on this page.
           </p>
           <p style={{ margin: '6px 0 0', fontSize: '11px', fontWeight: 600, color: '#64748b', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="11" width="18" height="11" rx="2" />
               <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
-            <span>Zero logs stored • 100% Private</span>
+            <span>No activity logged on this page</span>
           </p>
 
           <hr style={{ margin: '14px 0 12px' }} />
@@ -415,6 +393,31 @@ function App() {
         </div>
 
         <StarLinksRow />
+      </main>
+    );
+  }
+
+  if (context === null || !data)
+    return (
+      <main>
+        <div className="glass-loader">
+          <div className="loader-ring" />
+          <p className="subtitle" style={{ marginTop: '12px' }}>
+            {progressStatus === 'failed' ? 'Could not load Aqua.' : 'Loading Aqua…'}
+          </p>
+          {progressStatus === 'failed' && <button className="secondary" onClick={load}>Retry</button>}
+        </div>
+      </main>
+    );
+
+  if (data.auth && !data.settings?.repository) {
+    return (
+      <main>
+        <div className="glass-panel" style={{ margin: '12px', padding: '20px', textAlign: 'center' }}>
+          <h2 className="welcome-title">GitHub connected</h2>
+          <p className="subtitle">Choose a repository and branch in Aqua Hub to start syncing solutions.</p>
+          <button type="button" className="secondary" onClick={() => chrome.runtime.openOptionsPage()}>Open Aqua Hub</button>
+        </div>
       </main>
     );
   }
@@ -590,7 +593,6 @@ function App() {
         </main>
       ) : (
       <main className="popup-shell" style={{ padding: '12px 16px 10px' }}>
-      {!onCodingSite && <p className="subtitle" style={{ textAlign: 'center' }}>Privacy Zone · GitHub progress only</p>}
       {progressStatus === 'failed' && (
         <p className="subtitle" role="status" style={{ textAlign: 'center' }}>
           Showing saved progress. GitHub could not be reached.{' '}
