@@ -310,11 +310,11 @@ function App() {
       <header className="options-topbar">
         <div className="topbar-left">
           <img
-            src="/icon128.png"
+            src="/images/brand/aqua-logo.png"
             alt="Aqua"
-            width={112}
+            width={126}
             height={48}
-            style={{ width: '112px', height: '48px', borderRadius: '14px', objectFit: 'cover', boxShadow: '0 4px 14px rgba(37, 99, 235, 0.28)' }}
+            style={{ width: '126px', height: '48px', objectFit: 'contain', filter: 'drop-shadow(0 4px 12px rgba(37, 99, 235, 0.24))' }}
           />
           <span className="topbar-sep">|</span>
           <p className="subtitle">Aqua Hub</p>
@@ -1171,11 +1171,12 @@ function App() {
         <div className="dev-footer-brand">
           <div className="dev-footer-logo-wrap">
             <img
-              src="/icon128.png"
+              src="/images/brand/aqua-logo.png"
               alt="CHIMATA RAGHURAM (TechBoy)"
-              width={96}
-              height={64}
+              width={116}
+              height={44}
               className="dev-footer-logo"
+              style={{ objectFit: 'contain' }}
             />
           </div>
           <div className="dev-footer-info">

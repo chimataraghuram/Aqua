@@ -16,7 +16,7 @@ function bundledNotices(outDir: string) {
       writeFileSync(`${outDir}/THIRD-PARTY-NOTICES.txt`, notices.join('\n\n') + '\n');
       cpSync('LICENSE', `${outDir}/LICENSE.txt`);
       // These historical images are kept in Git for links in older repositories.
-      for (const name of ['ui/privacy-lock.png', 'brand/logo.jpg', 'brand/developer.jpg']) {
+      for (const name of ['ui/privacy-lock.png', 'brand/developer.jpg']) {
         rmSync(`${outDir}/images/${name}`, { force: true });
       }
     },

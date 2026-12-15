@@ -8,7 +8,7 @@ import { findCatalogProblem, problemFromUrl, problemId, progressWithCatalog, rea
 import { aquaChromeWebStoreUrl, commitMessage, readme, repoReadme, solutionPath } from '../shared/utils';
 
 const notify = async (title: string, message: string) =>
-  chrome.notifications.create({ type: 'basic', iconUrl: 'icon128.png', title, message });
+  chrome.notifications.create({ type: 'basic', iconUrl: 'assets/icons/icon128.png', title, message });
 chrome.notifications.onClicked.addListener(id => {
   if (id !== verificationNotificationId) void chrome.runtime.openOptionsPage();
 });
