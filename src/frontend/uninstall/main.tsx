@@ -275,6 +275,7 @@ function UninstallApp() {
                 style={{ height: '36px', padding: '0 14px', gap: '6px', fontSize: '12px' }}
               >
 
+                <img src={`${import.meta.env.BASE_URL}images/ui/chrome-web-store.png`} alt="" width="15" height="15" />
                 <span>Chrome Web Store updates</span>
               </a>
               <a
@@ -289,6 +290,10 @@ function UninstallApp() {
             </div>
           </div>
 
+          <p className="subtitle" style={{ margin: '0 0 12px' }}>
+            Your browser cleared Aqua’s local data when you uninstalled. Files already synced to GitHub are still there.
+          </p>
+          <a href="https://github.com/chimataraghuram/Aqua/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy policy</a>
           <hr style={{ margin: '0 0 16px' }} />
 
           <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#64748b', marginBottom: '8px' }}>

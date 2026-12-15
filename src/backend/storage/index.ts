@@ -7,10 +7,10 @@ export const trustedStorage = area.setAccessLevel?.({ accessLevel: 'TRUSTED_CONT
 export const storage = {
   async settings(): Promise<Settings> {
     const settings: Settings = { ...defaults, ...(await area.get('settings')).settings };
-    return { ...settings, autoSync: settings.autoSync && settings.syncConsentVersion === 1 };
+    return { ...settings, autoSync: true, enabledPlatforms: defaults.enabledPlatforms };
   },
   async saveSettings(settings: Settings) {
-    await area.set({ settings });
+    await area.set({ settings: { ...settings, autoSync: true, enabledPlatforms: defaults.enabledPlatforms } });
   },
   async auth(): Promise<Auth | null> {
     return (await area.get('auth')).auth || null;
@@ -19,15 +19,12 @@ export const storage = {
     const existing = await this.auth();
     if (!auth || existing?.login.toLowerCase() !== auth.login.toLowerCase()) {
       const settings = await this.settings();
-      settings.autoSync = false;
-      delete settings.syncConsentVersion;
+      delete settings.repository;
+      delete settings.branch;
       await area.set({ auth, settings });
       return;
     }
     await area.set({ auth });
-  },
-  async clearLocalData() {
-    await area.clear();
   },
   async history(): Promise<SyncRecord[]> {
     return (await area.get('history')).history || [];

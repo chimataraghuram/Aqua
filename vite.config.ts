@@ -16,8 +16,7 @@ function bundledNotices(outDir: string) {
       writeFileSync(`${outDir}/THIRD-PARTY-NOTICES.txt`, notices.join('\n\n') + '\n');
       cpSync('LICENSE', `${outDir}/LICENSE.txt`);
       // These historical images are kept in Git for links in older repositories.
-      for (const name of ['platforms/leetcode.png', 'platforms/gfg.png', 'platforms/codechef.png',
-        'platforms/hackerrank.png', 'ui/chrome-web-store.png', 'ui/privacy-lock.png', 'brand/logo.jpg', 'brand/developer.jpg']) {
+      for (const name of ['ui/privacy-lock.png', 'brand/logo.jpg', 'brand/developer.jpg']) {
         rmSync(`${outDir}/images/${name}`, { force: true });
       }
     },
@@ -42,10 +41,13 @@ export default defineConfig(({ mode }) => {
       closeBundle() {
         const source = `manifest/manifest.${target}.json`;
         if (!usesPageEditor) {
-          cpSync(source, `${outDir}/manifest.json`);
+          const manifest = JSON.parse(readFileSync(source, 'utf8'));
+          if (target === 'firefox') manifest.permissions.push('clipboardWrite');
+          writeFileSync(`${outDir}/manifest.json`, JSON.stringify(manifest, null, 2));
           return;
         }
         const manifest = JSON.parse(readFileSync(source, 'utf8'));
+        manifest.permissions.push('clipboardWrite', 'offscreen');
         const codingPages = manifest.content_scripts.find(
           (script: { js: string[] }) => script.js.includes('content.js'),
         ).matches as string[];
@@ -69,7 +71,7 @@ export default defineConfig(({ mode }) => {
           uninstall: 'uninstall.html',
           background: 'src/backend/index.ts',
           content: 'src/content/index.ts',
-          ...(usesPageEditor ? { editor: 'src/content/editor.ts' } : {}),
+          ...(usesPageEditor ? { editor: 'src/content/editor.ts', clipboard: 'clipboard.html' } : {}),
         },
         output: {
           entryFileNames: ({ name }) => ['background', 'content', 'editor'].includes(name)

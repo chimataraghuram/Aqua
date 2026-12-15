@@ -13,15 +13,15 @@ Run `npm ci` and `npm run package:chrome` with Node 22.12+ and PowerShell 7. The
 
 ## Reviewer walkthrough
 
-1. Pin Aqua and click **Connect with GitHub**. Copy the displayed device code if GitHub requests it. Complete authorization. Aqua Hub opens after connection. A fine-grained token scoped to one test repository is also supported.
-2. Select a disposable GitHub repository and branch. Before opting in, no submission observer or uploader should run. Choose **Allow GitHub uploads and enable auto-sync** to activate uploads and the managed README for that destination.
+1. Pin Aqua and click **Connect with GitHub**. If GitHub requests the device code, paste it from the clipboard or use the code from Aqua’s system notification. Complete authorization. Aqua Hub opens after connection.
+2. Select a disposable GitHub repository and branch. Capture remains inactive until you are connected and have linked a repository and branch. Linking starts automatic sync for all four platforms and initializes the managed README.
 3. Submit a rejected answer on a supported practice page and confirm GitHub receives no source file. Submit a fresh accepted answer and open the result from Aqua's status pill. Compare the file with the editor source, then re-submit the same question to check the existing-solution message.
-4. Test a disabled platform, a paused session, and an unrelated website. On a second browser, connect to the same repo and branch and verify the original solve dates are visible. In Aqua Hub, **Clear local Aqua data** removes browser data while leaving GitHub files intact.
+4. Test an unlinked session and an unrelated website. On a second browser, connect to the same repo and branch and verify the original solve dates are visible. Uninstalling Aqua automatically clears extension storage and leaves GitHub files intact.
 
 Provide test-only access through the dashboard if a reviewer needs it. Keep passwords and personal access tokens out of GitHub, issue templates, the extension ZIP, and public notes. [Publishing and test instructions](https://developer.chrome.com/docs/webstore/publish)
 
 ## Before submitting
 
-- Use your own Aqua logo and screenshots or assets you have permission to distribute. Aqua ships generic platform initials, and an original Privacy Zone illustration.
+- Use your own Aqua logo and screenshots or assets you have permission to distribute. Aqua ships platform compatibility icons, and an original Privacy Zone illustration.
 - Repeat the walkthrough against actual coding judges with disposable accounts and check an update from the previous installed version in Chrome Stable. A fixture run verifies compiled extension behavior without authenticating or submitting to external sites.
 - Add the store icon and screenshots. When the direct Aqua listing URL exists, replace the store update links that currently point to the project’s installation instructions.

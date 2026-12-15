@@ -1,4 +1,3 @@
-import PlatformMark from '../components/PlatformMark';
 import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
 import { defaults, type Platform, type Settings, type SyncRecord } from '../../shared/types';
@@ -48,7 +47,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#ffffff',
     tileColor: '#1e293b',
     svg: (
-      <PlatformMark platform="leetcode" />
+      <img src="/images/platforms/leetcode.png" alt="" width="22" height="22" style={{ objectFit: 'contain' }} />
     ),
   },
   {
@@ -58,7 +57,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#ffffff',
     tileColor: '#16a34a',
     svg: (
-      <PlatformMark platform="geeksforgeeks" />
+      <img src="/images/platforms/gfg.png" alt="" width="22" height="22" style={{ objectFit: 'contain' }} />
     ),
   },
   {
@@ -68,7 +67,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#ffffff',
     tileColor: '#92400e',
     svg: (
-      <PlatformMark platform="codechef" />
+      <img src="/images/platforms/codechef.png" alt="" width="22" height="22" style={{ objectFit: 'contain' }} />
     ),
   },
   {
@@ -78,7 +77,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#0e141e',
     tileColor: '#ffffff',
     svg: (
-      <PlatformMark platform="hackerrank" />
+      <img src="/images/platforms/hackerrank.png" alt="" width="22" height="22" style={{ objectFit: 'contain' }} />
     ),
   },
 ];
@@ -164,13 +163,14 @@ function App() {
   const [repoSection, setRepoSection] = useState<'create' | 'existing' | 'both'>('both');
   const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | 'vis' | null>(null);
   const [newRepoName, setNewRepoName] = useState('');
-  const [newRepoPrivate, setNewRepoPrivate] = useState(true);
-  const [pat, setPat] = useState('');
-  const [savingConsent, setSavingConsent] = useState(false);
+  const [newRepoPrivate, setNewRepoPrivate] = useState(false);
+  const [creatingRepo, setCreatingRepo] = useState(false);
+  const creatingRepoRef = useRef(false);
+  const [createdRepo, setCreatedRepo] = useState('');
+  const [repoError, setRepoError] = useState('');
   const [confirmDisconnect, setConfirmDisconnect] = useState<'logout' | 'disconnect' | null>(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
-  const [deviceCode, setDeviceCode] = useState('');
   const repoCardRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -220,7 +220,6 @@ function App() {
   useEffect(() => {
     msg({ type: 'GET_STATE' }).then(async (d) => {
       setS(d.settings);
-      if (d.githubConnection?.status === 'pending') setDeviceCode(d.githubConnection.userCode);
       setLastSyncedAt(latestSuccessTs(d.history));
       document.body.classList.toggle('dark', Boolean(d.settings?.darkMode));
       if (d.auth) {
@@ -253,13 +252,12 @@ function App() {
     setS((prev) => {
       if (!prev) return prev;
       const next = { ...prev, [k]: v };
-      if ((k === 'repository' || k === 'branch') && prev[k] !== v) next.autoSync = false;
-      msg({ type: 'SAVE_SETTINGS', settings: next });
+      void msg({ type: 'SAVE_SETTINGS', settings: next }).then(result => {
+        if (result?.error || result?.warning) setError(result.error || result.warning);
+      });
       return next;
     });
 
-  const togglePlatform = (p: Platform, enabled: boolean) =>
-    set('enabledPlatforms', { ...s.enabledPlatforms, [p]: enabled });
 
   const handleConfirmDisconnect = async () => {
     const mode = confirmDisconnect;
@@ -267,81 +265,43 @@ function App() {
     setError('');
     await msg({ type: 'DISCONNECT_GITHUB' });
     setAuthLogin('');
-    setS(previous => previous && { ...previous, autoSync: false });
+    setS(previous => previous && { ...previous, repository: undefined, branch: undefined });
     setRepos([]);
     setBranches([]);
     setNotice(mode === 'logout' ? 'Logged out from GitHub.' : 'Disconnected from GitHub.');
   };
 
   const handleCreateRepo = async () => {
-    setError('');
-    setNotice('');
+    if (creatingRepoRef.current) return;
+    setRepoError('');
+    setCreatedRepo('');
     const name = newRepoName.trim();
     if (!name) {
-      setError('Enter a repository name.');
+      setRepoError('Enter a repository name.');
       return;
     }
-    const created = await msg({
-      type: 'CREATE_REPO',
-      name,
-      isPrivate: newRepoPrivate,
-      includeReadme: true,
-    });
-    if (created?.error) {
-      setError(created.error);
-      return;
-    }
-    setRepos([created, ...repos]);
-    setBranches([created.default_branch || 'main']);
-    setRepoSection('create');
-    setS((prev) =>
-      prev
-        ? {
-            ...prev,
-            repository: created.full_name,
-            branch: created.default_branch,
-            autoSync: false,
-          }
-        : prev
-    );
-    setNewRepoName('');
-    setNotice(`Created and selected ${created.full_name}.`);
-  };
-
-  const connectPat = async () => {
-    setError('');
-    const token = pat.trim();
-    setPat('');
-    const result = await msg({ type: 'CONNECT_PAT', token });
-    if (!result?.auth) {
-      setError(result?.error || 'Could not connect to GitHub.');
-      return;
-    }
-    setAuthLogin(result.auth.login);
-    const list = await msg({ type: 'GET_REPOS' });
-    if (Array.isArray(list)) setRepos(list);
-  };
-
-  const enableSync = async () => {
-    if (!authLogin || !s.repository || !s.branch) return;
-    setSavingConsent(true);
-    setError('');
+    creatingRepoRef.current = true;
+    setCreatingRepo(true);
+    setOpenMenu(null);
     try {
-      const result = await msg({
-        type: 'ENABLE_AUTO_SYNC',
-        destination: { login: authLogin, repository: s.repository, branch: s.branch },
-      });
-      if (!result?.ok) {
-        setError(result?.error || 'Could not enable auto-sync.');
+      const created = await msg({ type: 'CREATE_REPO', name, isPrivate: newRepoPrivate });
+      if (!created?.full_name || !created.default_branch) {
+        setRepoError(created?.error || 'Could not confirm repository creation. Check your GitHub repositories before trying again.');
         return;
       }
-      setS(previous => previous && { ...previous, autoSync: true });
-      if (result.warning) setError(`Auto-sync enabled. GitHub could not initialize the README and platform folders: ${result.warning}`);
+      setRepos(previous => [created, ...previous.filter(repo => repo.full_name !== created.full_name)]);
+      setBranches([created.default_branch]);
+      setS(previous => previous && { ...previous, repository: created.full_name, branch: created.default_branch });
+      setRepoSection('existing');
+      setNewRepoName('');
+      setCreatedRepo(created.full_name);
+    } catch {
+      setRepoError('Could not confirm repository creation. Check your GitHub repositories before trying again.');
     } finally {
-      setSavingConsent(false);
+      creatingRepoRef.current = false;
+      setCreatingRepo(false);
     }
   };
-
 
   return (
     <>
@@ -528,11 +488,11 @@ function App() {
                 </span>
                 <a
                   className="gh-oauth-docs"
-                  href="https://github.com/chimataraghuram/Aqua#readme"
+                  href="https://github.com/chimataraghuram/Aqua#privacy--security"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <span>Need help? View docs</span>
+                  <span>Privacy Policy</span>
                   <DocsBadgeArrow />
                 </a>
               </div>
@@ -558,7 +518,6 @@ function App() {
                   return;
                 }
                 if (res?.status === 'pending') {
-                  setDeviceCode(res.userCode);
                   setNotice('Approve Aqua on GitHub. Aqua Hub opens automatically when you’re connected.');
                 }
               }}
@@ -603,14 +562,6 @@ function App() {
             )}
           </div>
           {!authLogin && (
-            <details style={{ margin: '12px 0' }}>
-              <summary>Connect with a fine-grained GitHub token</summary>
-              <p className="card-sub">Limit the token to your solution repository. Give Contents read and write access. Add Pull requests write access only if you need Aqua to open a PR.</p>
-              <label>Personal access token <input type="password" autoComplete="off" value={pat} onChange={event => setPat(event.target.value)} /></label>
-              {' '}<button className="secondary" type="button" disabled={!pat.trim()} onClick={() => void connectPat()}>Connect token</button>
-            </details>
-          )}
-          {!authLogin && (
             <div className="gh-oauth-box">
               <div className="gh-oauth-body">
                 <div className="gh-oauth-title">
@@ -642,7 +593,7 @@ function App() {
                     <span className="gh-oauth-step-num">1</span>
                     <span>
                       Click <strong>Connect with GitHub</strong> above{' '}
-                      <span className="gh-oauth-muted">(Copies verification code to clipboard)</span>
+                      <span className="gh-oauth-muted">(Check the system notification for your code)</span>
                     </span>
                   </div>
                   <div className="gh-oauth-step">
@@ -669,46 +620,14 @@ function App() {
                 </span>
                 <a
                   className="gh-oauth-docs"
-                  href="https://github.com/chimataraghuram/Aqua#readme"
+                  href="https://github.com/chimataraghuram/Aqua#privacy--security"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <span>Need help? View docs</span>
+                  <span>Privacy Policy</span>
                   <DocsBadgeArrow />
                 </a>
               </div>
-            </div>
-          )}
-          {deviceCode && (
-            <div
-              style={{
-                marginTop: '10px',
-                padding: '12px 14px',
-                borderRadius: '14px',
-                background: 'rgba(56, 189, 248, 0.14)',
-                border: '1px solid rgba(56, 189, 248, 0.35)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '10px',
-              }}
-            >
-              <div>
-                <div style={{ fontSize: '11px', opacity: 0.8 }}>
-                  If GitHub asks, enter this code:
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 800, letterSpacing: '2px', color: '#38bdf8' }}>
-                  {deviceCode}
-                </div>
-              </div>
-              <button
-                type="button"
-                className="secondary"
-                style={{ padding: '6px 12px', fontSize: '12px' }}
-                onClick={() => navigator.clipboard?.writeText(deviceCode).catch(() => {})}
-              >
-                Copy
-              </button>
             </div>
           )}
           {notice && <p className="ok" style={{ marginTop: '8px', fontSize: '12px' }}>{notice}</p>}
@@ -735,7 +654,6 @@ function App() {
               </span>
               <div>
                 <h2>Repository</h2>
-                <p className="card-sub">Aqua replaces and maintains the root README on the branch you link.</p>
               </div>
             </div>
             <CardStatusPill
@@ -749,6 +667,7 @@ function App() {
               type="button"
               className={`theme-seg-btn ${repoSection !== 'create' ? 'active' : ''}`}
               style={{ flex: 1, fontWeight: 600 }}
+              disabled={creatingRepo}
               onClick={() => {
                 setOpenMenu(null);
                 setRepoSection('existing');
@@ -760,8 +679,11 @@ function App() {
               type="button"
               className={`theme-seg-btn ${repoSection === 'create' ? 'active' : ''}`}
               style={{ flex: 1, fontWeight: 600 }}
+              disabled={creatingRepo}
               onClick={() => {
                 setOpenMenu(null);
+                setRepoError('');
+                setCreatedRepo('');
                 setRepoSection('create');
               }}
             >
@@ -854,13 +776,17 @@ function App() {
                   )}
                 </div>
               </div>
+              {!newRepoPrivate && <p className="card-sub">Anyone can view solutions synced to a public repository.</p>}
               <button
                 type="button"
                 className="btn-full"
                 style={{ borderRadius: '9999px' }}
                 onClick={handleCreateRepo}
+                disabled={creatingRepo || !authLogin}
+                aria-busy={creatingRepo}
               >
-                + Create &amp; select repository
+                {creatingRepo ? 'Creating repository…' : '+ Create & select repository'}
+                {creatingRepo && <progress className="repo-create-progress" aria-label="Creating repository" />}
               </button>
             </div>
           ) : (
@@ -871,13 +797,14 @@ function App() {
                 );
                 const isPriv = selectedRepo?.private;
                 const selectRepository = async (repo: string) => {
+                  setCreatedRepo('');
                   setOpenMenu(null);
                   if (!repo) {
                     setBranches([]);
                     set('repository', '');
                     return;
                   }
-                  const optimisticNext = { ...s, repository: repo, autoSync: false };
+                  const optimisticNext = { ...s, repository: repo };
                   setS(optimisticNext);
                   setRepoSection('existing');
                   const b = await msg({ type: 'GET_BRANCHES', repository: repo });
@@ -892,7 +819,8 @@ function App() {
                     setError(result?.error || 'Could not select the repository.');
                     return;
                   }
-                  setNotice(`Selected ${repo}. Review the destination and enable auto-sync when ready.`);
+                  if (result.warning) setError(result.warning);
+                  setNotice(`Selected ${repo}.`);
                 };
                 const repoOptions = [
                   ...(s.repository &&
@@ -1044,8 +972,12 @@ function App() {
                         <GitBranchIcon size={15} />
                         <input
                           className="repo-pill-input"
-                          value={s.branch || ''}
-                          onChange={(e) => set('branch', e.target.value)}
+                          key={s.branch || ''}
+                          defaultValue={s.branch || ''}
+                          onBlur={(event) => {
+                            const branch = event.currentTarget.value.trim();
+                            if (branch !== (s.branch || '')) set('branch', branch);
+                          }}
                           placeholder="main"
                         />
                       </div>
@@ -1098,6 +1030,12 @@ function App() {
               </div>
             );
           })()}
+          {repoError && <p className="bad" role="alert">{repoError}</p>}
+          {createdRepo && createdRepo === s.repository && (
+            <p className="ok repo-create-success" role="status">
+              <span aria-hidden="true">✅</span> Repository created and selected.
+            </p>
+          )}
         </section>
 
         <section className="card sync-org-card" style={{ gridColumn: '1 / -1' }}>
@@ -1113,50 +1051,13 @@ function App() {
               </span>
               <div>
                 <h2>Sync &amp; Organization</h2>
-                <p className="card-sub">Choose which platforms can sync accepted solutions.</p>
               </div>
             </div>
-            <CardStatusPill
-              ok={Boolean(authLogin && s.repository && s.autoSync !== false)}
-              label={
-                !authLogin || !s.repository
-                  ? 'Setup Required'
-                  : s.autoSync === false
-                    ? 'Sync Paused'
-                    : 'Auto-Sync Active'
-              }
-            />
           </div>
-
-          <p className="card-sub" style={{ marginBottom: '12px' }}>
-            {authLogin && s.repository && s.branch
-              ? `GitHub destination: @${authLogin} · ${s.repository} · ${s.branch}`
-              : 'Connect GitHub and select a repository and branch first.'}
-            {' '}When enabled, Aqua reads code from the selected coding sites when you submit,
-            sends accepted code and problem details to GitHub, and replaces the linked branch’s
-            root README with the Aqua catalog. Anyone can see these files if the repository is public.
-            {' '}<a href="https://github.com/chimataraghuram/Aqua/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy policy</a>
-          </p>
-          <button
-            type="button"
-            className="secondary"
-            style={{ marginBottom: '12px' }}
-            disabled={savingConsent || !authLogin || !s.repository || !s.branch}
-            onClick={s.autoSync ? () => set('autoSync', false) : enableSync}
-          >
-            {s.autoSync ? 'Pause auto-sync' : savingConsent ? 'Enabling…' : 'Allow GitHub uploads and enable auto-sync'}
-          </button>
-          {' '}
-          <button type="button" className="secondary" onClick={async () => {
-            if (!window.confirm('Clear Aqua settings, login, sync history, and pending solutions from this browser? Files on GitHub will remain.')) return;
-            const response = await msg({ type: 'CLEAR_LOCAL_DATA' });
-            if (response?.ok) location.reload();
-            else setError(response?.error || 'Could not clear local Aqua data.');
-          }}>Clear local Aqua data</button>
 
           <div className="sync-platforms-grid">
             {PLATFORMS.map((p) => (
-              <label key={p.id} className="sync-platform-card">
+              <div key={p.id} className="sync-platform-card">
                 <div className="sync-platform-left">
                   <span
                     style={{
@@ -1177,12 +1078,7 @@ function App() {
                   </span>
                   <span className="sync-platform-name">{p.label}</span>
                 </div>
-                <input
-                  type="checkbox"
-                  checked={s.enabledPlatforms[p.id] !== false}
-                  onChange={event => togglePlatform(p.id, event.currentTarget.checked)}
-                />
-              </label>
+              </div>
             ))}
           </div>
 
@@ -1326,6 +1222,7 @@ function App() {
               className="dev-footer-pill dev-footer-pill-cws"
             >
 
+              <img src="/images/ui/chrome-web-store.png" alt="" width="20" height="20" />
               <span className="dev-footer-cws-text">
                 <span>Chrome</span>
                 <span>Web Store</span>

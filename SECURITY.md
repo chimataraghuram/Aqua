@@ -37,6 +37,4 @@ We aim to acknowledge reports within **72 hours** and work with you on a coordin
 
 ## User Best Practices
 
-- Prefer a fine-grained token limited to the selected repository with **Contents: Read and write**. Grant **Pull requests: Read and write** if you use the protected-branch fallback.
-- Set an expiration date on your PAT and rotate it periodically.
 - If a device is lost or compromised, revoke your token immediately at **GitHub → Settings → Developer settings → Personal access tokens** (or Authorized OAuth Apps).
