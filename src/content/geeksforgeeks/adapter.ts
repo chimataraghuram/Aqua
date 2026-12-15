@@ -4,6 +4,7 @@ import { queryText, readEditorCode, type PlatformAdapter } from '../types';
 
 const verdictSelectors = [
   '[data-testid="submission-status"]',
+  '[class*="problems_problem_solved_successfully__"] h3',
   '.problems_content__status__text',
   '.ui.green.message',
 ];
@@ -43,7 +44,7 @@ export class GeeksforGeeksAdapter implements PlatformAdapter {
           '.problems_language_dropdown__select',
           'button[class*="language"]',
           'select[name*="lang"]',
-        ]) || 'text',
+        ]).replace(/\s*\([^)]*\)\s*$/, '') || 'text',
       code,
       timestamp: Date.now(),
     };

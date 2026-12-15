@@ -8,6 +8,7 @@ export const languageExtensions: Record<string, string> = {
   java: '.java',
   'c++': '.cpp',
   cpp: '.cpp',
+  'c++11': '.cpp',
   'c++17': '.cpp',
   'c++20': '.cpp',
   c: '.c',

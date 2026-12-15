@@ -3,10 +3,10 @@ import { observeSubmission } from '../observe-submission';
 import { queryText, readEditorCode, type PlatformAdapter } from '../types';
 
 const verdictSelectors = [
+  '.submission-wrapper .congrats-heading',
   '[class*="submission-status"]',
   '.judge-status',
   '.congratulations-wrapper',
-  '.status',
 ];
 
 export class HackerRankAdapter implements PlatformAdapter {
@@ -27,7 +27,7 @@ export class HackerRankAdapter implements PlatformAdapter {
       queryText(['h1.ui-icon-label', 'h1.page-label', 'h1']) ||
       slug.replaceAll('-', ' ');
     const code = readEditorCode();
-    if (!slug || !code) return null;
+    if (!slug) return null;
 
     return {
       platform: this.platform,
@@ -37,6 +37,7 @@ export class HackerRankAdapter implements PlatformAdapter {
       difficulty: queryText(['.difficulty-block', '[class*="difficulty"]']),
       language:
         queryText([
+          '#select-language-label + .select-language',
           '.select-language [class*="singleValue"]',
           'select[id*="language"]',
           '[data-testid="language-selector"]',

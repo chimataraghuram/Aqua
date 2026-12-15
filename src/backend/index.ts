@@ -217,6 +217,7 @@ chrome.runtime.onInstalled.addListener(async details => {
     const destination = selectedDestination(auth, settings);
     if (!auth || !destination || !settings.autoSync) return;
 
+    await retryAllPending(settings, auth);
     const client = new GitHubClient(auth.token);
     const entries = localProgress(await storage.history(), destination);
     if (entries.length) {

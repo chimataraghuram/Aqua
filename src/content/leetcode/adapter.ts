@@ -5,8 +5,6 @@ import { queryText, readEditorCode, type PlatformAdapter } from '../types';
 const verdictSelectors = [
   '[data-e2e-locator="submission-result"]',
   '[data-cy="submission-result"]',
-  '.text-lc-green-s',
-  '.text-green-s',
 ];
 
 export class LeetCodeAdapter implements PlatformAdapter {
@@ -28,7 +26,7 @@ export class LeetCodeAdapter implements PlatformAdapter {
         'h1',
       ]) || slug.replaceAll('-', ' ');
     const code = readEditorCode();
-    if (!slug || !code) return null;
+    if (!slug) return null;
 
     return {
       platform: this.platform,

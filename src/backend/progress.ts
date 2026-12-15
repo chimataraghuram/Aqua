@@ -127,6 +127,7 @@ export async function publishProgress(client: GitHubClient, destination: SyncDes
       return entries;
     } catch (error) {
       if (!(error instanceof GitHubError) || ![409, 422].includes(error.status) || attempt === 2) throw error;
+      await new Promise(resolve => setTimeout(resolve, 150 * (attempt + 1)));
     }
   }
 }
