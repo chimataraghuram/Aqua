@@ -1,9 +1,11 @@
 import type { GitHubConnectionState } from '../../shared/types';
 import { storage } from '../storage';
 import { GitHubClient } from './client';
+import { copyGitHubCode } from './clipboard';
 
 const key = 'githubDeviceConnection';
 const alarm = 'github-device-authorization';
+export const verificationNotificationId = 'aqua-github-verification';
 const verification = 'https://github.com/login/device';
 const session = chrome.storage.session ?? chrome.storage.local;
 
@@ -75,15 +77,67 @@ async function openVerification(connection: PendingConnection) {
   await saveConnection(connection);
 }
 
-async function openHub(connection: PendingConnection) {
-  const hub = chrome.runtime.getURL('options.html?connected=1');
-  if (connection.hubTabId != null && await chrome.tabs.get(connection.hubTabId).catch(() => undefined)) {
-    await focusTab(connection.hubTabId, hub);
+async function showVerificationNotification(connection: PendingConnection, copied: boolean) {
+  if (!chrome.notifications?.create) return;
+  const options: chrome.notifications.NotificationOptions<true> = {
+    type: 'basic',
+    iconUrl: chrome.runtime.getURL('icon128.png'),
+    title: 'Connect Aqua to GitHub',
+    message: `${connection.userCode} · ${copied ? 'Copied. Paste it on GitHub.' : 'Enter this code on GitHub.'}`,
+    requireInteraction: true,
+    priority: 2,
+  };
+  const create = (notification: typeof options) => new Promise<boolean>(resolve => {
+    chrome.notifications.create(verificationNotificationId, notification, () => resolve(!chrome.runtime.lastError));
+  });
+  if (!(await create({ ...options, buttons: [{ title: 'Copy code' }] }))) {
+    await create(options);
+  }
+}
+
+function clearVerificationNotification() {
+  chrome.notifications?.clear?.(verificationNotificationId, () => { void chrome.runtime.lastError; });
+}
+
+async function continueVerification(connection: PendingConnection) {
+  const copied = await copyGitHubCode(connection.userCode);
+  const current = await getConnection();
+  if (current?.status !== 'pending' || current.deviceCode !== connection.deviceCode ||
+      Date.now() >= current.expiresAt) return;
+  await showVerificationNotification(connection, copied);
+  await openVerification(connection);
+  schedule(connection);
+}
+
+async function handleVerificationNotification(copy: boolean) {
+  const connection = await getConnection();
+  if (connection?.status !== 'pending' || Date.now() >= connection.expiresAt) return;
+  if (!copy) {
+    await openVerification(connection);
     return;
   }
+  const copied = await copyGitHubCode(connection.userCode);
+  const current = await getConnection();
+  if (current?.status === 'pending' && current.deviceCode === connection.deviceCode &&
+      Date.now() < current.expiresAt) {
+    const updated = await new Promise<boolean>(resolve => chrome.notifications.update(verificationNotificationId, {
+      message: `${connection.userCode} · ${copied ? 'Copied. Paste it on GitHub.' : 'Enter this code on GitHub.'}`,
+    }, updated => resolve(updated && !chrome.runtime.lastError)));
+    const latest = await getConnection();
+    if (!updated && latest?.status === 'pending' && latest.deviceCode === connection.deviceCode &&
+        Date.now() < latest.expiresAt) await showVerificationNotification(latest, copied);
+  }
+}
+
+async function openHub(connection: PendingConnection) {
+  const hub = chrome.runtime.getURL('options.html?connected=1');
   const tab = connection.tabId == null ? undefined : await chrome.tabs.get(connection.tabId).catch(() => undefined);
   if (tab?.id != null && isVerificationPage(tab.url ?? tab.pendingUrl)) {
     await focusTab(tab.id, hub);
+    return;
+  }
+  if (connection.hubTabId != null && await chrome.tabs.get(connection.hubTabId).catch(() => undefined)) {
+    await focusTab(connection.hubTabId, hub);
     return;
   }
   await chrome.tabs.create({ url: hub });
@@ -91,28 +145,31 @@ async function openHub(connection: PendingConnection) {
 
 function schedule(connection: PendingConnection) {
   clearTimeout(timer);
-  timer = setTimeout(() => { void poll(); }, Math.max(0, connection.pollAt - Date.now()));
+  const nextCheck = Math.min(connection.pollAt, connection.expiresAt);
+  timer = setTimeout(() => { void poll(); }, Math.max(0, nextCheck - Date.now()));
   // Chrome can suspend the worker while the GitHub tab is open. The alarm resumes polling.
-  void chrome.alarms?.create(alarm, { when: Math.max(connection.pollAt, Date.now() + 30_000) });
+  void chrome.alarms?.create(alarm, { when: nextCheck });
 }
 
 export async function cancelGitHubConnection() {
   clearTimeout(timer);
   await chrome.alarms?.clear(alarm);
   await session.remove(key);
+  clearVerificationNotification();
 }
 
 async function fail(message: string) {
   clearTimeout(timer);
   await chrome.alarms?.clear(alarm);
   await saveConnection({ status: 'error', error: message });
+  clearVerificationNotification();
 }
 
 export async function githubConnectionState(): Promise<GitHubConnectionState> {
   const connection = await getConnection();
   if (connection?.status !== 'pending') return connection ?? { status: 'idle' };
   if (Date.now() >= connection.expiresAt) return { status: 'error', error: 'Your GitHub code expired. Start again.' };
-  return { status: 'pending', userCode: connection.userCode };
+  return { status: 'pending' };
 }
 
 export async function isGitHubConnectionBusy() {
@@ -122,9 +179,8 @@ export async function isGitHubConnectionBusy() {
 async function start(clientId: string, hubTabId?: number): Promise<GitHubConnectionState> {
   const existing = await getConnection();
   if (existing?.status === 'pending' && Date.now() < existing.expiresAt) {
-    await openVerification(existing);
-    schedule(existing);
-    return { status: 'pending', userCode: existing.userCode };
+    await continueVerification(existing);
+    return { status: 'pending' };
   }
   const response = await request<{
     device_code?: string; user_code?: string; verification_uri?: string; interval?: number; expires_in?: number;
@@ -139,9 +195,8 @@ async function start(clientId: string, hubTabId?: number): Promise<GitHubConnect
     expiresAt: now + (response.expires_in ?? 900) * 1000, pollAt: now + interval * 1000, hubTabId,
   };
   await saveConnection(connection);
-  await openVerification(connection);
-  schedule(connection);
-  return { status: 'pending', userCode: connection.userCode };
+  await continueVerification(connection);
+  return { status: 'pending' };
 }
 
 export function startGitHubConnection(clientId: string, hubTabId?: number): Promise<GitHubConnectionState> {
@@ -158,12 +213,14 @@ async function poll() {
     if (Date.now() >= connection.expiresAt) return await fail('Your GitHub code expired. Start again.');
     if (Date.now() < connection.pollAt) return schedule(connection);
 
-    connection.pollAt = Date.now() + connection.interval * 1000;
+    const requestedAt = Date.now();
+    connection.pollAt = requestedAt + connection.interval * 1000;
     await saveConnection(connection);
     const stillPending = async () => {
       const current = await getConnection();
       return current?.status === 'pending' && current.deviceCode === connection.deviceCode;
     };
+    let nextIntervalFrom = requestedAt;
     try {
       const response = await request<{ access_token?: string; error?: string; interval?: number }>('oauth/access_token', {
         client_id: connection.clientId,
@@ -181,14 +238,16 @@ async function poll() {
       }
       if (response.error === 'slow_down') {
         connection.interval = Math.max(connection.interval + 5, response.interval ?? 0);
+        nextIntervalFrom = Date.now();
       } else if (response.error !== 'authorization_pending') {
         return await fail(response.error === 'access_denied' ? 'GitHub authorization was cancelled.' : 'GitHub authorization expired. Start again.');
       }
     } catch {
       // Retry transient network errors without retrying before GitHub's polling interval.
       if (!(await stillPending())) return;
+      nextIntervalFrom = Date.now();
     }
-    connection.pollAt = Math.min(connection.expiresAt, Date.now() + connection.interval * 1000);
+    connection.pollAt = Math.min(connection.expiresAt, nextIntervalFrom + connection.interval * 1000);
     await saveConnection(connection);
     schedule(connection);
   } finally {
@@ -198,3 +257,17 @@ async function poll() {
 
 chrome.alarms?.onAlarm.addListener(event => { if (event.name === alarm) void poll(); });
 chrome.runtime.onStartup?.addListener(() => { void poll(); });
+chrome.tabs.onUpdated?.addListener((tabId, change) => {
+  if (change.url || change.status === 'complete') {
+    // A GitHub navigation is a wake-up signal. Only the token response confirms authorization.
+    void getConnection().then(connection => {
+      if (connection?.status === 'pending' && connection.tabId === tabId) return poll();
+    }).catch(() => {});
+  }
+});
+chrome.notifications?.onClicked?.addListener(id => {
+  if (id === verificationNotificationId) void handleVerificationNotification(false).catch(() => {});
+});
+chrome.notifications?.onButtonClicked?.addListener((id, button) => {
+  if (id === verificationNotificationId && button === 0) void handleVerificationNotification(true).catch(() => {});
+});

@@ -26,4 +26,4 @@ Aqua's content scripts are scoped to the four supported coding platforms. The re
 
 1. Open **Aqua Settings** and click **Logout** to remove your GitHub token.
 2. To remove all local history and settings, uninstall the extension from `chrome://extensions`.
-3. To revoke token access on GitHub's side, delete the PAT or revoke the OAuth app in **GitHub Settings → Developer settings**.
+3. To revoke token access on GitHub's side, revoke the OAuth app in **GitHub Settings → Developer settings**.

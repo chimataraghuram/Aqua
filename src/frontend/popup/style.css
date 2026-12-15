@@ -237,6 +237,24 @@ main.options {
   margin: 8px 0 12px;
 }
 
+.repo-create-progress {
+  position: absolute;
+  inset: auto 15% 4px;
+  width: 70%;
+  height: 3px;
+  accent-color: #0e82b8;
+}
+
+.repo-create-success {
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+
+.repo-create-success span {
+  margin-right: 4px;
+  font-weight: 800;
+}
+
 .step-num {
   width: 24px;
   height: 24px;

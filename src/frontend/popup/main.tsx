@@ -128,19 +128,20 @@ const fmtTime = (ts: number): string => {
 const StarLinksRow = ({ margin = '8px 0 0' }: { margin?: string }) => (
   <div className="star-links-row" style={{ margin, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', fontSize: '9.5px', fontWeight: 600 }}>
     <span aria-hidden="true">⭐</span>
-    <span>Find Aqua on</span>
+    <span>Give us a star on</span>
     <a
       href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md"
       target="_blank"
       rel="noreferrer"
-      className="star-link-item"
+      className="star-link-item" aria-label="Chrome Web Store release information"
     >
 
-      <span>Store updates</span>
+      <img src="/images/ui/chrome-web-store.png" alt="" width="13" height="13" />
     </a>
     <span aria-hidden="true" style={{ color: '#94a3b8' }}>•</span>
     <a
       href="https://github.com/chimataraghuram/Aqua"
+      aria-label="Star Aqua on GitHub"
       target="_blank"
       rel="noreferrer"
       className="star-link-item"
@@ -148,7 +149,6 @@ const StarLinksRow = ({ margin = '8px 0 0' }: { margin?: string }) => (
       <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
       </svg>
-      <span>GitHub</span>
     </a>
   </div>
 );
@@ -579,14 +579,6 @@ function App() {
               <span>{connecting ? 'Opening GitHub…' : githubConnection?.status === 'pending' ? 'Return to GitHub' : 'Connect with GitHub'}</span>
               <span aria-hidden="true">→</span>
             </button>
-            {githubConnection?.status === 'pending' && (
-              <p className="subtitle" style={{ marginTop: '10px' }}>
-                GitHub verification code <strong>{githubConnection.userCode}</strong>{' '}
-                <button type="button" className="secondary" onClick={() => {
-                  navigator.clipboard?.writeText(githubConnection.userCode).catch(() => {});
-                }}>Copy</button>
-              </p>
-            )}
             {githubConnection?.status === 'error' && <p role="status" className="bad">{githubConnection.error}</p>}
             <p style={{ margin: '12px 0 0', fontSize: '10px', color: '#64748b', fontWeight: 500 }}>
               👩‍💻 • Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer — A student never wants your data{' '}

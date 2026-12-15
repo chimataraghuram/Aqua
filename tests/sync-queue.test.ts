@@ -6,7 +6,6 @@ const settings = {
   repository: 'tester/private-solutions',
   branch: 'main',
   autoSync: true,
-  syncConsentVersion: 1 as const,
   includeReadme: false,
   notifySuccess: false,
   notifyFailure: false,
@@ -162,6 +161,32 @@ beforeEach(async () => {
 
 afterEach(() => vi.unstubAllGlobals());
 
+it('selects a newly created repository and responds without waiting for README setup', async () => {
+  const fetch = globalThis.fetch;
+  const { promise, resolve } = Promise.withResolvers<Response>();
+  const created = { full_name: 'tester/new-practice', default_branch: 'main', private: false };
+  const createRequest = vi.fn();
+  vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+    if (url.endsWith('/user/repos') && init?.method === 'POST') {
+      createRequest(JSON.parse(String(init.body)));
+      return Promise.resolve(Response.json(created));
+    }
+    if (url.includes('/repos/tester/new-practice') && init?.method === 'PATCH') return promise;
+    return fetch(url, init);
+  });
+
+  try {
+    expect(await send({ type: 'CREATE_REPO', name: 'new-practice', isPrivate: false })).toEqual(created);
+    expect(createRequest).toHaveBeenCalledWith({ name: 'new-practice', private: false, auto_init: true });
+    expect(local.settings).toMatchObject({ repository: created.full_name, branch: 'main' });
+    expect(readmeWrites).toEqual([]);
+  } finally {
+    resolve(Response.json({}));
+    await send({ type: 'SAVE_SETTINGS', settings: local.settings });
+  }
+  expect(readmeWrites).toContain('/repos/tester/new-practice/contents/README.md');
+});
+
 describe('pending solution syncs', () => {
   it('retains one item and one history row across repeated or concurrent failures', async () => {
     const failure = { error: 'Failed to fetch' };
@@ -187,8 +212,6 @@ describe('pending solution syncs', () => {
     solutionWrites.length = 0;
     const newRepo = { ...settings, repository: 'tester/public-solutions' };
     await send({ type: 'SAVE_SETTINGS', settings: newRepo });
-    expect(readmeWrites).toEqual([]);
-    await send({ type: 'ENABLE_AUTO_SYNC', destination: { ...newRepo, login: 'tester' } });
     expect(readmeWrites).toContain('/repos/tester/public-solutions/contents/README.md');
     expect(await send({ type: 'RETRY', id })).toMatchObject({ error: expect.stringContaining(settings.repository) });
     await send({ type: 'SAVE_SETTINGS', settings: { ...settings, branch: 'other' } });
@@ -200,7 +223,6 @@ describe('pending solution syncs', () => {
 
     local.auth = { login: 'tester', token: 'test-token' };
     await send({ type: 'SAVE_SETTINGS', settings });
-    await send({ type: 'ENABLE_AUTO_SYNC', destination: { ...settings, login: 'tester' } });
     expect(solutionWrites).toEqual([{ path: '/repos/tester/private-solutions/contents/LeetCode/fixture/fixture.py', branch: 'main' }]);
     expect(local.pending).toEqual([]);
   });
@@ -262,22 +284,16 @@ describe('pending solution syncs', () => {
 });
 
 describe('release privacy boundaries', () => {
-  it('requires explicit approval for existing and newly selected destinations', async () => {
-    local.settings = { ...settings, syncConsentVersion: undefined as unknown as 1 };
+  it('starts capture on every supported platform once a destination is selected', async () => {
+    local.settings = { ...settings, repository: '', autoSync: false,
+      enabledPlatforms: { leetcode: false, geeksforgeeks: false, codechef: false, hackerrank: false } };
     expect(await send({ type: 'GET_CAPTURE_STATE' })).toEqual({ enabled: false });
-    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toEqual({ status: 'paused' });
-    await send({ type: 'SAVE_SETTINGS', settings });
     expect(readmeWrites).toEqual([]);
-    await send({ type: 'ENABLE_AUTO_SYNC', destination: { ...settings, login: 'tester' } });
-    expect(await send({ type: 'GET_CAPTURE_STATE' })).toEqual({ enabled: true });
-    expect(readmeWrites).toHaveLength(1);
-    await send({ type: 'SAVE_SETTINGS', settings: {
-      ...settings, enabledPlatforms: { ...settings.enabledPlatforms, leetcode: false },
-    } });
-    expect(await send({ type: 'GET_CAPTURE_STATE' })).toEqual({ enabled: false });
-    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toEqual({ status: 'disabled' });
-    await send({ type: 'SAVE_SETTINGS', settings: { ...settings, branch: 'another-branch' } });
-    expect(await send({ type: 'GET_CAPTURE_STATE' })).toEqual({ enabled: false });
+    await send({ type: 'SAVE_SETTINGS', settings: { ...local.settings, repository: settings.repository } });
+    for (const url of [submission.url, 'https://www.geeksforgeeks.org/problems/two-sum/1',
+      'https://www.codechef.com/problems/FLOW001', 'https://www.hackerrank.com/challenges/solve-me-first/problem']) {
+      expect(await send({ type: 'GET_CAPTURE_STATE' }, { ...codingSender, url })).toEqual({ enabled: true });
+    }
     expect(readmeWrites).toHaveLength(1);
     expect(solutionWrites).toHaveLength(0);
   });
@@ -302,13 +318,14 @@ describe('pre-existing solutions', () => {
     previousReadme = '| [Fixture](https://leetcode.com/problems/fixture/) | [Code](custom/answer.py) |';
     repositoryFiles['README.md'] = previousReadme;
     repositoryFiles['custom/answer.py'] = 'print("original answer")';
-    await send({ type: 'ENABLE_AUTO_SYNC', destination: { ...settings, login: 'tester' } });
+    local.settings = { ...settings, repository: '' };
+    await send({ type: 'SAVE_SETTINGS', settings });
     for (let attempt = 0; attempt < 2; attempt++) {
       expect(savedReadme).toContain(`/blob/${originalCommit}/README.md`);
       const catalog = savedReadme!.split('Click to browse problems by Platform')[1];
       expect(catalog).toContain('[Python](custom/answer.py)');
       expect(catalog).not.toContain('#### CodeChef');
-      await send({ type: 'ENABLE_AUTO_SYNC', destination: { ...settings, login: 'tester' } });
+      await send({ type: 'SAVE_SETTINGS', settings: { ...settings, rootFolder: `solutions-${attempt}` } });
     }
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'skipped', reason: 'already-solved' });
     expect(repositoryFiles['custom/answer.py']).toBe('print("original answer")');

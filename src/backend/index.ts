@@ -2,19 +2,20 @@ import { popupContext } from '../shared/popup-context';
 import { defaults, isMessage, matchesSyncDestination, type Auth, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
 import { storage, trustedStorage } from './storage';
 import { GitHubClient, GitHubError } from './github/client';
-import { cancelGitHubConnection, githubConnectionState, isGitHubConnectionBusy, startGitHubConnection } from './github/connect';
+import { cancelGitHubConnection, githubConnectionState, isGitHubConnectionBusy, startGitHubConnection, verificationNotificationId } from './github/connect';
 import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecords, publishProgress, solutionUrl } from './progress';
 import { findCatalogProblem, problemFromUrl, problemId, progressWithCatalog, readSolutionCatalog } from './catalog';
 import { commitMessage, readme, repoReadme, solutionPath } from '../shared/utils';
 
 const notify = async (title: string, message: string) =>
   chrome.notifications.create({ type: 'basic', iconUrl: 'icon128.png', title, message });
-chrome.notifications.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+chrome.notifications.onClicked.addListener(id => {
+  if (id !== verificationNotificationId) void chrome.runtime.openOptionsPage();
+});
 
 let syncQueue: Promise<unknown> = Promise.resolve();
 let queuedWrites = 0;
 let activeMessages = 0;
-let localDataRevision = 0;
 
 function serialize<T>(operation: () => Promise<T>): Promise<T> {
   queuedWrites++;
@@ -261,8 +262,8 @@ chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
 chrome.tabs.onActivated.addListener(({tabId})=>{chrome.tabs.get(tabId,tab=>{if (!chrome.runtime.lastError && tab) void updateIcon(tabId, tab.url)})});
 
 function selectedDestination(auth: Auth | null, settings: Settings): SyncDestination | undefined {
-  if (auth && settings.repository) {
-    return { login: auth.login, repository: settings.repository, branch: settings.branch || 'main' };
+  if (auth && settings.repository && settings.branch) {
+    return { login: auth.login, repository: settings.repository, branch: settings.branch };
   }
 }
 
@@ -317,7 +318,6 @@ async function ensureRepoReady(client: GitHubClient, repository: string, branch:
 }
 
 async function refreshProgress(publishLocal: boolean) {
-  const revision = localDataRevision;
   const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
   const destination = selectedDestination(auth, settings);
   if (!auth || !destination) throw new Error('Connect GitHub and select a repository first.');
@@ -341,16 +341,16 @@ async function refreshProgress(publishLocal: boolean) {
       const latestSettings = await storage.settings();
       const active = selectedDestination(currentAuth, latestSettings);
       if (currentAuth?.token !== auth.token || !latestSettings.autoSync || !active ||
-          progressKey(active) !== key || revision !== localDataRevision) return undefined;
+          progressKey(active) !== key) return undefined;
       local = localProgress(await storage.history(), destination);
       return publishProgress(client, destination, local);
     }).catch(() => undefined);
     if (published) {
-      if (revision === localDataRevision) await storage.saveProgress(key, { entries: published, catalog }).catch(() => {});
+      await storage.saveProgress(key, { entries: published, catalog }).catch(() => {});
       return { key, progress: progressRecords(progressWithCatalog(published, catalog), destination), added: Math.max(0, published.length - (cached?.entries.length ?? 0)) };
     }
   }
-  if (revision === localDataRevision) await storage.saveProgress(key, { ...snapshot, catalog }).catch(() => {});
+  await storage.saveProgress(key, { ...snapshot, catalog }).catch(() => {});
   return {
     key,
     progress: progressRecords(progressWithCatalog(mergeProgress(snapshot.entries, local), catalog), destination),
@@ -392,7 +392,7 @@ chrome.alarms?.onAlarm.addListener(alarm => {
   if (alarm.name === progressAlarm) refreshInBackground();
 });
 
-async function handleMessage(message: Message, sender: chrome.runtime.MessageSender): Promise<unknown> {
+async function handleMessage(message: Message, sender: chrome.runtime.MessageSender, reply: (value: unknown) => void): Promise<unknown> {
   switch (message.type) {
     case 'GET_STATE': {
       const [settings, auth, history, pending] = await Promise.all([
@@ -433,63 +433,26 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
     case 'SAVE_SETTINGS':
       return serialize(async () => {
         const previous = await storage.settings();
-        const sameDestination = previous.repository === message.settings.repository && previous.branch === message.settings.branch;
-        const settings: Settings = { ...message.settings, autoSync: sameDestination && previous.autoSync && message.settings.autoSync };
-        settings.syncConsentVersion = settings.autoSync ? 1 : undefined;
-        await storage.saveSettings(settings);
-        if (previous.autoSync !== settings.autoSync ||
-            Object.keys(previous.enabledPlatforms).some(key =>
-              previous.enabledPlatforms[key as keyof typeof previous.enabledPlatforms] !== settings.enabledPlatforms[key as keyof typeof settings.enabledPlatforms])) {
-          void notifyCapture();
-        }
-        const auth = await storage.auth();
-        if (auth && settings.autoSync) {
-          if (previous.rootFolder !== settings.rootFolder && settings.repository && settings.branch) {
-            await ensureRepoReady(new GitHubClient(auth.token), settings.repository, settings.branch, auth.login, settings.rootFolder);
-          }
-          await retryAllPending(settings, auth);
-        }
-        return { ok: true, autoSync: settings.autoSync };
-      });
-    case 'ENABLE_AUTO_SYNC':
-      return serialize(async () => {
+        await storage.saveSettings(message.settings);
         const settings = await storage.settings();
         const auth = await storage.auth();
         const destination = selectedDestination(auth, settings);
-        if (!auth || !destination || !matchesSyncDestination(message.destination, auth.login, settings)) {
-          throw new Error('The GitHub destination changed. Review it before enabling auto-sync.');
+        const changed = previous.repository !== settings.repository || previous.branch !== settings.branch;
+        if (changed) void notifyCapture();
+        let warning: string | undefined;
+        if (auth && destination) {
+          if (changed || previous.rootFolder !== settings.rootFolder) {
+            warning = await ensureRepoReady(new GitHubClient(auth.token), destination.repository, destination.branch, auth.login, settings.rootFolder)
+              .then(() => undefined, error => error instanceof Error ? error.message : 'Repository setup failed.');
+          }
+          await retryAllPending(settings, auth);
         }
-        const client = new GitHubClient(auth.token);
-        const warning = await ensureRepoReady(client, destination.repository, destination.branch, auth.login, settings.rootFolder)
-          .then(() => undefined, error => error instanceof Error ? error.message : 'Repository setup failed.');
-        const enabled: Settings = { ...settings, autoSync: true, syncConsentVersion: 1 };
-        await storage.saveSettings(enabled);
-        void notifyCapture();
-        await retryAllPending(enabled, auth);
         return { ok: true, warning };
-      });
-    case 'CLEAR_LOCAL_DATA':
-      await cancelGitHubConnection();
-      return serialize(async () => {
-        localDataRevision++;
-        await storage.clearLocalData();
-        void notifyCapture();
-        return { ok: true };
       });
     case 'CONNECT_GITHUB': {
       const settings = await storage.settings();
       const hubTab = sender.url?.startsWith(chrome.runtime.getURL('options.html')) ? sender.tab?.id : undefined;
       return startGitHubConnection(settings.githubClientId || defaults.githubClientId, hubTab);
-    }
-    case 'CONNECT_PAT': {
-      const token = message.token.trim();
-      if (!token) throw new Error('Enter a GitHub Personal Access Token.');
-      const { login } = await new GitHubClient(token).user();
-      const auth = { token, login };
-      await cancelGitHubConnection();
-      await serialize(() => storage.saveAuth(auth));
-      void notifyCapture();
-      return { auth: { login } };
     }
     case 'DISCONNECT_GITHUB':
       await cancelGitHubConnection();
@@ -505,11 +468,14 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       return serialize(async () => {
         const auth = await storage.auth();
         if (!auth) throw new Error('Connect your GitHub account first.');
-        const repo = await new GitHubClient(auth.token).createRepo(message.name, message.isPrivate);
+        const client = new GitHubClient(auth.token);
+        const repo = await client.createRepo(message.name, message.isPrivate);
         const settings = await storage.settings();
-        await storage.saveSettings({ ...settings, repository: repo.full_name, branch: repo.default_branch, autoSync: false, syncConsentVersion: undefined });
+        await storage.saveSettings({ ...settings, repository: repo.full_name, branch: repo.default_branch });
         void notifyCapture();
-        return repo;
+        reply(repo);
+        // Keep setup serialized with later uploads, but report creation once the destination is saved.
+        await ensureRepoReady(client, repo.full_name, repo.default_branch, auth.login, settings.rootFolder).catch(() => {});
       });
     case 'GET_BRANCHES': {
       const auth = await storage.auth();
@@ -569,13 +535,20 @@ function canSend(message: Message, sender: chrome.runtime.MessageSender) {
 }
 
 chrome.runtime.onMessage.addListener((raw, sender, respond) => {
+  if (raw?.type === 'AQUA_COPY_GITHUB_CODE') return;
   if (!isMessage(raw) || !canSend(raw, sender)) {
     respond({ error: 'Invalid or unauthorized message' });
     return;
   }
   activeMessages++;
-  void trustedStorage.then(() => handleMessage(raw, sender)).then(respond, error => {
-    respond({ error: error instanceof Error ? error.message : 'Unexpected error' });
+  let replied = false;
+  const reply = (value: unknown) => {
+    if (replied) return;
+    replied = true;
+    respond(value);
+  };
+  void trustedStorage.then(() => handleMessage(raw, sender, reply)).then(reply, error => {
+    reply({ error: error instanceof Error ? error.message : 'Unexpected error' });
   }).finally(() => {
     activeMessages--;
     void tryReloadUpdate();

@@ -12,7 +12,6 @@ export interface Settings {
   languageFolders: boolean;
   difficultyFolders: boolean;
   autoSync: boolean;
-  syncConsentVersion?: 1;
   commitTemplate: string;
   notifySuccess: boolean;
   notifyFailure: boolean;
@@ -77,7 +76,7 @@ export interface Auth {
 
 export type GitHubConnectionState =
   | { status: 'idle' }
-  | { status: 'pending'; userCode: string }
+  | { status: 'pending' }
   | { status: 'error'; error: string };
 
 export const defaults: Settings = {
@@ -94,7 +93,7 @@ export const defaults: Settings = {
   includeReadme: true,
   languageFolders: false,
   difficultyFolders: false,
-  autoSync: false,
+  autoSync: true,
   commitTemplate: 'feat({platform}): add {problem} solution',
   notifySuccess: true,
   notifyFailure: true,
@@ -106,11 +105,8 @@ export type Message =
   | { type: 'REFRESH_PROGRESS' }
   | { type: 'GET_CAPTURE_STATE' }
   | { type: 'CHECK_PROBLEM'; url: string }
-  | { type: 'ENABLE_AUTO_SYNC'; destination: SyncDestination }
-  | { type: 'CLEAR_LOCAL_DATA' }
   | { type: 'SAVE_SETTINGS'; settings: Settings }
   | { type: 'CONNECT_GITHUB' }
-  | { type: 'CONNECT_PAT'; token: string }
   | { type: 'DISCONNECT_GITHUB' }
   | { type: 'GET_REPOS' }
   | { type: 'CREATE_REPO'; name: string; isPrivate: boolean; includeReadme?: boolean }
@@ -158,17 +154,11 @@ export function isMessage(value: unknown): value is Message {
     case 'DISCONNECT_GITHUB':
     case 'GET_REPOS':
     case 'CLEAR_PENDING':
-    case 'CLEAR_LOCAL_DATA':
       return true;
     case 'CHECK_PROBLEM':
       return nonempty(value.url);
     case 'SAVE_SETTINGS':
       return isSettings(value.settings);
-    case 'ENABLE_AUTO_SYNC':
-      return object(value.destination) && nonempty(value.destination.login) &&
-        repositoryName(value.destination.repository) && nonempty(value.destination.branch);
-    case 'CONNECT_PAT':
-      return nonempty(value.token);
     case 'CREATE_REPO':
       return typeof value.name === 'string' && /^[A-Za-z0-9_.-]{1,100}$/.test(value.name) &&
         typeof value.isPrivate === 'boolean';

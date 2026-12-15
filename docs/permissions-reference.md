@@ -10,7 +10,8 @@ Aqua follows the principle of **least privilege**. It never requests `<all_urls>
 | :--- | :--- | :--- |
 | `storage` | Persist user preferences and sync state locally. | Stores Settings, GitHub auth (`login` & `token`), recent sync history (max 50), and pending retries in `chrome.storage.local`. |
 | `alarms` | Resume GitHub authorization and refresh shared progress. | Restarts polling if the browser suspends Aqua before authorization completes. The authorization alarm is cleared when authorization finishes or expires. A separate alarm refreshes selected-repository progress. |
-| `notifications` | Inform you of background sync results. | Displays optional desktop notifications when a solution sync succeeds or fails (configurable in Settings). |
+| `notifications` | Show the GitHub verification code and sync results. | The system notification shows the code while you connect, and Settings controls solution sync notifications. |
+| `clipboardWrite` and `offscreen` | Copy the GitHub verification code. | Chromium uses a hidden extension document to write the code. Aqua never reads your clipboard. |
 | `activeTab` | Read the active tab address when Aqua is opened. | Used by the Popup to choose between the regular popup and **Privacy Zone** using the committed address. |
 
 ---

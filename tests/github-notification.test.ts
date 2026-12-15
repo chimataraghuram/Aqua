@@ -1,0 +1,85 @@
+import { afterEach, expect, it, vi } from 'vitest';
+
+afterEach(() => {
+  vi.clearAllTimers();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+it('copies the device code before opening GitHub and clears the notification on completion', async () => {
+  vi.useFakeTimers();
+  vi.resetModules();
+  const saved: Record<string, unknown> = {};
+  const order: string[] = [];
+  const event = { addListener: vi.fn() };
+  const onButtonClicked = { addListener: vi.fn() };
+  const onUpdated = { addListener: vi.fn() };
+  const notify = vi.fn((_id, _options, callback) => {
+    order.push('notify');
+    callback();
+  });
+  const clear = vi.fn((_id, callback) => callback());
+  const update = vi.fn((_id, _options, callback) => callback(true));
+  const sendMessage = vi.fn(async () => { order.push('copy'); return true; });
+  const create = vi.fn(async () => { order.push('open'); return { id: 42 }; });
+  const updateTab = vi.fn(async () => ({ id: 42 }));
+  vi.stubGlobal('chrome', {
+    runtime: { getURL: (name: string) => `chrome-extension://aqua/${name}`, onStartup: event, sendMessage },
+    offscreen: { Reason: { CLIPBOARD: 'CLIPBOARD' }, createDocument: vi.fn(), closeDocument: vi.fn(async () => {}) },
+    storage: { local: {
+      get: async (key: string) => ({ [key]: saved[key] }),
+      set: async (value: object) => { Object.assign(saved, value); },
+      remove: async (key: string) => { delete saved[key]; },
+    } },
+    notifications: { create: notify, clear, update, onClicked: event, onButtonClicked },
+    tabs: { create, get: async (id: number) => ({ id, url: 'https://github.com/login/device' }), update: updateTab, onUpdated },
+    alarms: { create: vi.fn(), clear: vi.fn(), onAlarm: event },
+  });
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(Response.json({
+      device_code: 'fixture-device', user_code: 'ABCD-1234',
+      verification_uri: 'https://github.com/login/device', interval: 5,
+    }))
+    .mockImplementationOnce(() => new Promise(resolve => {
+      setTimeout(() => resolve(Response.json({ error: 'authorization_pending' })), 2000);
+    }))
+    .mockResolvedValueOnce(Response.json({ access_token: 'fixture-token' }))
+    .mockResolvedValueOnce(Response.json({ login: 'fixture-user' }));
+  vi.stubGlobal('fetch', fetch);
+  const { startGitHubConnection, githubConnectionState, verificationNotificationId } = await import('../src/backend/github/connect');
+  expect(await startGitHubConnection('fixture-client', 7)).toEqual({ status: 'pending' });
+  expect(order).toEqual(['copy', 'notify', 'open']);
+  expect(notify).toHaveBeenCalledWith(verificationNotificationId, expect.objectContaining({
+    message: expect.stringContaining('ABCD-1234'),
+    requireInteraction: true,
+    buttons: [{ title: 'Copy code' }],
+  }), expect.any(Function));
+  expect(await githubConnectionState()).toEqual({ status: 'pending' });
+
+  onButtonClicked.addListener.mock.calls[0][0](verificationNotificationId, 0);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(sendMessage).toHaveBeenCalledTimes(2);
+  expect(update).toHaveBeenCalledOnce();
+
+  // Simulate losing the worker timer and then waking on a navigation in the verification tab.
+  const startedAt = Date.now();
+  vi.clearAllTimers();
+  vi.setSystemTime(startedAt + 2500);
+  onUpdated.addListener.mock.calls[0][0](42, { status: 'complete' });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  vi.clearAllTimers();
+  vi.setSystemTime(startedAt + 5000);
+  onUpdated.addListener.mock.calls[0][0](99, { status: 'complete' });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  onUpdated.addListener.mock.calls[0][0](42, { status: 'complete' });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  await vi.advanceTimersByTimeAsync(4999);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(clear).toHaveBeenCalledWith(verificationNotificationId, expect.any(Function));
+  expect(updateTab).toHaveBeenCalledWith(42, { active: true, url: 'chrome-extension://aqua/options.html?connected=1' });
+  expect(await githubConnectionState()).toEqual({ status: 'idle' });
+});

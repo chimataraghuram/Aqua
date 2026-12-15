@@ -27,10 +27,10 @@ If the popup shows a pending sync, reconnect the original GitHub account and sel
 ---
 
 ## 4. "GitHub connection needs attention" (401) or Permission Error (403)
-**Cause:** Your Personal Access Token expired, was revoked, or lacks `repo` scope, or GitHub rate limits were hit.  
+**Cause:** Your GitHub authorization expired, was revoked, or lacks `repo` scope, or GitHub rate limits were hit.
 **Fix:**
 1. Open Aqua **Settings** → click **Logout**.
-2. Generate a new PAT with `repo` scope ([GitHub Setup](github-setup.md)) and reconnect.
+2. Reconnect using **Connect with GitHub** ([GitHub Setup](github-setup.md)).
 
 ---
 
