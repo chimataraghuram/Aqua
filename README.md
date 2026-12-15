@@ -31,7 +31,8 @@ Aqua is a privacy-first, all-in-one browser extension that automatically syncs y
 - **Fully Managed Root `README.md` (Default)**. Aqua generates and maintains the entire root README on the GitHub branch you link. It replaces any existing README on that branch with your coding statistics, problem catalog, and activity so you can focus on solving problems instead of maintaining a progress page.
 - **Automatic File Organization**: Saves solutions cleanly under `<Platform>/<id>-<slug>/<id>-<slug>.<ext>` with an auto-generated `README.md` per problem (including **Runtime** and **Memory** stats).
 - **Versioned / Optimal Solutions & Auto-PR Mode**: Keep multiple approaches (`-v2`, `-v3`) without overwriting, and automatically push to a branch + open a **Pull Request** if your target branch is protected.
-- **Progress Tracking Popup**: View **Daily Streak**, **Problems Solved**, **Easy / Medium / Hard** counts, per-platform breakdowns (`LC · GfG · CC · HR`), **Recent Syncs** with clickable GitHub links, **Sync from GitHub** cross-device history recovery, and one-click **GitHub Gist** export.
+- **Progress Across Browsers**. Aqua refreshes your streak, solved count, difficulty counts, and platform breakdown when you open the popup in any supported browser. Connect the same GitHub account and select the same repository and branch to see your dated progress everywhere.
+- **Already Solved Detection**. Aqua checks the linked branch for an existing solution, including older Aqua folders and verified README links. It shows **Already solved** and links to GitHub when it finds a match. Re-solving that problem leaves the existing file and streak alone, even if you use a different language.
 - **Automatic Accepted-Only Sync**: Aqua detects when a submission is **Accepted** (never syncing merely on clicking Submit) and pushes it to GitHub automatically—no manual push button needed.
 - **Floating Aqua Status Pill**: A live synchronization and progress indicator (`Waiting` → `Syncing` → `Synced`, plus `Failed` / `Retry` states) that expands with a smooth jelly animation during an accepted submission and opens your pushed file on GitHub when clicked.
 - **Cross-Browser MV3**: Native builds for Chrome, Edge, Brave, Opera, Vivaldi, Firefox, and Safari source packaging.
@@ -58,7 +59,7 @@ Most extensions only support a single coding site or clutter your browser with u
 - **Privacy Zone Protection**: On all non-coding websites (banking, social media, email, etc.), Aqua automatically enters **Privacy Zone**, greys out its interface with a lock icon, and stays completely inactive—it only activates on **LeetCode, GeeksforGeeks, CodeChef, and HackerRank** (Settings remain accessible anytime).
 - **Minimal Permissions**: Aqua only requests `storage`, `notifications`, `activeTab`, and host access strictly limited to the 4 supported coding platforms and GitHub—never `<all_urls>`.
 - **Zero Backend / Zero Tracking**: Aqua has no servers, no analytics, and no third-party trackers.
-- **Local-Only Storage**: Your GitHub token, settings, and sync history stay strictly inside your browser's local storage (`chrome.storage`).
+- **Local Credentials**. Your GitHub token and settings stay in your browser's local storage. Aqua stores the progress used across browsers in your selected GitHub repository.
 - **Direct to GitHub**: Your code goes directly from your browser to GitHub's official REST API—nowhere else.
 
 See [PRIVACY.md](PRIVACY.md), [Permissions](docs/permissions-reference.md), [SECURITY.md](SECURITY.md), and [Privacy & Data Guide](docs/privacy-and-data.md) for full details.
@@ -136,7 +137,7 @@ your-repo/
 | **SPA Navigation** | Drops the previous submission observer when you switch problems or leave a supported problem page. |
 | **Retry Handling** | Each failed sync stays in the popup queue with its original GitHub account, repository, and branch. Repeated failures update the same item. To recover an old entry without a saved destination, resubmit the solution after selecting the intended repository. |
 | **GitHub Pagination** | Paginates GitHub API requests when listing repositories, branches, and synced files so large accounts are retrieved completely. |
-| **Sync History** | Local popup history is intentionally capped at the **50 most recent syncs** for fast storage/UI performance, while **Sync from GitHub** recovers full repository stats anytime. |
+| **Sync History** | Each browser keeps its 50 most recent local sync records. Dated progress comes from `.aqua/progress/<github-login>/<branch>.json`. The popup also counts confirmed older files from the repository. Older files without a trusted solve date do not add streak days. Pull-request progress appears across browsers after the PR merges. |
 | **Token Boundary & Storage** | GitHub tokens stay in `chrome.storage.local`, are accessed only by the background service worker for GitHub API calls, and are never logged or sent to external services. |
 | **Automated Test Suite** | `npm test` checks supported problem URLs, path and README generation, and the retry queue's destination and failure handling. |
 | **Auto-PR Fallback & Error Reporting** | Attempts a direct push first; on any error, automatically creates a new branch, pushes the solution, and opens a PR targeting the selected branch—reporting the actual fallback error if the fallback itself fails. |

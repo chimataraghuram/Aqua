@@ -1,8 +1,10 @@
 import { createRoot } from 'react-dom/client';
 import './style.css';
 import { matchesSyncDestination, type SyncRecord } from '../../shared/types';
+import { slugify } from '../../shared/utils';
 import { useEffect, useRef, useState } from 'react';
 import Particles from '../components/Particles';
+import StreakFlame from './StreakFlame';
 
 const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
@@ -81,7 +83,8 @@ const localDateStr = (ts: number): string => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-type StreakAnimPhase = 'idle' | 'stage1' | 'stage2' | 'stage3' | 'stage4' | 'settled';
+type StreakCelebration = { from: number; to: number };
+const formatCount = new Intl.NumberFormat('en-IN').format;
 
 const getCelebratedDate = (): Promise<string | null> => {
   if (typeof chrome !== 'undefined' && chrome?.storage?.local) {
@@ -115,7 +118,7 @@ const dayKey = (ts: number): string => {
 
 const computeStreak = (records: SyncRecord[]): number => {
   const days = new Set(
-    records.filter((r) => r.status === 'success').map((r) => dayKey(r.timestamp))
+    records.filter((r) => r.status === 'success' && r.timestamp > 0).map((r) => dayKey(r.timestamp))
   );
   if (days.size === 0) return 0;
   let streak = 0;
@@ -171,59 +174,78 @@ function App() {
   const [onCodingSite, setOnCodingSite] = useState<boolean>(true);
   const [error, setError] = useState('');
   const [pendingAction, setPendingAction] = useState(false);
+  const [progressStatus, setProgressStatus] = useState<'checking' | 'ready' | 'failed'>('checking');
+  const loadId = useRef(0);
 
-  const load = () =>
-    msg({ type: 'GET_STATE' }).then((d) => {
-      document.body.classList.toggle('dark', Boolean(d?.settings?.darkMode));
-      document.body.classList.toggle('no-glass', d?.settings?.liquidGlass === false);
-      setData(d);
-    });
-
-  const [alertExpanded, setAlertExpanded] = useState(true);
-  const [animPhase, setAnimPhase] = useState<StreakAnimPhase>('idle');
-  const [animIsReplay, setAnimIsReplay] = useState(false);
-  const animTimersRef = useRef<number[]>([]);
-  const celebrationCheckedRef = useRef(false);
-
-  const clearAnimTimers = () => {
-    for (const id of animTimersRef.current) window.clearTimeout(id);
-    animTimersRef.current = [];
-  };
-
-  const skipStreakAnimation = () => {
-    if (animPhase === 'idle' || animPhase === 'settled') return;
-    clearAnimTimers();
-    setAnimPhase('idle');
-    setAnimIsReplay(false);
-  };
-
-  const startStreakAnimation = (replay = false) => {
-    clearAnimTimers();
-    setAnimIsReplay(replay);
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      setAnimPhase('settled');
+  const load = async () => {
+    const request = ++loadId.current;
+    const state = await msg({ type: 'GET_STATE' });
+    if (loadId.current !== request) return;
+    if (!state || state.error) {
+      setProgressStatus('failed');
       return;
     }
-    setAnimPhase('stage1');
-    animTimersRef.current = [
-      window.setTimeout(() => setAnimPhase('stage2'), 350),
-      window.setTimeout(() => setAnimPhase('stage3'), 850),
-      window.setTimeout(() => setAnimPhase('stage4'), 1300),
-      window.setTimeout(() => {
-        setAnimPhase(replay ? 'idle' : 'settled');
-        if (replay) setAnimIsReplay(false);
-      }, 2200),
-    ];
+    document.body.classList.toggle('dark', Boolean(state.settings?.darkMode));
+    document.body.classList.toggle('no-glass', state.settings?.liquidGlass === false);
+    setData(state);
+    if (!state.progressKey) {
+      setProgressStatus('ready');
+      return;
+    }
+    setProgressStatus('checking');
+    const result = await msg({ type: 'REFRESH_PROGRESS' });
+    if (loadId.current !== request) return;
+    if (result?.key !== state.progressKey) {
+      setProgressStatus('failed');
+      return;
+    }
+    setData({ ...state, progress: result.progress });
+    setProgressStatus('ready');
+  };
+
+  const history = (data?.progress ?? data?.history ?? []) as SyncRecord[];
+  const todayKey = dayKey(Date.now());
+  const todayDate = localDateStr(Date.now());
+  const hasTodaySolved = history.some(record => record.status === 'success' && record.timestamp > 0 && dayKey(record.timestamp) === todayKey);
+  const streak = computeStreak(history);
+  const [alertExpanded, setAlertExpanded] = useState(true);
+  const [celebration, setCelebration] = useState<StreakCelebration | null>(null);
+  const [celebratedDay, setCelebratedDay] = useState<string | null>();
+  const [playedHere, setPlayedHere] = useState(false);
+  const celebrationTimer = useRef<number | undefined>(undefined);
+  const celebrationChecked = useRef(false);
+  const shouldCelebrate = Boolean(hasRuntime && data?.auth && hasTodaySolved && streak > 0 && celebratedDay !== todayDate);
+  const waitingToCelebrate = shouldCelebrate && !celebrationChecked.current;
+
+  const skipStreakAnimation = () => {
+    window.clearTimeout(celebrationTimer.current);
+    setCelebration(null);
+  };
+
+  const startStreakAnimation = (from: number, to: number) => {
+    window.clearTimeout(celebrationTimer.current);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setCelebration({ from, to });
+    celebrationTimer.current = window.setTimeout(() => setCelebration(null), 1480);
   };
 
   useEffect(() => {
-    const w = window as unknown as { replayStreakAnimation?: () => void };
-    w.replayStreakAnimation = () => startStreakAnimation(true);
+    let mounted = true;
+    getCelebratedDate().then(day => {
+      if (mounted) setCelebratedDay(day);
+    });
     return () => {
-      delete w.replayStreakAnimation;
-      clearAnimTimers();
+      mounted = false;
+      window.clearTimeout(celebrationTimer.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (hasRuntime) return;
+    const preview = window as Window & { replayStreakAnimation?: () => void };
+    preview.replayStreakAnimation = () => startStreakAnimation(Math.max(1, streak - 1), Math.max(2, streak));
+    return () => { delete preview.replayStreakAnimation; };
+  }, [streak]);
 
   useEffect(() => {
     const t = setTimeout(() => setAlertExpanded(false), 3800);
@@ -242,35 +264,29 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!data?.auth || celebrationCheckedRef.current) return;
-    const hist = (data.history || []) as SyncRecord[];
-    const todayK = dayKey(Date.now());
-    const hasTodaySync = hist.some((r) => r.status === 'success' && dayKey(r.timestamp) === todayK);
-    const curStreak = computeStreak(hist);
-    celebrationCheckedRef.current = true;
-    if (!hasTodaySync || curStreak < 1) return;
-
-    const todayStr = localDateStr(Date.now());
-    getCelebratedDate().then((lastDate) => {
-      if (lastDate !== todayStr) {
-        setCelebratedDate(todayStr);
-        startStreakAnimation(false);
-      }
-    });
-  }, [data]);
+    if (!shouldCelebrate || celebrationChecked.current || celebratedDay === undefined || progressStatus === 'checking') return;
+    celebrationChecked.current = true;
+    setCelebratedDate(todayDate);
+    setCelebratedDay(todayDate);
+    setPlayedHere(true);
+    startStreakAnimation(streak - 1, streak);
+  }, [shouldCelebrate, celebratedDay, progressStatus, todayDate, streak]);
 
   if (!data)
     return (
       <main>
         <div className="glass-loader">
           <div className="loader-ring" />
-          <p className="subtitle" style={{ marginTop: '12px' }}>Loading Aqua…</p>
+          <p className="subtitle" style={{ marginTop: '12px' }}>
+            {progressStatus === 'failed' ? 'Could not load Aqua.' : 'Loading Aqua…'}
+          </p>
+          {progressStatus === 'failed' && <button className="secondary" onClick={load}>Retry</button>}
         </div>
       </main>
     );
 
   /* ── Not on a coding site ───────────────────────────────── */
-  if (!onCodingSite) {
+  if (!onCodingSite && !data.progressKey) {
     const SITES = [
       {
         name: 'LeetCode',
@@ -377,27 +393,34 @@ function App() {
   }
 
   /* ── Stats ─────────────────────────────────────────────── */
-  const history = (data.history || []) as SyncRecord[];
   const pending = (data.pending || []) as SyncRecord[];
+  if (data.progressKey && !history.length && !pending.length && progressStatus !== 'ready') {
+    return (
+      <main aria-live="polite">
+        <div className="glass-loader">
+          {progressStatus === 'checking' && <div className="loader-ring" />}
+          <p className="subtitle" style={{ marginTop: '12px' }}>
+            {progressStatus === 'checking' ? 'Checking GitHub…' : 'Could not refresh progress from GitHub.'}
+          </p>
+          {progressStatus === 'failed' && <button className="secondary" onClick={load}>Retry</button>}
+        </div>
+      </main>
+    );
+  }
   const nextRetry = pending.find(record => matchesSyncDestination(record.destination, data.auth?.login, data.settings));
   const waitingDestination = pending.find(record => record.destination)?.destination;
   const solved = new Map<string, SyncRecord>();
-  const todaySolved = new Set<string>();
-  const today = dayKey(Date.now());
 
   for (const rec of history) {
     if (rec.status === 'success') {
-      const key = `${rec.submission.platform || 'leetcode'}:${rec.submission.slug}`;
+      const key = `${rec.submission.platform || 'leetcode'}:${slugify(rec.submission.slug)}`;
       if (!solved.has(key)) solved.set(key, rec);
-      if (dayKey(rec.timestamp) === today) todaySolved.add(key);
     }
   }
 
   const solvedList = Array.from(solved.values());
-  const hasTodaySolved = todaySolved.size > 0 || Boolean(data.remoteSolvedToday);
-  const streak = computeStreak(history);
   const solvedDays = new Set(
-    history.filter((r) => r.status === 'success').map((r) => dayKey(r.timestamp))
+    history.filter((r) => r.status === 'success' && r.timestamp > 0).map((r) => dayKey(r.timestamp))
   );
   const now = new Date();
   const mondayOffset = (now.getDay() + 6) % 7;
@@ -412,6 +435,10 @@ function App() {
   });
   const countDiff = (d: string) =>
     solvedList.filter((r) => (r.submission.difficulty || '').toLowerCase().includes(d)).length;
+  const easyCount = countDiff('easy');
+  const mediumCount = countDiff('medium');
+  const hardCount = countDiff('hard');
+  const wideDifficultyCounts = Math.max(easyCount, mediumCount, hardCount) >= 1000;
   const countPlat = (p: string) =>
     solvedList.filter((r) => (r.submission.platform || 'leetcode') === p).length;
   const repo = data.settings?.repository as string | undefined;
@@ -526,6 +553,13 @@ function App() {
         </main>
       ) : (
       <main className="popup-shell" style={{ padding: '12px 16px 10px' }}>
+      {!onCodingSite && <p className="subtitle" style={{ textAlign: 'center' }}>Privacy Zone · GitHub progress only</p>}
+      {progressStatus === 'failed' && (
+        <p className="subtitle" role="status" style={{ textAlign: 'center' }}>
+          Showing saved progress. GitHub could not be reached.{' '}
+          <button className="secondary" onClick={load}>Retry</button>
+        </p>
+      )}
       {/* ── Top Utility Bar + Centered Brand Header ── */}
       <div className="popup-header-wrap">
         <button
@@ -583,301 +617,138 @@ function App() {
             <span>REMINDER: ACTION REQUIRED • Solve Today&apos;s Problem!</span>
           </div>
         )}
-        {(() => {
-          const isAnimating = animPhase !== 'idle' && animPhase !== 'settled';
-          const isUnlit = animPhase === 'stage1';
-          const isIgniting = animPhase === 'stage2';
-          const isTicked = animPhase === 'stage3' || animPhase === 'stage4' || animPhase === 'settled';
-          const isConfetti = animPhase === 'stage4';
-          const prevVal = animIsReplay ? (streak >= 2 ? streak - 1 : 1) : Math.max(0, streak - 1);
-          const nextVal = animIsReplay ? (streak >= 2 ? streak : 2) : streak;
-          const subtext =
-            animPhase === 'stage4' || animPhase === 'settled'
-              ? 'Streak extended! Keep coding, keep growing! 🚀'
-              : !hasTodaySolved && !animIsReplay
-                ? "⏰ Solve today's problem to maintain your streak!"
-                : 'Keep coding, keep growing! 🚀';
+        <div className="hero-streak" style={{ padding: '0 0 8px' }} data-celebrating={Boolean(celebration)}>
+          <StreakFlame live={streak > 0 && !waitingToCelebrate} />
 
-          return (
-            <div className="hero-streak" style={{ padding: '0 0 8px' }}>
-              <div className={`streak-flame-stage${isUnlit ? ' is-unlit' : ''}${isIgniting ? ' is-igniting' : ''}${isTicked ? ' is-lit' : ''}`}>
-                {(isIgniting || isTicked || isConfetti) && (
-                  <span className={`streak-flame-glow${isIgniting ? ' is-warming' : ''}`} aria-hidden="true" />
-                )}
-
-                {isConfetti && (
-                  <svg className="streak-confetti-svg" width="156" height="88" viewBox="0 0 156 88" fill="none" aria-hidden="true">
-                    <path className="cf-ribbon r-left" d="M52 50 C40 43, 33 33, 38 22" stroke="url(#cfGold)" strokeWidth="2" strokeLinecap="round" />
-                    <path className="cf-ribbon r-right" d="M104 50 C116 43, 123 33, 118 22" stroke="url(#cfCoral)" strokeWidth="2" strokeLinecap="round" />
-                    <path className="cf-ribbon r-top-l" d="M58 30 C51 20, 42 15, 32 14" stroke="url(#cfSky)" strokeWidth="1.6" strokeLinecap="round" />
-                    <path className="cf-ribbon r-top-r" d="M98 30 C105 20, 114 15, 124 14" stroke="url(#cfGold)" strokeWidth="1.6" strokeLinecap="round" />
-                    <defs>
-                      <linearGradient id="cfGold" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="#fde047" />
-                        <stop offset="100%" stopColor="#f97316" />
-                      </linearGradient>
-                      <linearGradient id="cfCoral" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="#fb7185" />
-                        <stop offset="100%" stopColor="#f59e0b" />
-                      </linearGradient>
-                      <linearGradient id="cfSky" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="#38bdf8" />
-                        <stop offset="100%" stopColor="#818cf8" />
-                      </linearGradient>
-                    </defs>
-                    <g className="cf-shard-group">
-                      <rect className="cf-shard sh1" x="30" y="20" width="5" height="2.6" rx="1" fill="#fbbf24" />
-                      <rect className="cf-shard sh2" x="121" y="20" width="5" height="2.6" rx="1" fill="#fb7185" />
-                      <rect className="cf-shard sh3" x="22" y="42" width="4.5" height="2.4" rx="1" fill="#38bdf8" />
-                      <rect className="cf-shard sh4" x="129" y="42" width="4.5" height="2.4" rx="1" fill="#f97316" />
-                      <circle className="cf-shard sh5" cx="44" cy="14" r="1.8" fill="#fde047" />
-                      <circle className="cf-shard sh6" cx="112" cy="14" r="1.8" fill="#34d399" />
-                      <circle className="cf-shard sh7" cx="34" cy="58" r="1.6" fill="#fb923c" />
-                      <circle className="cf-shard sh8" cx="122" cy="58" r="1.6" fill="#38bdf8" />
-                    </g>
-                  </svg>
-                )}
-
-                {/* Layer 1: Matte Slate Unlit Flame (fades smoothly during Stage 2) */}
-                {(isUnlit || isIgniting) && (
-                  <div className={`streak-layer streak-layer-unlit${isIgniting ? ' is-fading' : ''}`}>
-                    <svg
-                      width="58"
-                      height="62"
-                      viewBox="0 0 64 72"
-                      fill="none"
-                      style={{ display: 'block', filter: 'drop-shadow(0 5px 10px rgba(15,23,42,0.16))' }}
-                    >
-                      <ellipse cx="32" cy="63" rx="15" ry="3.8" fill="#1e293b" opacity="0.88" />
-                      <path
-                        d="M32 6 C32 6, 45 17, 44 31 C47 28 49 23 49 23 C49 23, 55 32, 54 44 C53.5 55.5, 44 63, 32 63 C20 63, 10.5 55.5, 10 44 C9.5 32, 18 20, 18 20 C18 20, 19 26, 22 28 C21 18, 32 6, 32 6 Z"
-                        fill="#475569"
-                      />
-                      <path
-                        d="M32 29 C32 29, 38 36, 38 45 C38 51.5, 35.2 56.5, 32 56.5 C28.8 56.5, 26 51.5, 26 45 C26 38, 29 33, 32 29 Z"
-                        fill="#334155"
-                      />
-                    </svg>
-                  </div>
-                )}
-
-                {/* Layer 2: Sleek Luminous Ignition (Stage 2) */}
-                {isIgniting && (
-                  <div className="streak-layer streak-layer-ignition">
-                    <svg
-                      width="62"
-                      height="66"
-                      viewBox="0 0 64 72"
-                      fill="none"
-                      style={{ display: 'block' }}
-                    >
-                      <defs>
-                        <radialGradient id="igniteGlowGrad" cx="50%" cy="75%" r="55%">
-                          <stop offset="0%" stopColor="#fef08a" />
-                          <stop offset="55%" stopColor="#f97316" />
-                          <stop offset="100%" stopColor="rgba(234,88,12,0)" />
-                        </radialGradient>
-                      </defs>
-                      <ellipse cx="32" cy="63" rx="14" ry="3.6" fill="#78350f" opacity="0.55" />
-                      <g className="ignite-base-fire">
-                        <path d="M32 42 C35 47, 40 52, 39 58 C38.5 62, 35 64, 32 64 C28 64, 25 61, 25.5 57 C26 52, 29.5 47, 32 42 Z" fill="url(#igniteGlowGrad)" />
-                        <path d="M32 48 C33.8 51.5, 36 55, 35.5 58.5 C35 61, 33.5 62.5, 32 62.5 C30 62.5, 28.8 60.5, 29 58 C29.2 55, 30.8 51.5, 32 48 Z" fill="#fef9c3" />
-                      </g>
-                      <g className="ignite-floating-ember">
-                        <path d="M32 14 C35 19, 38 23, 37.5 27.5 C37 31, 34.5 33, 32 33 C29.5 33, 27 31, 26.5 27.5 C26 23, 29 19, 32 14 Z" fill="#fb923c" />
-                        <path d="M32 20 C33.5 23, 34.8 25, 34.5 27.5 C34.2 29.5, 33.2 30.5, 32 30.5 C30.8 30.5, 29.8 29.5, 29.5 27.5 C29.2 25, 30.5 23, 32 20 Z" fill="#fffbeb" />
-                      </g>
-                      <line className="ignite-streak st1" x1="34" y1="54" x2="43" y2="34" stroke="#fde047" strokeWidth="1.8" strokeLinecap="round" />
-                      <line className="ignite-streak st2" x1="30" y1="52" x2="21" y2="34" stroke="#fb923c" strokeWidth="1.5" strokeLinecap="round" />
-                      <line className="ignite-streak st3" x1="39" y1="32" x2="44" y2="18" stroke="#fde047" strokeWidth="1.4" strokeLinecap="round" />
-                      <circle className="ignite-streak st4" cx="45" cy="14" r="1.4" fill="#fef08a" />
-                      <circle className="ignite-streak st5" cx="20" cy="22" r="1.3" fill="#fb923c" />
-                    </svg>
-                  </div>
-                )}
-
-                {/* Layer 3: Sleek Lit Gradient Flame (Stage 3, Stage 4, and Static Idle) */}
-                {!isUnlit && !isIgniting && (
-                  <div className={`streak-layer${animPhase === 'stage3' ? ' streak-svg-pop' : ''}${!isAnimating ? ' streak-svg-alive' : ''}`}>
-                    <svg
-                      className={!isAnimating ? 'streak-svg' : undefined}
-                      width="58"
-                      height="62"
-                      viewBox="0 0 64 72"
-                      fill="none"
-                      style={{ display: 'block', filter: 'drop-shadow(0 8px 16px rgba(249,115,22,0.38))' }}
-                    >
-                      <defs>
-                        <radialGradient id="aquaFlameRadial" cx="50%" cy="68%" r="60%">
-                          <stop offset="0%" stopColor="#fef9c3" />
-                          <stop offset="35%" stopColor="#fde047" />
-                          <stop offset="68%" stopColor="#f97316" />
-                          <stop offset="100%" stopColor="#ea580c" />
-                        </radialGradient>
-                        <linearGradient id="aquaFlameGloss" x1="20" y1="12" x2="40" y2="56" gradientUnits="userSpaceOnUse">
-                          <stop offset="0%" stopColor="rgba(255,255,255,0.55)" />
-                          <stop offset="50%" stopColor="rgba(255,255,255,0.1)" />
-                          <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-                        </linearGradient>
-                      </defs>
-                      <ellipse cx="32" cy="64" rx="15" ry="3.5" fill="rgba(234,88,12,0.22)" />
-                      <path
-                        d="M30 4C30 4 42 15 41 29C44 26 47 21 47 21C47 21 54 31 54 43C54 56 44 65 32 65C20 65 10 56 10 43C10 31 18 19 18 19C18 19 19 25 22 27C21 17 30 4 30 4Z"
-                        fill="url(#aquaFlameRadial)"
-                      />
-                      <path
-                        className={isTicked ? 'flame-inner-breathe' : undefined}
-                        d="M31 28C31 28 38 35 38 45C38 51.5 35.5 57 32 57C28.5 57 26 51.5 26 45C26 38 28.5 32 31 28Z"
-                        fill="#fef9c3"
-                        opacity="0.88"
-                      />
-                      <path
-                        d="M18 22C14.5 29 13 37 15 45C13.5 37 15.5 29.5 19.5 24C19 23 18.5 22.4 18 22Z"
-                        fill="url(#aquaFlameGloss)"
-                      />
-                    </svg>
-                  </div>
-                )}
-              </div>
-
-              {!hasTodaySolved && !isAnimating && (
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '4px 10px',
-                    margin: '2px auto 4px',
-                    borderRadius: '9999px',
-                    background: '#fef3c7',
-                    border: '1px solid #fcd34d',
-                    color: '#92400e',
-                    fontSize: '10.5px',
-                    fontWeight: 700,
-                    boxShadow: '0 2px 8px rgba(245,158,11,0.18)',
-                  }}
-                >
-                  <span aria-hidden="true">⚠️</span>
-                  <span>Day ending soon! Don&apos;t lose your streak!</span>
-                </div>
-              )}
-
-              <div className="streak-title-row">
-                {isConfetti && (
-                  <span className="streak-num-sparkles" aria-hidden="true">
-                    <span className="num-spark ns1">✦</span>
-                    <span className="num-spark ns2">✦</span>
-                    <span className="num-spark ns3">✦</span>
-                  </span>
-                )}
-                <span className="hero-streak-num streak-num-window" style={{ fontSize: '30px', lineHeight: 1 }}>
-                  {isAnimating ? (
-                    animPhase === 'stage1' || animPhase === 'stage2' ? (
-                      <span>{prevVal}</span>
-                    ) : (
-                      <span className="streak-num-ticker">
-                        <span className="streak-num-old">{prevVal}</span>
-                        <span className="streak-num-new">{nextVal}</span>
-                      </span>
-                    )
-                  ) : (
-                    <span>{streak}</span>
-                  )}
-                </span>
-                <span className="hero-streak-title" style={{ fontSize: '19px', fontWeight: 800 }}>Day Streak</span>
-              </div>
-
-              {/* 7-Day Weekly Streak Tracker */}
-              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '8px 0 6px' }}>
-                <span aria-hidden="true" style={{ position: 'absolute', bottom: '7px', left: '50%', transform: 'translateX(-50%)', width: '150px', height: '2px', background: 'rgba(148,163,184,0.28)', zIndex: 0 }} />
-                {weekDays.map((d, i) => {
-                  const effDone =
-                    d.isToday && isAnimating
-                      ? animPhase === 'stage3' || animPhase === 'stage4'
-                      : d.done;
-                  const showTodayPop = d.isToday && (animPhase === 'stage3' || animPhase === 'stage4');
-                  return (
-                    <div key={i} style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-                      <span className={d.isToday ? 'week-day-lbl is-today' : 'week-day-lbl'}>{d.lbl}</span>
-                      <span
-                        className={showTodayPop ? 'today-dot-pop' : undefined}
-                        style={{
-                          position: 'relative',
-                          width: '17px',
-                          height: '17px',
-                          borderRadius: '9999px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontSize: '9px',
-                          fontWeight: 800,
-                          color: '#fff',
-                          background: effDone ? '#16a34a' : d.isToday ? '#0ea5e9' : d.isPast ? '#ef4444' : '#cbd5e1',
-                          border: !effDone && d.isToday ? '1.5px solid #ffffff' : undefined,
-                          boxShadow: d.isToday
-                            ? effDone
-                              ? '0 0 0 2.5px rgba(22, 163, 74, 0.28)'
-                              : '0 0 0 2.5px rgba(56, 189, 248, 0.45)'
-                            : 'none',
-                        }}
-                      >
-                        {showTodayPop && <span className="today-dot-ripple" aria-hidden="true" />}
-                        {effDone ? (
-                          '✓'
-                        ) : d.isToday ? (
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <polyline points="12 7 12 12 15.5 14.5" />
-                          </svg>
-                        ) : d.isPast ? (
-                          '✕'
-                        ) : (
-                          ''
-                        )}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <p
-                className={`hero-streak-sub${animPhase === 'stage4' ? ' hero-streak-sub-fade' : ''}`}
-                style={{
-                  margin: 0,
-                  color: !hasTodaySolved && !isAnimating && animPhase !== 'settled' ? '#475569' : undefined,
-                  fontWeight: !hasTodaySolved && !isAnimating && animPhase !== 'settled' ? 600 : undefined,
-                }}
-              >
-                {subtext}
-              </p>
+          {!hasTodaySolved && !celebration && (
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '4px 10px',
+                margin: '2px auto 4px',
+                borderRadius: '9999px',
+                background: '#fef3c7',
+                border: '1px solid #fcd34d',
+                color: '#92400e',
+                fontSize: '10.5px',
+                fontWeight: 700,
+                boxShadow: '0 2px 8px rgba(245,158,11,0.18)',
+              }}
+            >
+              <span aria-hidden="true">⚠️</span>
+              <span>Day ending soon! Don&apos;t lose your streak!</span>
             </div>
-          );
-        })()}
+          )}
+
+          <div className="streak-title-row">
+            <span className="hero-streak-num streak-num-window">
+              {celebration ? (
+                <>
+                  <span className="streak-count-announcement" role="status">{formatCount(celebration.to)} day streak</span>
+                  <span className="streak-num-ticker" aria-hidden="true">
+                    <span>{formatCount(celebration.from)}</span>
+                    <span>{formatCount(celebration.to)}</span>
+                  </span>
+                </>
+              ) : (
+                <span>{formatCount(waitingToCelebrate ? Math.max(0, streak - 1) : streak)}</span>
+              )}
+            </span>
+            <span className="hero-streak-title" style={{ fontSize: '19px', fontWeight: 800 }}>Day Streak</span>
+          </div>
+
+          {/* 7-Day Weekly Streak Tracker */}
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '8px 0 6px' }}>
+            <span aria-hidden="true" style={{ position: 'absolute', bottom: '7px', left: '50%', transform: 'translateX(-50%)', width: '150px', height: '2px', background: 'rgba(148,163,184,0.28)', zIndex: 0 }} />
+            {weekDays.map((d, i) => {
+              const effDone = d.done && !(d.isToday && waitingToCelebrate);
+              const showTodayPop = d.isToday && d.done && Boolean(celebration);
+              return (
+                <div key={i} style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+                  <span className={d.isToday ? 'week-day-lbl is-today' : 'week-day-lbl'}>{d.lbl}</span>
+                  <span
+                    className={showTodayPop ? 'today-dot-pop' : undefined}
+                    style={{
+                      position: 'relative',
+                      width: '17px',
+                      height: '17px',
+                      borderRadius: '9999px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '9px',
+                      fontWeight: 800,
+                      color: '#fff',
+                      background: effDone ? '#16a34a' : d.isToday ? '#0ea5e9' : d.isPast ? '#ef4444' : '#cbd5e1',
+                      border: !effDone && d.isToday ? '1.5px solid #ffffff' : undefined,
+                      boxShadow: d.isToday
+                        ? effDone
+                          ? '0 0 0 2.5px rgba(22, 163, 74, 0.28)'
+                          : '0 0 0 2.5px rgba(56, 189, 248, 0.45)'
+                        : 'none',
+                    }}
+                  >
+                    {showTodayPop && <span className="today-dot-ripple" aria-hidden="true" />}
+                    {effDone ? (
+                      '✓'
+                    ) : d.isToday ? (
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="12 7 12 12 15.5 14.5" />
+                      </svg>
+                    ) : d.isPast ? (
+                      '✕'
+                    ) : (
+                      ''
+                    )}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <p
+            className="hero-streak-sub"
+            style={{
+              margin: 0,
+              color: !hasTodaySolved && !celebration ? '#475569' : undefined,
+              fontWeight: !hasTodaySolved && !celebration ? 600 : undefined,
+            }}
+          >
+            {celebration ? (
+              <span className="streak-message-reveal">Streak extended!</span>
+            ) : playedHere ? 'Streak extended! Keep coding, keep growing! 🚀'
+              : hasTodaySolved ? 'Keep coding, keep growing! 🚀'
+                : "⏰ Solve today's problem to maintain your streak!"}
+          </p>
+        </div>
 
         {/* ── Unified 3-column Glass Stats Bar + Total Row ── */}
         <div className="unified-stats-bar" style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 12px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', width: '100%' }}>
+          <div className="difficulty-stats" data-wide-counts={wideDifficultyCounts}>
             <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" style={{ width: '30px', height: '30px', borderRadius: '9px', background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.28)', color: '#16a34a', fontWeight: 800, fontSize: '11px' }}>&lt;/&gt;</span>
-              <div>
+              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.28)', color: '#16a34a', fontWeight: 800 }}>&lt;/&gt;</span>
+              <div className="ustat-value-group">
                 <div className="ustat-lbl">Easy</div>
-                <div className="ustat-val" style={{ color: '#16a34a' }}>{countDiff('easy')}</div>
+                <div className="ustat-val" style={{ color: '#16a34a' }}>{formatCount(easyCount)}</div>
               </div>
             </div>
             <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" style={{ width: '30px', height: '30px', borderRadius: '9px', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.28)', color: '#d97706' }}>
+              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.28)', color: '#d97706' }}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="20" x2="18" y2="10" />
                   <line x1="12" y1="20" x2="12" y2="4" />
                   <line x1="6" y1="20" x2="6" y2="14" />
                 </svg>
               </span>
-              <div>
+              <div className="ustat-value-group">
                 <div className="ustat-lbl">Medium</div>
-                <div className="ustat-val" style={{ color: '#d97706' }}>{countDiff('medium')}</div>
+                <div className="ustat-val" style={{ color: '#d97706' }}>{formatCount(mediumCount)}</div>
               </div>
             </div>
             <div className="unified-stat">
-              <span className="ustat-icon" style={{ width: '30px', height: '30px', borderRadius: '9px', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.28)', color: '#dc2626' }}>
+              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.28)', color: '#dc2626' }}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
                   <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
@@ -885,9 +756,9 @@ function App() {
                   <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
                 </svg>
               </span>
-              <div>
+              <div className="ustat-value-group">
                 <div className="ustat-lbl">Hard</div>
-                <div className="ustat-val" style={{ color: '#dc2626' }}>{countDiff('hard')}</div>
+                <div className="ustat-val" style={{ color: '#dc2626' }}>{formatCount(hardCount)}</div>
               </div>
             </div>
           </div>
@@ -900,7 +771,7 @@ function App() {
               </svg>
               Total Problems Solved
             </span>
-            <span className="total-solved-val">{solvedList.length}</span>
+            <span className="total-solved-val">{formatCount(solvedList.length)}</span>
           </div>
         </div>
       </div>
@@ -924,7 +795,7 @@ function App() {
                 : '0 8px 20px rgba(249, 115, 22, 0.38)',
             }}
             onClick={() => {
-              if (animPhase !== 'idle' && animPhase !== 'settled') {
+              if (celebration) {
                 skipStreakAnimation();
                 return;
               }
@@ -980,7 +851,7 @@ function App() {
             type="button"
             className="secondary"
             style={{ fontSize: '10.5px', padding: '5px 12px', borderRadius: '9999px', cursor: 'pointer' }}
-            onClick={() => startStreakAnimation(true)}
+            onClick={() => startStreakAnimation(Math.max(1, streak - 1), Math.max(2, streak))}
           >
             ▶ Replay Streak Animation (Local Test)
           </button>

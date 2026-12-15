@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import '../popup/style.css';
 import Particles from '../components/Particles';
 import WelcomeLottieSplash from '../components/WelcomeLottieSplash';
+import helloAnimation from './hello-lottie.json';
 
 const CELEBRATION_EMOJIS = ['👋', '🎉', '✨', '🚀'];
 
@@ -193,7 +194,9 @@ function WelcomeApp() {
         lightMode={!dark}
       />
 
-      {showSplash && <WelcomeLottieSplash dark={dark} speed={1.8} fallbackMs={5000} onDone={() => setShowSplash(false)} />}
+      {showSplash && (
+        <WelcomeLottieSplash animationData={helloAnimation} dark={dark} speed={1.8} fallbackMs={5000} onDone={() => setShowSplash(false)} />
+      )}
       {!showSplash && <EmojiCelebration />}
       <div
         aria-hidden="true"

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import lottie from 'lottie-web';
-import welcomeAnimationData from '../welcome/welcome-lottie.json';
 
 interface WelcomeLottieSplashProps {
+  animationData: object;
   dark: boolean;
   speed?: number;
   fallbackMs?: number;
@@ -10,6 +10,7 @@ interface WelcomeLottieSplashProps {
 }
 
 export default function WelcomeLottieSplash({
+  animationData,
   dark,
   speed = 1.8,
   fallbackMs = 5000,
@@ -27,7 +28,7 @@ export default function WelcomeLottieSplash({
       renderer: 'svg',
       loop: false,
       autoplay: true,
-      animationData: welcomeAnimationData,
+      animationData,
     });
     anim.setSpeed(speed);
 
@@ -46,7 +47,7 @@ export default function WelcomeLottieSplash({
       window.clearTimeout(fallbackTimer);
       if (doneTimer !== undefined) window.clearTimeout(doneTimer);
     };
-  }, [speed, fallbackMs, onDone]);
+  }, [animationData, speed, fallbackMs, onDone]);
 
   return (
     <div

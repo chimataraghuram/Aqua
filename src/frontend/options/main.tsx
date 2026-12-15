@@ -4,6 +4,7 @@ import { defaults, type Platform, type Settings, type SyncRecord } from '../../s
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import Particles from '../components/Particles';
 import WelcomeLottieSplash from '../components/WelcomeLottieSplash';
+import welcomeAnimation from '../welcome/welcome-lottie.json';
 
 const PARTICLE_COLORS = ['#0284c7', '#2563eb', '#38bdf8'];
 
@@ -345,6 +346,7 @@ function App() {
       <BackgroundParticles />
       {showLoginSplash && (
         <WelcomeLottieSplash
+          animationData={welcomeAnimation}
           dark={Boolean(s.darkMode)}
           speed={1.8}
           fallbackMs={5000}
@@ -1189,7 +1191,7 @@ function App() {
                 {[
                   ['Auto-sync accepted submissions', 'Instantly pushes code upon passing all test cases'],
                   ['Organized by platform + Problem ID', 'Structured folders for easy navigation'],
-                  ['Updates existing solutions automatically', 'Keeps files synced with your latest changes'],
+                  ['Skips already-solved problems', 'Keeps your existing solution and streak when you solve a problem again'],
                   ['Auto-Updating README', 'Automatically adds every solved problem to your GitHub README.'],
                 ].map(([title, desc]) => (
                   <div key={title} className="sync-feature-item">
