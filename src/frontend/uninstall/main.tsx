@@ -107,13 +107,13 @@ function UninstallApp() {
               </button>
             </div>
           </div>
-          <div style={{ display: 'inline-flex', padding: '4px', borderRadius: '20px', background: 'linear-gradient(135deg, rgba(56,189,248,0.35), rgba(37,99,235,0.18))', boxShadow: '0 10px 26px rgba(2,132,199,0.22)', marginBottom: '14px' }}>
+          <div style={{ display: 'inline-flex', padding: '8px 16px', borderRadius: '18px', background: dark ? 'rgba(15,23,42,0.7)' : 'rgba(255,255,255,0.85)', boxShadow: '0 10px 26px rgba(2,132,199,0.18)', border: '1px solid rgba(56,189,248,0.28)', marginBottom: '14px' }}>
             <img
-              src={`${import.meta.env.BASE_URL}icon128.png`}
+              src={`${import.meta.env.BASE_URL}images/brand/aqua-logo.png`}
               alt="Aqua"
-              width={108}
-              height={68}
-              style={{ borderRadius: '16px', objectFit: 'cover', display: 'block' }}
+              width={136}
+              height={52}
+              style={{ objectFit: 'contain', display: 'block' }}
             />
           </div>
 

@@ -81,7 +81,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   label.textContent = '';
 
   const img = document.createElement('img');
-  img.src = chrome.runtime.getURL('icon128.png');
+  img.src = chrome.runtime.getURL('assets/icons/icon128.png');
   img.alt = 'Aqua sync status';
   img.width = 58;
   img.height = 58;

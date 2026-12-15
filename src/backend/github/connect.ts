@@ -81,7 +81,7 @@ async function showVerificationNotification(connection: PendingConnection, copie
   if (!chrome.notifications?.create) return;
   const options: chrome.notifications.NotificationOptions<true> = {
     type: 'basic',
-    iconUrl: chrome.runtime.getURL('icon128.png'),
+    iconUrl: chrome.runtime.getURL('assets/icons/icon128.png'),
     title: 'Connect Aqua to GitHub',
     message: `${connection.userCode} · ${copied ? 'Copied. Paste it on GitHub.' : 'Enter this code on GitHub.'}`,
     requireInteraction: true,
