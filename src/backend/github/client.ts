@@ -1,4 +1,3 @@
-import type {Auth} from '../../shared/types';
 const api = 'https://api.github.com';
 
 export class GitHubError extends Error {
@@ -111,5 +110,3 @@ export class GitHubClient {
     }
   }
 }
-
-export async function deviceAuth(clientId:string):Promise<Auth>{if(!clientId)throw new Error('Add your GitHub OAuth client ID in Settings first.');const start=await fetch('https://github.com/login/device/code',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:clientId,scope:'repo'})});const d=await start.json() as {device_code?:string;verification_uri?:string;user_code?:string;interval?:number;error?:string};if(!d.device_code||!d.verification_uri)throw new Error(d.error||'Could not start GitHub authentication.');await chrome.runtime.sendMessage({type:'DEVICE_CODE',userCode:d.user_code}).catch(()=>{});chrome.notifications.create({type:'basic',iconUrl:'icon128.png',title:'Aqua — GitHub Device Code',message:'Code ' + d.user_code + ' copied! Press Ctrl+V on GitHub.',requireInteraction:true});chrome.tabs.create({url:d.verification_uri+'?user_code='+encodeURIComponent(d.user_code||'')});const until=Date.now()+900000;while(Date.now()<until){await new Promise(r=>setTimeout(r,(d.interval||5)*1000));const response=await fetch('https://github.com/login/oauth/access_token',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:clientId,device_code:d.device_code,grant_type:'urn:ietf:params:oauth:grant-type:device_code'})});const x=await response.json() as {access_token?:string;error?:string};if(x.access_token){const login=(await new GitHubClient(x.access_token).user()).login;return {token:x.access_token,login}}if(x.error&&!['authorization_pending','slow_down'].includes(x.error))throw new Error('GitHub authorization was not completed.')}throw new Error('GitHub authorization timed out.');}

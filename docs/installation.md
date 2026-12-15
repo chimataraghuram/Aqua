@@ -39,3 +39,9 @@ This generates the ready-to-load extension inside `dist/chrome/`.
 ## 4. Next Step
 
 Continue to [Getting Started](getting-started.md) to connect your GitHub account and sync your first solution!
+
+## Publish Aqua’s goodbye page
+
+`npm run build:pages` builds the **See You Around** page into `dist/pages`. It uses relative asset paths so it works under the `/Aqua/` GitHub Pages address.
+
+In the GitHub repository, open **Settings → Pages** and choose **GitHub Actions** as the publishing source. The goodbye-page workflow publishes when the change reaches the default branch. Verify that `https://chimataraghuram.github.io/Aqua/uninstall.html` loads with its images before distributing the extension.

@@ -28,6 +28,7 @@
     }
   ],
   "permissions": [
+    "alarms",
     "storage",
     "notifications",
     "activeTab"

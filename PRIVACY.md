@@ -13,6 +13,7 @@ Aqua uses `chrome.storage.local` to store only the data required for the extensi
 
 - **Settings (`settings`)**: Your selected repository, branch, folder organization preferences, enabled platforms, commit message template, notification preferences, dark mode preference, and optional GitHub OAuth Client ID.
 - **Authentication (`auth`)**: Your GitHub username (`login`) and GitHub access token (`token`) obtained via Personal Access Token (PAT) or GitHub OAuth Device Flow.
+- **Pending authorization**. Aqua temporarily keeps the GitHub device code and expiry in extension storage so it can finish connecting after the popup closes. Aqua removes the code when the connection finishes or expires.
 - **Sync History (`history`)**: Up to the 50 most recent sync records, including problem metadata (title, slug, platform, difficulty, language, URL), commit SHA/URL, timestamp, and solution code.
 - **Pending Queue (`pending`)**: Solutions that failed to sync (for example, due to network loss) so you can retry them later.
 - **Progress Cache (`progressCache`)**. The most recently fetched GitHub progress snapshot for the linked account, repository, and branch. It keeps the popup responsive and lets you view saved progress offline.

@@ -9,6 +9,7 @@ Aqua follows the principle of **least privilege**. It never requests `<all_urls>
 | Permission | Why It Is Needed | How Aqua Uses It |
 | :--- | :--- | :--- |
 | `storage` | Persist user preferences and sync state locally. | Stores Settings, GitHub auth (`login` & `token`), recent sync history (max 50), and pending retries in `chrome.storage.local`. |
+| `alarms` | Resume a pending GitHub authorization. | Restarts polling if the browser suspends Aqua before authorization completes. The alarm is cleared when authorization finishes or expires. |
 | `notifications` | Inform you of background sync results. | Displays optional desktop notifications when a solution sync succeeds or fails (configurable in Settings). |
 | `activeTab` | Identify whether the current tab is a supported coding site. | Used by the Popup to show your stats on coding sites or display **Privacy Zone** on all other websites. |
 

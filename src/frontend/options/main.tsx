@@ -224,18 +224,6 @@ function App() {
   }, [openMenu]);
 
   useEffect(() => {
-    if (!hasRuntime) return;
-    const onMsg = (m: { type?: string; userCode?: string }) => {
-      if (m?.type === 'DEVICE_CODE' && m.userCode) {
-        setDeviceCode(m.userCode);
-        navigator.clipboard?.writeText(m.userCode).catch(() => {});
-      }
-    };
-    chrome.runtime.onMessage.addListener(onMsg);
-    return () => chrome.runtime.onMessage.removeListener(onMsg);
-  }, []);
-
-  useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
@@ -265,6 +253,7 @@ function App() {
   useEffect(() => {
     msg({ type: 'GET_STATE' }).then(async (d) => {
       setS(d.settings);
+      if (d.githubConnection?.status === 'pending') setDeviceCode(d.githubConnection.userCode);
       setLastSyncedAt(latestSuccessTs(d.history));
       document.body.classList.toggle('dark', Boolean(d.settings?.darkMode));
       if (d.auth) {
@@ -282,6 +271,14 @@ function App() {
       }
     });
   }, []);
+
+  const connectedFromGitHub = new URLSearchParams(location.search).get('connected') === '1';
+  const needsRepository = connectedFromGitHub && Boolean(authLogin && s && !s.repository);
+  useEffect(() => {
+    if (!needsRepository || showLoginSplash) return;
+    repoCardRef.current?.scrollIntoView({ block: 'nearest' });
+    repoCardRef.current?.focus({ preventScroll: true });
+  }, [needsRepository, showLoginSplash]);
 
   if (!s) return <main>Loading…</main>;
 
@@ -364,7 +361,7 @@ function App() {
             style={{ width: '112px', height: '48px', borderRadius: '14px', objectFit: 'cover', boxShadow: '0 4px 14px rgba(37, 99, 235, 0.28)' }}
           />
           <span className="topbar-sep">|</span>
-          <p className="subtitle">⚡ Solve More. Code More. Manage Less ⚡</p>
+          <p className="subtitle">Aqua Hub</p>
         </div>
         <div className="topbar-actions">
           <div className="theme-segmented" role="group" aria-label="Theme">
@@ -564,12 +561,9 @@ function App() {
                   setError(res.error);
                   return;
                 }
-                if (res?.auth?.login) {
-                  setDeviceCode('');
-                  setAuthLogin(res.auth.login);
-                  const list = await msg({ type: 'GET_REPOS' });
-                  if (Array.isArray(list)) setRepos(list);
-                  setNotice(`Connected as ${res.auth.login}.`);
+                if (res?.status === 'pending') {
+                  setDeviceCode(res.userCode);
+                  setNotice('Approve Aqua on GitHub. Aqua Hub opens automatically when you’re connected.');
                 }
               }}
             >
@@ -697,7 +691,7 @@ function App() {
             >
               <div>
                 <div style={{ fontSize: '11px', opacity: 0.8 }}>
-                  Enter this code on GitHub (copied!):
+                  If GitHub asks, enter this code:
                 </div>
                 <div style={{ fontSize: '20px', fontWeight: 800, letterSpacing: '2px', color: '#38bdf8' }}>
                   {deviceCode}
@@ -720,8 +714,12 @@ function App() {
         <section
           ref={repoCardRef}
           className="card"
+          tabIndex={-1}
           style={openMenu ? { zIndex: 25 } : undefined}
         >
+          {needsRepository && (
+            <p className="ok" role="status">GitHub connected. Choose a repository and branch to start syncing.</p>
+          )}
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge" aria-hidden="true">
