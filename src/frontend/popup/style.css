@@ -1598,6 +1598,12 @@ body.dark .icon-circle-btn {
   border-color: rgba(148, 163, 184, 0.25) !important;
 }
 
+body.dark img[src*="codechef.png"] {
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 1px;
+}
+
 .popup-header-wrap {
   position: relative;
   margin-bottom: 10px;
