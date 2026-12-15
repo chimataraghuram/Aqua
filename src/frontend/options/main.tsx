@@ -1,10 +1,10 @@
+import PlatformMark from '../components/PlatformMark';
 import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
 import { defaults, type Platform, type Settings, type SyncRecord } from '../../shared/types';
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import Particles from '../components/Particles';
-import WelcomeLottieSplash from '../components/WelcomeLottieSplash';
-import welcomeAnimation from '../welcome/welcome-lottie.json';
+import GreetingSplash from '../components/GreetingSplash';
 
 const PARTICLE_COLORS = ['#0284c7', '#2563eb', '#38bdf8'];
 
@@ -49,13 +49,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#ffffff',
     tileColor: '#1e293b',
     svg: (
-      <img
-        src="/images/platforms/leetcode.png"
-        alt="LeetCode"
-        width={26}
-        height={26}
-        style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '2px', borderRadius: '9px', border: '1px solid rgba(245, 158, 11, 0.28)' }}
-      />
+      <PlatformMark platform="leetcode" />
     ),
   },
   {
@@ -65,13 +59,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#ffffff',
     tileColor: '#16a34a',
     svg: (
-      <img
-        src="/images/platforms/gfg.png"
-        alt="GeeksforGeeks"
-        width={26}
-        height={26}
-        style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '2px', borderRadius: '9px', border: '1px solid rgba(22, 163, 74, 0.22)' }}
-      />
+      <PlatformMark platform="geeksforgeeks" />
     ),
   },
   {
@@ -81,13 +69,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#ffffff',
     tileColor: '#92400e',
     svg: (
-      <img
-        src="/images/platforms/codechef.png"
-        alt="CodeChef"
-        width={28}
-        height={28}
-        style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '1px', borderRadius: '9px', border: '1px solid rgba(146, 64, 14, 0.22)' }}
-      />
+      <PlatformMark platform="codechef" />
     ),
   },
   {
@@ -97,13 +79,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#0e141e',
     tileColor: '#ffffff',
     svg: (
-      <img
-        src="/images/platforms/hackerrank.png"
-        alt="HackerRank"
-        width={30}
-        height={30}
-        style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '9px' }}
-      />
+      <PlatformMark platform="hackerrank" />
     ),
   },
 ];
@@ -382,11 +358,9 @@ function App() {
     <>
       <BackgroundParticles />
       {showLoginSplash && (
-        <WelcomeLottieSplash
-          animationData={welcomeAnimation}
+        <GreetingSplash
+          word="Welcome"
           dark={Boolean(s.darkMode)}
-          speed={1.8}
-          fallbackMs={5000}
           onDone={() => setShowLoginSplash(false)}
         />
       )}
@@ -1369,7 +1343,7 @@ function App() {
               title="Chrome Web Store release information"
               className="dev-footer-pill dev-footer-pill-cws"
             >
-              <img src="/images/ui/chrome-web-store.png" alt="Chrome Web Store" width={16} height={16} style={{ objectFit: 'contain' }} />
+
               <span className="dev-footer-cws-text">
                 <span>Chrome</span>
                 <span>Web Store</span>

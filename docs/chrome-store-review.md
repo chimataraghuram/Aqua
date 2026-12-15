@@ -22,6 +22,6 @@ Provide test-only access through the dashboard if a reviewer needs it. Keep pass
 
 ## Before submitting
 
-- Verify redistribution rights for the final logo, platform artwork, privacy illustration and the Hello and Welcome animation assets. Use original or documented licensed replacements if rights are unclear.
+- Use your own Aqua logo and screenshots or assets you have permission to distribute. Aqua ships original Hello and Welcome lettering, generic platform initials, and an original Privacy Zone illustration.
 - Repeat the walkthrough against actual coding judges with disposable accounts and check an update from the previous installed version in Chrome Stable. A fixture run verifies compiled extension behavior without authenticating or submitting to external sites.
 - Add the store icon and screenshots. When the direct Aqua listing URL exists, replace the store update links that currently point to the project’s installation instructions.

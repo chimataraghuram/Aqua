@@ -9,13 +9,12 @@
 | Package | Version | License | Repository / Notes |
 | :--- | :--- | :--- | :--- |
 | `react` | `^19.1.1` | MIT | [facebook/react](https://github.com/facebook/react) — UI rendering for Popup and Options pages |
-| `lottie-web` | `^5.13.0` | MIT | Bundled light renderer for the welcome animation |
 | `scheduler` | Transitive | MIT | React DOM runtime scheduling |
 | `react-dom` | `^19.1.1` | MIT | [facebook/react](https://github.com/facebook/react) — DOM bindings for React |
 
 ---
 
-The browser bundles include the full runtime license texts in `THIRD-PARTY-NOTICES.txt`.
+The browser bundles include the full runtime license texts in `THIRD-PARTY-NOTICES.txt`. The onboarding lettering, platform initials, and Privacy Zone illustration are drawn in the Aqua codebase. Third-party names identify the services Aqua connects to.
 
 ## Development & Build Dependencies
 

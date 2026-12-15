@@ -198,7 +198,7 @@ ${previous}<div align="center">
 
 **Maintained by** <a href="https://github.com/chimataraghuram/Aqua"><img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon128.png" alt="Aqua" width="84" height="58" align="absmiddle" /></a>
 
-Get Aqua release updates for the <a href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md"><img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/chimataraghuram-dev/public/images/ui/chrome-web-store.png" alt="Chrome Web Store" width="18" height="18" align="absmiddle" /> **Chrome Web Store**</a>
+Get Aqua release updates for the <a href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md">**Chrome Web Store**</a>
 
 <p>
   <a href="https://leetcode.com/"><img src="https://img.shields.io/badge/LEETCODE-FFA116?style=for-the-badge&logo=leetcode&logoColor=white" alt="LeetCode" /></a>
@@ -298,7 +298,7 @@ ${platforms.map(({ platform, items }) => {
 
 *⚡ Solve More. Code More. Manage Less ⚡*
 
-Get Aqua release updates for the <a href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md"><img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/chimataraghuram-dev/public/images/ui/chrome-web-store.png" alt="Chrome Web Store" width="16" height="16" align="absmiddle" /> **Chrome Web Store**</a>
+Get Aqua release updates for the <a href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md">**Chrome Web Store**</a>
 
 ---
 

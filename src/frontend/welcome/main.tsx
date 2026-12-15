@@ -2,8 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import '../popup/style.css';
 import Particles from '../components/Particles';
-import WelcomeLottieSplash from '../components/WelcomeLottieSplash';
-import helloAnimation from './hello-lottie.json';
+import GreetingSplash from '../components/GreetingSplash';
 
 const CELEBRATION_EMOJIS = ['👋', '🎉', '✨', '🚀'];
 
@@ -187,7 +186,7 @@ function WelcomeApp() {
       />
 
       {showSplash && (
-        <WelcomeLottieSplash animationData={helloAnimation} dark={dark} speed={1.8} fallbackMs={5000} onDone={() => setShowSplash(false)} />
+        <GreetingSplash word="Hello" dark={dark} onDone={() => setShowSplash(false)} />
       )}
       {!showSplash && <EmojiCelebration />}
       <div

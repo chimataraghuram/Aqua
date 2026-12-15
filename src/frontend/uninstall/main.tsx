@@ -261,7 +261,7 @@ function UninstallApp() {
                 boxShadow: '0 8px 20px rgba(37, 99, 235, 0.35)',
               }}
             >
-              <img src={`${import.meta.env.BASE_URL}images/ui/chrome-web-store.png`} alt="Chrome Web Store" width={18} height={18} style={{ objectFit: 'contain' }} />
+
               <span>Aqua release information</span>
               <span aria-hidden="true">→</span>
             </a>
@@ -274,7 +274,7 @@ function UninstallApp() {
                 className="dev-footer-pill"
                 style={{ height: '36px', padding: '0 14px', gap: '6px', fontSize: '12px' }}
               >
-                <img src={`${import.meta.env.BASE_URL}images/ui/chrome-web-store.png`} alt="" width={15} height={15} style={{ objectFit: 'contain' }} />
+
                 <span>Chrome Web Store updates</span>
               </a>
               <a
