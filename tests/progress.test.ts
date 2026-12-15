@@ -1,0 +1,102 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { GitHubClient } from '../src/backend/github/client';
+import { fetchProgress, localProgress, mergeProgress, progressRecords, publishProgress } from '../src/backend/progress';
+import type { SyncDestination, SyncRecord } from '../src/shared/types';
+
+const target: SyncDestination = { login: 'FixtureUser', repository: 'owner/practice', branch: 'main' };
+const client = new GitHubClient('test-token');
+
+function sample(id: string, timestamp: number, changes: Partial<SyncRecord> = {}): SyncRecord {
+  return {
+    id, timestamp, status: 'success', destination: target, path: `LeetCode/${id}/${id}.py`,
+    submission: {
+      platform: 'leetcode', title: id, slug: id, url: `https://leetcode.com/problems/${id}/`,
+      language: 'python', code: 'sample source omitted from the progress file', timestamp,
+    },
+    ...changes,
+  };
+}
+
+function content(entries: ReturnType<typeof localProgress>, sha = 'test-sha', etag = '"test-etag"') {
+  const bytes = Buffer.from(JSON.stringify({ version: 1, entries }), 'utf8');
+  return Response.json({ sha, content: bytes.toString('base64') }, { headers: { ETag: etag } });
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('shared GitHub progress', () => {
+  it('carries original solve dates across browsers and scopes legacy records to a known destination', () => {
+    const original = 1713038400000;
+    const entries = localProgress([
+      sample('valid', original, { timestamp: original + 80000 }),
+      sample('wrong-branch', original, { destination: { ...target, branch: 'other' } }),
+      sample('wrong-user', original, { destination: { ...target, login: 'somebody-else' } }),
+      sample('open-pr', original, { writeBranch: 'aqua/a-pr' }),
+      sample('legacy-unknown', original, { destination: undefined }),
+      sample('legacy-confirmed', original, {
+        destination: undefined,
+        commitUrl: 'https://github.com/owner/practice/blob/main/LeetCode/legacy-confirmed/legacy-confirmed.py',
+      }),
+    ], target);
+    expect(entries.map(entry => entry.id)).toEqual(['valid', 'legacy-confirmed']);
+    expect(progressRecords(entries, target)).toMatchObject([
+      { timestamp: original, submission: { code: '', timestamp: original }, status: 'success' },
+      { timestamp: original, submission: { code: '' }, status: 'success' },
+    ]);
+    expect(JSON.stringify(entries)).not.toContain('sample source');
+    expect(mergeProgress(entries, entries)).toHaveLength(2);
+  });
+
+  it('reuses the browser cache on a conditional 304 and retains data when a cached file is unavailable', async () => {
+    const entries = localProgress([sample('edge-solved', 1713038400000)], target);
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(content(entries))
+      .mockResolvedValueOnce(new Response(null, { status: 304 }))
+      .mockResolvedValueOnce(new Response(null, { status: 404 }));
+    vi.stubGlobal('fetch', fetch);
+
+    const cache = await fetchProgress(client, target);
+    expect(await fetchProgress(client, target, cache)).toBe(cache);
+    expect(fetch).toHaveBeenNthCalledWith(2,
+      'https://api.github.com/repos/owner/practice/contents/.aqua/progress/fixtureuser/main.json?ref=main',
+      expect.objectContaining({ headers: expect.objectContaining({ 'If-None-Match': '"test-etag"' }) }),
+    );
+    await expect(fetchProgress(client, target, cache)).rejects.toThrow('unavailable');
+  });
+
+  it('re-reads and merges the other browser’s entry after a write conflict', async () => {
+    const edge = localProgress([sample('edge-solved', 1713038400000)], target);
+    const chrome = localProgress([sample('chrome-solved', 1713124800000)], target);
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(new Response(null, { status: 409 }))
+      .mockResolvedValueOnce(content(edge, 'edge-sha'))
+      .mockResolvedValueOnce(Response.json({ commit: { sha: 'both' } }, { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+
+    const result = await publishProgress(client, target, chrome);
+    expect(result.map(entry => entry.id)).toEqual(['chrome-solved', 'edge-solved']);
+    const write = JSON.parse(fetch.mock.calls[3][1].body);
+    expect(write.sha).toBe('edge-sha');
+    expect(JSON.parse(Buffer.from(write.content, 'base64').toString('utf8')).entries).toEqual(result);
+  });
+
+  it('reads a large progress file by its immutable Git blob SHA', async () => {
+    const entries = localProgress([sample('large-file-solve', 1713038400000)], target);
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ sha: 'large-blob', encoding: 'none', content: '' }, { headers: { ETag: '"large"' } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ version: 1, entries })));
+    vi.stubGlobal('fetch', fetch);
+
+    expect(await fetchProgress(client, target)).toEqual({ entries, etag: '"large"' });
+    expect(fetch.mock.calls[1][0]).toBe('https://api.github.com/repos/owner/practice/git/blobs/large-blob');
+  });
+
+  it('avoids repeating a GitHub write after progress for the same operation is already present', async () => {
+    const entries = localProgress([sample('solved', 1713038400000)], target);
+    const fetch = vi.fn().mockResolvedValueOnce(content(entries));
+    vi.stubGlobal('fetch', fetch);
+    expect(await publishProgress(client, target, entries)).toEqual(entries);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});

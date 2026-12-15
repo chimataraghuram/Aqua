@@ -171,13 +171,34 @@ function App() {
   const [onCodingSite, setOnCodingSite] = useState<boolean>(true);
   const [error, setError] = useState('');
   const [pendingAction, setPendingAction] = useState(false);
+  const [progressStatus, setProgressStatus] = useState<'checking' | 'ready' | 'failed'>('checking');
+  const loadId = useRef(0);
 
-  const load = () =>
-    msg({ type: 'GET_STATE' }).then((d) => {
-      document.body.classList.toggle('dark', Boolean(d?.settings?.darkMode));
-      document.body.classList.toggle('no-glass', d?.settings?.liquidGlass === false);
-      setData(d);
-    });
+  const load = async () => {
+    const request = ++loadId.current;
+    const state = await msg({ type: 'GET_STATE' });
+    if (loadId.current !== request) return;
+    if (!state || state.error) {
+      setProgressStatus('failed');
+      return;
+    }
+    document.body.classList.toggle('dark', Boolean(state.settings?.darkMode));
+    document.body.classList.toggle('no-glass', state.settings?.liquidGlass === false);
+    setData(state);
+    if (!state.progressKey) {
+      setProgressStatus('ready');
+      return;
+    }
+    setProgressStatus('checking');
+    const result = await msg({ type: 'REFRESH_PROGRESS' });
+    if (loadId.current !== request) return;
+    if (result?.key !== state.progressKey) {
+      setProgressStatus('failed');
+      return;
+    }
+    setData({ ...state, progress: result.progress });
+    setProgressStatus('ready');
+  };
 
   const [alertExpanded, setAlertExpanded] = useState(true);
   const [animPhase, setAnimPhase] = useState<StreakAnimPhase>('idle');
@@ -243,12 +264,12 @@ function App() {
 
   useEffect(() => {
     if (!data?.auth || celebrationCheckedRef.current) return;
-    const hist = (data.history || []) as SyncRecord[];
+    const hist = (data.progress ?? data.history ?? []) as SyncRecord[];
     const todayK = dayKey(Date.now());
     const hasTodaySync = hist.some((r) => r.status === 'success' && dayKey(r.timestamp) === todayK);
     const curStreak = computeStreak(hist);
-    celebrationCheckedRef.current = true;
     if (!hasTodaySync || curStreak < 1) return;
+    celebrationCheckedRef.current = true;
 
     const todayStr = localDateStr(Date.now());
     getCelebratedDate().then((lastDate) => {
@@ -264,13 +285,16 @@ function App() {
       <main>
         <div className="glass-loader">
           <div className="loader-ring" />
-          <p className="subtitle" style={{ marginTop: '12px' }}>Loading Aqua…</p>
+          <p className="subtitle" style={{ marginTop: '12px' }}>
+            {progressStatus === 'failed' ? 'Could not load Aqua.' : 'Loading Aqua…'}
+          </p>
+          {progressStatus === 'failed' && <button className="secondary" onClick={load}>Retry</button>}
         </div>
       </main>
     );
 
   /* ── Not on a coding site ───────────────────────────────── */
-  if (!onCodingSite) {
+  if (!onCodingSite && !data.progressKey) {
     const SITES = [
       {
         name: 'LeetCode',
@@ -377,8 +401,21 @@ function App() {
   }
 
   /* ── Stats ─────────────────────────────────────────────── */
-  const history = (data.history || []) as SyncRecord[];
+  const history = (data.progress ?? data.history ?? []) as SyncRecord[];
   const pending = (data.pending || []) as SyncRecord[];
+  if (data.progressKey && !history.length && !pending.length && progressStatus !== 'ready') {
+    return (
+      <main aria-live="polite">
+        <div className="glass-loader">
+          {progressStatus === 'checking' && <div className="loader-ring" />}
+          <p className="subtitle" style={{ marginTop: '12px' }}>
+            {progressStatus === 'checking' ? 'Checking GitHub…' : 'Could not refresh progress from GitHub.'}
+          </p>
+          {progressStatus === 'failed' && <button className="secondary" onClick={load}>Retry</button>}
+        </div>
+      </main>
+    );
+  }
   const nextRetry = pending.find(record => matchesSyncDestination(record.destination, data.auth?.login, data.settings));
   const waitingDestination = pending.find(record => record.destination)?.destination;
   const solved = new Map<string, SyncRecord>();
@@ -394,7 +431,7 @@ function App() {
   }
 
   const solvedList = Array.from(solved.values());
-  const hasTodaySolved = todaySolved.size > 0 || Boolean(data.remoteSolvedToday);
+  const hasTodaySolved = todaySolved.size > 0;
   const streak = computeStreak(history);
   const solvedDays = new Set(
     history.filter((r) => r.status === 'success').map((r) => dayKey(r.timestamp))
@@ -526,6 +563,13 @@ function App() {
         </main>
       ) : (
       <main className="popup-shell" style={{ padding: '12px 16px 10px' }}>
+      {!onCodingSite && <p className="subtitle" style={{ textAlign: 'center' }}>Privacy Zone · GitHub progress only</p>}
+      {progressStatus === 'failed' && (
+        <p className="subtitle" role="status" style={{ textAlign: 'center' }}>
+          Showing saved progress. GitHub could not be reached.{' '}
+          <button className="secondary" onClick={load}>Retry</button>
+        </p>
+      )}
       {/* ── Top Utility Bar + Centered Brand Header ── */}
       <div className="popup-header-wrap">
         <button

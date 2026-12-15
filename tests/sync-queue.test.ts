@@ -27,6 +27,9 @@ let solutionWrites: Array<{ path: string; branch: string }>;
 let readmeWrites: string[];
 let offline: boolean;
 let failProblemReadme: boolean;
+let failProgress: boolean;
+let protectMain: boolean;
+let remoteWrites: string[];
 
 function send(message: Message): Promise<unknown> {
   return new Promise(resolve => handler(message, {}, resolve));
@@ -44,6 +47,10 @@ beforeEach(async () => {
   readmeWrites = [];
   offline = true;
   failProblemReadme = false;
+  failProgress = false;
+  protectMain = false;
+  remoteWrites = [];
+  const progressFiles = new Map<string, { sha: string; content: string }>();
   const event = { addListener: vi.fn() };
   vi.stubGlobal('chrome', {
     runtime: {
@@ -61,12 +68,30 @@ beforeEach(async () => {
     notifications: { onClicked: event },
   });
   vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
-    const path = new URL(input).pathname;
+    const endpoint = new URL(input);
+    const path = endpoint.pathname;
     if (init?.method === 'PUT' && path.endsWith('.py')) {
       const { branch } = JSON.parse(String(init.body));
       solutionWrites.push({ path, branch });
       if (offline) throw new TypeError('Failed to fetch');
+      if (protectMain && branch === 'main') return Response.json({}, { status: 403 });
       return Response.json({ commit: { sha: 'solution-commit' } });
+    }
+    if (path.includes('/.aqua/progress/')) {
+      if (init?.method === 'PUT') {
+        const { branch, content } = JSON.parse(String(init.body));
+        if (failProgress) return Response.json({}, { status: 503 });
+        remoteWrites.push(`progress:${branch}`);
+        progressFiles.set(`${path}:${branch}`, { sha: 'progress-sha', content });
+        return Response.json({ commit: { sha: 'progress-commit' } });
+      }
+      const file = progressFiles.get(`${path}:${endpoint.searchParams.get('ref')}`);
+      return file ? Response.json(file) : Response.json({}, { status: 404 });
+    }
+    if (path.includes('/git/ref/heads/')) return Response.json({ object: { sha: 'base-sha' } });
+    if (init?.method === 'POST' && path.endsWith('/pulls')) {
+      remoteWrites.push('open-pr');
+      return Response.json({ html_url: 'https://github.com/tester/private-solutions/pull/1' });
     }
     if (init?.method === 'PUT' && path.endsWith('/README.md')) {
       readmeWrites.push(path);
@@ -137,5 +162,26 @@ describe('pending solution syncs', () => {
     expect(await send({ type: 'RETRY', id: local.pending[0].id })).toMatchObject({ status: 'success' });
     expect(solutionWrites).toHaveLength(1);
     expect(local.pending).toEqual([]);
+  });
+
+  it('retries shared progress after GitHub has already saved the solution', async () => {
+    offline = false;
+    failProgress = true;
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toEqual({ error: 'GitHub API error (503)' });
+    expect(local.pending[0]).toMatchObject({ commitSha: 'solution-commit', status: 'pending' });
+    failProgress = false;
+    expect(await send({ type: 'RETRY', id: local.pending[0].id })).toMatchObject({ status: 'success' });
+    expect(solutionWrites).toHaveLength(1);
+    expect(remoteWrites).toEqual(['progress:main']);
+  });
+
+  it('adds shared progress to the pull request branch before opening it', async () => {
+    offline = false;
+    protectMain = true;
+    const result = await send({ type: 'SUBMISSION_ACCEPTED', submission });
+    expect(result).toMatchObject({ status: 'success', commitUrl: expect.stringContaining('/pull/1') });
+    expect(solutionWrites.map(write => write.branch)).toEqual(['main', expect.stringMatching(/^aqua\//)]);
+    expect(remoteWrites).toEqual([expect.stringMatching(/^progress:aqua\//), 'open-pr']);
+    expect(await send({ type: 'REFRESH_PROGRESS' })).toMatchObject({ progress: [] });
   });
 });

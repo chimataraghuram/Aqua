@@ -3,7 +3,7 @@
 **Effective Date:** November 2026  
 **Applies To:** Aqua – Code Sync (`Aqua by TechBoy`) browser extension
 
-Aqua is built with a privacy-first architecture. There is **no Aqua backend server, no analytics, no tracking pixels, and no third-party telemetry**. All processing happens locally in your browser, and data is transmitted only to GitHub when you authenticate or sync solutions.
+Aqua has no Aqua-operated backend, analytics, tracking pixels, or third-party telemetry. It connects directly to GitHub to authenticate, sync solutions, and refresh your progress.
 
 ---
 
@@ -15,8 +15,9 @@ Aqua uses `chrome.storage.local` to store only the data required for the extensi
 - **Authentication (`auth`)**: Your GitHub username (`login`) and GitHub access token (`token`) obtained via Personal Access Token (PAT) or GitHub OAuth Device Flow.
 - **Sync History (`history`)**: Up to the 50 most recent sync records, including problem metadata (title, slug, platform, difficulty, language, URL), commit SHA/URL, timestamp, and solution code.
 - **Pending Queue (`pending`)**: Solutions that failed to sync (for example, due to network loss) so you can retry them later.
+- **Progress Cache (`progressCache`)**. The most recently fetched GitHub progress snapshot for the linked account, repository, and branch. It keeps the popup responsive and lets you view saved progress offline.
 
-All local data stays inside your browser's extension storage and can be cleared at any time by logging out in **Settings** or uninstalling the extension.
+Logging out in **Settings** removes your saved GitHub token. Uninstalling Aqua clears its local browser data. Files already saved to GitHub remain in your repository.
 
 ---
 
@@ -46,9 +47,10 @@ Aqua transmits data **only** to official GitHub endpoints (`https://api.github.c
   - **OAuth Device Flow**: Sends your configured `client_id` and `repo` scope to `https://github.com/login/device/code` and `https://github.com/login/oauth/access_token`.
   - **Personal Access Token (PAT)**: Uses your token in the `Authorization: Bearer` header to verify your GitHub username via `/user`.
 - **Repository & Solution Sync**:
-  - Lists repositories (`/user/repos`), branches (`/repos/{owner}/{repo}/branches`), and repository tree (`/repos/{owner}/{repo}/git/trees/{branch}` when using **Sync from GitHub**).
+  - Lists repositories (`/user/repos`) and branches (`/repos/{owner}/{repo}/branches`).
   - Creates repositories (`/user/repos`), branches (`/repos/{owner}/{repo}/git/refs`), Pull Requests (`/repos/{owner}/{repo}/pulls` when Auto-PR fallback is triggered), or private Gists (`/gists` when you click **Gist**).
   - Uploads solution files, problem `README.md` files, and the root `README.md` progress catalog via `/repos/{owner}/{repo}/contents/{path}`, and updates repository description/topics.
+  - Reads and writes `.aqua/progress/<github-login>/<branch>.json` in the selected repository to share progress across browsers. It contains problem metadata, the solution path, and the timestamp recorded for the solve. The file follows the repository's visibility. Opening the popup refreshes this file through GitHub, including when the active tab is outside a supported coding site.
 
 Aqua does **not** send your code, tokens, or browsing data to TechBoy or any third-party analytics service.
 

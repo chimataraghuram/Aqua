@@ -1,4 +1,5 @@
 import { defaults, type Auth, type Settings, type SyncRecord } from '../../shared/types';
+import type { ProgressSnapshot } from '../progress';
 
 const area = chrome.storage.local;
 
@@ -39,5 +40,12 @@ export const storage = {
   },
   async clearPending() {
     await area.set({ pending: [] });
+  },
+  async progress(key: string): Promise<ProgressSnapshot | undefined> {
+    const { progressCache } = await area.get('progressCache');
+    return progressCache?.key === key ? progressCache.snapshot : undefined;
+  },
+  async saveProgress(key: string, snapshot: ProgressSnapshot) {
+    await area.set({ progressCache: { key, snapshot } });
   },
 };

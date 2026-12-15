@@ -11,13 +11,14 @@ This guide summarizes how **Aqua** handles your data in plain language. For the 
 | GitHub Token & Username | `chrome.storage.local` (your browser only) | Only Aqua on your device |
 | Settings & Platform Toggles | `chrome.storage.local` | Only Aqua on your device |
 | Sync History (last 50) & Pending Queue | `chrome.storage.local` | Only Aqua on your device |
-| Synced Solutions & `README.md`s | Your chosen GitHub repository | You (Private repo) or Public (Public repo) |
+| Synced solutions, READMEs, and shared progress | Your chosen GitHub repository | Anyone with access to the repository |
+| Most recent shared progress snapshot | `chrome.storage.local` | Only Aqua on your device |
 
 ---
 
 ## What Happens on Non-Coding Websites?
 
-Nothing. Aqua's content scripts are scoped strictly to the 4 supported coding platforms. When you open the Aqua popup on any other tab (such as Gmail, YouTube, or your bank), Aqua enters **Privacy Zone** and stays completely inactive.
+Aqua's content scripts are scoped to the four supported coding platforms. On other tabs, the popup enters **Privacy Zone**. If you are connected to a repository, opening the popup refreshes your progress from GitHub without reading page content from that tab.
 
 ---
 

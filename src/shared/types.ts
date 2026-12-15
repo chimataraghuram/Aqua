@@ -49,6 +49,7 @@ export interface SyncRecord {
   timestamp: number;
   destination?: SyncDestination;
   writeBranch?: string;
+  problemReadmeWritten?: boolean;
 }
 
 export interface SyncDestination {
@@ -99,6 +100,7 @@ export const defaults: Settings = {
 
 export type Message =
   | { type: 'GET_STATE' }
+  | { type: 'REFRESH_PROGRESS' }
   | { type: 'SAVE_SETTINGS'; settings: Settings }
   | { type: 'CONNECT_GITHUB' }
   | { type: 'CONNECT_PAT'; token: string }
@@ -120,6 +122,7 @@ export const isMessage = (x: unknown): x is Message =>
   typeof (x as { type?: unknown }).type === 'string' &&
   [
     'GET_STATE',
+    'REFRESH_PROGRESS',
     'SAVE_SETTINGS',
     'CONNECT_GITHUB',
     'CONNECT_PAT',
