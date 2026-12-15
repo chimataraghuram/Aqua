@@ -11,11 +11,13 @@ Aqua is a privacy-first, all-in-one browser extension that automatically syncs y
 ⚡ Less manual work & Time managing code. More time building, coding & solving ⚡
 
 <p>
-  <a href="https://chromewebstore.google.com/"><img src="https://img.shields.io/badge/Chrome_Web_Store-Coming_Soon-0ea5e9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store — Coming Soon" /></a>
+  <a href="https://chromewebstore.google.com/"><img src="https://img.shields.io/badge/Chrome_Web_Store-Coming_Soon-4285F4?style=for-the-badge&logo=googlechromewebstore&logoColor=white" alt="Chrome Web Store — Coming Soon" /></a>
   <a href="https://github.com/chimataraghuram/Aqua/releases/download/v1.0.0/Aqua-Chrome-1.0.0.zip"><img src="https://img.shields.io/badge/Download-v1.0.0-0284c7?style=for-the-badge&logo=github&logoColor=white" alt="Download Aqua v1.0.0 for Chrome" /></a>
-  <img src="https://img.shields.io/badge/Platforms-LeetCode%20|%20GfG%20|%20CodeChef%20|%20HackerRank-16a34a?style=for-the-badge" alt="Supported Platforms" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Source_Available-475569?style=for-the-badge" alt="Aqua source-available license" /></a>
-  <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy-Policy-334155?style=for-the-badge&logo=shield&logoColor=white" alt="Privacy Policy" /></a>
+</p>
+<p>
+  <img src="https://img.shields.io/badge/Platforms-LeetCode%20|%20GfG%20|%20CodeChef%20|%20HackerRank-16a34a?style=for-the-badge&logo=leetcode&logoColor=FFA116" alt="Supported Platforms" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Source_Available-7c3aed?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="Aqua source-available license" /></a>
+  <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy-Policy-059669?style=for-the-badge&logo=letsencrypt&logoColor=white" alt="Privacy Policy" /></a>
 </p>
 
 </div>
