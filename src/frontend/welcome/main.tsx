@@ -2,7 +2,6 @@ import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import '../popup/style.css';
 import Particles from '../components/Particles';
-import GreetingSplash from '../components/GreetingSplash';
 
 const CELEBRATION_EMOJIS = ['👋', '🎉', '✨', '🚀'];
 
@@ -152,7 +151,6 @@ const STEPS = [
 
 function WelcomeApp() {
   const [dark, setDark] = useState(false);
-  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -185,10 +183,7 @@ function WelcomeApp() {
         lightMode={!dark}
       />
 
-      {showSplash && (
-        <GreetingSplash word="Hello" dark={dark} onDone={() => setShowSplash(false)} />
-      )}
-      {!showSplash && <EmojiCelebration />}
+      <EmojiCelebration />
       <div
         aria-hidden="true"
         style={{

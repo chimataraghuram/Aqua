@@ -4,7 +4,6 @@ import '../popup/style.css';
 import { defaults, type Platform, type Settings, type SyncRecord } from '../../shared/types';
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import Particles from '../components/Particles';
-import GreetingSplash from '../components/GreetingSplash';
 
 const PARTICLE_COLORS = ['#0284c7', '#2563eb', '#38bdf8'];
 
@@ -218,16 +217,6 @@ function App() {
     return () => chrome.storage?.onChanged?.removeListener(onStorage);
   }, []);
 
-  const [showLoginSplash, setShowLoginSplash] = useState(false);
-  const prevAuthRef = useRef<string>('');
-
-  useEffect(() => {
-    if (!prevAuthRef.current && authLogin) {
-      setShowLoginSplash(true);
-    }
-    prevAuthRef.current = authLogin;
-  }, [authLogin]);
-
   useEffect(() => {
     msg({ type: 'GET_STATE' }).then(async (d) => {
       setS(d.settings);
@@ -253,10 +242,10 @@ function App() {
   const connectedFromGitHub = new URLSearchParams(location.search).get('connected') === '1';
   const needsRepository = connectedFromGitHub && Boolean(authLogin && s && !s.repository);
   useEffect(() => {
-    if (!needsRepository || showLoginSplash) return;
+    if (!needsRepository) return;
     repoCardRef.current?.scrollIntoView({ block: 'nearest' });
     repoCardRef.current?.focus({ preventScroll: true });
-  }, [needsRepository, showLoginSplash]);
+  }, [needsRepository]);
 
   if (!s) return <main>Loading…</main>;
 
@@ -357,13 +346,6 @@ function App() {
   return (
     <>
       <BackgroundParticles />
-      {showLoginSplash && (
-        <GreetingSplash
-          word="Welcome"
-          dark={Boolean(s.darkMode)}
-          onDone={() => setShowLoginSplash(false)}
-        />
-      )}
       <main className="options">
       <header className="options-topbar">
         <div className="topbar-left">
