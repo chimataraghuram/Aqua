@@ -24,6 +24,7 @@ Aqua's content scripts are scoped to the four supported coding platforms. The re
 
 ## How to Delete All Local Data
 
-1. Open **Aqua Settings** and click **Logout** to remove your GitHub token and linked destination.
+1. Open **Aqua Hub** and click **Logout** to remove your GitHub token and linked destination.
 2. To remove all local history and settings, uninstall the extension from `chrome://extensions`.
-3. To revoke token access on GitHub's side, revoke the OAuth app in **GitHub Settings → Developer settings**.
+3. To revoke token access on GitHub’s side, open **GitHub Settings → Applications → Authorized OAuth Apps** and revoke Aqua.
+4. Files and progress already synced to GitHub stay there. Manage those files in your repository.

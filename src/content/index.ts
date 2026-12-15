@@ -14,6 +14,28 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   style.textContent =
     '@keyframes aquaSpin{to{transform:rotate(360deg)}}@keyframes aquaPop{0%{transform:scale(0.4);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}@keyframes aquaJelly{0%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.05,0.95)}75%{transform:translateX(-50%) scale(0.98,1.02)}100%{transform:translateX(-50%) scale(1)}}@keyframes aquaPulse{0%,100%{box-shadow:inset 0 1px 1px rgba(255,255,255,0.45),0 0 0 1px rgba(56,189,248,0.6),0 0 16px rgba(56,189,248,0.45),0 6px 20px rgba(45,212,191,0.3)}50%{box-shadow:inset 0 1px 1px rgba(255,255,255,0.6),0 0 0 1.5px rgba(45,212,191,0.85),0 0 24px rgba(56,189,248,0.7),0 6px 24px rgba(129,140,248,0.45)}}#aqua-push-pill{position:fixed;top:6px;left:66%;transform:translateX(-50%);z-index:999999;display:flex;align-items:center;justify-content:center;gap:10px;height:34px;min-width:82px;padding:0 12px;overflow:hidden;backdrop-filter:blur(16px) saturate(180%);border-radius:9999px;background:linear-gradient(160deg,rgba(14,25,45,0.82),rgba(8,15,30,0.92)) padding-box,linear-gradient(135deg,#2dd4bf,#38bdf8,#818cf8) border-box;border:1.5px solid transparent;color:#f8fafc;font:700 15px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;letter-spacing:0.05em;white-space:nowrap;box-shadow:inset 0 1px 1px rgba(255,255,255,0.35),inset 0 -2px 6px rgba(56,189,248,0.2),0 0 16px rgba(56,189,248,0.35),0 6px 20px rgba(15,23,42,0.4);cursor:pointer;transition:transform 0.35s cubic-bezier(0.22,1,0.36,1),box-shadow 0.35s ease,padding 0.45s cubic-bezier(0.22,1,0.36,1),min-width 0.45s cubic-bezier(0.22,1,0.36,1)}#aqua-push-pill[data-state="syncing"],#aqua-push-pill[data-state="done"],#aqua-push-pill[data-state="error"]{padding:0 22px;min-width:150px;animation:aquaJelly 0.45s cubic-bezier(0.22,1,0.36,1)}#aqua-push-pill[data-state="syncing"]{background:linear-gradient(160deg,rgba(14,25,45,0.85),rgba(8,15,30,0.92)) padding-box,linear-gradient(135deg,#2dd4bf,#38bdf8,#818cf8) border-box;animation:aquaJelly 0.45s cubic-bezier(0.22,1,0.36,1),aquaPulse 1.6s ease-in-out infinite}#aqua-push-pill[data-state="done"]{background:linear-gradient(160deg,rgba(14,25,45,0.85),rgba(8,15,30,0.92)) padding-box,linear-gradient(135deg,#22c55e,#10b981) border-box;box-shadow:inset 0 1px 1px rgba(255,255,255,0.35),0 0 0 1px rgba(34,197,94,0.45),0 6px 20px rgba(34,197,94,0.35)}#aqua-push-pill[data-state="error"]{background:linear-gradient(160deg,rgba(14,25,45,0.85),rgba(8,15,30,0.92)) padding-box,linear-gradient(135deg,#ef4444,#f97316) border-box;box-shadow:inset 0 1px 1px rgba(255,255,255,0.35),0 0 0 1px rgba(239,68,68,0.45),0 6px 20px rgba(239,68,68,0.35)}#aqua-push-status:empty,#aqua-push-label:empty{display:none!important}#aqua-push-pill:hover{transform:translateX(-50%) translateY(-2px);box-shadow:inset 0 1px 1px rgba(255,255,255,0.5),0 8px 26px rgba(56,189,248,0.5)}';
   style.textContent += `
+    #aqua-push-pill:is([data-platform="leetcode"], [data-platform="hackerrank"]) {
+      top: auto;
+      bottom: clamp(20px, 8vh, 52px);
+    }
+    #aqua-push-pill[data-placement="inline"] {
+      position: static;
+      width: max-content;
+      margin: 6px auto 8px;
+      transform: none;
+    }
+    #aqua-push-pill[data-placement="inline"]:hover { transform: translateY(-2px); }
+    #aqua-push-pill[data-placement="inline"]:is([data-state="syncing"], [data-state="done"], [data-state="error"]) {
+      animation-name: aquaInlineJelly;
+    }
+    #aqua-push-pill[data-placement="inline"][data-state="syncing"] {
+      animation-name: aquaInlineJelly, aquaPulse;
+    }
+    @keyframes aquaInlineJelly {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.05, 0.95); }
+      75% { transform: scale(0.98, 1.02); }
+    }
     @media (max-width: 1100px), (max-height: 600px) {
       #aqua-push-pill {
         --aqua-pill-size: min(1vw, 2.5vh);
@@ -44,6 +66,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   const pill = document.createElement('button');
   pill.id = 'aqua-push-pill';
   pill.type = 'button';
+  pill.dataset.platform = platform;
   pill.dataset.state = 'idle';
   if (platform === 'codechef') pill.style.left = '35%';
   if (platform === 'geeksforgeeks') pill.style.left = '75%';
@@ -67,7 +90,13 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
 
   pill.append(status, label, img);
   if (onManualPush) pill.addEventListener('click', onManualPush);
-  document.body.appendChild(pill);
+  const header = platform === 'hackerrank' ? document.querySelector('h1.page-label')?.closest('.content-header-wrapper') : null;
+  if (header) {
+    pill.dataset.placement = 'inline';
+    header.after(pill);
+  } else {
+    document.body.appendChild(pill);
+  }
 }
 
 let lastCommitUrl = '';
@@ -224,9 +253,11 @@ function mountCapture(active: PlatformAdapter, problem: string) {
 
 let lastPath = location.pathname;
 function updateOnNavigation() {
-  if (lastPath === location.pathname) return;
+  const replacedHeader = currentAdapter?.platform === 'hackerrank' &&
+    cleanup && !document.getElementById('aqua-push-pill');
+  if (lastPath === location.pathname && !replacedHeader) return;
   lastPath = location.pathname;
-  updateMount();
+  updateMount(Boolean(replacedHeader));
 }
 
 updateMount();

@@ -14,7 +14,7 @@
 
 ---
 
-The browser bundles include the full runtime license texts in `THIRD-PARTY-NOTICES.txt`. The platform initials and Privacy Zone illustration are drawn in the Aqua codebase. Third-party names identify the services Aqua connects to.
+The browser bundles include the runtime license texts in `THIRD-PARTY-NOTICES.txt`. Aqua includes its Privacy Zone illustration and uses third-party names and compatibility icons to identify supported services. See the [disclaimer](disclaimer.md) for affiliation information.
 
 ## Development & Build Dependencies
 

@@ -22,4 +22,4 @@ Need help setting up or troubleshooting **Aqua**? Start here:
 - **New Coding Platform**: [Request Platform Support](https://github.com/chimataraghuram/Aqua/issues/new?template=platform_support.md)
 - **Direct Contact**: `chimataraghuram02a@gmail.com`
 
-> **Important Security Reminder:** Never paste your GitHub Personal Access Token, OAuth client secret, or private repository credentials into GitHub Issues or screenshots.
+> Keep GitHub credentials, one-time sign-in codes, and private source code out of issues and screenshots. Report security issues privately using the [Security Policy](../SECURITY.md).
