@@ -79,7 +79,12 @@ No complicated configurations. No unnecessary steps. No manual management. Every
 - **Local Credentials**. Your GitHub token and settings stay in your browser's local storage. Aqua stores the progress used across browsers in your selected GitHub repository.
 - **Direct to GitHub**: Your code goes directly from your browser to GitHub's official REST API—nowhere else.
 
-See [PRIVACY.md](PRIVACY.md), [Permissions](docs/permissions-reference.md), [SECURITY.md](SECURITY.md), and [Privacy & Data Guide](docs/privacy-and-data.md) for full details.
+<p>
+  <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy-Policy-059669?style=for-the-badge&logo=letsencrypt&logoColor=white" alt="Privacy Policy" /></a>
+  <a href="docs/permissions-reference.md"><img src="https://img.shields.io/badge/Permissions-Reference-0284c7?style=for-the-badge&logo=keycdn&logoColor=white" alt="Permissions Reference" /></a>
+  <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security-Policy-7c3aed?style=for-the-badge&logo=shield&logoColor=white" alt="Security Policy" /></a>
+  <a href="docs/privacy-and-data.md"><img src="https://img.shields.io/badge/Privacy_%26_Data-Guide-0ea5e9?style=for-the-badge&logo=gitbook&logoColor=white" alt="Privacy & Data Guide" /></a>
+</p>
 
 ---
 
