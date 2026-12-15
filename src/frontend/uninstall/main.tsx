@@ -5,8 +5,8 @@ import Particles from '../components/Particles';
 
 const PROMISES = [
   {
-    title: 'Zero Data Stored',
-    desc: 'We never store your data. Your GitHub token, code, and history stay 100% local in your browser.',
+    title: 'No Aqua Backend',
+    desc: 'Aqua stores your sign-in token locally and sends accepted solutions directly to your chosen GitHub repository.',
     gradient: 'linear-gradient(135deg, #fbbf24, #d97706)',
     shadow: '0 8px 18px rgba(217, 119, 6, 0.28)',
     icon: (
@@ -18,7 +18,7 @@ const PROMISES = [
     ),
   },
   {
-    title: 'Always Free & Open',
+    title: 'Free and Source Available',
     desc: 'Free to use, with source available to inspect.',
     gradient: 'linear-gradient(135deg, #c084fc, #7c3aed)',
     shadow: '0 8px 18px rgba(124, 58, 237, 0.28)',
@@ -30,8 +30,8 @@ const PROMISES = [
     ),
   },
   {
-    title: 'Privacy Zone Only',
-    desc: 'Never tracks you or your browsing. Aqua only activates on coding platforms.',
+    title: 'No Browsing Tracking',
+    desc: 'Aqua reads submission code on supported practice pages after you link a repository.',
     gradient: 'linear-gradient(135deg, #38bdf8, #2563eb)',
     shadow: '0 8px 18px rgba(37, 99, 235, 0.28)',
     icon: (
