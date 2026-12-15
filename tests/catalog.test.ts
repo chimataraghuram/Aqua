@@ -13,14 +13,17 @@ describe('Aqua repository catalog', () => {
     vi.stubGlobal('fetch', vi.fn()
       .mockResolvedValueOnce(Response.json({ sha: 'catalog-1', tree: [
         file('README.md', 'root'), file('custom/two-sum.py'), file('LeetCode/0001-two-sum/0001-two-sum.js'),
+        file('my solutions/older.py'),
         { ...file('HackerRank/fixture/fixture.py'), mode: '120000' },
       ] }))
       .mockResolvedValueOnce(new Response([
         '| 1 | [Two Sum](https://www.geeksforgeeks.org/problems/two-sum/1) | GeeksforGeeks | Easy | [Python](custom/two-sum.py) |',
         '| 2 | [Deleted](https://leetcode.com/problems/deleted/) | LeetCode | Easy | [Python](missing.py) |',
+        '- [Saved code](my%20solutions/older.py) — [Older problem](https://www.codechef.com/problems/OLDER)',
       ].join('\n'))));
     const catalog = await readSolutionCatalog(client, target);
-    expect([...catalog.solves.keys()].sort()).toEqual(['geeksforgeeks:two-sum', 'leetcode:two-sum']);
+    expect([...catalog.solves.keys()].sort()).toEqual(['codechef:older', 'geeksforgeeks:two-sum', 'leetcode:two-sum']);
+    expect(catalog.solves.get('codechef:older')).toMatchObject({ path: 'my solutions/older.py', timestamp: 0 });
     expect(catalog.solves.get('geeksforgeeks:two-sum')).toMatchObject({ path: 'custom/two-sum.py', timestamp: 0 });
   });
 

@@ -4,7 +4,7 @@ import { GeeksforGeeksAdapter } from '../src/content/geeksforgeeks/adapter';
 import { HackerRankAdapter } from '../src/content/hackerrank/adapter';
 import { LeetCodeAdapter } from '../src/content/leetcode/adapter';
 import { defaults, type Platform, type Submission } from '../src/shared/types';
-import { commitMessage, readme, solutionPath } from '../src/shared/utils';
+import { commitMessage, readme, repoReadme, solutionPath } from '../src/shared/utils';
 
 const sample = (platform: Platform, overrides: Partial<Submission> = {}): Submission => ({
   platform,
@@ -44,11 +44,26 @@ describe('multi-platform sync helpers', () => {
   });
 
   it('formats LeetCode README header and solution link', () => {
-    const sub = sample('leetcode', { id: '1' });
+    const sub = sample('leetcode', { id: '1', description: 'Full question text' });
     const md = readme(sub, solutionPath(sub, defaults));
     expect(md).toContain('# [Two Sum]');
     expect(md).toContain('### Easy · C++ · LeetCode');
     expect(md).toContain('0001-two-sum.cpp');
+    expect(md).toContain('Problem ID: 1');
+    expect(md).not.toContain('Full question text');
+  });
+
+  it('renders populated platforms horizontally in activity order', () => {
+    const md = repoReadme('owner', 'owner/solutions', [
+      { id: 'a', timestamp: 1, status: 'success', submission: sample('leetcode'), path: 'LeetCode/example.cpp' },
+      { id: 'b', timestamp: 2, status: 'success', submission: sample('codechef'), path: 'CodeChef/example.cpp' },
+    ]);
+    const browse = md.split('Click to browse problems by Platform')[1];
+    expect(browse).toMatch(/<tr>[\s\S]*#### CodeChef[\s\S]*#### LeetCode[\s\S]*<\/tr>/);
+    expect(browse).not.toContain('#### HackerRank');
+    expect(browse).not.toContain('#### GeeksforGeeks');
+    expect(md).toContain('Managed & Auto-Synced by');
+    expect(md).toContain('Solve More. Code More. Manage Less');
   });
 
   it('detects supported problem pages via isPage()', () => {

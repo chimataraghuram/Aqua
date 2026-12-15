@@ -24,6 +24,7 @@ type Handler = (message: Message, sender: object, respond: (reply: unknown) => v
 let handler: Handler;
 let local: { settings: typeof settings; auth: Auth; pending: SyncRecord[]; history: SyncRecord[] };
 let solutionWrites: Array<{ path: string; branch: string }>;
+let writtenSource: string | undefined;
 let readmeWrites: string[];
 let offline: boolean;
 let failProblemReadme: boolean;
@@ -31,6 +32,15 @@ let failProgress: boolean;
 let protectMain: boolean;
 let remoteWrites: string[];
 let repositoryFiles: Record<string, string>;
+let previousReadme: string | undefined;
+let savedReadme: string | undefined;
+let onStartup: () => void;
+let alarmListeners: Array<(alarm: { name: string }) => void>;
+let onUpdate: () => void;
+let onTabRemoved: () => void;
+let tabUrls: string[];
+let reload: ReturnType<typeof vi.fn>;
+const originalCommit = '1'.repeat(40);
 
 function send(message: Message): Promise<unknown> {
   return new Promise(resolve => handler(message, {}, resolve));
@@ -45,6 +55,7 @@ beforeEach(async () => {
     history: [],
   };
   solutionWrites = [];
+  writtenSource = undefined;
   readmeWrites = [];
   offline = true;
   failProblemReadme = false;
@@ -52,13 +63,25 @@ beforeEach(async () => {
   protectMain = false;
   remoteWrites = [];
   repositoryFiles = {};
+  previousReadme = undefined;
+  savedReadme = undefined;
+  alarmListeners = [];
+  tabUrls = [];
+  reload = vi.fn();
   const progressFiles = new Map<string, { sha: string; content: string }>();
   const event = { addListener: vi.fn() };
   vi.stubGlobal('chrome', {
     runtime: {
       onMessage: { addListener: (listener: Handler) => { handler = listener; } },
       onInstalled: event,
-      onUpdateAvailable: event,
+      onStartup: { addListener: (listener: () => void) => { onStartup = listener; } },
+      onUpdateAvailable: { addListener: (listener: () => void) => { onUpdate = listener; } },
+      reload,
+    },
+    alarms: {
+      get: vi.fn(),
+      create: vi.fn(),
+      onAlarm: { addListener: (listener: (alarm: { name: string }) => void) => { alarmListeners.push(listener); } },
     },
     storage: {
       local: {
@@ -66,7 +89,12 @@ beforeEach(async () => {
         set: async (values: Partial<typeof local>) => Object.assign(local, structuredClone(values)),
       },
     },
-    tabs: { onRemoved: event, onUpdated: event, onActivated: event },
+    tabs: {
+      onRemoved: { addListener: (listener: () => void) => { onTabRemoved = listener; } },
+      onUpdated: event,
+      onActivated: event,
+      query: async () => tabUrls.map(url => ({ url })),
+    },
     notifications: { onClicked: event },
   });
   vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
@@ -74,17 +102,18 @@ beforeEach(async () => {
     const path = endpoint.pathname;
     if (path.includes('/git/trees/')) {
       return Response.json({
-        sha: `tree-sha:${Object.keys(repositoryFiles).sort().join(',')}`,
+        sha: `tree-sha:${JSON.stringify(repositoryFiles)}`,
         truncated: false,
         tree: Object.keys(repositoryFiles).map(path => ({ path, type: 'blob', mode: '100644', sha: encodeURIComponent(path) })),
       });
     }
     if (path.includes('/git/blobs/')) return new Response(repositoryFiles[decodeURIComponent(path.split('/').at(-1)!)]);
     if (init?.method === 'PUT' && path.endsWith('.py')) {
-      const { branch } = JSON.parse(String(init.body));
+      const { branch, content } = JSON.parse(String(init.body));
       solutionWrites.push({ path, branch });
       if (offline) throw new TypeError('Failed to fetch');
       if (protectMain && branch === 'main') return Response.json({}, { status: 403 });
+      writtenSource = Buffer.from(content, 'base64').toString('utf-8');
       return Response.json({ commit: { sha: 'solution-commit' } });
     }
     if (path.includes('/.aqua/progress/')) {
@@ -98,7 +127,7 @@ beforeEach(async () => {
       const file = progressFiles.get(`${path}:${endpoint.searchParams.get('ref')}`);
       return file ? Response.json(file) : Response.json({}, { status: 404 });
     }
-    if (path.includes('/git/ref/heads/')) return Response.json({ object: { sha: 'base-sha' } });
+    if (path.includes('/git/ref/heads/')) return Response.json({ object: { sha: originalCommit } });
     if (init?.method === 'POST' && path.endsWith('/pulls')) {
       remoteWrites.push('open-pr');
       return Response.json({ html_url: 'https://github.com/tester/private-solutions/pull/1' });
@@ -106,6 +135,17 @@ beforeEach(async () => {
     if (init?.method === 'PUT' && path.endsWith('/README.md')) {
       readmeWrites.push(path);
       if (failProblemReadme && path.includes('/LeetCode/')) throw new TypeError('Failed to fetch');
+      if (previousReadme && path.endsWith('/contents/README.md')) {
+        savedReadme = Buffer.from(JSON.parse(String(init.body)).content, 'base64').toString('utf-8');
+        repositoryFiles['README.md'] = savedReadme;
+      }
+    }
+    if (!init?.method && path.endsWith('/contents/README.md') && previousReadme) {
+      const original = endpoint.searchParams.get('ref') === originalCommit || !savedReadme;
+      return Response.json({
+        sha: original ? 'original-readme' : 'generated-readme',
+        content: Buffer.from(original ? previousReadme : savedReadme!).toString('base64'),
+      });
     }
     return Response.json({}, { status: init?.method ? 200 : 404 });
   });
@@ -171,6 +211,7 @@ describe('pending solution syncs', () => {
     failProblemReadme = false;
     expect(await send({ type: 'RETRY', id: local.pending[0].id })).toMatchObject({ status: 'success' });
     expect(solutionWrites).toHaveLength(1);
+    expect(writtenSource).toBe(submission.code);
     expect(local.pending).toEqual([]);
   });
 
@@ -197,6 +238,22 @@ describe('pending solution syncs', () => {
 });
 
 describe('pre-existing solutions', () => {
+  it('keeps the original README link and imported solution paths through regeneration', async () => {
+    previousReadme = '| [Fixture](https://leetcode.com/problems/fixture/) | [Code](custom/answer.py) |';
+    repositoryFiles['README.md'] = previousReadme;
+    repositoryFiles['custom/answer.py'] = 'print("original answer")';
+    await send({ type: 'SAVE_SETTINGS', settings });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      expect(savedReadme).toContain(`/blob/${originalCommit}/README.md`);
+      const catalog = savedReadme!.split('Click to browse problems by Platform')[1];
+      expect(catalog).toContain('[Python](custom/answer.py)');
+      expect(catalog).not.toContain('#### CodeChef');
+      await send({ type: 'SAVE_SETTINGS', settings });
+    }
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'skipped', reason: 'already-solved' });
+    expect(repositoryFiles['custom/answer.py']).toBe('print("original answer")');
+    expect(solutionWrites).toEqual([]);
+  });
   it('identifies a legacy solution across browsers with a different signer and editor language', async () => {
     local.auth = { login: 'another-user', token: 'test-token' };
     repositoryFiles['old-folder/LeetCode/easy/0042-fixture/0042-fixture.cpp'] = '// older solution';
@@ -236,5 +293,36 @@ describe('pre-existing solutions', () => {
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'skipped', reason: 'already-solved' });
     expect(remoteWrites).toEqual([]);
     expect(local.history).toEqual([]);
+  });
+});
+
+describe('background work', () => {
+  it('loads shared dated progress at startup and by alarm without GitHub writes', async () => {
+    offline = false;
+    await send({ type: 'SUBMISSION_ACCEPTED', submission });
+    local.history = [];
+    remoteWrites.length = 0;
+    onStartup();
+    await vi.waitFor(async () => expect(await send({ type: 'GET_STATE' })).toMatchObject({
+      progress: [{ timestamp: submission.timestamp }],
+    }));
+
+    await chrome.storage.local.set({ progressCache: undefined });
+    alarmListeners.forEach(listener => listener({ name: 'aqua:refresh-progress' }));
+    await vi.waitFor(async () => expect(await send({ type: 'GET_STATE' })).toMatchObject({
+      progress: [{ timestamp: submission.timestamp }],
+    }));
+    expect(remoteWrites).toEqual([]);
+  });
+
+  it('defers an update while a supported coding tab is open and reloads after it closes', async () => {
+    tabUrls = [submission.url];
+    const query = vi.spyOn(chrome.tabs, 'query');
+    onUpdate();
+    await vi.waitFor(() => expect(query).toHaveBeenCalled());
+    expect(reload).not.toHaveBeenCalled();
+    tabUrls = ['https://www.google.com/search?q=arrays'];
+    onTabRemoved();
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
   });
 });

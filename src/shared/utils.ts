@@ -70,7 +70,7 @@ export const solutionPath = (s: Submission, c: Settings) => {
 };
 
 export const readme = (s: Submission, path: string) =>
-  `# [${s.title}](${s.url})\n\n### ${s.difficulty || 'Unknown'} · ${s.language} · ${platformLabel(s.platform)}\n\n${s.description ? `${s.description}\n\n` : ''}## Solution\n\nThe solution is available in [\`${path.split('/').pop()}\`](./${path.split('/').pop()}).\n`;
+  `# [${s.title}](${s.url})\n\n### ${s.difficulty || 'Unknown'} · ${s.language} · ${platformLabel(s.platform)}\n\n${s.id ? `Problem ID: ${s.id}\n\n` : ''}## Solution\n\nThe solution is available in [\`${path.split('/').pop()}\`](./${path.split('/').pop()}).\n`;
 
 export const commitMessage = (t: string, s: Submission) =>
   t
@@ -116,7 +116,8 @@ export const languageLabel = (lang?: string, path?: string): string => {
 export const repoReadme = (
   login: string,
   repo: string,
-  records: SyncRecord[] = []
+  records: SyncRecord[] = [],
+  readmeOptions: { previousReadme?: string; rootFolder?: string } = {},
 ) => {
   const unique = new Map<string, SyncRecord>();
   for (const r of records) {
@@ -127,8 +128,15 @@ export const repoReadme = (
   }
   const list = Array.from(unique.values());
   const total = list.length;
-  const platCount = (p: Platform) =>
-    list.filter((r) => (r.submission.platform || 'leetcode') === p).length;
+  const platforms = (['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'] as const)
+    .map(platform => {
+      const items = list.filter(record => (record.submission.platform || 'leetcode') === platform);
+      const lastActive = items.reduce((latest, item) => Math.max(latest, item.timestamp), 0);
+      return { platform, items, lastActive };
+    })
+    .filter(group => group.items.length)
+    .sort((a, b) => b.lastActive - a.lastActive || b.items.length - a.items.length);
+  const pathLink = (path: string) => path.split('/').map(encodeURIComponent).join('/');
   const diffCount = (d: string) =>
     list.filter((r) =>
       (r.submission.difficulty || '').toLowerCase().includes(d)
@@ -174,10 +182,17 @@ export const repoReadme = (
 
   const repoTitle = repo.split('/')[1] || 'Coding Solutions & Algorithms';
 
-  const platImg = (name: string, file: string) =>
-    `<img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/chimataraghuram-dev/public/images/platforms/${file}" alt="${name}" width="16" height="16" align="absmiddle" />`;
+  const previousReadme = readmeOptions.previousReadme;
+  const previous = previousReadme
+    ? `<!-- aqua:previous-readme ${previousReadme} -->\n\n[README before Aqua](https://github.com/${repo}/blob/${previousReadme}/README.md)\n\n`
+    : '';
+  const platformDirectory = (platform: Platform) => {
+    const label = platformLabel(platform);
+    return [readmeOptions.rootFolder?.replace(/\/+$/, ''), label].filter(Boolean).join('/');
+  };
 
-  return `<div align="center">
+  return `<!-- aqua:managed-readme -->
+${previous}<div align="center">
 
 # 💻 ${repoTitle}
 
@@ -212,15 +227,18 @@ Get Aqua from <a href="https://chromewebstore.google.com/"><img src="https://raw
 
 | Platform | Directory | Solved | Status |
 | --- | --- | ---: | --- |
-| ${platImg('LeetCode', 'leetcode.png')} LeetCode | [LeetCode/](LeetCode/) | ${platCount('leetcode')} | ${platCount('leetcode') > 0 ? '🟢 Active' : '🟡 Ready'} |
-| ${platImg('HackerRank', 'hackerrank.png')} HackerRank | [HackerRank/](HackerRank/) | ${platCount('hackerrank')} | ${platCount('hackerrank') > 0 ? '🟢 Active' : '🟡 Ready'} |
-| ${platImg('GeeksforGeeks', 'gfg.png')} GeeksforGeeks | [GeeksforGeeks/](GeeksforGeeks/) | ${platCount('geeksforgeeks')} | ${platCount('geeksforgeeks') > 0 ? '🟢 Active' : '🟡 Ready'} |
-| ${platImg('CodeChef', 'codechef.png')} CodeChef | [CodeChef/](CodeChef/) | ${platCount('codechef')} | ${platCount('codechef') > 0 ? '🟢 Active' : '🟡 Ready'} |
+${platforms.map(({ platform, items }) => {
+    const directory = platformDirectory(platform);
+    const link = items.every(record => record.path?.startsWith(`${directory}/`))
+      ? `[${platformLabel(platform)}/](${pathLink(directory)}/)`
+      : 'See problem links below';
+    return `| ${platformLabel(platform)} | ${link} | ${items.length} | 🟢 Active |`;
+  }).join('\n') || '| No solves yet | — | 0 | — |'}
 
 </td>
 <td width="50%" valign="top">
 
-| ${platImg('LeetCode', 'leetcode.png')} LeetCode | Solved | Ratio | Progress Bar |
+| Difficulty | Solved | Ratio | Progress Bar |
 | --- | ---: | ---: | --- |
 | 🟢 Easy | ${easy} | ${pct(easy)} | \`${bar(easy)}\` |
 | 🟡 Medium | ${medium} | ${pct(medium)} | \`${bar(medium)}\` |
@@ -250,50 +268,26 @@ ${rows || '| - | No problems synced yet | - | - | - | - |'}
 
 </details>
 
-<details>
+${platforms.length ? `<details>
 <summary align="center">🏷️ Click to browse problems by Platform</summary>
-
-<h3 align="center">Platforms</h3>
 
 <table width="100%">
 <tr>
-${(() => {
-  const cols: Array<{ heading: string; items: SyncRecord[] }> = [];
-  for (const plat of ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'] as Platform[]) {
-    const items = list.filter((r) => (r.submission.platform || 'leetcode') === plat);
-    const label = platformLabel(plat);
-    if (items.length === 0) {
-      cols.push({ heading: label, items: [] });
-    } else {
-      for (let i = 0; i < items.length; i += 10) {
-        cols.push({
-          heading: i === 0 ? label : `${label} (cont.)`,
-          items: items.slice(i, i + 10),
-        });
-      }
-    }
-  }
-  return cols
-    .map((c) => {
-      const body = c.items.length
-        ? c.items
-            .map((r) => {
-              const name = r.submission.id
-                ? `${String(r.submission.id).padStart(4, '0')}-${r.submission.slug}`
-                : r.submission.slug || r.submission.title;
-              return `| [${name}](${r.path || r.submission.url}) |`;
-            })
-            .join('\n')
-        : '| *No problems synced yet* |';
-      return `<td valign="top">\n\n#### ${c.heading}\n\n| Problem |\n| --- |\n${body}\n\n</td>`;
-    })
-    .join('\n');
-})()}
+${platforms.map(({ platform, items }) => {
+    const body = items.map(record => {
+      const { title, url, language, id } = record.submission;
+      const solution = record.path ? `[${languageLabel(language, record.path)}](${pathLink(record.path)})` : '—';
+      const problem = id ? `${id}. ${title}` : title;
+      return `| [${problem}](${url}) | ${solution} |`;
+    }).join('\n');
+    return `<td valign="top">\n\n#### ${platformLabel(platform)}\n\n| Problem | Solution |\n| --- | --- |\n${body}\n\n</td>`;
+  }).join('\n')}
 </tr>
 </table>
 
 </details>
 
+` : ''}
 ---
 
 <div align="center">

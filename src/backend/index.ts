@@ -1,7 +1,8 @@
+import { popupContext } from '../shared/popup-context';
 import { defaults, isMessage, matchesSyncDestination, type Auth, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
 import { storage } from './storage';
 import { GitHubClient, GitHubError } from './github/client';
-import { cancelGitHubConnection, githubConnectionState, startGitHubConnection } from './github/connect';
+import { cancelGitHubConnection, githubConnectionState, isGitHubConnectionBusy, startGitHubConnection } from './github/connect';
 import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecords, publishProgress, solutionUrl } from './progress';
 import { findCatalogProblem, problemFromUrl, problemId, progressWithCatalog, readSolutionCatalog } from './catalog';
 import { commitMessage, readme, repoReadme, solutionPath } from '../shared/utils';
@@ -11,9 +12,15 @@ const notify = async (title: string, message: string) =>
 chrome.notifications.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 
 let syncQueue: Promise<unknown> = Promise.resolve();
+let queuedWrites = 0;
+let activeMessages = 0;
 
 function serialize<T>(operation: () => Promise<T>): Promise<T> {
-  const result = syncQueue.then(operation);
+  queuedWrites++;
+  const result = syncQueue.then(operation).finally(() => {
+    queuedWrites--;
+    void tryReloadUpdate();
+  });
   syncQueue = result.catch(() => {});
   return result;
 }
@@ -112,8 +119,15 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
       const targetPath = record.path ?? path;
       const branch = record.writeBranch ?? baseBranch;
       const readmePath = targetPath.replace(/\/[^/]+$/, '/README.md');
-      const file = await client.file(repository, readmePath, branch).catch(() => null);
-      await client.put(repository, readmePath, branch, readme(submission, targetPath), message, file?.sha);
+      const file = await client.conditionalFile(repository, readmePath, branch);
+      if (file.status === 'missing') {
+        try {
+          await client.putOnce(repository, readmePath, branch, readme(submission, targetPath), message);
+        } catch (error) {
+          if (!(error instanceof GitHubError) || ![409, 422].includes(error.status) ||
+              (await client.conditionalFile(repository, readmePath, branch)).status !== 'found') throw error;
+        }
+      }
       record.problemReadmeWritten = true;
       await storage.savePending(record);
     }
@@ -122,7 +136,7 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
     const progressBranch = record.writeBranch ?? baseBranch;
     await publishProgress(client, destination, localProgress([completed, ...prior], destination), progressBranch);
     if (record.writeBranch && !record.commitUrl?.includes('/pull/')) {
-      await updateProgressReadme(client, destination, progressBranch).catch(() => {});
+      await updateProgressReadme(client, destination, settings.rootFolder, progressBranch).catch(() => {});
       const pr = await client.createPr(repository, message, record.writeBranch, baseBranch);
       record.commitUrl = pr.html_url;
     }
@@ -165,9 +179,20 @@ async function retryAllPending(settings: Settings, auth: Auth) {
     }
   }
 }
-const CODING_HOSTS=['leetcode.com','geeksforgeeks.org','codechef.com','hackerrank.com','github.com'];
-const isCoding=(url?:string)=>{if(!url)return false;try{const h=new URL(url).hostname;return CODING_HOSTS.some(d=>h===d||h.endsWith(`.${d}`))}catch{return false}};
-const updateIcon=(tabId:number,url?:string)=>{try{if(isCoding(url)){chrome.action.setBadgeText({tabId,text:''});chrome.action.setTitle({tabId,title:'Aqua by TechBoy — Active'})}else{chrome.action.setBadgeText({tabId,text:'🔒'});chrome.action.setBadgeBackgroundColor({tabId,color:'#64748b'});chrome.action.setTitle({tabId,title:'Aqua — Privacy Zone (works only on coding sites)'})}}catch{}};
+const updateIcon = async (tabId: number, url?: string) => {
+  const context = popupContext(url, chrome.runtime.getURL('/'));
+  try {
+    await chrome.action.setBadgeText({ tabId, text: context === 'privacy' ? '🔒' : '' });
+    if (context === 'privacy') await chrome.action.setBadgeBackgroundColor({ tabId, color: '#64748b' });
+    await chrome.action.setTitle({
+      tabId,
+      title: context === 'privacy' ? 'Aqua — Privacy Zone' :
+        context === 'coding' ? 'Aqua by TechBoy — Coding platform' : 'Aqua by TechBoy',
+    });
+  } catch {
+    // The tab can close while the badge is being updated.
+  }
+};
 chrome.runtime.onInstalled.addListener(async details => {
   try { await chrome.runtime.setUninstallURL('https://chimataraghuram.github.io/Aqua/uninstall.html'); } catch {}
   if (details.reason === 'install') {
@@ -175,11 +200,7 @@ chrome.runtime.onInstalled.addListener(async details => {
   }
 
   await serialize(async () => {
-    let settings = await storage.settings();
-    if (settings.rootFolder === 'Coding-Solutions') {
-      settings = { ...settings, rootFolder: '' };
-      await storage.saveSettings(settings);
-    }
+    const settings = await storage.settings();
     const auth = await storage.auth();
     const destination = selectedDestination(auth, settings);
     if (!auth || !destination) return;
@@ -192,12 +213,41 @@ chrome.runtime.onInstalled.addListener(async details => {
     await ensureRepoReady(client, destination.repository, destination.branch, auth.login, settings.rootFolder).catch(() => {});
   });
 });
-let updatePending=false;
-const tryReloadUpdate=()=>{if(!updatePending)return;chrome.tabs.query({},tabs=>{if(!tabs.some(t=>isCoding(t.url)))chrome.runtime.reload()})};
-chrome.runtime.onUpdateAvailable?.addListener(()=>{updatePending=true;tryReloadUpdate()});
-chrome.tabs.onRemoved.addListener(()=>{if(updatePending)tryReloadUpdate()});
-chrome.tabs.onUpdated.addListener((tabId,info,tab)=>{if(info.url||info.status==='complete'){updateIcon(tabId,tab.url);if(updatePending)tryReloadUpdate()}});
-chrome.tabs.onActivated.addListener(({tabId})=>{chrome.tabs.get(tabId,tab=>{if(tab)updateIcon(tabId,tab.url)})});
+let updatePending = false;
+let checkingUpdate = false;
+
+async function tryReloadUpdate() {
+  if (!updatePending || checkingUpdate || queuedWrites || activeMessages || backgroundRefresh) return;
+  checkingUpdate = true;
+  try {
+    if (await isGitHubConnectionBusy()) return;
+    if (chrome.runtime.getContexts) {
+      const views = await chrome.runtime.getContexts({});
+      if (views.some(view => ['POPUP', 'TAB', 'SIDE_PANEL'].includes(view.contextType))) return;
+    } else if (chrome.extension?.getViews?.().some(view =>
+      /\/(popup|welcome|options)\.html$/.test(view.location.pathname))) {
+      return;
+    }
+    const tabs = await chrome.tabs.query({});
+    if (queuedWrites || activeMessages || backgroundRefresh || tabs.some(tab => popupContext(tab.url) === 'coding')) return;
+    updatePending = false;
+    chrome.runtime.reload();
+  } catch {
+    // Let the browser apply the downloaded update through its normal lifecycle.
+  } finally {
+    checkingUpdate = false;
+  }
+}
+
+chrome.runtime.onUpdateAvailable?.addListener(() => { updatePending = true; void tryReloadUpdate(); });
+chrome.tabs.onRemoved.addListener(() => { void tryReloadUpdate(); });
+chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
+  if (info.url || info.status === 'complete') {
+    void updateIcon(tabId, tab.url);
+    void tryReloadUpdate();
+  }
+});
+chrome.tabs.onActivated.addListener(({tabId})=>{chrome.tabs.get(tabId,tab=>{if (!chrome.runtime.lastError && tab) void updateIcon(tabId, tab.url)})});
 
 function selectedDestination(auth: Auth | null, settings: Settings): SyncDestination | undefined {
   if (auth && settings.repository) {
@@ -205,7 +255,7 @@ function selectedDestination(auth: Auth | null, settings: Settings): SyncDestina
   }
 }
 
-async function updateProgressReadme(client: GitHubClient, destination: SyncDestination, branch = destination.branch) {
+async function updateProgressReadme(client: GitHubClient, destination: SyncDestination, rootFolder: string, branch = destination.branch) {
   const { login, repository } = destination;
   for (let attempt = 0; ; attempt++) {
     const file = await client.conditionalFile(repository, 'README.md', branch);
@@ -214,9 +264,21 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
       readSolutionCatalog(client, { ...destination, branch }),
     ]);
     const entries = progressWithCatalog(mergeProgress(shared.entries, localProgress(await storage.history(), destination)), [...catalog.solves.values()]);
-    const markdown = repoReadme(login, repository, progressRecords(entries, destination));
-    if (file.status === 'found' && file.text === markdown) return;
     try {
+      let previousReadme = file.status === 'found'
+        ? file.text?.match(/^<!-- aqua:previous-readme ([0-9a-f]{40}) -->$/m)?.[1]
+        : undefined;
+      if (file.status === 'found' && !previousReadme &&
+          !file.text?.startsWith('<!-- aqua:managed-readme -->') &&
+          !file.text?.includes('### Managed & Auto-Synced by [Aqua](https://github.com/chimataraghuram/Aqua)')) {
+        previousReadme = await client.branchHead(repository, branch);
+        const original = await client.conditionalFile(repository, 'README.md', previousReadme);
+        if (original.status !== 'found' || original.sha !== file.sha) {
+          throw new GitHubError(409, 'The original README changed during migration.');
+        }
+      }
+      const markdown = repoReadme(login, repository, progressRecords(entries, destination), { previousReadme, rootFolder });
+      if (file.status === 'found' && file.text === markdown) return;
       await client.putOnce(repository, 'README.md', branch, markdown, 'docs: update Aqua progress README', file.status === 'found' ? file.sha : undefined);
       return;
     } catch (error) {
@@ -228,17 +290,22 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
 async function ensureRepoReady(client: GitHubClient, repository: string, branch: string, login: string, rootFolder: string) {
   await client.updateRepoAbout(repository, '⚡ Managed & Auto-Synced by Aqua — LeetCode, GeeksforGeeks, CodeChef & HackerRank solutions', 'https://github.com/chimataraghuram/Aqua').catch(() => {});
   await client.updateTopics(repository, ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank', 'dsa', 'competitive-programming']).catch(() => {});
-  await updateProgressReadme(client, { login, repository, branch });
+  await updateProgressReadme(client, { login, repository, branch }, rootFolder);
   const prefix = rootFolder ? rootFolder.replace(/\/+$/, '') + '/' : '';
   for (const platform of ['LeetCode', 'GeeksforGeeks', 'CodeChef', 'HackerRank']) {
     const path = prefix + platform + '/.gitkeep';
-    if (!(await client.file(repository, path, branch).catch(() => null))) {
-      await client.put(repository, path, branch, '', 'chore: initialize platform folder');
+    if ((await client.conditionalFile(repository, path, branch)).status === 'missing') {
+      try {
+        await client.putOnce(repository, path, branch, '', 'chore: initialize platform folder');
+      } catch (error) {
+        if (!(error instanceof GitHubError) || ![409, 422].includes(error.status) ||
+            (await client.conditionalFile(repository, path, branch)).status !== 'found') throw error;
+      }
     }
   }
 }
 
-async function refreshProgress() {
+async function refreshProgress(publishLocal: boolean) {
   const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
   const destination = selectedDestination(auth, settings);
   if (!auth || !destination) throw new Error('Connect GitHub and select a repository first.');
@@ -255,7 +322,7 @@ async function refreshProgress() {
     throw new Error('GitHub could not verify the repository inventory.');
   }
   const remoteIds = new Set(snapshot.entries.map(entry => entry.id));
-  if (local.some(entry => !remoteIds.has(entry.id))) {
+  if (publishLocal && local.some(entry => !remoteIds.has(entry.id))) {
     // Publish prior successful local solves during the first refresh after an upgrade.
     const published = await serialize(async () => {
       const currentAuth = await storage.auth();
@@ -277,6 +344,40 @@ async function refreshProgress() {
   };
 }
 
+const progressAlarm = 'aqua:refresh-progress';
+let refreshQueue: Promise<unknown> = Promise.resolve();
+let backgroundRefresh: Promise<unknown> | undefined;
+
+function queueProgressRefresh(publishLocal: boolean) {
+  const result = refreshQueue.then(() => refreshProgress(publishLocal));
+  refreshQueue = result.catch(() => {});
+  return result;
+}
+
+function refreshInBackground() {
+  if (!backgroundRefresh) {
+    backgroundRefresh = queueProgressRefresh(false).catch(() => {}).finally(() => {
+      backgroundRefresh = undefined;
+      void tryReloadUpdate();
+    });
+  }
+}
+
+async function ensureProgressAlarm() {
+  if (chrome.alarms && !(await chrome.alarms.get(progressAlarm))) {
+    await chrome.alarms.create(progressAlarm, { periodInMinutes: 5 });
+  }
+}
+
+void ensureProgressAlarm().catch(() => {});
+chrome.runtime.onStartup?.addListener(() => {
+  void ensureProgressAlarm().catch(() => {});
+  refreshInBackground();
+});
+chrome.alarms?.onAlarm.addListener(alarm => {
+  if (alarm.name === progressAlarm) refreshInBackground();
+});
+
 async function handleMessage(message: Message, sender: chrome.runtime.MessageSender): Promise<unknown> {
   switch (message.type) {
     case 'GET_STATE': {
@@ -293,7 +394,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
     }
     case 'REFRESH_PROGRESS':
     case 'SYNC_FROM_GITHUB':
-      return refreshProgress();
+      return queueProgressRefresh(true);
     case 'CHECK_PROBLEM': {
       if (typeof message.url !== 'string' || !problemFromUrl(message.url)) return {};
       const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
@@ -385,8 +486,12 @@ chrome.runtime.onMessage.addListener((raw, sender, respond) => {
     respond({ error: 'Invalid message' });
     return;
   }
-  handleMessage(raw, sender).then(respond, error => {
+  activeMessages++;
+  void handleMessage(raw, sender).then(respond, error => {
     respond({ error: error instanceof Error ? error.message : 'Unexpected error' });
+  }).finally(() => {
+    activeMessages--;
+    void tryReloadUpdate();
   });
   return true;
 });

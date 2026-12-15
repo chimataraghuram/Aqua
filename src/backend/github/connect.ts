@@ -115,6 +115,10 @@ export async function githubConnectionState(): Promise<GitHubConnectionState> {
   return { status: 'pending', userCode: connection.userCode };
 }
 
+export async function isGitHubConnectionBusy() {
+  return Boolean(starting || polling || (await githubConnectionState()).status === 'pending');
+}
+
 async function start(clientId: string, hubTabId?: number): Promise<GitHubConnectionState> {
   const existing = await getConnection();
   if (existing?.status === 'pending' && Date.now() < existing.expiresAt) {
