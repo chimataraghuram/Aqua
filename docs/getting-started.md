@@ -27,7 +27,7 @@ In the **Repository** card:
 - **Create New Repository**: Enter a name (for example, `DSA-Solutions`), choose **Private** or **Public**, and click **Create**. Public is selected by default. Anyone can see synced solutions in a public repository. Choose Private before creating it to restrict access. Aqua selects the new repository automatically, switches to **Use existing**, and prepares the progress README and folders in the background.
 - **Or Select Existing**: Pick one of your existing repositories and branch (for example, `main`).
 
-Choose a branch where you want Aqua to manage the whole root README. Confirm the GitHub repository and branch in the Repository card. All four supported platforms sync automatically after linking. Any previous root README is linked from the generated catalog in Git history. A public repository makes the saved files visible to anyone.
+Choose a branch where you want Aqua to manage the whole root README. Confirm the GitHub repository and branch in the Repository card. All four supported platforms sync automatically after linking. Any previous root README remains in Git history. A public repository makes the saved files visible to anyone.
 
 ---
 

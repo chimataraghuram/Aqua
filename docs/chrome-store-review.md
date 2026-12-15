@@ -11,6 +11,14 @@ Run `npm ci` and `npm run package:chrome` with Node 22.12+ and PowerShell 7. The
 - **Privacy disclosure** — Use the dashboard definitions to disclose the GitHub account identifier and authentication information, editor source and problem metadata, and the submission activity used to detect acceptance. Account credentials and solution data go directly to GitHub. The active-tab address controls Privacy Zone. See the [permission justifications](permissions-reference.md) for the manifest grants.
 - **Remote code** — Aqua ships its executable code in the ZIP. GitHub responses, the profile image, and links are data or navigation. The packaging check verifies local entry points and fails on remote script tags or dynamic JavaScript evaluation in the compiled ZIP contents. [Chrome Manifest V3 requirements](https://developer.chrome.com/docs/webstore/program-policies/mv3-requirements)
 
+## Store listing disclosure
+
+Show this before install alongside the privacy policy and complete the dashboard declarations using the actual behavior of the final ZIP:
+
+> Aqua connects to GitHub to save accepted coding solutions to the repository and branch you choose. After you link a destination, Aqua reads editor code when you submit on supported practice pages and sends accepted code and problem details to GitHub. It also manages the linked branch’s root README. New repositories default to Public, where anyone can see the synced files. Aqua uses a notification and can write the one-time sign-in code to your clipboard. Aqua has no developer-operated backend, advertising, or telemetry.
+
+The listing and onboarding should make these uses clear before the user authorizes GitHub or links a repository. A privacy policy alone does not replace prominent disclosure and informed consent. [Chrome Web Store disclosure requirements](https://developer.chrome.com/docs/webstore/program-policies/disclosure-requirements)
+
 ## Reviewer walkthrough
 
 1. Pin Aqua and click **Connect with GitHub**. If GitHub requests the device code, paste it from the clipboard or use the code from Aqua’s system notification. Complete authorization. Aqua Hub opens after connection.

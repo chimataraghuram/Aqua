@@ -1,6 +1,6 @@
 # Installation Guide
 
-Follow these steps to build and load **Aqua by TechBoy** in your browser while Chrome Web Store publishing is in progress.
+[Download the published Chrome v1.0.0 ZIP](https://github.com/chimataraghuram/Aqua/releases/download/v1.0.0/Aqua-Chrome-1.0.0.zip), extract it, and load the extracted folder. To test the latest source, follow the build steps below.
 
 ---
 
@@ -22,7 +22,7 @@ npm run build:chrome
 
 This generates the ready-to-load extension inside `dist/chrome/`.
 
-> **Other Browsers:** Replace `build:chrome` with `build:edge`, `build:brave`, `build:opera`, `build:vivaldi`, `build:comet`, `build:arc`, `build:uc`, `build:chromium`, `build:firefox`, or `build:safari-source` (run `npm run build` to build all 11 targets at once). Aqua runs natively on **Windows (7, 8, 10, 11), macOS, Linux, and ChromeOS / Googlebook OS (Chromebook)**. Note: **Samsung Internet** and **DuckDuckGo Browser** do not support general third-party WebExtensions.
+> **Other Browsers:** Replace `build:chrome` with `build:edge`, `build:brave`, `build:opera`, `build:vivaldi`, `build:comet`, `build:arc`, `build:uc`, `build:chromium`, `build:firefox`, or `build:safari-source` (run `npm run build` to build all 11 targets at once). The Chrome package requires Chrome 120 or later. Other browsers have their own compatibility requirements. Note: **Samsung Internet** and **DuckDuckGo Browser** do not support general third-party WebExtensions.
 
 ---
 
