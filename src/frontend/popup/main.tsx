@@ -127,15 +127,15 @@ const fmtTime = (ts: number): string => {
 const StarLinksRow = ({ margin = '8px 0 0' }: { margin?: string }) => (
   <div className="star-links-row" style={{ margin, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', fontSize: '9.5px', fontWeight: 600 }}>
     <span aria-hidden="true">⭐</span>
-    <span>Give us a star on:</span>
+    <span>Find Aqua on</span>
     <a
-      href="https://chromewebstore.google.com/"
+      href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md"
       target="_blank"
       rel="noreferrer"
       className="star-link-item"
     >
       <img src="/images/ui/chrome-web-store.png" alt="Chrome Web Store" width={12} height={12} style={{ objectFit: 'contain' }} />
-      <span>Chrome Web Store</span>
+      <span>Store updates</span>
     </a>
     <span aria-hidden="true" style={{ color: '#94a3b8' }}>•</span>
     <a

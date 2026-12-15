@@ -6,7 +6,7 @@ Follow these steps to build and load **Aqua by TechBoy** in your browser while C
 
 ## 1. Prerequisites
 
-- **Node.js** `20+` ([nodejs.org](https://nodejs.org/))
+- **Node.js** `22.12+` ([nodejs.org](https://nodejs.org/))
 - **Git**
 
 ---
@@ -16,7 +16,7 @@ Follow these steps to build and load **Aqua by TechBoy** in your browser while C
 ```bash
 git clone https://github.com/chimataraghuram/Aqua.git
 cd Aqua
-npm install
+npm ci
 npm run build:chrome
 ```
 

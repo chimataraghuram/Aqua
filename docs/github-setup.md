@@ -4,27 +4,23 @@ Aqua connects directly from your browser to GitHub's official REST API—no thir
 
 ---
 
-## Option A: Personal Access Token (Recommended for Beginners)
+## Option A: Fine-grained personal access token
 
-1. Sign in to GitHub and go to **Settings → Developer settings → Personal access tokens → Tokens (classic)**.
-2. Click **Generate new token (classic)**.
-3. Give it a note like `Aqua Code Sync` and choose an expiration date.
-4. Select the **`repo`** scope (required to create/push to private and public repositories; if you only use public repos, `public_repo` is sufficient).
-5. Click **Generate token** and copy it.
-6. Open Aqua **Settings**, paste the token in **Personal Access Token**, and click **Connect**.
+1. Create or identify your solution repository on GitHub first.
+2. Go to **Settings → Developer settings → Personal access tokens → Fine-grained tokens**.
+3. Generate a token with an expiration date. Select the owner and only the solution repository.
+4. Grant **Contents: Read and write**. If you use the protected-branch fallback, also grant **Pull requests: Read and write**. Repository administration is only needed for optional About and topic updates.
+5. In Aqua Hub, expand **Connect with a fine-grained GitHub token**, paste the token, and click **Connect token**. Select the repository and branch, then enable auto-sync.
 
-> **Security Tip:** Never share your token in screenshots, issues, or public repos. Aqua stores it locally in `chrome.storage.local`.
-
----
+A repo-scoped token can be used with an existing repository. To create a new repository from Aqua, prefer GitHub OAuth or create the repo on GitHub before selecting it in Aqua. Keep tokens out of screenshots, issues, and commit messages.
 
 ## Option B: GitHub OAuth Device Flow
 
-1. In GitHub **Settings → Developer settings → OAuth Apps**, create a new OAuth App with **Enable Device Flow** checked.
-2. Copy the **Client ID** (no Client Secret is needed or stored).
-3. Paste the Client ID into Aqua **Settings → GitHub OAuth Client ID** and click **Connect with GitHub**.
-4. Authorize the app in the GitHub tab that opens.
+1. Click **Connect with GitHub** from the popup or Aqua Hub. Aqua provides the public client ID for its OAuth app.
+2. Complete GitHub authorization. If a device code is needed, Aqua shows it in the popup.
+3. Aqua opens Aqua Hub. Review your chosen account, repository, and branch before enabling auto-sync.
 
----
+The OAuth flow requests GitHub’s `repo` scope to support private repos and repository operations. Use a fine-grained token for access limited to an individual repository. If you operate your own GitHub OAuth app, enable Device Flow and enter its public Client ID in Aqua Hub. Aqua does not need its client secret.
 
 ## Protected Branches (Auto-PR Mode)
 

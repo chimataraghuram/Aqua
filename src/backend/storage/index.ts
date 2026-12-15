@@ -2,10 +2,12 @@ import { defaults, type Auth, type Settings, type SyncRecord } from '../../share
 import type { ProgressSnapshot } from '../progress';
 
 const area = chrome.storage.local;
+export const trustedStorage = area.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' }) ?? Promise.resolve();
 
 export const storage = {
   async settings(): Promise<Settings> {
-    return { ...defaults, ...(await area.get('settings')).settings };
+    const settings: Settings = { ...defaults, ...(await area.get('settings')).settings };
+    return { ...settings, autoSync: settings.autoSync && settings.syncConsentVersion === 1 };
   },
   async saveSettings(settings: Settings) {
     await area.set({ settings });
@@ -14,7 +16,18 @@ export const storage = {
     return (await area.get('auth')).auth || null;
   },
   async saveAuth(auth: Auth | null) {
+    const existing = await this.auth();
+    if (!auth || existing?.login.toLowerCase() !== auth.login.toLowerCase()) {
+      const settings = await this.settings();
+      settings.autoSync = false;
+      delete settings.syncConsentVersion;
+      await area.set({ auth, settings });
+      return;
+    }
     await area.set({ auth });
+  },
+  async clearLocalData() {
+    await area.clear();
   },
   async history(): Promise<SyncRecord[]> {
     return (await area.get('history')).history || [];

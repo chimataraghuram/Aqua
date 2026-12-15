@@ -9,9 +9,13 @@
 | Package | Version | License | Repository / Notes |
 | :--- | :--- | :--- | :--- |
 | `react` | `^19.1.1` | MIT | [facebook/react](https://github.com/facebook/react) — UI rendering for Popup and Options pages |
+| `lottie-web` | `^5.13.0` | MIT | Bundled light renderer for the welcome animation |
+| `scheduler` | Transitive | MIT | React DOM runtime scheduling |
 | `react-dom` | `^19.1.1` | MIT | [facebook/react](https://github.com/facebook/react) — DOM bindings for React |
 
 ---
+
+The browser bundles include the full runtime license texts in `THIRD-PARTY-NOTICES.txt`.
 
 ## Development & Build Dependencies
 
@@ -20,7 +24,7 @@
 | `vite` | `^7.1.5` | MIT | Extension bundling and multi-browser builds |
 | `@vitejs/plugin-react` | `^5.0.2` | MIT | React Fast Refresh & JSX transform |
 | `typescript` | `^5.9.2` | Apache-2.0 | Static type checking |
-| `vitest` | `^3.2.4` | MIT | Unit testing framework |
+| `vitest` | `^5.1.2` | MIT | Unit testing framework |
 | `eslint` | `^9.35.0` | MIT | JavaScript / TypeScript linting |
 | `@eslint/js` | `^9.35.0` | MIT | ESLint core ruleset |
 | `typescript-eslint` | `^8.42.0` | MIT | TypeScript ESLint parser & plugin |

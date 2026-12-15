@@ -1,7 +1,7 @@
 const api = 'https://api.github.com';
 
 export class GitHubError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(readonly status: number, message: string, readonly branchProtected = false) {
     super(message);
   }
 }
@@ -33,9 +33,7 @@ export class GitHubClient {
     if (response.ok) return;
     const status = response.status;
     if (status === 401) throw new GitHubError(status, 'GitHub (401) ? please reconnect in Options.');
-    if (status === 403) {
-      throw new GitHubError(status, 'GitHub permission or rate-limit error: ' + (response.headers.get('x-ratelimit-reset') || ''));
-    }
+    if (status === 403) throw new GitHubError(status, 'GitHub API error (403): permission denied or rate limited.');
     throw new GitHubError(status, 'GitHub API error (' + status + ')');
   }
 
@@ -96,9 +94,29 @@ export class GitHubClient {
       status: 'found', sha: file.sha, text, etag: response.headers.get('ETag') || undefined,
     } as const;
   }
-  user(){return this.request<{login:string}>('/user')} repos(){return this.request<Array<{full_name:string;private:boolean;default_branch:string}>>('/user/repos?per_page=100&sort=updated')} createRepo(name:string,isPrivate:boolean){return this.request<{full_name:string;private:boolean;default_branch:string}>('/user/repos',{method:'POST',body:JSON.stringify({name,private:isPrivate,auto_init:true}),headers:{'Content-Type':'application/json'}})} updateRepoAbout(repo:string,description:string,homepage:string){return this.request(`/repos/${repo}`,{method:'PATCH',body:JSON.stringify({description,homepage}),headers:{'Content-Type':'application/json'}})} updateTopics(repo:string,names:string[]){return this.request(`/repos/${repo}/topics`,{method:'PUT',body:JSON.stringify({names}),headers:{'Content-Type':'application/json'}})} async createBranch(repo:string,branch:string,fromBranch:string){const ref=await this.request<{object:{sha:string}}>(`/repos/${repo}/git/ref/heads/${encodeURIComponent(fromBranch)}`);return this.request(`/repos/${repo}/git/refs`,{method:'POST',body:JSON.stringify({ref:`refs/heads/${branch}`,sha:ref.object.sha}),headers:{'Content-Type':'application/json'}})} createPr(repo:string,title:string,head:string,base:string){return this.request<{html_url:string}>(`/repos/${repo}/pulls`,{method:'POST',body:JSON.stringify({title,head,base,body:'Auto-synced by Aqua by TechBoy'}),headers:{'Content-Type':'application/json'}})} createGist(filename:string,content:string,description:string){return this.request<{html_url:string}>('/gists',{method:'POST',body:JSON.stringify({description,public:false,files:{[filename]:{content}}}),headers:{'Content-Type':'application/json'}})} branches(repo:string){return this.request<Array<{name:string}>>(`/repos/${repo}/branches?per_page=100`)} file(repo:string,path:string,branch:string){return this.request<{sha:string;content:string}>(`/repos/${repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`)}
-  putOnce(repo: string, path: string, branch: string, content: string, message: string, sha?: string) {
-    return this.request<{ commit: { sha: string; html_url?: string }; content?: { html_url?: string } }>(
+  private async listPages<T>(path: string): Promise<T[]> {
+    const result: T[] = [];
+    for (let page = 1; ; page++) {
+      const separator = path.includes('?') ? '&' : '?';
+      const items = await this.request<T[]>(`${path}${separator}per_page=100&page=${page}`);
+      result.push(...items);
+      if (items.length < 100) return result;
+    }
+  }
+
+  user() { return this.request<{ login: string }>('/user'); }
+
+  repos() {
+    return this.listPages<{ full_name: string; private: boolean; default_branch: string }>('/user/repos?sort=updated');
+  }
+
+  createRepo(name:string,isPrivate:boolean){return this.request<{full_name:string;private:boolean;default_branch:string}>('/user/repos',{method:'POST',body:JSON.stringify({name,private:isPrivate,auto_init:true}),headers:{'Content-Type':'application/json'}})} updateRepoAbout(repo:string,description:string,homepage:string){return this.request(`/repos/${repo}`,{method:'PATCH',body:JSON.stringify({description,homepage}),headers:{'Content-Type':'application/json'}})} updateTopics(repo:string,names:string[]){return this.request(`/repos/${repo}/topics`,{method:'PUT',body:JSON.stringify({names}),headers:{'Content-Type':'application/json'}})} async createBranch(repo:string,branch:string,fromBranch:string){const ref=await this.request<{object:{sha:string}}>(`/repos/${repo}/git/ref/heads/${encodeURIComponent(fromBranch)}`);return this.request(`/repos/${repo}/git/refs`,{method:'POST',body:JSON.stringify({ref:`refs/heads/${branch}`,sha:ref.object.sha}),headers:{'Content-Type':'application/json'}})} createPr(repo:string,title:string,head:string,base:string){return this.request<{html_url:string}>(`/repos/${repo}/pulls`,{method:'POST',body:JSON.stringify({title,head,base,body:'Auto-synced by Aqua by TechBoy'}),headers:{'Content-Type':'application/json'}})}
+  branches(repo: string) {
+    return this.listPages<{ name: string }>(`/repos/${repo}/branches`);
+  }
+  file(repo:string,path:string,branch:string){return this.request<{sha:string;content:string}>(`/repos/${repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`)}
+  async putOnce(repo: string, path: string, branch: string, content: string, message: string, sha?: string) {
+    const response = await this.fetch(
       contentsPath(repo, path),
       {
         method: 'PUT',
@@ -106,6 +124,14 @@ export class GitHubClient {
         headers: { 'Content-Type': 'application/json' },
       },
     );
+    if (response.status === 403 || response.status === 422) {
+      const details = await response.clone().json().catch(() => null) as { message?: string } | null;
+      if (/protected branch|repository rule violations|through a pull request/i.test(details?.message ?? '')) {
+        throw new GitHubError(response.status, 'GitHub branch rules require a pull request.', true);
+      }
+    }
+    this.check(response);
+    return response.json() as Promise<{ commit: { sha: string; html_url?: string }; content?: { html_url?: string } }>;
   }
 
   async put(repo: string, path: string, branch: string, content: string, message: string, sha?: string) {

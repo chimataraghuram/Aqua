@@ -1,6 +1,6 @@
 # Disclaimer
 
-**Aqua – Code Sync (`Aqua by TechBoy`)** is an independent, open-source browser extension developed by **Chimata Raghuram (TechBoy)**.
+**Aqua – Code Sync (`Aqua by TechBoy`)** is an independent, free-to-use browser extension with source available for inspection developed by **Chimata Raghuram (TechBoy)**.
 
 ## No Affiliation
 

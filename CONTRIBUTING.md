@@ -7,7 +7,7 @@ Thank you for your interest in contributing to **Aqua**! Community contributions
 ## Development Setup
 
 ### Prerequisites
-- **Node.js** `20+` (CI uses Node `22`)
+- **Node.js** `22.12+` (CI uses Node `22`)
 - **npm**
 - A Chromium-based browser (Chrome, Edge, Brave, etc.) for testing unpacked builds
 
@@ -15,7 +15,7 @@ Thank you for your interest in contributing to **Aqua**! Community contributions
 ```bash
 git clone https://github.com/chimataraghuram/Aqua.git
 cd Aqua
-npm install
+npm ci
 ```
 
 ### Useful Commands
@@ -60,4 +60,6 @@ npm install
    npm run build
    ```
 3. Open a Pull Request describing **what** changed, **why**, and how you tested it.
-4. Please note: while contributions are welcome, copying, rebranding, or redistributing Aqua as your own extension is not permitted (see [README.md](README.md#license)).
+4. Submit only material you wrote or have permission to contribute, and identify any third-party material and its license. By submitting original changes for inclusion, you give the Aqua maintainer permission to use, modify, and distribute them as part of Aqua under the project license. You retain your copyright.
+
+The [Aqua Source-Available License](LICENSE) permits local development and GitHub forks for contributing. Publishing a separate or rebranded release is prohibited.

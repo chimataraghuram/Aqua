@@ -2,11 +2,29 @@ import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+function bundledNotices(outDir: string, animations: boolean) {
+  const licenses = [
+    ['react', 'LICENSE'],
+    ['react-dom', 'LICENSE'],
+    ['scheduler', 'LICENSE'],
+    ...(animations ? [['lottie-web', 'LICENSE.md']] : []),
+  ];
+  return {
+    name: 'bundled-notices',
+    closeBundle() {
+      const notices = licenses.map(([name, file]) =>
+        `${name}\n${readFileSync(`node_modules/${name}/${file}`, 'utf8').trim()}`);
+      writeFileSync(`${outDir}/THIRD-PARTY-NOTICES.txt`, notices.join('\n\n') + '\n');
+      cpSync('LICENSE', `${outDir}/LICENSE.txt`);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   if (mode === 'pages') {
     return {
       base: './',
-      plugins: [react()],
+      plugins: [react(), bundledNotices('dist/pages', false)],
       build: { outDir: 'dist/pages', rollupOptions: { input: 'uninstall.html' } },
     };
   }
@@ -15,7 +33,7 @@ export default defineConfig(({ mode }) => {
   const usesPageEditor = target !== 'firefox' && target !== 'safari-source';
 
   return {
-    plugins: [react(), {
+    plugins: [react(), bundledNotices(outDir, true), {
       name: 'manifest',
       closeBundle() {
         const source = `manifest/manifest.${target}.json`;

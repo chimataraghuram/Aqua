@@ -1,5 +1,20 @@
 # Aqua by TechBoy Chrome Web Store release audit
 
+## Current release decision
+
+**Candidate: Chrome 1.0.0.** The source changes and package checks are complete. Before public submission, confirm asset rights, run real-account end-to-end tests, revisit the final branding, and complete the Developer Dashboard. See the [review notes](chrome-store-review.md).
+
+| Area | Current result |
+| --- | --- |
+| Consent and privacy | Auto-sync defaults to paused and destinations require explicit opt-in. New repositories default to private. Pausing or disabling a platform removes the observation handler. Aqua Hub warns that the root README is managed, shows the GitHub destination, and offers a local clear-data control. |
+| Credentials | Chrome local storage is limited to trusted contexts. The worker validates message sender and payload, and exposes only the connected username to the UI. Aqua Hub supports OAuth and a repository-scoped personal access token. |
+| Package | `npm run package:chrome` checks the Manifest V3 ZIP, required files, and dynamic or remote script patterns, then writes a checksum. Aqua uses Lottie's light renderer and bundles all runtime license notices. |
+| Source and dependency checks | 61 tests, type checking, ESLint, and all browser builds passed. A clean install and the full dependency audit found zero known vulnerabilities. |
+| Browser verification | The exact ZIP was extracted and tested in fresh Chrome for Testing 149 and Edge 159 profiles with synthetic editor verdicts and a mocked GitHub API. Tests covered OAuth-to-Hub navigation, token connection, opt-in, pause by platform, original code capture, duplicate detection, shared progress, and local deletion. An unpacked version upgrade retained the account, repository, and pending item while requiring new upload consent. GitHub's live device-code endpoint also accepted Aqua's public client ID. |
+| Still pending | Live authorization and real judge submissions require disposable GitHub and coding-platform accounts. Verify a store-delivered upgrade when a prior store version exists, and confirm the final artwork's rights. The machine's application-control policy blocked the downloaded Chrome 159 executable, so the Chrome fixture run used Chrome 149. |
+
+## Historical audit
+
 **15 December 2026 · v1.0.0 · `1241624` on `chimataraghuram-dev`**
 
 **Release decision. Hold public submission pending live validation and the remaining store checks below.** Aqua builds and loads as a Manifest V3 extension. The tests in the first table describe the audited commit. The follow-up implements the queue and verdict fixes. Fully managed root README replacement is an intentional default and is documented in setup and the project README.

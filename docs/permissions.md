@@ -7,9 +7,9 @@ When you install a browser extension, the browser warns you about the permission
 ## Summary
 
 - **`storage`**: Saves your Settings, GitHub connection, recent sync history, and retry queue locally on your computer.
-- **`alarms`**. Lets Aqua resume checking a pending GitHub authorization if the browser suspends the extension worker.
+- **`alarms`**. Lets Aqua resume checking a pending GitHub authorization if the browser suspends the extension worker and refresh shared progress on a schedule.
 - **`notifications`**: Shows a small desktop notification when a solution finishes syncing (you can turn this off in Settings).
-- **`activeTab`**: Checks the URL of your active tab only to show your coding stats on coding sites and **Privacy Zone** everywhere else.
+- **`activeTab`**: Checks the URL of your active tab to choose the regular popup or **Privacy Zone** from the committed address.
 - **Coding Sites (`leetcode.com`, `geeksforgeeks.org`, `codechef.com`, `hackerrank.com`)**: Reads the problem title, verdict, and your code when you solve a problem.
 - **GitHub (`api.github.com`, `github.com`)**: Sends your code directly to your GitHub repository.
 

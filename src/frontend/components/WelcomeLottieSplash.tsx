@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import lottie from 'lottie-web';
+import lottie from 'lottie-web/build/player/lottie_light';
 
 interface WelcomeLottieSplashProps {
   animationData: object;
