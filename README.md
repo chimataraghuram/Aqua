@@ -142,7 +142,14 @@ The Aqua sync pill keeps its usual position on each platform and scales down in 
 
 ## Supported Operating Systems
 
-The Chrome package requires Chrome 120 or later on a system that can run it. Aqua provides build targets for other browsers. Installation, runtime support, and store availability vary by target. Safari uses a separate Xcode packaging process.
+| Operating System | Supported Browsers | Notes |
+| :--- | :--- | :--- |
+| **Windows** (10 / 11) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Firefox | Full MV3 support; install via Chrome Web Store (coming soon) or unpacked `dist/chrome` |
+| **macOS** (Intel & Apple Silicon) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Arc, Firefox, Safari | Full MV3 support; Safari uses Xcode Safari Web Extension packaging |
+| **Linux** (Ubuntu, Fedora, Arch, etc.) | Chrome 120+, Chromium, Brave, Vivaldi, Firefox | Full MV3 support on X11 and Wayland |
+| **ChromeOS** | Chrome 120+ | Full MV3 support on Chromebook / Chromebox |
+
+> **Note:** Aqua is designed for desktop browsers (`120+` on Chromium). Mobile browsers without desktop extension support are not supported.
 
 ---
 
