@@ -1,6 +1,6 @@
 import { popupContext } from '../shared/popup-context';
 import { defaults, isMessage, matchesSyncDestination, type Auth, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
-import { storage } from './storage';
+import { storage, trustedStorage } from './storage';
 import { GitHubClient, GitHubError } from './github/client';
 import { cancelGitHubConnection, githubConnectionState, isGitHubConnectionBusy, startGitHubConnection } from './github/connect';
 import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecords, publishProgress, solutionUrl } from './progress';
@@ -14,6 +14,7 @@ chrome.notifications.onClicked.addListener(() => chrome.runtime.openOptionsPage(
 let syncQueue: Promise<unknown> = Promise.resolve();
 let queuedWrites = 0;
 let activeMessages = 0;
+let localDataRevision = 0;
 
 function serialize<T>(operation: () => Promise<T>): Promise<T> {
   queuedWrites++;
@@ -93,19 +94,22 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
         result = await client.putOnce(repository, path, record.writeBranch ?? baseBranch, submission.code, message);
       } catch (error) {
         const putMessage = error instanceof Error ? error.message : String(error);
-        if (record.writeBranch || /401|reconnect|Failed to fetch|NetworkError/i.test(putMessage)) throw error;
+        if (record.writeBranch || !(error instanceof GitHubError) ||
+            /401|reconnect|Failed to fetch|NetworkError/i.test(putMessage)) throw error;
         if (error instanceof GitHubError && [409, 422].includes(error.status)) {
           const raced = await existingSolution(client, destination, submission.url, path);
           if (raced) return skipExisting(record, destination, raced);
         }
         if (error instanceof GitHubError && error.status === 409) {
           result = await client.putOnce(repository, path, baseBranch, submission.code, message);
-        } else {
+        } else if (error.branchProtected) {
           const branch = `aqua/${submission.slug}-${Date.now().toString(36)}`;
           await client.createBranch(repository, branch, baseBranch);
           record.writeBranch = branch;
           await storage.savePending(record);
           result = await client.putOnce(repository, path, branch, submission.code, message);
+        } else {
+          throw error;
         }
       }
 
@@ -167,7 +171,14 @@ async function retryPending(id: string) {
   if (!record) throw new Error('Pending sync not found.');
   const auth = await storage.auth();
   if (!auth) throw new Error('Connect your GitHub account first.');
-  return syncPending(record, await storage.settings(), auth);
+  const settings = await storage.settings();
+  if (!record.destination || !matchesSyncDestination(record.destination, auth.login, settings)) {
+    return syncPending(record, settings, auth);
+  }
+  if (!settings.autoSync || settings.enabledPlatforms[record.submission.platform || 'leetcode'] === false) {
+    throw new Error('Enable auto-sync for this destination and platform before retrying.');
+  }
+  return syncPending(record, settings, auth);
 }
 
 async function retryAllPending(settings: Settings, auth: Auth) {
@@ -203,7 +214,7 @@ chrome.runtime.onInstalled.addListener(async details => {
     const settings = await storage.settings();
     const auth = await storage.auth();
     const destination = selectedDestination(auth, settings);
-    if (!auth || !destination) return;
+    if (!auth || !destination || !settings.autoSync) return;
 
     const client = new GitHubClient(auth.token);
     const entries = localProgress(await storage.history(), destination);
@@ -306,6 +317,7 @@ async function ensureRepoReady(client: GitHubClient, repository: string, branch:
 }
 
 async function refreshProgress(publishLocal: boolean) {
+  const revision = localDataRevision;
   const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
   const destination = selectedDestination(auth, settings);
   if (!auth || !destination) throw new Error('Connect GitHub and select a repository first.');
@@ -322,21 +334,23 @@ async function refreshProgress(publishLocal: boolean) {
     throw new Error('GitHub could not verify the repository inventory.');
   }
   const remoteIds = new Set(snapshot.entries.map(entry => entry.id));
-  if (publishLocal && local.some(entry => !remoteIds.has(entry.id))) {
+  if (publishLocal && settings.autoSync && local.some(entry => !remoteIds.has(entry.id))) {
     // Publish prior successful local solves during the first refresh after an upgrade.
     const published = await serialize(async () => {
       const currentAuth = await storage.auth();
-      const active = selectedDestination(currentAuth, await storage.settings());
-      if (currentAuth?.token !== auth.token || !active || progressKey(active) !== key) return undefined;
+      const latestSettings = await storage.settings();
+      const active = selectedDestination(currentAuth, latestSettings);
+      if (currentAuth?.token !== auth.token || !latestSettings.autoSync || !active ||
+          progressKey(active) !== key || revision !== localDataRevision) return undefined;
       local = localProgress(await storage.history(), destination);
       return publishProgress(client, destination, local);
     }).catch(() => undefined);
     if (published) {
-      await storage.saveProgress(key, { entries: published, catalog }).catch(() => {});
+      if (revision === localDataRevision) await storage.saveProgress(key, { entries: published, catalog }).catch(() => {});
       return { key, progress: progressRecords(progressWithCatalog(published, catalog), destination), added: Math.max(0, published.length - (cached?.entries.length ?? 0)) };
     }
   }
-  await storage.saveProgress(key, { ...snapshot, catalog }).catch(() => {});
+  if (revision === localDataRevision) await storage.saveProgress(key, { ...snapshot, catalog }).catch(() => {});
   return {
     key,
     progress: progressRecords(progressWithCatalog(mergeProgress(snapshot.entries, local), catalog), destination),
@@ -390,29 +404,76 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       const progress = destination
         ? progressRecords(progressWithCatalog(mergeProgress(cached?.entries ?? [], localProgress(history, destination)), cached?.catalog ?? []), destination)
         : [];
-      return { settings, auth, history, pending, progress, progressKey: key, githubConnection: await githubConnectionState() };
+      const withoutCode = (record: SyncRecord) => {
+        const { code: _code, description: _description, ...submission } = record.submission;
+        return { ...record, submission };
+      };
+      return {
+        settings, auth: auth ? { login: auth.login } : null,
+        history: history.map(withoutCode), pending: pending.map(withoutCode),
+        progress, progressKey: key, githubConnection: await githubConnectionState(),
+      };
     }
     case 'REFRESH_PROGRESS':
-    case 'SYNC_FROM_GITHUB':
       return queueProgressRefresh(true);
+    case 'GET_CAPTURE_STATE': {
+      const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
+      const problem = problemFromUrl(sender.url!);
+      return { enabled: Boolean(auth && settings.repository && settings.branch && settings.autoSync &&
+        problem && settings.enabledPlatforms[problem.platform]) };
+    }
     case 'CHECK_PROBLEM': {
-      if (typeof message.url !== 'string' || !problemFromUrl(message.url)) return {};
       const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
       const destination = selectedDestination(auth, settings);
-      if (!auth || !destination) return {};
+      const problem = problemFromUrl(message.url);
+      if (!auth || !destination || !settings.autoSync || !problem || !settings.enabledPlatforms[problem.platform]) return {};
       const existing = await existingSolution(new GitHubClient(auth.token), destination, message.url);
       return existing?.confirmed ? { commitUrl: solutionUrl(destination, existing.path) } : {};
     }
     case 'SAVE_SETTINGS':
       return serialize(async () => {
-        const { settings } = message;
+        const previous = await storage.settings();
+        const sameDestination = previous.repository === message.settings.repository && previous.branch === message.settings.branch;
+        const settings: Settings = { ...message.settings, autoSync: sameDestination && previous.autoSync && message.settings.autoSync };
+        settings.syncConsentVersion = settings.autoSync ? 1 : undefined;
         await storage.saveSettings(settings);
+        if (previous.autoSync !== settings.autoSync ||
+            Object.keys(previous.enabledPlatforms).some(key =>
+              previous.enabledPlatforms[key as keyof typeof previous.enabledPlatforms] !== settings.enabledPlatforms[key as keyof typeof settings.enabledPlatforms])) {
+          void notifyCapture();
+        }
         const auth = await storage.auth();
-        if (auth && settings.repository) {
-          const client = new GitHubClient(auth.token);
-          await ensureRepoReady(client, settings.repository, settings.branch || 'main', auth.login, settings.rootFolder).catch(() => {});
+        if (auth && settings.autoSync) {
+          if (previous.rootFolder !== settings.rootFolder && settings.repository && settings.branch) {
+            await ensureRepoReady(new GitHubClient(auth.token), settings.repository, settings.branch, auth.login, settings.rootFolder);
+          }
           await retryAllPending(settings, auth);
         }
+        return { ok: true, autoSync: settings.autoSync };
+      });
+    case 'ENABLE_AUTO_SYNC':
+      return serialize(async () => {
+        const settings = await storage.settings();
+        const auth = await storage.auth();
+        const destination = selectedDestination(auth, settings);
+        if (!auth || !destination || !matchesSyncDestination(message.destination, auth.login, settings)) {
+          throw new Error('The GitHub destination changed. Review it before enabling auto-sync.');
+        }
+        const client = new GitHubClient(auth.token);
+        const warning = await ensureRepoReady(client, destination.repository, destination.branch, auth.login, settings.rootFolder)
+          .then(() => undefined, error => error instanceof Error ? error.message : 'Repository setup failed.');
+        const enabled: Settings = { ...settings, autoSync: true, syncConsentVersion: 1 };
+        await storage.saveSettings(enabled);
+        void notifyCapture();
+        await retryAllPending(enabled, auth);
+        return { ok: true, warning };
+      });
+    case 'CLEAR_LOCAL_DATA':
+      await cancelGitHubConnection();
+      return serialize(async () => {
+        localDataRevision++;
+        await storage.clearLocalData();
+        void notifyCapture();
         return { ok: true };
       });
     case 'CONNECT_GITHUB': {
@@ -427,11 +488,13 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       const auth = { token, login };
       await cancelGitHubConnection();
       await serialize(() => storage.saveAuth(auth));
-      return { auth };
+      void notifyCapture();
+      return { auth: { login } };
     }
     case 'DISCONNECT_GITHUB':
       await cancelGitHubConnection();
       await serialize(() => storage.saveAuth(null));
+      void notifyCapture();
       return { ok: true };
     case 'GET_REPOS': {
       const auth = await storage.auth();
@@ -444,7 +507,8 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         if (!auth) throw new Error('Connect your GitHub account first.');
         const repo = await new GitHubClient(auth.token).createRepo(message.name, message.isPrivate);
         const settings = await storage.settings();
-        await storage.saveSettings({ ...settings, repository: repo.full_name, branch: repo.default_branch });
+        await storage.saveSettings({ ...settings, repository: repo.full_name, branch: repo.default_branch, autoSync: false, syncConsentVersion: undefined });
+        void notifyCapture();
         return repo;
       });
     case 'GET_BRANCHES': {
@@ -452,23 +516,11 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       if (!auth) throw new Error('Connect your GitHub account first.');
       return new GitHubClient(auth.token).branches(message.repository);
     }
-    case 'SYNC':
-      return serialize(() => sync(message.submission));
     case 'RETRY':
       return serialize(() => retryPending(message.id));
     case 'CLEAR_PENDING':
       await serialize(() => storage.clearPending());
       return { ok: true };
-    case 'CREATE_GIST': {
-      const auth = await storage.auth();
-      if (!auth) throw new Error('Connect your GitHub account first.');
-      const { submission } = message;
-      const filename = `${submission.slug}.${submission.language || 'txt'}`;
-      const gist = await new GitHubClient(auth.token).createGist(
-        filename, submission.code || `// ${submission.title}`, `Aqua: ${submission.title}`,
-      );
-      return { url: gist.html_url };
-    }
     case 'SUBMISSION_ACCEPTED':
     case 'LEETCODE_ACCEPTED':
       return serialize(async () => {
@@ -476,18 +528,53 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         const platform = message.submission.platform || 'leetcode';
         if (settings.enabledPlatforms?.[platform] === false) return { status: 'disabled' };
         if (!settings.autoSync) return { status: 'paused' };
-        return sync(message.submission);
+        const { description: _description, ...submission } = message.submission;
+        return sync(submission);
       });
   }
 }
 
+async function notifyCapture() {
+  if (!chrome.tabs.sendMessage) return;
+  try {
+    const patterns = chrome.runtime.getManifest().content_scripts?.flatMap(script => script.matches ?? []);
+    if (!patterns?.length) return;
+    const tabs = await chrome.tabs.query({ url: patterns });
+    await Promise.all(tabs.map(tab => tab.id == null ? undefined :
+      chrome.tabs.sendMessage(tab.id, { type: 'AQUA_CAPTURE_CHANGED' }).catch(() => {})));
+  } catch {
+    // Tabs without a running content script will read the current policy on mount.
+  }
+}
+
+function canSend(message: Message, sender: chrome.runtime.MessageSender) {
+  if (sender.id !== chrome.runtime.id || !sender.url) return false;
+  const extensionPage = ['options.html', 'popup.html'].some(page => {
+    const url = chrome.runtime.getURL(page);
+    return sender.url === url || sender.url!.startsWith(url + '?') || sender.url!.startsWith(url + '#');
+  });
+  if (message.type === 'CHECK_PROBLEM' || message.type === 'GET_CAPTURE_STATE' ||
+      message.type === 'SUBMISSION_ACCEPTED' || message.type === 'LEETCODE_ACCEPTED') {
+    if (sender.frameId !== 0) return false;
+    const current = problemFromUrl(sender.url);
+    if (!current) return false;
+    if (message.type === 'GET_CAPTURE_STATE') return true;
+    const sent = problemFromUrl(message.type === 'CHECK_PROBLEM' ? message.url : message.submission.url);
+    return Boolean(sent && problemId(sent) === problemId(current) &&
+      (message.type === 'CHECK_PROBLEM' ||
+        (message.submission.platform ?? 'leetcode') === current.platform &&
+        problemId({ platform: current.platform, slug: message.submission.slug }) === problemId(current)));
+  }
+  return extensionPage;
+}
+
 chrome.runtime.onMessage.addListener((raw, sender, respond) => {
-  if (!isMessage(raw)) {
-    respond({ error: 'Invalid message' });
+  if (!isMessage(raw) || !canSend(raw, sender)) {
+    respond({ error: 'Invalid or unauthorized message' });
     return;
   }
   activeMessages++;
-  void handleMessage(raw, sender).then(respond, error => {
+  void trustedStorage.then(() => handleMessage(raw, sender)).then(respond, error => {
     respond({ error: error instanceof Error ? error.message : 'Unexpected error' });
   }).finally(() => {
     activeMessages--;

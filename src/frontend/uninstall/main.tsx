@@ -19,7 +19,7 @@ const PROMISES = [
   },
   {
     title: 'Always Free & Open',
-    desc: 'Built to stay free and open-source for students and developers everywhere.',
+    desc: 'Free to use, with source available to inspect.',
     gradient: 'linear-gradient(135deg, #c084fc, #7c3aed)',
     shadow: '0 8px 18px rgba(124, 58, 237, 0.28)',
     icon: (
@@ -244,7 +244,7 @@ function UninstallApp() {
 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
             <a
-              href="https://chromewebstore.google.com/"
+              href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md"
               target="_blank"
               rel="noreferrer"
               className="cta-sync-btn"
@@ -261,21 +261,21 @@ function UninstallApp() {
                 boxShadow: '0 8px 20px rgba(37, 99, 235, 0.35)',
               }}
             >
-              <img src={`${import.meta.env.BASE_URL}images/ui/chrome-web-store.png`} alt="Chrome Web Store" width={18} height={18} style={{ objectFit: 'contain' }} />
-              <span>Reinstall Aqua on Chrome Web Store</span>
+
+              <span>Aqua release information</span>
               <span aria-hidden="true">→</span>
             </a>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center' }}>
               <a
-                href="https://chromewebstore.google.com/"
+                href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md"
                 target="_blank"
                 rel="noreferrer"
                 className="dev-footer-pill"
                 style={{ height: '36px', padding: '0 14px', gap: '6px', fontSize: '12px' }}
               >
-                <img src={`${import.meta.env.BASE_URL}images/ui/chrome-web-store.png`} alt="" width={15} height={15} style={{ objectFit: 'contain' }} />
-                <span>Star on Chrome Web Store</span>
+
+                <span>Chrome Web Store updates</span>
               </a>
               <a
                 href="https://github.com/chimataraghuram/Aqua"

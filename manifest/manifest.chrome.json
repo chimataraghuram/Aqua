@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "Aqua by TechBoy",
   "version": "1.0.0",
+  "minimum_chrome_version": "120",
   "description": "Auto-sync LeetCode, GeeksforGeeks, CodeChef & HackerRank solutions to GitHub.",
   "action": {
     "default_popup": "popup.html",
@@ -20,7 +21,6 @@
     {
       "matches": [
         "https://leetcode.com/problems/*",
-        "https://leetcode.com/problemset/*",
         "https://www.geeksforgeeks.org/problems/*",
         "https://practice.geeksforgeeks.org/problems/*",
         "https://www.codechef.com/problems/*",
@@ -55,7 +55,7 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["icon48.png", "icon128.png"],
+      "resources": ["icon128.png"],
       "matches": [
         "https://leetcode.com/*",
         "https://www.geeksforgeeks.org/*",

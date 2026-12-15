@@ -1,12 +1,34 @@
-import { cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+
+function bundledNotices(outDir: string) {
+  const licenses = [
+    ['react', 'LICENSE'],
+    ['react-dom', 'LICENSE'],
+    ['scheduler', 'LICENSE'],
+  ];
+  return {
+    name: 'release-assets',
+    closeBundle() {
+      const notices = licenses.map(([name, file]) =>
+        `${name}\n${readFileSync(`node_modules/${name}/${file}`, 'utf8').trim()}`);
+      writeFileSync(`${outDir}/THIRD-PARTY-NOTICES.txt`, notices.join('\n\n') + '\n');
+      cpSync('LICENSE', `${outDir}/LICENSE.txt`);
+      // These historical images are kept in Git for links in older repositories.
+      for (const name of ['platforms/leetcode.png', 'platforms/gfg.png', 'platforms/codechef.png',
+        'platforms/hackerrank.png', 'ui/chrome-web-store.png', 'ui/privacy-lock.png', 'brand/logo.jpg', 'brand/developer.jpg']) {
+        rmSync(`${outDir}/images/${name}`, { force: true });
+      }
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   if (mode === 'pages') {
     return {
       base: './',
-      plugins: [react()],
+      plugins: [react(), bundledNotices('dist/pages')],
       build: { outDir: 'dist/pages', rollupOptions: { input: 'uninstall.html' } },
     };
   }
@@ -15,7 +37,7 @@ export default defineConfig(({ mode }) => {
   const usesPageEditor = target !== 'firefox' && target !== 'safari-source';
 
   return {
-    plugins: [react(), {
+    plugins: [react(), bundledNotices(outDir), {
       name: 'manifest',
       closeBundle() {
         const source = `manifest/manifest.${target}.json`;

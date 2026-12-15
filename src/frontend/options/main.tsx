@@ -1,10 +1,9 @@
+import PlatformMark from '../components/PlatformMark';
 import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
 import { defaults, type Platform, type Settings, type SyncRecord } from '../../shared/types';
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import Particles from '../components/Particles';
-import WelcomeLottieSplash from '../components/WelcomeLottieSplash';
-import welcomeAnimation from '../welcome/welcome-lottie.json';
 
 const PARTICLE_COLORS = ['#0284c7', '#2563eb', '#38bdf8'];
 
@@ -49,13 +48,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#ffffff',
     tileColor: '#1e293b',
     svg: (
-      <img
-        src="/images/platforms/leetcode.png"
-        alt="LeetCode"
-        width={26}
-        height={26}
-        style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '2px', borderRadius: '9px', border: '1px solid rgba(245, 158, 11, 0.28)' }}
-      />
+      <PlatformMark platform="leetcode" />
     ),
   },
   {
@@ -65,13 +58,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#ffffff',
     tileColor: '#16a34a',
     svg: (
-      <img
-        src="/images/platforms/gfg.png"
-        alt="GeeksforGeeks"
-        width={26}
-        height={26}
-        style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '2px', borderRadius: '9px', border: '1px solid rgba(22, 163, 74, 0.22)' }}
-      />
+      <PlatformMark platform="geeksforgeeks" />
     ),
   },
   {
@@ -81,13 +68,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#ffffff',
     tileColor: '#92400e',
     svg: (
-      <img
-        src="/images/platforms/codechef.png"
-        alt="CodeChef"
-        width={28}
-        height={28}
-        style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '1px', borderRadius: '9px', border: '1px solid rgba(146, 64, 14, 0.22)' }}
-      />
+      <PlatformMark platform="codechef" />
     ),
   },
   {
@@ -97,13 +78,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#0e141e',
     tileColor: '#ffffff',
     svg: (
-      <img
-        src="/images/platforms/hackerrank.png"
-        alt="HackerRank"
-        width={30}
-        height={30}
-        style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '9px' }}
-      />
+      <PlatformMark platform="hackerrank" />
     ),
   },
 ];
@@ -189,7 +164,9 @@ function App() {
   const [repoSection, setRepoSection] = useState<'create' | 'existing' | 'both'>('both');
   const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | 'vis' | null>(null);
   const [newRepoName, setNewRepoName] = useState('');
-  const [newRepoPrivate, setNewRepoPrivate] = useState(false);
+  const [newRepoPrivate, setNewRepoPrivate] = useState(true);
+  const [pat, setPat] = useState('');
+  const [savingConsent, setSavingConsent] = useState(false);
   const [confirmDisconnect, setConfirmDisconnect] = useState<'logout' | 'disconnect' | null>(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -240,16 +217,6 @@ function App() {
     return () => chrome.storage?.onChanged?.removeListener(onStorage);
   }, []);
 
-  const [showLoginSplash, setShowLoginSplash] = useState(false);
-  const prevAuthRef = useRef<string>('');
-
-  useEffect(() => {
-    if (!prevAuthRef.current && authLogin) {
-      setShowLoginSplash(true);
-    }
-    prevAuthRef.current = authLogin;
-  }, [authLogin]);
-
   useEffect(() => {
     msg({ type: 'GET_STATE' }).then(async (d) => {
       setS(d.settings);
@@ -275,10 +242,10 @@ function App() {
   const connectedFromGitHub = new URLSearchParams(location.search).get('connected') === '1';
   const needsRepository = connectedFromGitHub && Boolean(authLogin && s && !s.repository);
   useEffect(() => {
-    if (!needsRepository || showLoginSplash) return;
+    if (!needsRepository) return;
     repoCardRef.current?.scrollIntoView({ block: 'nearest' });
     repoCardRef.current?.focus({ preventScroll: true });
-  }, [needsRepository, showLoginSplash]);
+  }, [needsRepository]);
 
   if (!s) return <main>Loading…</main>;
 
@@ -286,6 +253,7 @@ function App() {
     setS((prev) => {
       if (!prev) return prev;
       const next = { ...prev, [k]: v };
+      if ((k === 'repository' || k === 'branch') && prev[k] !== v) next.autoSync = false;
       msg({ type: 'SAVE_SETTINGS', settings: next });
       return next;
     });
@@ -299,6 +267,7 @@ function App() {
     setError('');
     await msg({ type: 'DISCONNECT_GITHUB' });
     setAuthLogin('');
+    setS(previous => previous && { ...previous, autoSync: false });
     setRepos([]);
     setBranches([]);
     setNotice(mode === 'logout' ? 'Logged out from GitHub.' : 'Disconnected from GitHub.');
@@ -331,6 +300,7 @@ function App() {
             ...prev,
             repository: created.full_name,
             branch: created.default_branch,
+            autoSync: false,
           }
         : prev
     );
@@ -338,18 +308,44 @@ function App() {
     setNotice(`Created and selected ${created.full_name}.`);
   };
 
+  const connectPat = async () => {
+    setError('');
+    const token = pat.trim();
+    setPat('');
+    const result = await msg({ type: 'CONNECT_PAT', token });
+    if (!result?.auth) {
+      setError(result?.error || 'Could not connect to GitHub.');
+      return;
+    }
+    setAuthLogin(result.auth.login);
+    const list = await msg({ type: 'GET_REPOS' });
+    if (Array.isArray(list)) setRepos(list);
+  };
+
+  const enableSync = async () => {
+    if (!authLogin || !s.repository || !s.branch) return;
+    setSavingConsent(true);
+    setError('');
+    try {
+      const result = await msg({
+        type: 'ENABLE_AUTO_SYNC',
+        destination: { login: authLogin, repository: s.repository, branch: s.branch },
+      });
+      if (!result?.ok) {
+        setError(result?.error || 'Could not enable auto-sync.');
+        return;
+      }
+      setS(previous => previous && { ...previous, autoSync: true });
+      if (result.warning) setError(`Auto-sync enabled. GitHub could not initialize the README and platform folders: ${result.warning}`);
+    } finally {
+      setSavingConsent(false);
+    }
+  };
+
+
   return (
     <>
       <BackgroundParticles />
-      {showLoginSplash && (
-        <WelcomeLottieSplash
-          animationData={welcomeAnimation}
-          dark={Boolean(s.darkMode)}
-          speed={1.8}
-          fallbackMs={5000}
-          onDone={() => setShowLoginSplash(false)}
-        />
-      )}
       <main className="options">
       <header className="options-topbar">
         <div className="topbar-left">
@@ -606,6 +602,14 @@ function App() {
               </button>
             )}
           </div>
+          {!authLogin && (
+            <details style={{ margin: '12px 0' }}>
+              <summary>Connect with a fine-grained GitHub token</summary>
+              <p className="card-sub">Limit the token to your solution repository. Give Contents read and write access. Add Pull requests write access only if you need Aqua to open a PR.</p>
+              <label>Personal access token <input type="password" autoComplete="off" value={pat} onChange={event => setPat(event.target.value)} /></label>
+              {' '}<button className="secondary" type="button" disabled={!pat.trim()} onClick={() => void connectPat()}>Connect token</button>
+            </details>
+          )}
           {!authLogin && (
             <div className="gh-oauth-box">
               <div className="gh-oauth-body">
@@ -873,7 +877,7 @@ function App() {
                     set('repository', '');
                     return;
                   }
-                  const optimisticNext = { ...s, repository: repo };
+                  const optimisticNext = { ...s, repository: repo, autoSync: false };
                   setS(optimisticNext);
                   setRepoSection('existing');
                   const b = await msg({ type: 'GET_BRANCHES', repository: repo });
@@ -882,8 +886,13 @@ function App() {
                   setBranches(names);
                   const saved = { ...optimisticNext, branch: nextBranch };
                   setS(saved);
-                  await msg({ type: 'SAVE_SETTINGS', settings: saved });
-                  setNotice(`Selected ${repo} and updated README & platform folders.`);
+                  const result = await msg({ type: 'SAVE_SETTINGS', settings: saved });
+                  if (!result?.ok) {
+                    setS(s);
+                    setError(result?.error || 'Could not select the repository.');
+                    return;
+                  }
+                  setNotice(`Selected ${repo}. Review the destination and enable auto-sync when ready.`);
                 };
                 const repoOptions = [
                   ...(s.repository &&
@@ -1119,14 +1128,31 @@ function App() {
             />
           </div>
 
-          <label className="sync-platform-card" style={{ marginBottom: '12px' }}>
-            <span className="sync-platform-name">Auto-sync accepted submissions</span>
-            <input
-              type="checkbox"
-              checked={s.autoSync}
-              onChange={event => set('autoSync', event.currentTarget.checked)}
-            />
-          </label>
+          <p className="card-sub" style={{ marginBottom: '12px' }}>
+            {authLogin && s.repository && s.branch
+              ? `GitHub destination: @${authLogin} · ${s.repository} · ${s.branch}`
+              : 'Connect GitHub and select a repository and branch first.'}
+            {' '}When enabled, Aqua reads code from the selected coding sites when you submit,
+            sends accepted code and problem details to GitHub, and replaces the linked branch’s
+            root README with the Aqua catalog. Anyone can see these files if the repository is public.
+            {' '}<a href="https://github.com/chimataraghuram/Aqua/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy policy</a>
+          </p>
+          <button
+            type="button"
+            className="secondary"
+            style={{ marginBottom: '12px' }}
+            disabled={savingConsent || !authLogin || !s.repository || !s.branch}
+            onClick={s.autoSync ? () => set('autoSync', false) : enableSync}
+          >
+            {s.autoSync ? 'Pause auto-sync' : savingConsent ? 'Enabling…' : 'Allow GitHub uploads and enable auto-sync'}
+          </button>
+          {' '}
+          <button type="button" className="secondary" onClick={async () => {
+            if (!window.confirm('Clear Aqua settings, login, sync history, and pending solutions from this browser? Files on GitHub will remain.')) return;
+            const response = await msg({ type: 'CLEAR_LOCAL_DATA' });
+            if (response?.ok) location.reload();
+            else setError(response?.error || 'Could not clear local Aqua data.');
+          }}>Clear local Aqua data</button>
 
           <div className="sync-platforms-grid">
             {PLATFORMS.map((p) => (
@@ -1293,13 +1319,13 @@ function App() {
           </div>
           <div className="dev-footer-btn-row">
             <a
-              href="https://chromewebstore.google.com/"
+              href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md"
               target="_blank"
               rel="noreferrer"
-              title="Rate on Chrome Web Store (Coming Soon)"
+              title="Chrome Web Store release information"
               className="dev-footer-pill dev-footer-pill-cws"
             >
-              <img src="/images/ui/chrome-web-store.png" alt="Chrome Web Store" width={16} height={16} style={{ objectFit: 'contain' }} />
+
               <span className="dev-footer-cws-text">
                 <span>Chrome</span>
                 <span>Web Store</span>

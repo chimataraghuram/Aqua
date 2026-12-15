@@ -12,6 +12,7 @@ export interface Settings {
   languageFolders: boolean;
   difficultyFolders: boolean;
   autoSync: boolean;
+  syncConsentVersion?: 1;
   commitTemplate: string;
   notifySuccess: boolean;
   notifyFailure: boolean;
@@ -93,7 +94,7 @@ export const defaults: Settings = {
   includeReadme: true,
   languageFolders: false,
   difficultyFolders: false,
-  autoSync: true,
+  autoSync: false,
   commitTemplate: 'feat({platform}): add {problem} solution',
   notifySuccess: true,
   notifyFailure: true,
@@ -103,7 +104,10 @@ export const defaults: Settings = {
 export type Message =
   | { type: 'GET_STATE' }
   | { type: 'REFRESH_PROGRESS' }
+  | { type: 'GET_CAPTURE_STATE' }
   | { type: 'CHECK_PROBLEM'; url: string }
+  | { type: 'ENABLE_AUTO_SYNC'; destination: SyncDestination }
+  | { type: 'CLEAR_LOCAL_DATA' }
   | { type: 'SAVE_SETTINGS'; settings: Settings }
   | { type: 'CONNECT_GITHUB' }
   | { type: 'CONNECT_PAT'; token: string }
@@ -111,34 +115,71 @@ export type Message =
   | { type: 'GET_REPOS' }
   | { type: 'CREATE_REPO'; name: string; isPrivate: boolean; includeReadme?: boolean }
   | { type: 'GET_BRANCHES'; repository: string }
-  | { type: 'SYNC'; submission: Submission }
   | { type: 'RETRY'; id: string }
   | { type: 'CLEAR_PENDING' }
-  | { type: 'SYNC_FROM_GITHUB' }
-  | { type: 'CREATE_GIST'; submission: Submission }
   | { type: 'SUBMISSION_ACCEPTED'; submission: Submission }
   | { type: 'LEETCODE_ACCEPTED'; submission: Submission };
 
-export const isMessage = (x: unknown): x is Message =>
-  !!x &&
-  typeof x === 'object' &&
-  typeof (x as { type?: unknown }).type === 'string' &&
-  [
-    'GET_STATE',
-    'REFRESH_PROGRESS',
-    'CHECK_PROBLEM',
-    'SAVE_SETTINGS',
-    'CONNECT_GITHUB',
-    'CONNECT_PAT',
-    'DISCONNECT_GITHUB',
-    'GET_REPOS',
-    'CREATE_REPO',
-    'GET_BRANCHES',
-    'SYNC',
-    'RETRY',
-    'CLEAR_PENDING',
-    'SYNC_FROM_GITHUB',
-    'CREATE_GIST',
-    'SUBMISSION_ACCEPTED',
-    'LEETCODE_ACCEPTED',
-  ].includes((x as { type: string }).type);
+const object = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+const nonempty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+const optionalString = (value: unknown) => value === undefined || typeof value === 'string';
+const repositoryName = (value: unknown): value is string =>
+  typeof value === 'string' && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(value);
+const platformKeys = Object.keys(defaults.enabledPlatforms);
+const settingsKeys = Object.keys(defaults).filter(key => key !== 'enabledPlatforms') as Array<keyof Settings>;
+
+function isSettings(value: unknown): value is Settings {
+  if (!object(value) || !object(value.enabledPlatforms)) return false;
+  const enabled = value.enabledPlatforms;
+  return settingsKeys.every(key => typeof value[key] === typeof defaults[key]) &&
+    platformKeys.every(key => typeof enabled[key] === 'boolean') &&
+    (value.repository === undefined || value.repository === '' || repositoryName(value.repository)) &&
+    ['branch', 'rootFolder'].every(key => optionalString(value[key])) &&
+    ['darkMode', 'liquidGlass'].every(key => value[key] === undefined || typeof value[key] === 'boolean');
+}
+
+function isSubmission(value: unknown): value is Submission {
+  return object(value) &&
+    ['title', 'slug', 'url', 'language', 'code'].every(key => nonempty(value[key])) &&
+    ['id', 'difficulty', 'runtime', 'memory'].every(key => optionalString(value[key])) &&
+    (value.tags === undefined || Array.isArray(value.tags) && value.tags.every(nonempty)) &&
+    (value.platform === undefined || typeof value.platform === 'string' && platformKeys.includes(value.platform)) &&
+    typeof value.timestamp === 'number' && Number.isFinite(value.timestamp) && value.timestamp > 0;
+}
+
+export function isMessage(value: unknown): value is Message {
+  if (!object(value)) return false;
+  switch (value.type) {
+    case 'GET_STATE':
+    case 'GET_CAPTURE_STATE':
+    case 'REFRESH_PROGRESS':
+    case 'CONNECT_GITHUB':
+    case 'DISCONNECT_GITHUB':
+    case 'GET_REPOS':
+    case 'CLEAR_PENDING':
+    case 'CLEAR_LOCAL_DATA':
+      return true;
+    case 'CHECK_PROBLEM':
+      return nonempty(value.url);
+    case 'SAVE_SETTINGS':
+      return isSettings(value.settings);
+    case 'ENABLE_AUTO_SYNC':
+      return object(value.destination) && nonempty(value.destination.login) &&
+        repositoryName(value.destination.repository) && nonempty(value.destination.branch);
+    case 'CONNECT_PAT':
+      return nonempty(value.token);
+    case 'CREATE_REPO':
+      return typeof value.name === 'string' && /^[A-Za-z0-9_.-]{1,100}$/.test(value.name) &&
+        typeof value.isPrivate === 'boolean';
+    case 'GET_BRANCHES':
+      return repositoryName(value.repository);
+    case 'RETRY':
+      return nonempty(value.id);
+    case 'SUBMISSION_ACCEPTED':
+    case 'LEETCODE_ACCEPTED':
+      return isSubmission(value.submission);
+    default:
+      return false;
+  }
+}

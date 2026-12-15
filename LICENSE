@@ -1,21 +1,29 @@
-MIT License
+Aqua Source-Available License
 
-Copyright (c) 2026 CHIMATA RAGHURAM 
+Copyright (c) 2026 Chimata Raghuram. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Free use. Anyone may install and use the official Aqua extension at no
+   charge. Your solution code and other content remain yours.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. Source access. You may inspect the published source, make a local copy,
+   and build or modify that copy for your own use, evaluation, and testing.
+   You may fork this repository on GitHub and share changes there for the
+   purpose of contributing to the official project. Rights already granted
+   by GitHub's Terms of Service for public repositories are unaffected.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. Redistribution. Except for the permissions in sections 1 and 2, this
+   license grants no permission to share or redistribute Aqua or substantial
+   portions of its code or assets, in source or compiled form, whether
+   modified or unmodified. This includes publishing, offering, or
+   distributing a separate or rebranded browser extension based on Aqua,
+   posting a separate release, and using Aqua branding to imply endorsement.
+   Local builds and changes under section 2 are for use on Aqua itself.
+
+4. Scope. These terms apply to Aqua material owned by the copyright holder.
+   Third-party material retains its own license. Copies and versions
+   previously released under MIT retain the permissions already granted
+   under that license. Rights provided by applicable law are unaffected.
+
+5. Disclaimer. Aqua is provided as is, without warranties of any kind, to
+   the extent permitted by applicable law. The copyright holder disclaims
+   liability arising from use of Aqua to the extent permitted by law.

@@ -7,6 +7,7 @@
     "dev": "vite build --watch --mode chrome",
     "build": "npm run build:chrome && npm run build:edge && npm run build:firefox && npm run build:brave && npm run build:opera && npm run build:vivaldi && npm run build:comet && npm run build:arc && npm run build:uc && npm run build:chromium && npm run build:safari-source",
     "build:chrome": "vite build --mode chrome",
+    "package:chrome": "npm run build:chrome && pwsh -NoProfile -File scripts/package-chrome.ps1",
     "build:pages": "vite build --mode pages",
     "build:edge": "vite build --mode edge",
     "build:firefox": "vite build --mode firefox",
@@ -24,7 +25,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "lottie-web": "^5.13.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   },
@@ -40,6 +40,6 @@
     "typescript": "^5.9.2",
     "typescript-eslint": "^8.42.0",
     "vite": "^7.1.5",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
   }
 }

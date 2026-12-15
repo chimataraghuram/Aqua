@@ -5,6 +5,8 @@ const settings = {
   ...defaults,
   repository: 'tester/private-solutions',
   branch: 'main',
+  autoSync: true,
+  syncConsentVersion: 1 as const,
   includeReadme: false,
   notifySuccess: false,
   notifyFailure: false,
@@ -42,8 +44,12 @@ let tabUrls: string[];
 let reload: ReturnType<typeof vi.fn>;
 const originalCommit = '1'.repeat(40);
 
-function send(message: Message): Promise<unknown> {
-  return new Promise(resolve => handler(message, {}, resolve));
+const extensionBase = 'chrome-extension://aqua-test/';
+const hubSender = { id: 'aqua-test', url: extensionBase + 'options.html' };
+const codingSender = { id: 'aqua-test', url: submission.url, frameId: 0 };
+function send(message: Message, sender?: object): Promise<unknown> {
+  const content = ['GET_CAPTURE_STATE', 'CHECK_PROBLEM', 'SUBMISSION_ACCEPTED', 'LEETCODE_ACCEPTED'].includes(message.type);
+  return new Promise(resolve => handler(message, sender ?? (content ? codingSender : hubSender), resolve));
 }
 
 beforeEach(async () => {
@@ -72,6 +78,8 @@ beforeEach(async () => {
   const event = { addListener: vi.fn() };
   vi.stubGlobal('chrome', {
     runtime: {
+      id: 'aqua-test',
+      getURL: (path: string) => extensionBase + path.replace(/^\//, ''),
       onMessage: { addListener: (listener: Handler) => { handler = listener; } },
       onInstalled: event,
       onStartup: { addListener: (listener: () => void) => { onStartup = listener; } },
@@ -112,7 +120,7 @@ beforeEach(async () => {
       const { branch, content } = JSON.parse(String(init.body));
       solutionWrites.push({ path, branch });
       if (offline) throw new TypeError('Failed to fetch');
-      if (protectMain && branch === 'main') return Response.json({}, { status: 403 });
+      if (protectMain && branch === 'main') return Response.json({ message: 'Changes must be made through a pull request.' }, { status: 403 });
       writtenSource = Buffer.from(content, 'base64').toString('utf-8');
       return Response.json({ commit: { sha: 'solution-commit' } });
     }
@@ -179,6 +187,8 @@ describe('pending solution syncs', () => {
     solutionWrites.length = 0;
     const newRepo = { ...settings, repository: 'tester/public-solutions' };
     await send({ type: 'SAVE_SETTINGS', settings: newRepo });
+    expect(readmeWrites).toEqual([]);
+    await send({ type: 'ENABLE_AUTO_SYNC', destination: { ...newRepo, login: 'tester' } });
     expect(readmeWrites).toContain('/repos/tester/public-solutions/contents/README.md');
     expect(await send({ type: 'RETRY', id })).toMatchObject({ error: expect.stringContaining(settings.repository) });
     await send({ type: 'SAVE_SETTINGS', settings: { ...settings, branch: 'other' } });
@@ -190,6 +200,7 @@ describe('pending solution syncs', () => {
 
     local.auth = { login: 'tester', token: 'test-token' };
     await send({ type: 'SAVE_SETTINGS', settings });
+    await send({ type: 'ENABLE_AUTO_SYNC', destination: { ...settings, login: 'tester' } });
     expect(solutionWrites).toEqual([{ path: '/repos/tester/private-solutions/contents/LeetCode/fixture/fixture.py', branch: 'main' }]);
     expect(local.pending).toEqual([]);
   });
@@ -235,6 +246,55 @@ describe('pending solution syncs', () => {
     expect(remoteWrites).toEqual([expect.stringMatching(/^progress:aqua\//), 'open-pr']);
     expect(await send({ type: 'REFRESH_PROGRESS' })).toMatchObject({ progress: [] });
   });
+
+  it('keeps a rate-limited write queued without opening a pull request', async () => {
+    const original = globalThis.fetch;
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      if (init?.method === 'PUT' && url.endsWith('/fixture.py')) {
+        return Promise.resolve(Response.json({ message: 'API rate limit exceeded' }, { status: 403 }));
+      }
+      return original(url, init);
+    });
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ error: expect.stringContaining('403') });
+    expect(local.pending).toHaveLength(1);
+    expect(remoteWrites).toEqual([]);
+  });
+});
+
+describe('release privacy boundaries', () => {
+  it('requires explicit approval for existing and newly selected destinations', async () => {
+    local.settings = { ...settings, syncConsentVersion: undefined as unknown as 1 };
+    expect(await send({ type: 'GET_CAPTURE_STATE' })).toEqual({ enabled: false });
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toEqual({ status: 'paused' });
+    await send({ type: 'SAVE_SETTINGS', settings });
+    expect(readmeWrites).toEqual([]);
+    await send({ type: 'ENABLE_AUTO_SYNC', destination: { ...settings, login: 'tester' } });
+    expect(await send({ type: 'GET_CAPTURE_STATE' })).toEqual({ enabled: true });
+    expect(readmeWrites).toHaveLength(1);
+    await send({ type: 'SAVE_SETTINGS', settings: {
+      ...settings, enabledPlatforms: { ...settings.enabledPlatforms, leetcode: false },
+    } });
+    expect(await send({ type: 'GET_CAPTURE_STATE' })).toEqual({ enabled: false });
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toEqual({ status: 'disabled' });
+    await send({ type: 'SAVE_SETTINGS', settings: { ...settings, branch: 'another-branch' } });
+    expect(await send({ type: 'GET_CAPTURE_STATE' })).toEqual({ enabled: false });
+    expect(readmeWrites).toHaveLength(1);
+    expect(solutionWrites).toHaveLength(0);
+  });
+
+  it('returns no token or code to the UI and restricts messages to their originating context', async () => {
+    local.history.push({ id: 'secret', submission, status: 'failed', timestamp: 10 });
+    const state = await send({ type: 'GET_STATE' });
+    expect(state).toMatchObject({ auth: { login: 'tester' } });
+    expect(JSON.stringify(state)).not.toContain('test-token');
+    expect(JSON.stringify(state)).not.toContain(submission.code);
+    const denied = { error: 'Invalid or unauthorized message' };
+    expect(await send({ type: 'GET_STATE' }, codingSender)).toEqual(denied);
+    expect(await send({ type: 'GET_STATE' }, { ...hubSender, id: 'another-extension' })).toEqual(denied);
+    expect(await send({ type: 'CHECK_PROBLEM', url: submission.url }, { ...codingSender, url: 'https://leetcode.com/problems/different/' })).toEqual(denied);
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission }, { ...codingSender, frameId: 2 })).toEqual(denied);
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission: { ...submission, code: '' } })).toEqual(denied);
+  });
 });
 
 describe('pre-existing solutions', () => {
@@ -242,13 +302,13 @@ describe('pre-existing solutions', () => {
     previousReadme = '| [Fixture](https://leetcode.com/problems/fixture/) | [Code](custom/answer.py) |';
     repositoryFiles['README.md'] = previousReadme;
     repositoryFiles['custom/answer.py'] = 'print("original answer")';
-    await send({ type: 'SAVE_SETTINGS', settings });
+    await send({ type: 'ENABLE_AUTO_SYNC', destination: { ...settings, login: 'tester' } });
     for (let attempt = 0; attempt < 2; attempt++) {
       expect(savedReadme).toContain(`/blob/${originalCommit}/README.md`);
       const catalog = savedReadme!.split('Click to browse problems by Platform')[1];
       expect(catalog).toContain('[Python](custom/answer.py)');
       expect(catalog).not.toContain('#### CodeChef');
-      await send({ type: 'SAVE_SETTINGS', settings });
+      await send({ type: 'ENABLE_AUTO_SYNC', destination: { ...settings, login: 'tester' } });
     }
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'skipped', reason: 'already-solved' });
     expect(repositoryFiles['custom/answer.py']).toBe('print("original answer")');

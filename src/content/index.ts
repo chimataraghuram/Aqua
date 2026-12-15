@@ -130,23 +130,29 @@ function checkCurrentProblem() {
   });
 }
 
-function updateMount() {
+let captureRequest = 0;
+
+function updateMount(force = false) {
   const active = adapters.find(adapter => adapter.isPage());
   const problem = problemKey();
-  if (currentAdapter === active && currentProblem === problem) return;
+  if (!force && currentAdapter === active && currentProblem === problem) return;
 
   cleanup?.();
   cleanup = undefined;
   currentAdapter = active;
   currentProblem = problem;
   currentRequest++;
-  setAquaPushState('idle');
-  if (!active) {
-    document.getElementById('aqua-push-pill')?.remove();
-    document.getElementById('aqua-push-style')?.remove();
-    return;
-  }
+  document.getElementById('aqua-push-pill')?.remove();
+  document.getElementById('aqua-push-style')?.remove();
+  const request = ++captureRequest;
+  if (!active || !chrome.runtime?.id) return;
+  chrome.runtime.sendMessage({ type: 'GET_CAPTURE_STATE' }, (reply?: { enabled?: boolean }) => {
+    if (chrome.runtime.lastError || request !== captureRequest || !reply?.enabled || problemKey() !== problem) return;
+    mountCapture(active, problem);
+  });
+}
 
+function mountCapture(active: PlatformAdapter, problem: string) {
   mountAquaPushPill(active.platform, () => {
     if (lastCommitUrl) window.open(lastCommitUrl, '_blank', 'noopener');
   });
@@ -198,11 +204,8 @@ function updateOnNavigation() {
 }
 
 updateMount();
-chrome.storage?.onChanged?.addListener((changes, area) => {
-  if (area === 'local' && (changes.settings || changes.auth)) {
-    setAquaPushState('idle');
-    checkCurrentProblem();
-  }
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (sender.id === chrome.runtime.id && message?.type === 'AQUA_CAPTURE_CHANGED') updateMount(true);
 });
 window.addEventListener('popstate', updateOnNavigation);
 (window as Window & { navigation?: EventTarget }).navigation?.addEventListener('currententrychange', updateOnNavigation);
