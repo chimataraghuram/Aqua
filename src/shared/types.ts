@@ -1,5 +1,4 @@
 export type Platform = 'leetcode' | 'geeksforgeeks' | 'codechef' | 'hackerrank';
-export type DuplicateBehavior = 'update' | 'skip' | 'version' | 'ask';
 
 export interface Settings {
   githubClientId: string;
@@ -13,7 +12,6 @@ export interface Settings {
   languageFolders: boolean;
   difficultyFolders: boolean;
   autoSync: boolean;
-  duplicateBehavior: DuplicateBehavior;
   commitTemplate: string;
   notifySuccess: boolean;
   notifyFailure: boolean;
@@ -91,7 +89,6 @@ export const defaults: Settings = {
   languageFolders: false,
   difficultyFolders: false,
   autoSync: true,
-  duplicateBehavior: 'update',
   commitTemplate: 'feat({platform}): add {problem} solution',
   notifySuccess: true,
   notifyFailure: true,
@@ -101,6 +98,7 @@ export const defaults: Settings = {
 export type Message =
   | { type: 'GET_STATE' }
   | { type: 'REFRESH_PROGRESS' }
+  | { type: 'CHECK_PROBLEM'; url: string }
   | { type: 'SAVE_SETTINGS'; settings: Settings }
   | { type: 'CONNECT_GITHUB' }
   | { type: 'CONNECT_PAT'; token: string }
@@ -123,6 +121,7 @@ export const isMessage = (x: unknown): x is Message =>
   [
     'GET_STATE',
     'REFRESH_PROGRESS',
+    'CHECK_PROBLEM',
     'SAVE_SETTINGS',
     'CONNECT_GITHUB',
     'CONNECT_PAT',

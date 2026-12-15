@@ -121,7 +121,7 @@ export const repoReadme = (
   const unique = new Map<string, SyncRecord>();
   for (const r of records) {
     if (r.status === 'success') {
-      const k = `${r.submission.platform || 'leetcode'}:${r.submission.slug}`;
+      const k = `${r.submission.platform || 'leetcode'}:${slugify(r.submission.slug)}`;
       if (!unique.has(k)) unique.set(k, r);
     }
   }
@@ -164,7 +164,7 @@ export const repoReadme = (
       const p = platformLabel(r.submission.platform);
       const d = diffBadge(r.submission.difficulty);
       const lang = languageLabel(r.submission.language, r.path);
-      const sol = r.path ? `[${lang}](${r.path})` : lang;
+      const sol = r.path ? `[${lang}](${r.path.split('/').map(encodeURIComponent).join('/')})` : lang;
       const tags = r.submission.tags?.length
         ? r.submission.tags.map((t) => `\`${t}\``).join(', ')
         : '-';

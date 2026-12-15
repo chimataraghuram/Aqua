@@ -44,3 +44,5 @@ Aqua manages the entire root `README.md` by default. Linking an existing branch 
 Update Aqua in both browsers, connect the same GitHub account, and select the same repository and branch in each. Open the popup to refresh progress from GitHub. You can check your streak on any tab, including in the Privacy Zone.
 
 Aqua shares older local solves when it can verify their destination and original date. If those solves are missing after you update, open Aqua once in the browser that originally synced them. Pull-request progress appears on your other browsers after the PR merges into the linked branch.
+
+On a supported problem page, Aqua checks the linked branch for an existing solution. Click **Already solved** to open the saved file. If you submit that problem again, Aqua skips the upload and leaves your streak as it was.

@@ -1,0 +1,172 @@
+import type { Platform, SyncDestination } from '../shared/types';
+import { languageExtensions, languageLabel, safePath, slugify } from '../shared/utils';
+import { GitHubClient, GitHubError, type GitTreeEntry } from './github/client';
+import { mergeProgress, progressKey, type ProgressEntry } from './progress';
+
+type Problem = { platform: Platform; slug: string; url: string };
+
+const platforms: Platform[] = ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'];
+const extensions = new Set([...Object.values(languageExtensions), '.txt']);
+
+export function problemFromUrl(input: string): Problem | undefined {
+  try {
+    const url = new URL(input);
+    if (url.protocol !== 'https:') return;
+    const domains = {
+      'leetcode.com': 'leetcode',
+      'www.geeksforgeeks.org': 'geeksforgeeks',
+      'practice.geeksforgeeks.org': 'geeksforgeeks',
+      'www.codechef.com': 'codechef',
+      'www.hackerrank.com': 'hackerrank',
+    } as const;
+    const platform = domains[url.hostname as keyof typeof domains];
+    if (!platform) return;
+    const routes = { leetcode: /^\/problems\/([^/]+)/, geeksforgeeks: /^\/problems\/([^/]+)/,
+      codechef: /\/(?:problems|submit)\/([^/]+)/, hackerrank: /^\/challenges\/([^/]+)/ };
+    const name = url.pathname.match(routes[platform])?.[1];
+    const slug = name && slugify(decodeURIComponent(name));
+    if (slug) return { platform, slug, url: `${url.origin}${url.pathname}` };
+  } catch {
+    return;
+  }
+}
+
+export const problemId = (problem: Pick<Problem, 'platform' | 'slug'>) => `${problem.platform}:${slugify(problem.slug)}`;
+
+interface Catalog {
+  sha: string;
+  etag?: string;
+  files: Map<string, GitTreeEntry>;
+  solves: Map<string, ProgressEntry>;
+  unlabelled: Map<string, string[]>;
+}
+
+let lastCatalog: { key: string; catalog: Catalog } | undefined;
+
+async function allFiles(client: GitHubClient, repo: string, root: string) {
+  const files: GitTreeEntry[] = [];
+  const folders = [{ sha: root, prefix: '' }];
+  while (folders.length) {
+    await Promise.all(folders.splice(0, 8).map(async ({ sha, prefix }) => {
+      const part = await client.repositoryTree(repo, sha, false);
+      if (!part || part.truncated) throw new Error('GitHub could not verify the complete repository tree.');
+      for (const entry of part.tree) {
+        if (entry.type === 'tree') folders.push({ sha: entry.sha, prefix: `${prefix}${entry.path}/` });
+        else files.push({ ...entry, path: prefix + entry.path });
+      }
+    }));
+  }
+  return files;
+}
+
+function legacyEntry(problem: Problem, path: string, title: string): ProgressEntry {
+  return { ...problem, id: `repository:${problemId(problem)}`, title, path, language: languageLabel(undefined, path), timestamp: 0 };
+}
+
+function knownProblem(platform: Platform, slug: string): Problem {
+  const urls = {
+    leetcode: `https://leetcode.com/problems/${slug}/`,
+    geeksforgeeks: `https://www.geeksforgeeks.org/problems/${slug}/1`,
+    codechef: `https://www.codechef.com/problems/${slug.toUpperCase()}`,
+    hackerrank: `https://www.hackerrank.com/challenges/${slug}/problem`,
+  };
+  return { platform, slug, url: urls[platform] };
+}
+
+function isSolutionPath(path: string) {
+  return !path.startsWith('.') && extensions.has(path.slice(path.lastIndexOf('.')).toLowerCase());
+}
+
+function catalogLinks(markdown: string, target: SyncDestination, files: Map<string, GitTreeEntry>, solves: Map<string, ProgressEntry>) {
+  for (const line of markdown.split('\n')) {
+    if (!line.trimStart().startsWith('|')) continue;
+    const [challenge, solution] = [...line.matchAll(/\[([^\]]+)\]\(<?([^)>]+)>?\)/g)];
+    if (!challenge || !solution) continue;
+    const problem = problemFromUrl(challenge[2]);
+    if (!problem) continue;
+    try {
+      let relative = decodeURIComponent(solution[2].split('#', 1)[0]).replace(/^\.\//, '');
+      if (relative.startsWith('https://github.com/')) {
+        const prefix = `https://github.com/${target.repository}/blob/${target.branch}/`;
+        if (!relative.startsWith(prefix)) continue;
+        relative = relative.slice(prefix.length);
+      }
+      const path = safePath(relative);
+      if (files.has(path) && isSolutionPath(path)) {
+        solves.set(problemId(problem), legacyEntry(problem, path, challenge[1]));
+      }
+    } catch {
+      continue;
+    }
+  }
+}
+
+export async function readSolutionCatalog(client: GitHubClient, target: SyncDestination): Promise<Catalog> {
+  const key = progressKey(target);
+  const cached = lastCatalog?.key === key ? lastCatalog.catalog : undefined;
+  const snapshot = await client.repositoryTree(target.repository, target.branch, true, cached?.etag).catch(error => {
+    if (error instanceof GitHubError && error.status === 409) {
+      return { sha: '', tree: [], truncated: false };
+    }
+    throw error;
+  });
+  if (!snapshot || snapshot.sha === cached?.sha) {
+    if (cached) return cached;
+    throw new Error('GitHub did not return a repository tree.');
+  }
+
+  const entries = snapshot.truncated ? await allFiles(client, target.repository, snapshot.sha) : snapshot.tree;
+  const files = new Map(entries.filter(entry => entry.type === 'blob' && entry.mode !== '120000').map(entry => [entry.path, entry]));
+  const solves = new Map<string, ProgressEntry>();
+  const readme = files.get('README.md');
+  if (readme) catalogLinks(await client.readBlob(target.repository, readme.sha), target, files, solves);
+  const documented = new Set([...solves.values()].map(entry => entry.path));
+  const unlabelled = new Map<string, string[]>();
+  for (const path of files.keys()) {
+    if (!isSolutionPath(path) || documented.has(path)) continue;
+    const parts = path.split('/');
+    const file = parts.pop()!;
+    const folder = parts.pop();
+    const basename = file.slice(0, file.lastIndexOf('.')).toLowerCase();
+    if (!folder || (basename !== folder.toLowerCase() && basename.replace(/-v\d+$/, '') !== folder.toLowerCase())) continue;
+    const slug = slugify(folder.replace(/^\d{4,}-/, ''));
+    if (!slug) continue;
+    const platform = parts.reverse().map(part => part.toLowerCase())
+      .find((part): part is Platform => platforms.includes(part as Platform));
+    if (platform) {
+      const problem = knownProblem(platform, slug);
+      const key = problemId(problem);
+      if (!solves.has(key)) solves.set(key, legacyEntry(problem, path, slug.replaceAll('-', ' ')));
+    } else if (files.has(`${path.slice(0, path.lastIndexOf('/'))}/README.md`)) {
+      const candidates = unlabelled.get(slug) ?? [];
+      candidates.push(path);
+      unlabelled.set(slug, candidates);
+    }
+  }
+
+  const catalog = { sha: snapshot.sha, etag: 'etag' in snapshot ? snapshot.etag : undefined, files, solves, unlabelled };
+  lastCatalog = { key, catalog };
+  return catalog;
+}
+
+export function progressWithCatalog(entries: ProgressEntry[], discovered: ProgressEntry[]): ProgressEntry[] {
+  const dated = new Set(entries.map(problemId));
+  return mergeProgress(entries, discovered.filter(entry => !dated.has(problemId(entry))));
+}
+
+export async function findCatalogProblem(client: GitHubClient, target: SyncDestination, catalog: Catalog, problem: Problem) {
+  const key = problemId(problem);
+  const known = catalog.solves.get(key);
+  if (known) return known;
+  for (const path of catalog.unlabelled.get(problem.slug) ?? []) {
+    const readme = catalog.files.get(`${path.slice(0, path.lastIndexOf('/'))}/README.md`)!;
+    const markdown = await client.readBlob(target.repository, readme.sha);
+    const heading = markdown.match(/^# \[([^\]]+)\]\(([^)]+)\)/);
+    const identity = heading && problemFromUrl(heading[2]);
+    if (identity && problemId(identity) === key) {
+      const entry = legacyEntry(identity, path, heading[1]);
+      catalog.solves.set(key, entry);
+      return entry;
+    }
+  }
+}

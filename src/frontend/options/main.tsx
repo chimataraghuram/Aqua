@@ -1189,7 +1189,7 @@ function App() {
                 {[
                   ['Auto-sync accepted submissions', 'Instantly pushes code upon passing all test cases'],
                   ['Organized by platform + Problem ID', 'Structured folders for easy navigation'],
-                  ['Updates existing solutions automatically', 'Keeps files synced with your latest changes'],
+                  ['Skips already-solved problems', 'Keeps your existing solution and streak when you solve a problem again'],
                   ['Auto-Updating README', 'Automatically adds every solved problem to your GitHub README.'],
                 ].map(([title, desc]) => (
                   <div key={title} className="sync-feature-item">

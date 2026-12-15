@@ -1,7 +1,7 @@
 import { matchesSyncDestination, type Platform, type SyncDestination, type SyncRecord } from '../shared/types';
 import { GitHubClient, GitHubError } from './github/client';
 
-interface ProgressEntry {
+export interface ProgressEntry {
   id: string;
   platform: Platform;
   slug: string;
@@ -17,6 +17,7 @@ interface ProgressEntry {
 export interface ProgressSnapshot {
   entries: ProgressEntry[];
   etag?: string;
+  catalog?: ProgressEntry[];
 }
 
 export function progressKey(destination: SyncDestination) {
@@ -27,7 +28,7 @@ function progressPath(destination: SyncDestination) {
   return `.aqua/progress/${destination.login.toLowerCase()}/${encodeURIComponent(destination.branch)}.json`;
 }
 
-function solutionUrl(destination: SyncDestination, path: string) {
+export function solutionUrl(destination: SyncDestination, path: string) {
   const encodePath = (value: string) => value.split('/').map(encodeURIComponent).join('/');
   return `https://github.com/${destination.repository}/blob/${encodePath(destination.branch)}/${encodePath(path)}`;
 }

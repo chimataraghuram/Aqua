@@ -8,6 +8,8 @@ export class GitHubError extends Error {
 }
 
 type GitHubFile = { sha: string; content: string };
+export type GitTreeEntry = { path: string; sha: string; type: 'blob' | 'tree' | 'commit'; mode: string };
+type GitTree = { sha: string; tree: GitTreeEntry[]; truncated: boolean };
 
 function contentsPath(repo: string, path: string) {
   return "/repos/" + repo + "/contents/" + path.split('/').map(encodeURIComponent).join('/');
@@ -44,6 +46,27 @@ export class GitHubClient {
     return response.json() as Promise<T>;
   }
 
+  async repositoryTree(repo: string, ref: string, recursive: boolean, etag?: string) {
+    const response = await this.fetch(`/repos/${repo}/git/trees/${encodeURIComponent(ref)}${recursive ? '?recursive=1' : ''}`, {
+      headers: etag ? { 'If-None-Match': etag } : undefined,
+      signal: AbortSignal.timeout(8000),
+    });
+    if (response.status === 304) return null;
+    this.check(response);
+    const tree = await response.json() as GitTree;
+    if (!Array.isArray(tree.tree) || typeof tree.sha !== 'string') throw new Error('GitHub did not return a repository tree.');
+    return { ...tree, etag: response.headers.get('ETag') ?? undefined };
+  }
+
+  async readBlob(repo: string, sha: string) {
+    const response = await this.fetch(`/repos/${repo}/git/blobs/${sha}`, {
+      headers: { Accept: 'application/vnd.github.raw+json' },
+      signal: AbortSignal.timeout(8000),
+    });
+    this.check(response);
+    return response.text();
+  }
+
   async conditionalFile(repo: string, path: string, branch: string, etag?: string) {
     const response = await this.fetch(contentsPath(repo, path) + '?ref=' + encodeURIComponent(branch), {
       headers: {
@@ -58,12 +81,7 @@ export class GitHubClient {
     const file = await response.json() as GitHubFile & { encoding?: string };
     let text;
     if (file.encoding === 'none') {
-      const blob = await this.fetch(`/repos/${repo}/git/blobs/${file.sha}`, {
-        headers: { Accept: 'application/vnd.github.raw+json' },
-        signal: AbortSignal.timeout(8000),
-      });
-      this.check(blob);
-      text = await blob.text();
+      text = await this.readBlob(repo, file.sha);
     } else if (typeof file.content === 'string') {
       text = new TextDecoder().decode(Uint8Array.from(atob(file.content), char => char.charCodeAt(0)));
     }
@@ -71,7 +89,7 @@ export class GitHubClient {
       status: 'found', sha: file.sha, text, etag: response.headers.get('ETag') || undefined,
     } as const;
   }
-  user(){return this.request<{login:string}>('/user')} repos(){return this.request<Array<{full_name:string;private:boolean;default_branch:string}>>('/user/repos?per_page=100&sort=updated')} createRepo(name:string,isPrivate:boolean){return this.request<{full_name:string;private:boolean;default_branch:string}>('/user/repos',{method:'POST',body:JSON.stringify({name,private:isPrivate,auto_init:true}),headers:{'Content-Type':'application/json'}})} updateRepoAbout(repo:string,description:string,homepage:string){return this.request(`/repos/${repo}`,{method:'PATCH',body:JSON.stringify({description,homepage}),headers:{'Content-Type':'application/json'}})} updateTopics(repo:string,names:string[]){return this.request(`/repos/${repo}/topics`,{method:'PUT',body:JSON.stringify({names}),headers:{'Content-Type':'application/json'}})} async createBranch(repo:string,branch:string,fromBranch:string){const ref=await this.request<{object:{sha:string}}>(`/repos/${repo}/git/ref/heads/${encodeURIComponent(fromBranch)}`);return this.request(`/repos/${repo}/git/refs`,{method:'POST',body:JSON.stringify({ref:`refs/heads/${branch}`,sha:ref.object.sha}),headers:{'Content-Type':'application/json'}})} createPr(repo:string,title:string,head:string,base:string){return this.request<{html_url:string}>(`/repos/${repo}/pulls`,{method:'POST',body:JSON.stringify({title,head,base,body:'Auto-synced by Aqua by TechBoy'}),headers:{'Content-Type':'application/json'}})} createGist(filename:string,content:string,description:string){return this.request<{html_url:string}>('/gists',{method:'POST',body:JSON.stringify({description,public:false,files:{[filename]:{content}}}),headers:{'Content-Type':'application/json'}})} branches(repo:string){return this.request<Array<{name:string}>>(`/repos/${repo}/branches?per_page=100`)} tree(repo:string,branch:string){return this.request<{tree:Array<{path:string;type:string}>}>(`/repos/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`)} file(repo:string,path:string,branch:string){return this.request<{sha:string;content:string}>(`/repos/${repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`)}
+  user(){return this.request<{login:string}>('/user')} repos(){return this.request<Array<{full_name:string;private:boolean;default_branch:string}>>('/user/repos?per_page=100&sort=updated')} createRepo(name:string,isPrivate:boolean){return this.request<{full_name:string;private:boolean;default_branch:string}>('/user/repos',{method:'POST',body:JSON.stringify({name,private:isPrivate,auto_init:true}),headers:{'Content-Type':'application/json'}})} updateRepoAbout(repo:string,description:string,homepage:string){return this.request(`/repos/${repo}`,{method:'PATCH',body:JSON.stringify({description,homepage}),headers:{'Content-Type':'application/json'}})} updateTopics(repo:string,names:string[]){return this.request(`/repos/${repo}/topics`,{method:'PUT',body:JSON.stringify({names}),headers:{'Content-Type':'application/json'}})} async createBranch(repo:string,branch:string,fromBranch:string){const ref=await this.request<{object:{sha:string}}>(`/repos/${repo}/git/ref/heads/${encodeURIComponent(fromBranch)}`);return this.request(`/repos/${repo}/git/refs`,{method:'POST',body:JSON.stringify({ref:`refs/heads/${branch}`,sha:ref.object.sha}),headers:{'Content-Type':'application/json'}})} createPr(repo:string,title:string,head:string,base:string){return this.request<{html_url:string}>(`/repos/${repo}/pulls`,{method:'POST',body:JSON.stringify({title,head,base,body:'Auto-synced by Aqua by TechBoy'}),headers:{'Content-Type':'application/json'}})} createGist(filename:string,content:string,description:string){return this.request<{html_url:string}>('/gists',{method:'POST',body:JSON.stringify({description,public:false,files:{[filename]:{content}}}),headers:{'Content-Type':'application/json'}})} branches(repo:string){return this.request<Array<{name:string}>>(`/repos/${repo}/branches?per_page=100`)} file(repo:string,path:string,branch:string){return this.request<{sha:string;content:string}>(`/repos/${repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`)}
   putOnce(repo: string, path: string, branch: string, content: string, message: string, sha?: string) {
     return this.request<{ commit: { sha: string; html_url?: string }; content?: { html_url?: string } }>(
       contentsPath(repo, path),

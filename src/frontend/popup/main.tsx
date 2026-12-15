@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import './style.css';
 import { matchesSyncDestination, type SyncRecord } from '../../shared/types';
+import { slugify } from '../../shared/utils';
 import { useEffect, useRef, useState } from 'react';
 import Particles from '../components/Particles';
 
@@ -115,7 +116,7 @@ const dayKey = (ts: number): string => {
 
 const computeStreak = (records: SyncRecord[]): number => {
   const days = new Set(
-    records.filter((r) => r.status === 'success').map((r) => dayKey(r.timestamp))
+    records.filter((r) => r.status === 'success' && r.timestamp > 0).map((r) => dayKey(r.timestamp))
   );
   if (days.size === 0) return 0;
   let streak = 0;
@@ -266,7 +267,7 @@ function App() {
     if (!data?.auth || celebrationCheckedRef.current) return;
     const hist = (data.progress ?? data.history ?? []) as SyncRecord[];
     const todayK = dayKey(Date.now());
-    const hasTodaySync = hist.some((r) => r.status === 'success' && dayKey(r.timestamp) === todayK);
+    const hasTodaySync = hist.some((r) => r.status === 'success' && r.timestamp > 0 && dayKey(r.timestamp) === todayK);
     const curStreak = computeStreak(hist);
     if (!hasTodaySync || curStreak < 1) return;
     celebrationCheckedRef.current = true;
@@ -424,9 +425,9 @@ function App() {
 
   for (const rec of history) {
     if (rec.status === 'success') {
-      const key = `${rec.submission.platform || 'leetcode'}:${rec.submission.slug}`;
+      const key = `${rec.submission.platform || 'leetcode'}:${slugify(rec.submission.slug)}`;
       if (!solved.has(key)) solved.set(key, rec);
-      if (dayKey(rec.timestamp) === today) todaySolved.add(key);
+      if (rec.timestamp > 0 && dayKey(rec.timestamp) === today) todaySolved.add(key);
     }
   }
 
@@ -434,7 +435,7 @@ function App() {
   const hasTodaySolved = todaySolved.size > 0;
   const streak = computeStreak(history);
   const solvedDays = new Set(
-    history.filter((r) => r.status === 'success').map((r) => dayKey(r.timestamp))
+    history.filter((r) => r.status === 'success' && r.timestamp > 0).map((r) => dayKey(r.timestamp))
   );
   const now = new Date();
   const mondayOffset = (now.getDay() + 6) % 7;

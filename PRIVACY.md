@@ -51,6 +51,7 @@ Aqua transmits data **only** to official GitHub endpoints (`https://api.github.c
   - Creates repositories (`/user/repos`), branches (`/repos/{owner}/{repo}/git/refs`), Pull Requests (`/repos/{owner}/{repo}/pulls` when Auto-PR fallback is triggered), or private Gists (`/gists` when you click **Gist**).
   - Uploads solution files, problem `README.md` files, and the root `README.md` progress catalog via `/repos/{owner}/{repo}/contents/{path}`, and updates repository description/topics.
   - Reads and writes `.aqua/progress/<github-login>/<branch>.json` in the selected repository to share progress across browsers. It contains problem metadata, the solution path, and the timestamp recorded for the solve. The file follows the repository's visibility. Opening the popup refreshes this file through GitHub, including when the active tab is outside a supported coding site.
+  - Reads the linked branch's file list and relevant READMEs when checking for existing solutions. Aqua checks on supported problem pages and before uploading an accepted submission.
 
 Aqua does **not** send your code, tokens, or browsing data to TechBoy or any third-party analytics service.
 

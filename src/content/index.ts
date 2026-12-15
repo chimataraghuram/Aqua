@@ -48,7 +48,7 @@ let lastCommitUrl = '';
 let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
 function setAquaPushState(
-  state: 'syncing' | 'done' | 'error' | 'notice' | 'idle',
+  state: 'syncing' | 'done' | 'already-solved' | 'error' | 'notice' | 'idle',
   message?: string
 ) {
   const pill = document.getElementById('aqua-push-pill');
@@ -80,6 +80,10 @@ function setAquaPushState(
     status.replaceChildren();
     label.textContent = message || '';
     resetTimer = setTimeout(() => setAquaPushState('idle'), 3500);
+  } else if (state === 'already-solved') {
+    status.replaceChildren();
+    label.textContent = message || 'Already solved';
+    if (lastCommitUrl) pill.title = `${label.textContent} · Open on GitHub`;
   } else if (state === 'error') {
     lastCommitUrl = '';
     const cross = document.createElement('span');
@@ -98,6 +102,7 @@ function setAquaPushState(
 type SyncResponse = {
   status?: SyncRecord['status'] | 'disabled' | 'paused';
   commitUrl?: string;
+  reason?: 'already-solved' | 'path-in-use';
   error?: string;
 };
 
@@ -112,6 +117,18 @@ let currentAdapter: PlatformAdapter | undefined;
 let currentProblem: string | undefined;
 let cleanup: (() => void) | undefined;
 let currentRequest = 0;
+
+function checkCurrentProblem() {
+  if (!currentAdapter || !currentProblem || !chrome?.runtime?.id) return;
+  const request = ++currentRequest;
+  chrome.runtime.sendMessage({ type: 'CHECK_PROBLEM', url: `${location.origin}${location.pathname}` }, (result?: SyncResponse) => {
+    const disconnected = chrome.runtime.lastError;
+    if (!disconnected && request === currentRequest && result?.commitUrl) {
+      lastCommitUrl = result.commitUrl;
+      setAquaPushState('already-solved');
+    }
+  });
+}
 
 function updateMount() {
   const active = adapters.find(adapter => adapter.isPage());
@@ -133,6 +150,7 @@ function updateMount() {
   mountAquaPushPill(active.platform, () => {
     if (lastCommitUrl) window.open(lastCommitUrl, '_blank', 'noopener');
   });
+  checkCurrentProblem();
 
   cleanup = active.observe(submission => {
     const request = ++currentRequest;
@@ -158,11 +176,15 @@ function updateMount() {
           break;
         case 'disabled': setAquaPushState('notice', 'Platform disabled'); break;
         case 'paused': setAquaPushState('notice', 'Auto-sync off'); break;
-        case 'skipped': setAquaPushState('notice', 'Already exists'); break;
+        case 'skipped':
+          lastCommitUrl = result.commitUrl || '';
+          setAquaPushState('already-solved', result.reason === 'path-in-use' ? 'File already exists' : 'Already solved');
+          break;
         default: setAquaPushState('error', 'Sync not confirmed');
       }
     });
   }, () => {
+    if (document.getElementById('aqua-push-pill')?.dataset.state === 'already-solved') return;
     currentRequest++;
     setAquaPushState('error', 'Could not read the full editor');
   });
@@ -176,6 +198,12 @@ function updateOnNavigation() {
 }
 
 updateMount();
+chrome.storage?.onChanged?.addListener((changes, area) => {
+  if (area === 'local' && (changes.settings || changes.auth)) {
+    setAquaPushState('idle');
+    checkCurrentProblem();
+  }
+});
 window.addEventListener('popstate', updateOnNavigation);
 (window as Window & { navigation?: EventTarget }).navigation?.addEventListener('currententrychange', updateOnNavigation);
 new MutationObserver(updateOnNavigation).observe(document.documentElement, { childList: true, subtree: true });

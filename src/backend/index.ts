@@ -1,7 +1,8 @@
 import { isMessage, matchesSyncDestination, type Auth, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
 import { storage } from './storage';
 import { deviceAuth, GitHubClient, GitHubError } from './github/client';
-import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecords, publishProgress } from './progress';
+import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecords, publishProgress, solutionUrl } from './progress';
+import { findCatalogProblem, problemFromUrl, problemId, progressWithCatalog, readSolutionCatalog } from './catalog';
 import { commitMessage, readme, repoReadme, solutionPath } from '../shared/utils';
 
 const notify = async (title: string, message: string) =>
@@ -36,6 +37,30 @@ async function sync(submission: Submission) {
   return syncPending(record, settings, auth);
 }
 
+async function existingSolution(client: GitHubClient, destination: SyncDestination, url: string, path?: string) {
+  const problem = problemFromUrl(url);
+  if (problem) {
+    const key = problemId(problem);
+    const progress = await fetchProgress(client, destination);
+    const entry = progress.entries.find(item => problemId(item) === key);
+    if (entry) return { path: entry.path, confirmed: true };
+  }
+  const catalog = await readSolutionCatalog(client, destination);
+  const entry = problem && await findCatalogProblem(client, destination, catalog, problem);
+  if (entry) return { path: entry.path, confirmed: true };
+  if (path && catalog.files.has(path)) return { path, confirmed: false };
+}
+
+async function skipExisting(record: SyncRecord, destination: SyncDestination, found: { path: string; confirmed: boolean }) {
+  await storage.removePending(record.id);
+  return {
+    id: record.id,
+    status: 'skipped',
+    reason: found.confirmed ? 'already-solved' : 'path-in-use',
+    commitUrl: solutionUrl(destination, found.path),
+  } as const;
+}
+
 async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
   const destination = record.destination;
   if (!destination) {
@@ -53,42 +78,30 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
   record.error = undefined;
   try {
     if (!record.commitSha) {
-      let targetPath = path;
-      let sha = (await client.file(repository, path, baseBranch).catch(() => null))?.sha;
-      if (!record.writeBranch && sha && settings.duplicateBehavior === 'skip') {
-        record.status = 'skipped';
-        await storage.add(record);
-        await storage.removePending(record.id);
-        return record;
-      }
-      if (!record.writeBranch && sha && settings.duplicateBehavior === 'version') {
-        for (let version = 2; ; version++) {
-          const candidate = path.replace(/(\.[^.]+)$/, `-v${version}$1`);
-          if (!(await client.file(repository, candidate, baseBranch).catch(() => null))) {
-            targetPath = candidate;
-            sha = undefined;
-            break;
-          }
-        }
-      }
-
+      const existing = await existingSolution(client, destination, submission.url, path);
+      if (existing) return skipExisting(record, destination, existing);
       let result;
       try {
-        const branch = record.writeBranch ?? baseBranch;
-        if (record.writeBranch) sha = (await client.file(repository, targetPath, branch).catch(() => null))?.sha;
-        result = await client.put(repository, targetPath, branch, submission.code, message, sha);
+        result = await client.putOnce(repository, path, record.writeBranch ?? baseBranch, submission.code, message);
       } catch (error) {
         const putMessage = error instanceof Error ? error.message : String(error);
         if (record.writeBranch || /401|reconnect|Failed to fetch|NetworkError/i.test(putMessage)) throw error;
-        const branch = `aqua/${submission.slug}-${Date.now().toString(36)}`;
-        await client.createBranch(repository, branch, baseBranch);
-        record.writeBranch = branch;
-        record.path = targetPath;
-        await storage.savePending(record);
-        result = await client.put(repository, targetPath, branch, submission.code, message, sha);
+        if (error instanceof GitHubError && [409, 422].includes(error.status)) {
+          const raced = await existingSolution(client, destination, submission.url, path);
+          if (raced) return skipExisting(record, destination, raced);
+        }
+        if (error instanceof GitHubError && error.status === 409) {
+          result = await client.putOnce(repository, path, baseBranch, submission.code, message);
+        } else {
+          const branch = `aqua/${submission.slug}-${Date.now().toString(36)}`;
+          await client.createBranch(repository, branch, baseBranch);
+          record.writeBranch = branch;
+          await storage.savePending(record);
+          result = await client.putOnce(repository, path, branch, submission.code, message);
+        }
       }
 
-      record.path = targetPath;
+      record.path = path;
       record.commitSha = result.commit.sha;
       record.commitUrl ||= result.content?.html_url || result.commit.html_url;
       // A retry after an optional README error can resume from this successful solution write.
@@ -195,8 +208,11 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
   const { login, repository } = destination;
   for (let attempt = 0; ; attempt++) {
     const file = await client.conditionalFile(repository, 'README.md', branch);
-    const shared = await fetchProgress(client, destination, undefined, branch);
-    const entries = mergeProgress(shared.entries, localProgress(await storage.history(), destination));
+    const [shared, catalog] = await Promise.all([
+      fetchProgress(client, destination, undefined, branch),
+      readSolutionCatalog(client, { ...destination, branch }),
+    ]);
+    const entries = progressWithCatalog(mergeProgress(shared.entries, localProgress(await storage.history(), destination)), [...catalog.solves.values()]);
     const markdown = repoReadme(login, repository, progressRecords(entries, destination));
     if (file.status === 'found' && file.text === markdown) return;
     try {
@@ -228,8 +244,15 @@ async function refreshProgress() {
   const key = progressKey(destination);
   const client = new GitHubClient(auth.token);
   const cached = await storage.progress(key);
-  const snapshot = await fetchProgress(client, destination, cached);
+  const [snapshot, discovered] = await Promise.all([
+    fetchProgress(client, destination, cached),
+    readSolutionCatalog(client, destination).then(result => [...result.solves.values()]).catch(() => undefined),
+  ]);
   let local = localProgress(await storage.history(), destination);
+  const catalog = discovered ?? cached?.catalog ?? [];
+  if (!discovered && !catalog.length && !snapshot.entries.length && !local.length) {
+    throw new Error('GitHub could not verify the repository inventory.');
+  }
   const remoteIds = new Set(snapshot.entries.map(entry => entry.id));
   if (local.some(entry => !remoteIds.has(entry.id))) {
     // Publish prior successful local solves during the first refresh after an upgrade.
@@ -241,14 +264,14 @@ async function refreshProgress() {
       return publishProgress(client, destination, local);
     }).catch(() => undefined);
     if (published) {
-      await storage.saveProgress(key, { entries: published }).catch(() => {});
-      return { key, progress: progressRecords(published, destination), added: Math.max(0, published.length - (cached?.entries.length ?? 0)) };
+      await storage.saveProgress(key, { entries: published, catalog }).catch(() => {});
+      return { key, progress: progressRecords(progressWithCatalog(published, catalog), destination), added: Math.max(0, published.length - (cached?.entries.length ?? 0)) };
     }
   }
-  await storage.saveProgress(key, snapshot).catch(() => {});
+  await storage.saveProgress(key, { ...snapshot, catalog }).catch(() => {});
   return {
     key,
-    progress: progressRecords(mergeProgress(snapshot.entries, local), destination),
+    progress: progressRecords(progressWithCatalog(mergeProgress(snapshot.entries, local), catalog), destination),
     added: Math.max(0, snapshot.entries.length - (cached?.entries.length ?? 0)),
   };
 }
@@ -263,13 +286,21 @@ async function handleMessage(message: Message): Promise<unknown> {
       const key = destination && progressKey(destination);
       const cached = key ? await storage.progress(key) : undefined;
       const progress = destination
-        ? progressRecords(mergeProgress(cached?.entries ?? [], localProgress(history, destination)), destination)
+        ? progressRecords(progressWithCatalog(mergeProgress(cached?.entries ?? [], localProgress(history, destination)), cached?.catalog ?? []), destination)
         : [];
       return { settings, auth, history, pending, progress, progressKey: key };
     }
     case 'REFRESH_PROGRESS':
     case 'SYNC_FROM_GITHUB':
       return refreshProgress();
+    case 'CHECK_PROBLEM': {
+      if (typeof message.url !== 'string' || !problemFromUrl(message.url)) return {};
+      const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
+      const destination = selectedDestination(auth, settings);
+      if (!auth || !destination) return {};
+      const existing = await existingSolution(new GitHubClient(auth.token), destination, message.url);
+      return existing?.confirmed ? { commitUrl: solutionUrl(destination, existing.path) } : {};
+    }
     case 'SAVE_SETTINGS':
       return serialize(async () => {
         const { settings } = message;

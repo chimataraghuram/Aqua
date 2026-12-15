@@ -30,6 +30,7 @@ let failProblemReadme: boolean;
 let failProgress: boolean;
 let protectMain: boolean;
 let remoteWrites: string[];
+let repositoryFiles: Record<string, string>;
 
 function send(message: Message): Promise<unknown> {
   return new Promise(resolve => handler(message, {}, resolve));
@@ -50,6 +51,7 @@ beforeEach(async () => {
   failProgress = false;
   protectMain = false;
   remoteWrites = [];
+  repositoryFiles = {};
   const progressFiles = new Map<string, { sha: string; content: string }>();
   const event = { addListener: vi.fn() };
   vi.stubGlobal('chrome', {
@@ -70,6 +72,14 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
     const endpoint = new URL(input);
     const path = endpoint.pathname;
+    if (path.includes('/git/trees/')) {
+      return Response.json({
+        sha: `tree-sha:${Object.keys(repositoryFiles).sort().join(',')}`,
+        truncated: false,
+        tree: Object.keys(repositoryFiles).map(path => ({ path, type: 'blob', mode: '100644', sha: encodeURIComponent(path) })),
+      });
+    }
+    if (path.includes('/git/blobs/')) return new Response(repositoryFiles[decodeURIComponent(path.split('/').at(-1)!)]);
     if (init?.method === 'PUT' && path.endsWith('.py')) {
       const { branch } = JSON.parse(String(init.body));
       solutionWrites.push({ path, branch });
@@ -183,5 +193,48 @@ describe('pending solution syncs', () => {
     expect(solutionWrites.map(write => write.branch)).toEqual(['main', expect.stringMatching(/^aqua\//)]);
     expect(remoteWrites).toEqual([expect.stringMatching(/^progress:aqua\//), 'open-pr']);
     expect(await send({ type: 'REFRESH_PROGRESS' })).toMatchObject({ progress: [] });
+  });
+});
+
+describe('pre-existing solutions', () => {
+  it('identifies a legacy solution across browsers with a different signer and editor language', async () => {
+    local.auth = { login: 'another-user', token: 'test-token' };
+    repositoryFiles['old-folder/LeetCode/easy/0042-fixture/0042-fixture.cpp'] = '// older solution';
+    const link = 'https://github.com/tester/private-solutions/blob/main/old-folder/LeetCode/easy/0042-fixture/0042-fixture.cpp';
+    expect(await send({ type: 'CHECK_PROBLEM', url: submission.url })).toEqual({ commitUrl: link });
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({
+      status: 'skipped', reason: 'already-solved', commitUrl: link,
+    });
+    expect(solutionWrites).toEqual([]);
+    expect(remoteWrites).toEqual([]);
+    expect(readmeWrites).toEqual([]);
+    expect(local.history).toEqual([]);
+    expect(local.pending).toEqual([]);
+    const progress = await send({ type: 'REFRESH_PROGRESS' });
+    expect(progress).toMatchObject({ progress: [{ timestamp: 0, submission: { platform: 'leetcode', slug: 'fixture' } }] });
+  });
+
+  it('uses the current account’s shared progress after reinstalling without creating another event', async () => {
+    offline = false;
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'success' });
+    local.history = [];
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'skipped', reason: 'already-solved' });
+    expect(solutionWrites).toHaveLength(1);
+    expect(remoteWrites).toEqual(['progress:main']);
+    expect(local.history).toEqual([]);
+  });
+
+  it('does not overwrite the destination path if another browser writes it after the check', async () => {
+    const original = globalThis.fetch;
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (init?.method === 'PUT' && url.endsWith('/fixture.py')) {
+        repositoryFiles['LeetCode/fixture/fixture.py'] = '# saved by a different browser';
+        return Response.json({}, { status: 422 });
+      }
+      return original(url, init);
+    });
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'skipped', reason: 'already-solved' });
+    expect(remoteWrites).toEqual([]);
+    expect(local.history).toEqual([]);
   });
 });
