@@ -776,7 +776,10 @@ function App() {
                   )}
                 </div>
               </div>
-              {!newRepoPrivate && <p className="card-sub">Anyone can view solutions synced to a public repository.</p>}
+              <p className="card-sub">
+                Creating and selecting a repo starts automatic uploads of accepted solutions to GitHub. Aqua manages the root README.
+                {!newRepoPrivate && ' Anyone can view files in a public repository.'}
+              </p>
               <button
                 type="button"
                 className="btn-full"
@@ -798,6 +801,7 @@ function App() {
                 const isPriv = selectedRepo?.private;
                 const selectRepository = async (repo: string) => {
                   setCreatedRepo('');
+                  setRepoError('');
                   setOpenMenu(null);
                   if (!repo) {
                     setBranches([]);
@@ -809,18 +813,18 @@ function App() {
                   setRepoSection('existing');
                   const b = await msg({ type: 'GET_BRANCHES', repository: repo });
                   const names = Array.isArray(b) ? b.map((x: any) => x.name) : [];
-                  const nextBranch = names[0] || s.branch || 'main';
+                  const match = repos.find(r => r.full_name === repo);
+                  const nextBranch = match?.default_branch || names[0] || '';
                   setBranches(names);
                   const saved = { ...optimisticNext, branch: nextBranch };
                   setS(saved);
                   const result = await msg({ type: 'SAVE_SETTINGS', settings: saved });
                   if (!result?.ok) {
                     setS(s);
-                    setError(result?.error || 'Could not select the repository.');
+                    setRepoError(result?.error || 'Could not select the repository.');
                     return;
                   }
-                  if (result.warning) setError(result.warning);
-                  setNotice(`Selected ${repo}.`);
+                  if (result.warning) setRepoError(result.warning);
                 };
                 const repoOptions = [
                   ...(s.repository &&
@@ -832,6 +836,7 @@ function App() {
                 return (
                   <div className="repo-field-label">
                     Repository
+                    <p className="card-sub">Linking a repo starts automatic uploads of accepted solutions to GitHub. Aqua manages the linked branch’s root README. Public files are visible to anyone.</p>
                     <div className={`repo-select-wrap${openMenu === 'repo' ? ' open' : ''}`}>
                       <button
                         type="button"

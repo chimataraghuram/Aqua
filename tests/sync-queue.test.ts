@@ -166,12 +166,16 @@ it('selects a newly created repository and responds without waiting for README s
   const { promise, resolve } = Promise.withResolvers<Response>();
   const created = { full_name: 'tester/new-practice', default_branch: 'main', private: false };
   const createRequest = vi.fn();
+  const aboutRequest = vi.fn();
   vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
     if (url.endsWith('/user/repos') && init?.method === 'POST') {
       createRequest(JSON.parse(String(init.body)));
       return Promise.resolve(Response.json(created));
     }
-    if (url.includes('/repos/tester/new-practice') && init?.method === 'PATCH') return promise;
+    if (url.endsWith('/repos/tester/new-practice') && init?.method === 'PATCH') {
+      aboutRequest(JSON.parse(String(init.body)));
+      return promise;
+    }
     return fetch(url, init);
   });
 
@@ -185,6 +189,10 @@ it('selects a newly created repository and responds without waiting for README s
     await send({ type: 'SAVE_SETTINGS', settings: local.settings });
   }
   expect(readmeWrites).toContain('/repos/tester/new-practice/contents/README.md');
+  expect(aboutRequest).toHaveBeenCalledWith({
+    description: 'Aqua extension, Managed and auto-synced by the Aqua extension for LeetCode, GeeksforGeeks, CodeChef, and HackerRank.',
+    homepage: 'https://chromewebstore.google.com/',
+  });
 });
 
 describe('pending solution syncs', () => {
@@ -314,14 +322,15 @@ describe('release privacy boundaries', () => {
 });
 
 describe('pre-existing solutions', () => {
-  it('keeps the original README link and imported solution paths through regeneration', async () => {
+  it('preserves the original README reference and imported solution paths without displaying the old link', async () => {
     previousReadme = '| [Fixture](https://leetcode.com/problems/fixture/) | [Code](custom/answer.py) |';
     repositoryFiles['README.md'] = previousReadme;
     repositoryFiles['custom/answer.py'] = 'print("original answer")';
     local.settings = { ...settings, repository: '' };
     await send({ type: 'SAVE_SETTINGS', settings });
     for (let attempt = 0; attempt < 2; attempt++) {
-      expect(savedReadme).toContain(`/blob/${originalCommit}/README.md`);
+      expect(savedReadme).toContain(`<!-- aqua:previous-readme ${originalCommit} -->`);
+      expect(savedReadme).not.toContain('README before Aqua');
       const catalog = savedReadme!.split('Click to browse problems by Platform')[1];
       expect(catalog).toContain('[Python](custom/answer.py)');
       expect(catalog).not.toContain('#### CodeChef');

@@ -113,6 +113,32 @@ export const languageLabel = (lang?: string, path?: string): string => {
   return lang && lang !== 'text' ? lang : 'Code';
 };
 
+export const aquaChromeWebStoreUrl = 'https://chromewebstore.google.com/';
+
+const problemsPerColumn = 10;
+
+function catalogTable(columns: { heading?: string; table: string }[]) {
+  if (!columns.length) return '';
+  const cells = columns.map(({ heading, table }) =>
+    `<td valign="top">\n\n${heading ? `#### ${heading}\n\n` : ''}${table}\n\n</td>`).join('\n');
+  return `<table align="center">\n<tr>\n${cells}\n</tr>\n</table>`;
+}
+
+function centeredCatalog(label: string, contents: string) {
+  return `<table align="center">
+<tr><td align="center">
+
+<details>
+<summary align="center">${label}</summary>
+
+${contents}
+
+</details>
+
+</td></tr>
+</table>`;
+}
+
 export const repoReadme = (
   login: string,
   repo: string,
@@ -134,7 +160,6 @@ export const repoReadme = (
       const lastActive = items.reduce((latest, item) => Math.max(latest, item.timestamp), 0);
       return { platform, items, lastActive };
     })
-    .filter(group => group.items.length)
     .sort((a, b) => b.lastActive - a.lastActive || b.items.length - a.items.length);
   const pathLink = (path: string) => path.split('/').map(encodeURIComponent).join('/');
   const diffCount = (d: string) =>
@@ -146,10 +171,6 @@ export const repoReadme = (
   const medium = diffCount('medium');
   const hard = diffCount('hard');
 
-  const bar = (n: number) => {
-    const filled = total ? Math.round((n / total) * 6) : 0;
-    return `${'█'.repeat(filled)}${'░'.repeat(6 - filled)}`;
-  };
   const lastSynced = new Date().toISOString().slice(0, 10);
 
   const langCounts = new Map<string, number>();
@@ -167,28 +188,69 @@ export const repoReadme = (
     return `⚪ ${d || 'Unknown'}`;
   };
 
-  const rows = list
-    .map((r, i) => {
-      const p = platformLabel(r.submission.platform);
-      const d = diffBadge(r.submission.difficulty);
-      const lang = languageLabel(r.submission.language, r.path);
-      const sol = r.path ? `[${lang}](${r.path.split('/').map(encodeURIComponent).join('/')})` : lang;
-      const tags = r.submission.tags?.length
-        ? r.submission.tags.map((t) => `\`${t}\``).join(', ')
-        : '-';
-      return `| ${i + 1} | [${r.submission.title}](${r.submission.url}) | ${p} | ${d} | ${sol} | ${tags} |`;
-    })
-    .join('\n');
+  const solutionLink = (record: SyncRecord) => {
+    const lang = languageLabel(record.submission.language, record.path);
+    return record.path ? `[${lang}](${pathLink(record.path)})` : lang;
+  };
+
+  const allColumns: { table: string }[] = [];
+  for (let start = 0; start < list.length; start += problemsPerColumn) {
+    const end = Math.min(start + problemsPerColumn, list.length);
+    const rows = list.slice(start, end).map((record, index) => {
+      const { title, url, platform, difficulty, tags } = record.submission;
+      const tagList = tags?.length ? tags.map(tag => `\`${tag.replaceAll('|', '\\|')}\``).join(', ') : '—';
+      return `| ${start + index + 1} | [${title.replaceAll('|', '\\|')}](${url}) | ${platformLabel(platform)} | ${diffBadge(difficulty)} | ${solutionLink(record)} | ${tagList} |`;
+    });
+    allColumns.push({
+      table: ['| # | Problem | Platform | Difficulty | Solution | Tags |', '| ---: | --- | --- | --- | --- | --- |', ...rows].join('\n'),
+    });
+  }
+
+  const platformColumns: { heading: string; table: string }[] = [];
+  for (const { platform, items } of platforms) {
+    for (let start = 0; start < items.length; start += problemsPerColumn) {
+      const rows = items.slice(start, start + problemsPerColumn).map(record => {
+        const { title, url, id } = record.submission;
+        const label = id ? `${id}. ${title}` : title;
+        return `| [${label.replaceAll('|', '\\|')}](${url}) | ${solutionLink(record)} |`;
+      });
+      platformColumns.push({
+        heading: `${platformLabel(platform)}${start ? ' (cont.)' : ''}`,
+        table: ['| Problem | Solution |', '| --- | --- |', ...rows].join('\n'),
+      });
+    }
+  }
 
   const repoTitle = repo.split('/')[1] || 'Coding Solutions & Algorithms';
 
   const previousReadme = readmeOptions.previousReadme;
   const previous = previousReadme
-    ? `<!-- aqua:previous-readme ${previousReadme} -->\n\n[README before Aqua](https://github.com/${repo}/blob/${previousReadme}/README.md)\n\n`
+    ? `<!-- aqua:previous-readme ${previousReadme} -->\n`
     : '';
   const platformDirectory = (platform: Platform) => {
     const label = platformLabel(platform);
     return [readmeOptions.rootFolder?.replace(/\/+$/, ''), label].filter(Boolean).join('/');
+  };
+
+  const assetBase = 'https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public';
+  const storeLink = `<p align="center">Get Aqua extension from <a href="${aquaChromeWebStoreUrl}">Chrome&nbsp;Web&nbsp;Store&nbsp;<img src="${assetBase}/images/ui/chrome-web-store.png" width="24" height="24" align="absmiddle" alt="" /></a></p>`;
+  const platformIcons: Record<Platform, string> = {
+    leetcode: 'leetcode.png',
+    geeksforgeeks: 'gfg.png',
+    codechef: 'codechef.png',
+    hackerrank: 'hackerrank.png',
+  };
+  const platformRows = platforms.map(({ platform, items }) => {
+    const directory = platformDirectory(platform);
+    const folder = items.every(record => record.path?.startsWith(`${directory}/`))
+      ? `[\`${platformLabel(platform)}/\`](${pathLink(directory)}/)`
+      : 'See problem links below';
+    const icon = `<img src="${assetBase}/images/platforms/${platformIcons[platform]}" width="16" height="16" align="absmiddle" alt="" />`;
+    return `| ${icon} **${platformLabel(platform)}** | ${folder} | ${items.length} | ${items.length ? '🟢 Active' : '🟡 Ready'} |`;
+  }).join('\n');
+  const progressBar = (count: number) => {
+    const filled = total ? Math.round(count / total * 6) : 0;
+    return `\`${'█'.repeat(filled)}${'░'.repeat(6 - filled)}\``;
   };
 
   return `<!-- aqua:managed-readme -->
@@ -196,9 +258,11 @@ ${previous}<div align="center">
 
 # 💻 ${repoTitle}
 
-**Maintained by** <a href="https://github.com/chimataraghuram/Aqua"><img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon128.png" alt="Aqua" width="84" height="58" align="absmiddle" /></a>
+<a href="${aquaChromeWebStoreUrl}"><img src="${assetBase}/icon128.png" alt="Aqua" width="144" /></a>
 
-Get Aqua release updates for the <a href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md">**Chrome Web Store**</a>
+Maintained by the Aqua extension
+
+${storeLink}
 
 <p>
   <a href="https://leetcode.com/"><img src="https://img.shields.io/badge/LEETCODE-FFA116?style=for-the-badge&logo=leetcode&logoColor=white" alt="LeetCode" /></a>
@@ -221,29 +285,23 @@ Get Aqua release updates for the <a href="https://github.com/chimataraghuram/Aqu
 
 <h3 align="center">📊 Platforms & Progress</h3>
 
-<table width="100%">
+<table align="center">
 <tr>
-<td width="50%" valign="top">
+<td align="center" valign="top">
 
 | Platform | Directory | Solved | Status |
-| --- | --- | ---: | --- |
-${platforms.map(({ platform, items }) => {
-    const directory = platformDirectory(platform);
-    const link = items.every(record => record.path?.startsWith(`${directory}/`))
-      ? `[${platformLabel(platform)}/](${pathLink(directory)}/)`
-      : 'See problem links below';
-    return `| ${platformLabel(platform)} | ${link} | ${items.length} | 🟢 Active |`;
-  }).join('\n') || '| No solves yet | — | 0 | — |'}
+| :--- | :--- | ---: | :--- |
+${platformRows}
 
 </td>
-<td width="50%" valign="top">
+<td align="center" valign="top">
 
-| Difficulty | Solved | Ratio | Progress Bar |
-| --- | ---: | ---: | --- |
-| 🟢 Easy | ${easy} | ${pct(easy)} | \`${bar(easy)}\` |
-| 🟡 Medium | ${medium} | ${pct(medium)} | \`${bar(medium)}\` |
-| 🔴 Hard | ${hard} | ${pct(hard)} | \`${bar(hard)}\` |
-| 🏆 **Total** | **${total}** | **100%** | **${topLang ? `${topLang} Solutions` : 'All Solutions'}** |
+| Difficulty | Solved | Ratio | Progress |
+| :--- | ---: | ---: | :--- |
+| 🟢 Easy | ${easy} | ${pct(easy)} | ${progressBar(easy)} |
+| 🟡 Medium | ${medium} | ${pct(medium)} | ${progressBar(medium)} |
+| 🔴 Hard | ${hard} | ${pct(hard)} | ${progressBar(hard)} |
+| 🏆 Total | ${total} | ${pct(total)} | ${topLang || '—'} |
 
 </td>
 </tr>
@@ -251,58 +309,25 @@ ${platforms.map(({ platform, items }) => {
 
 <h3 align="center">📚 Solved Problems Catalog</h3>
 
-<details>
-<summary align="center">Click to view all ${total} solved problems</summary>
+${centeredCatalog(`Click to view all ${total} solved problems`, catalogTable(allColumns) || 'No problems synced yet.')}
 
-<table width="100%">
-<tr>
-<td>
+${platformColumns.length ? `${centeredCatalog('🏷️ Click to browse problems by Platform', catalogTable(platformColumns))}
 
-| # | Title | Platform | Difficulty | Solution | Tags |
-| ---: | --- | --- | --- | --- | --- |
-${rows || '| - | No problems synced yet | - | - | - | - |'}
-
-</td>
-</tr>
-</table>
-
-</details>
-
-${platforms.length ? `<details>
-<summary align="center">🏷️ Click to browse problems by Platform</summary>
-
-<table width="100%">
-<tr>
-${platforms.map(({ platform, items }) => {
-    const body = items.map(record => {
-      const { title, url, language, id } = record.submission;
-      const solution = record.path ? `[${languageLabel(language, record.path)}](${pathLink(record.path)})` : '—';
-      const problem = id ? `${id}. ${title}` : title;
-      return `| [${problem}](${url}) | ${solution} |`;
-    }).join('\n');
-    return `<td valign="top">\n\n#### ${platformLabel(platform)}\n\n| Problem | Solution |\n| --- | --- |\n${body}\n\n</td>`;
-  }).join('\n')}
-</tr>
-</table>
-
-</details>
-
-` : ''}
----
+` : ''}---
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public/icon128.png" alt="Aqua" width="96" height="66" />
+<a href="${aquaChromeWebStoreUrl}"><img src="${assetBase}/icon128.png" alt="Aqua" width="160" /></a>
 
-### Managed & Auto-Synced by [Aqua](https://github.com/chimataraghuram/Aqua)
+### Managed & Auto-Synced by [Aqua](https://github.com/chimataraghuram/Aqua) extension
 
 *⚡ Solve More. Code More. Manage Less ⚡*
 
-Get Aqua release updates for the <a href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md">**Chrome Web Store**</a>
+${storeLink}
 
 ---
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=14&pause=10000&color=EF4444&center=true&vCenter=true&width=240&height=28&lines=COOKED+BY+AQUA+%E2%9D%A4%EF%B8%8F" alt="COOKED BY AQUA ❤️" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&amp;weight=700&amp;size=14&amp;pause=10000&amp;color=EF4444&amp;center=true&amp;vCenter=true&amp;width=240&amp;height=28&amp;lines=COOKED+BY+AQUA+%E2%9D%A4%EF%B8%8F" alt="COOKED BY AQUA ❤️" />
 
 </div>
 `;

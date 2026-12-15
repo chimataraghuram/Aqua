@@ -66,6 +66,33 @@ describe('multi-platform sync helpers', () => {
     expect(md).toContain('Solve More. Code More. Manage Less');
   });
 
+  it('lays out large catalogs in one horizontal strip per section and keeps the original README link hidden', () => {
+    const records = Array.from({ length: 35 }, (_, index) => {
+      const slug = `fixture-${index + 1}`;
+      return {
+        id: slug, timestamp: index, status: 'success' as const,
+        submission: sample('leetcode', { title: slug, slug, url: `https://leetcode.com/problems/${slug}/` }),
+        path: `LeetCode/${slug}/solution.cpp`,
+      };
+    });
+    const markdown = repoReadme('owner', 'owner/solutions', records, { previousReadme: 'a'.repeat(40) });
+    const [overviewAndCatalog, browse] = markdown.split('Click to browse problems by Platform');
+    expect(overviewAndCatalog).toMatch(/\| 10 \| \[fixture-10\][\s\S]*<\/td>\s*<td valign="top">[\s\S]*\| 11 \| \[fixture-11\]/);
+    expect(browse.match(/#### LeetCode \(cont\.\)/g)).toHaveLength(3);
+    expect(browse).toContain('[fixture-35](https://leetcode.com/problems/fixture-35/)');
+    expect(overviewAndCatalog).toMatch(/\| Platform \| Directory \| Solved \| Status \|[\s\S]*HackerRank[\s\S]*0 \| 🟡 Ready \|/);
+    expect(overviewAndCatalog).toContain('| Difficulty | Solved | Ratio | Progress |');
+    expect(markdown).not.toContain('README before Aqua');
+    expect(markdown).toContain(`<!-- aqua:previous-readme ${'a'.repeat(40)} -->`);
+    expect(markdown.match(/href="https:\/\/chromewebstore\.google\.com\//g)).toHaveLength(4);
+    expect(markdown.match(/images\/ui\/chrome-web-store\.png/g)).toHaveLength(2);
+    expect(markdown.match(/Get Aqua extension from <a [^\n]*Chrome&nbsp;Web&nbsp;Store&nbsp;<img/g)).toHaveLength(2);
+    expect(markdown.match(/href="https:\/\/chromewebstore\.google\.com\/"><img [^\n]*alt="Aqua"/g)).toHaveLength(2);
+    expect(markdown).toContain('color=EF4444');
+    expect(markdown).toContain('alt="COOKED BY AQUA ❤️"');
+    expect(markdown.match(/<table align="center">/g)?.length).toBeGreaterThan(3);
+  });
+
   it('detects supported problem pages via isPage()', () => {
     vi.stubGlobal('location', { hostname: 'leetcode.com', pathname: '/problems/two-sum/' });
     expect(new LeetCodeAdapter().isPage()).toBe(true);

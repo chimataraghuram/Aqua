@@ -5,7 +5,7 @@ import { GitHubClient, GitHubError } from './github/client';
 import { cancelGitHubConnection, githubConnectionState, isGitHubConnectionBusy, startGitHubConnection, verificationNotificationId } from './github/connect';
 import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecords, publishProgress, solutionUrl } from './progress';
 import { findCatalogProblem, problemFromUrl, problemId, progressWithCatalog, readSolutionCatalog } from './catalog';
-import { commitMessage, readme, repoReadme, solutionPath } from '../shared/utils';
+import { aquaChromeWebStoreUrl, commitMessage, readme, repoReadme, solutionPath } from '../shared/utils';
 
 const notify = async (title: string, message: string) =>
   chrome.notifications.create({ type: 'basic', iconUrl: 'icon128.png', title, message });
@@ -300,7 +300,7 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
 }
 
 async function ensureRepoReady(client: GitHubClient, repository: string, branch: string, login: string, rootFolder: string) {
-  await client.updateRepoAbout(repository, '⚡ Managed & Auto-Synced by Aqua — LeetCode, GeeksforGeeks, CodeChef & HackerRank solutions', 'https://github.com/chimataraghuram/Aqua').catch(() => {});
+  await client.updateRepoAbout(repository, 'Aqua extension, Managed and auto-synced by the Aqua extension for LeetCode, GeeksforGeeks, CodeChef, and HackerRank.', aquaChromeWebStoreUrl).catch(() => {});
   await client.updateTopics(repository, ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank', 'dsa', 'competitive-programming']).catch(() => {});
   await updateProgressReadme(client, { login, repository, branch }, rootFolder);
   const prefix = rootFolder ? rootFolder.replace(/\/+$/, '') + '/' : '';
