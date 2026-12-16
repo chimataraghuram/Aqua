@@ -973,15 +973,7 @@ function App() {
                   )}
                 </div>
               </div>
-              <div
-                style={{
-                  padding: '10px 14px',
-                  borderRadius: '14px',
-                  border: '1px solid rgba(14, 165, 233, 0.25)',
-                  background: s.darkMode ? 'rgba(15, 23, 42, 0.5)' : 'rgba(248, 250, 252, 0.85)',
-                  marginBottom: '10px',
-                }}
-              >
+              <div style={{ margin: '2px 0 8px', fontSize: '12px' }}>
                 <RepoMetadataChoice checked={newRepoMetadata} disabled={creatingRepo} onChange={setNewRepoMetadata}>
                   Let Aqua manage the root README, About description, and topics
                 </RepoMetadataChoice>
