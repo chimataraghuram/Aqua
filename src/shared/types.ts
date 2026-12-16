@@ -111,9 +111,10 @@ export type Message =
   | { type: 'GET_REPOS' }
   | { type: 'CREATE_REPO'; name: string; isPrivate: boolean; includeReadme?: boolean }
   | { type: 'GET_BRANCHES'; repository: string }
+  | { type: 'SELECT_REPOSITORY'; repository: string; login: string; defaultBranch?: string }
   | { type: 'RETRY'; id: string }
   | { type: 'CLEAR_PENDING' }
-  | { type: 'SUBMISSION_ACCEPTED'; submission: Submission }
+  | { type: 'SUBMISSION_ACCEPTED'; submission: Submission; destinationKey?: string }
   | { type: 'LEETCODE_ACCEPTED'; submission: Submission };
 
 const object = (value: unknown): value is Record<string, unknown> =>
@@ -164,9 +165,12 @@ export function isMessage(value: unknown): value is Message {
         typeof value.isPrivate === 'boolean';
     case 'GET_BRANCHES':
       return repositoryName(value.repository);
+    case 'SELECT_REPOSITORY':
+      return repositoryName(value.repository) && nonempty(value.login) && optionalString(value.defaultBranch);
     case 'RETRY':
       return nonempty(value.id);
     case 'SUBMISSION_ACCEPTED':
+      return isSubmission(value.submission) && optionalString(value.destinationKey);
     case 'LEETCODE_ACCEPTED':
       return isSubmission(value.submission);
     default:

@@ -292,6 +292,31 @@ describe('pending solution syncs', () => {
 });
 
 describe('release privacy boundaries', () => {
+  it.each([true, false])('switches to the verified default branch even when listing repositories fails (known default: %s)', async (knownDefault) => {
+    const original = globalThis.fetch;
+    const repository = 'tester/new-practice';
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      if (new URL(url).pathname === '/user/repos') return Promise.resolve(Response.json({}, { status: 503 }));
+      if (new URL(url).pathname === `/repos/${repository}/branches`) {
+        return Promise.resolve(Response.json([{ name: 'backup' }, { name: 'practice' }]));
+      }
+      if (new URL(url).pathname === `/repos/${repository}` && !init?.method) {
+        return Promise.resolve(Response.json({ default_branch: 'practice' }));
+      }
+      return original(url, init);
+    });
+    const old = await send({ type: 'GET_CAPTURE_STATE' }) as { destinationKey: string };
+    expect(await send({ type: 'SELECT_REPOSITORY', repository: 'tester/missing', login: 'tester' }))
+      .toMatchObject({ error: expect.any(String) });
+    expect(local.settings.repository).toBe(settings.repository);
+    expect(await send({ type: 'GET_REPOS' })).toMatchObject({ error: expect.stringContaining('503') });
+    expect(await send({ type: 'SELECT_REPOSITORY', repository, login: 'tester', defaultBranch: knownDefault ? 'practice' : undefined }))
+      .toMatchObject({ settings: { repository, branch: 'practice' }, branches: ['backup', 'practice'] });
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission, destinationKey: old.destinationKey }))
+      .toMatchObject({ error: expect.stringContaining('Repository changed') });
+    expect(solutionWrites).toHaveLength(0);
+  });
+
   it('starts capture on every supported platform once a destination is selected', async () => {
     local.settings = { ...settings, repository: '', autoSync: false,
       enabledPlatforms: { leetcode: false, geeksforgeeks: false, codechef: false, hackerrank: false } };
@@ -300,7 +325,9 @@ describe('release privacy boundaries', () => {
     await send({ type: 'SAVE_SETTINGS', settings: { ...local.settings, repository: settings.repository } });
     for (const url of [submission.url, 'https://www.geeksforgeeks.org/problems/two-sum/1',
       'https://www.codechef.com/problems/FLOW001', 'https://www.hackerrank.com/challenges/solve-me-first/problem']) {
-      expect(await send({ type: 'GET_CAPTURE_STATE' }, { ...codingSender, url })).toEqual({ enabled: true });
+      expect(await send({ type: 'GET_CAPTURE_STATE' }, { ...codingSender, url })).toEqual({
+        enabled: true, destinationKey: JSON.stringify(['tester', settings.repository, 'main']),
+      });
     }
     expect(readmeWrites).toHaveLength(1);
     expect(solutionWrites).toHaveLength(0);
