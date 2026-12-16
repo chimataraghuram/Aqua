@@ -167,7 +167,8 @@ function App() {
   const [repos, setRepos] = useState<any[]>([]);
   const [branches, setBranches] = useState<string[]>([]);
   const [repoSection, setRepoSection] = useState<'create' | 'existing' | 'both'>('both');
-  const [openMenu, setOpenMenu] = useState<'branch' | 'vis' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | 'vis' | null>(null);
+  const [showRepoPicker, setShowRepoPicker] = useState(false);
   const [newRepoName, setNewRepoName] = useState('');
   const [newRepoPrivate, setNewRepoPrivate] = useState(false);
   const [creatingRepo, setCreatingRepo] = useState(false);
@@ -362,7 +363,7 @@ function App() {
     setOpenMenu(null);
     setCandidateRepository('');
     setRepositoryInput('');
-    repositoryDialog.current?.showModal();
+    setShowRepoPicker((prev) => (s.repository ? !prev : true));
     void loadRepositoryChoices();
   };
 
@@ -970,11 +971,174 @@ function App() {
             </div>
           ) : (
             <div key="existing" className="repo-tab-panel">
-              {!s.repository && (
-                <button type="button" className="btn-full repository-picker-trigger"
-                  disabled={!authLogin || switchingRepo || creatingRepo} onClick={openRepositoryPicker}>
-                  Choose repository
-                </button>
+              {(!s.repository || showRepoPicker) && (
+                <div
+                  style={{
+                    padding: '14px',
+                    borderRadius: '14px',
+                    border: '1px solid rgba(14, 165, 233, 0.25)',
+                    background: s.darkMode ? 'rgba(15, 23, 42, 0.55)' : 'rgba(248, 250, 252, 0.85)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                    marginBottom: s.repository ? '10px' : 0,
+                  }}
+                >
+                  {s.repository ? (
+                    <div
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: '10px',
+                        background: 'rgba(245, 158, 11, 0.1)',
+                        border: '1px solid rgba(245, 158, 11, 0.35)',
+                        fontSize: '11.5px',
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      ⚠️ Switching repositories moves all future code syncs, README updates, and contributions to the new repository instead of <strong>{s.repository}</strong>. Aqua will not touch your old repository.
+                    </div>
+                  ) : (
+                    <div className="gh-oauth-box" style={{ margin: 0 }}>
+                      <div className="gh-oauth-body">
+                        <div className="gh-oauth-title">Quick repository setup</div>
+                        <ol className="gh-oauth-steps">
+                          <li>Pick an existing repository below (or enter <code>owner/repository</code>)</li>
+                          <li>Click <strong>Link repository</strong> — Aqua sets up syncing &amp; root README automatically</li>
+                        </ol>
+                      </div>
+                    </div>
+                  )}
+
+                  {repositoryListStatus === 'loading' && <p className="card-sub" role="status" style={{ margin: 0 }}>Loading repositories…</p>}
+                  {repositoryListStatus === 'failed' && (
+                    <p className="bad" role="alert" style={{ margin: 0, fontSize: '12px' }}>
+                      {repositoryListError}{' '}
+                      <button type="button" className="secondary" onClick={() => void loadRepositoryChoices()}>Retry</button>
+                    </p>
+                  )}
+
+                  <div className="repo-field-label" style={{ marginBottom: 0 }}>
+                    GitHub repository
+                    <div className={`repo-select-wrap${openMenu === 'repo' ? ' open' : ''}`}>
+                      <button
+                        type="button"
+                        className={`repo-select-pill repo-select-trigger${openMenu === 'repo' ? ' open' : ''}`}
+                        aria-haspopup="listbox"
+                        aria-expanded={openMenu === 'repo'}
+                        disabled={!authLogin || switchingRepo}
+                        onClick={() => {
+                          if (!repos.length && repositoryListStatus !== 'loading') void loadRepositoryChoices();
+                          setOpenMenu((m) => (m === 'repo' ? null : 'repo'));
+                        }}
+                      >
+                        <span className="repo-select-left">
+                          <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+                          </svg>
+                          <span>{candidateRepository || 'Select repository'}</span>
+                        </span>
+                        <svg className="repo-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </button>
+                      {openMenu === 'repo' && (
+                        <div className="repo-dropdown-menu" role="listbox" aria-label="GitHub repositories" style={{ maxHeight: '220px', overflowY: 'auto' }}>
+                          {repos.length === 0 ? (
+                            <div className="repo-dropdown-item" style={{ opacity: 0.7, cursor: 'default' }}>
+                              {repositoryListStatus === 'loading' ? 'Loading repositories…' : 'No repositories loaded'}
+                            </div>
+                          ) : (
+                            repos.map((repo) => {
+                              const isCurrent = repo.full_name.toLowerCase() === s.repository?.toLowerCase();
+                              const isSelected = repo.full_name === candidateRepository;
+                              return (
+                                <button
+                                  key={repo.full_name}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={isSelected}
+                                  disabled={isCurrent}
+                                  className={`repo-dropdown-item${isSelected ? ' active' : ''}`}
+                                  onClick={() => {
+                                    setCandidateRepository(repo.full_name);
+                                    setRepositoryInput('');
+                                    setOpenMenu(null);
+                                  }}
+                                >
+                                  <span className="repo-dropdown-left">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+                                    </svg>
+                                    <span className="repo-dropdown-title">
+                                      {repo.full_name}{isCurrent ? ' (current)' : ''}
+                                    </span>
+                                  </span>
+                                  {isSelected && (
+                                    <svg className="repo-dropdown-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                      <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                  )}
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <label className="repo-field-label" style={{ marginBottom: 0 }}>
+                    Or enter a repository
+                    <div className="repo-select-pill">
+                      <div className="repo-select-left">
+                        <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                        </svg>
+                        <input
+                          className="repo-pill-input"
+                          type="text"
+                          value={repositoryInput}
+                          placeholder="owner/repository"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          aria-invalid={Boolean(repositoryInput.trim() && !typedRepository)}
+                          onChange={(event) => {
+                            setRepositoryInput(event.currentTarget.value);
+                            setCandidateRepository('');
+                          }}
+                        />
+                      </div>
+                    </div>
+                    {repositoryInput.trim() && !typedRepository && (
+                      <span className="card-sub">Use owner/repository or paste the repository’s GitHub URL.</span>
+                    )}
+                  </label>
+
+                  <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '2px' }}>
+                    {s.repository && (
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => setShowRepoPicker(false)}
+                      >
+                        Cancel
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className={s.repository ? 'primary' : 'btn-full'}
+                      disabled={!authLogin || !canSwitchRepository || switchingRepo}
+                      onClick={() => {
+                        if (!targetRepository || !canSwitchRepository) return;
+                        setShowRepoPicker(false);
+                        void switchRepository(targetRepository);
+                      }}
+                    >
+                      {s.repository ? 'Confirm switch' : 'Link repository'}
+                    </button>
+                  </div>
+                </div>
               )}
 
               {s.repository && (
