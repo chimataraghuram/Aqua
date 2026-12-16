@@ -115,7 +115,9 @@ async function continueVerification(connection: PendingConnection) {
       Date.now() >= current.expiresAt) return;
   await openVerification(connection);
   schedule(connection);
-  await showVerificationNotification(connection, copied);
+  // An OS notification callback can stall. It must not keep sign-in marked
+  // as starting and block an otherwise due token poll.
+  void showVerificationNotification(connection, copied).catch(() => {});
 }
 
 async function handleVerificationNotification(copy: boolean) {
@@ -216,7 +218,10 @@ async function start(clientId: string, hubTabId?: number): Promise<GitHubConnect
 }
 
 export function startGitHubConnection(clientId: string, hubTabId?: number): Promise<GitHubConnectionState> {
-  if (!starting) starting = start(clientId, hubTabId).finally(() => { starting = undefined; });
+  if (!starting) starting = start(clientId, hubTabId).finally(() => {
+    starting = undefined;
+    void poll().catch(() => {});
+  });
   return starting;
 }
 

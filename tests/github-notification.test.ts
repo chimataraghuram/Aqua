@@ -6,7 +6,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it.each([false, true])('keeps the code available and clears it on completion (basic notification: %s)', async (basicOnly) => {
+it.each(['normal', 'basic', 'stalled'])('completes device sign-in with a %s notification', async (mode) => {
+  const basicOnly = mode === 'basic';
   vi.useFakeTimers();
   vi.resetModules();
   const saved: Record<string, unknown> = {};
@@ -17,6 +18,7 @@ it.each([false, true])('keeps the code available and clears it on completion (ba
   const notify = vi.fn((_id, options, callback) => {
     order.push('notify');
     if (basicOnly && options.buttons) throw new Error('Actions unavailable');
+    if (mode === 'stalled') return;
     callback();
   });
   const clear = vi.fn((_id, callback) => callback());
