@@ -328,28 +328,60 @@ dialog.switch-dialog {
   overflow-wrap: anywhere;
 }
 
-.repo-manual-entry { margin-block: 8px; }
-.repo-manual-entry summary { cursor: pointer; font-size: 12px; }
-.repo-manual-entry label { margin-top: 8px; }
 .repo-link-actions { margin-block: 12px; }
 
-.repo-visibility {
-  display: grid;
-  gap: 6px;
-  margin: 10px 0;
-  padding: 8px 12px;
-  border: 1px solid rgba(56, 189, 248, .32);
-  border-radius: 12px;
+.repo-visibility-select {
+  display: block;
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
-.repo-visibility label, .repo-metadata-choice {
+body.dark .repo-visibility-select { color-scheme: dark; }
+
+.repo-metadata-choice {
+  position: relative;
   display: flex;
   gap: 8px;
-  align-items: flex-start;
+  align-items: center;
+  margin: 10px 0;
   font-size: 12px;
   text-align: left;
+  cursor: pointer;
 }
-.repo-visibility small { display: block; }
-.repo-metadata-choice { margin: 10px 0; }
+.repo-metadata-choice input {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  opacity: 0;
+}
+.repo-metadata-indicator {
+  display: grid;
+  flex: 0 0 18px;
+  height: 18px;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1px solid #64748b;
+  border-radius: 50%;
+  color: transparent;
+}
+.repo-metadata-choice input:checked + .repo-metadata-indicator {
+  background: #15803d;
+  border-color: #15803d;
+  color: #fff;
+}
+.repo-metadata-choice input:focus-visible + .repo-metadata-indicator {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
+}
+.repo-metadata-choice input:disabled + .repo-metadata-indicator { opacity: .55; }
+.repo-create-notes {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 12px;
+  padding-inline-start: 18px;
+}
 
 .repo-create-success span {
   margin-right: 4px;
@@ -4941,34 +4973,30 @@ body.dark.no-glass .auto-box {
 }
 
 .feedback-fab {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 40;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0;
-  height: 40px;
-  padding: 0 11px;
+  height: 32px;
+  padding: 0 8px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(14, 165, 233, 0.3);
-  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.18);
+  border: 1px solid rgba(14, 165, 233, 0.28);
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.12);
   color: #0284c7;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 700;
   text-decoration: none;
-  backdrop-filter: blur(10px);
   transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .feedback-fab:hover {
-  gap: 7px;
-  padding: 0 15px;
+  gap: 6px;
+  padding: 0 12px;
   background: #0284c7;
   color: #ffffff;
   border-color: #0284c7;
-  box-shadow: 0 10px 26px rgba(2, 132, 199, 0.32);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
 }
 
 .feedback-fab-label {
