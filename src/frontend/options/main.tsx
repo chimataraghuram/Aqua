@@ -1167,14 +1167,22 @@ function App() {
               ) : !s.repository ? (
                 <div className="gh-oauth-box" style={{ marginTop: '12px' }}>
                   <div className="gh-oauth-body">
-                    <div className="gh-oauth-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span>📁</span>
+                    <div className="gh-oauth-title" style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '10px' }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                      </svg>
                       <span>Choose your sync destination</span>
                     </div>
-                    <ol className="gh-oauth-steps">
-                      <li>Select the repository you want to use from <strong>Repository</strong> above</li>
-                      <li>Don&apos;t have one yet? Switch to <strong>+ Create new</strong> to create &amp; link it automatically</li>
-                    </ol>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', fontSize: '12.5px', lineHeight: 1.45 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ width: '22px', height: '22px', borderRadius: '9999px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', color: '#fff', fontSize: '11.5px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 10px rgba(37, 99, 235, 0.28)' }}>1</span>
+                        <span>Select the repository you want to use from <strong>Repository</strong> above</span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ width: '22px', height: '22px', borderRadius: '9999px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', color: '#fff', fontSize: '11.5px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 10px rgba(37, 99, 235, 0.28)' }}>2</span>
+                        <span>Don&apos;t have one yet? Switch to <strong>+ Create new</strong> to create &amp; link it automatically</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               ) : null}
