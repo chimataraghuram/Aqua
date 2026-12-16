@@ -4999,6 +4999,28 @@ body.dark.no-glass .auto-box {
   box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
 }
 
+.feedback-fab-github {
+  color: #181717;
+  border-color: rgba(24, 23, 23, 0.2);
+}
+
+.feedback-fab-github:hover {
+  background: #181717;
+  border-color: #181717;
+  box-shadow: 0 6px 16px rgba(24, 23, 23, 0.28);
+}
+
+.feedback-fab-linkedin {
+  color: #0a66c2;
+  border-color: rgba(10, 102, 194, 0.25);
+}
+
+.feedback-fab-linkedin:hover {
+  background: #0a66c2;
+  border-color: #0a66c2;
+  box-shadow: 0 6px 16px rgba(10, 102, 194, 0.28);
+}
+
 .feedback-fab-label {
   max-width: 0;
   opacity: 0;
