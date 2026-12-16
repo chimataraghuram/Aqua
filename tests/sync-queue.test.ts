@@ -396,6 +396,9 @@ describe('release privacy boundaries', () => {
     expect(await send({ type: 'GET_STATE' }, codingSender)).toEqual(denied);
     expect(await send({ type: 'GET_STATE' }, { ...hubSender, id: 'another-extension' })).toEqual(denied);
     expect(await send({ type: 'CHECK_PROBLEM', url: submission.url }, { ...codingSender, url: 'https://leetcode.com/problems/different/' })).toEqual(denied);
+    const navigated = { ...codingSender, url: 'https://leetcode.com/problems/different/', tab: { url: submission.url } };
+    expect(await send({ type: 'CHECK_PROBLEM', url: submission.url }, navigated)).not.toEqual(denied);
+    expect(await send({ type: 'CHECK_PROBLEM', url: navigated.url }, navigated)).toEqual(denied);
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission }, { ...codingSender, frameId: 2 })).toEqual(denied);
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission: { ...submission, code: '' } })).toEqual(denied);
   });

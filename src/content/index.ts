@@ -324,9 +324,10 @@ function checkCurrentProblem(showHint = false) {
     const pill = document.getElementById('aqua-push-pill');
     if (request !== currentRequest || !pill) return;
     if (disconnected || result?.error || !result) {
-      pill.title = result?.error || 'Aqua could not check GitHub. Click to retry.';
+      const error = result?.error === 'Invalid or unauthorized message' ? undefined : result?.error;
+      pill.title = error || 'Aqua could not check GitHub. Click to retry.';
       if (showHint || result?.recovery) {
-        setAquaPushState('notice', result?.error || 'Could not check GitHub. Try again.', result?.recovery);
+        setAquaPushState('notice', error || 'Could not check GitHub. Try again.', result?.recovery);
       }
     } else if (result.commitUrl) {
       lastCommitUrl = result.commitUrl;

@@ -586,7 +586,11 @@ function canSend(message: Message, sender: chrome.runtime.MessageSender) {
   if (message.type === 'CHECK_PROBLEM' || message.type === 'GET_CAPTURE_STATE' ||
       message.type === 'SUBMISSION_ACCEPTED' || message.type === 'LEETCODE_ACCEPTED') {
     if (sender.frameId !== 0) return false;
-    const current = problemFromUrl(sender.url);
+    // The content script can survive a same-origin SPA navigation. For the top
+    // frame, prefer Chrome's current tab URL when it matches the sender origin.
+    const original = problemFromUrl(sender.url);
+    const tabUrl = sender.tab?.url;
+    const current = original && tabUrl?.startsWith(new URL(original.url).origin + '/') ? problemFromUrl(tabUrl) : original;
     if (!current) return false;
     if (message.type === 'GET_CAPTURE_STATE') return true;
     const sent = problemFromUrl(message.type === 'CHECK_PROBLEM' ? message.url : message.submission.url);
