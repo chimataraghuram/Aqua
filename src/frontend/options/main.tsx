@@ -474,7 +474,7 @@ function App() {
           })()}
         </div>
         <div className="aqua-topbar-brand">
-          <h1><img src="/images/brand/aqua-logo.png" alt="Aqua" width={126} height={48} /></h1>
+          <h1><img src="/images/brand/aqua-logo.png" alt="Aqua" width={168} height={64} style={{ width: '168px', height: '64px', objectFit: 'contain', display: 'block' }} /></h1>
         </div>
         <div className="topbar-actions">
           <div className="theme-segmented" role="group" aria-label="Theme">
