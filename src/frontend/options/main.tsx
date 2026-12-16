@@ -973,15 +973,19 @@ function App() {
                   )}
                 </div>
               </div>
-              <RepoMetadataChoice checked={newRepoMetadata} disabled={creatingRepo} onChange={setNewRepoMetadata}>
-                Add Aqua’s About description, website link, and topics
-              </RepoMetadataChoice>
-              <ul className="card-sub repo-create-notes">
-                <li>Accepted solutions sync automatically, and Aqua maintains the root README.</li>
-                <li>{newRepoPrivate
-                  ? 'Only people with repository access can view your solutions and commits.'
-                  : 'Anyone can view your solutions and commit history. Eligible commits can appear on your GitHub contribution graph.'}</li>
-              </ul>
+              <div
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: '14px',
+                  border: '1px solid rgba(14, 165, 233, 0.25)',
+                  background: s.darkMode ? 'rgba(15, 23, 42, 0.5)' : 'rgba(248, 250, 252, 0.85)',
+                  marginBottom: '10px',
+                }}
+              >
+                <RepoMetadataChoice checked={newRepoMetadata} disabled={creatingRepo} onChange={setNewRepoMetadata}>
+                  Let Aqua manage the root README, About description, and topics
+                </RepoMetadataChoice>
+              </div>
               <button
                 type="button"
                 className="btn-full"
