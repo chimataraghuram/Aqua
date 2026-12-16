@@ -24,6 +24,8 @@ Aqua sends solution and account data directly to GitHub for synchronization. Aqu
 
 ## Local data and controls
 
+Pending retries may retain full solution code in this browser. They have no automatic expiry and can remain until the sync succeeds or you clear the pending data, disconnect, or uninstall.
+
 Aqua stores your preferences, chosen repository and branch, GitHub username and access token, and recent sync history in this browser. History and pending retries may include solution code. A local progress cache keeps the popup usable while GitHub is unavailable. During OAuth, a temporary device code is stored until the process finishes or expires. Aqua uses Chrome’s notification permission to show the user-facing verification code while GitHub is open, so you can finish signing in without returning to the Aqua popup. It attempts to copy that code to the clipboard when you start or resume sign-in. Where supported, the notification also offers **Copy code**. Aqua clears the notification when verification ends and never reads your clipboard.
 
 - **Log out or disconnect** clears the saved GitHub account and token, linked repository and branch, sync history, pending solutions, and cached progress in this browser. Aqua keeps general preferences such as theme. Files already written to GitHub stay there.
