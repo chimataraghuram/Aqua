@@ -68,16 +68,20 @@ I named this extension **Aqua**, derived from the Latin word for water. Just as 
 > ⭐ **👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data**
 
 - **Privacy Zone Protection**. Aqua uses the active tab's committed address. Browser settings, new tabs, bookmarks, extension pages, Aqua pages, GitHub, LinkedIn, selected learning sites, and supported coding platforms show the regular popup. Other web pages, including search results, show Privacy Zone. When an address is unavailable, Aqua displays saved data without a popup-triggered refresh. Submission detection runs only on supported coding pages.
+- **Page privacy and background sync.** “Aqua does not track activity on this page” and “No activity logged on this page” describe the webpage in Privacy Zone. Opening that view does not request a GitHub progress refresh. Scheduled repository refreshes can still run independently. Recognized pages can show the dashboard for convenience. Submission detection remains restricted to supported problem and challenge routes. [Popup routing](src/shared/popup-context.ts) · [Popup behavior](src/frontend/popup/main.tsx)
 - **Chrome permissions**
+  - The [source manifest](manifest/manifest.chrome.json) and [Vite build configuration](vite.config.ts) together produce the manifest in the ZIP. Review the packaged manifest when comparing grants with the privacy policy. Vite adds `clipboardWrite`, `offscreen`, and the editor bridge where applicable.
   - `storage` keeps your settings, GitHub connection, recent history, and pending retries in this browser.
   - `alarms` resumes GitHub sign-in checks and refreshes shared progress from your linked repository.
   - `notifications` shows your GitHub verification code and sync notices. `clipboardWrite` and `offscreen` let Aqua copy the verification code from the background.
   - `activeTab` reads the current page address to choose which popup view to show, including Privacy Zone.
   - **Host access** covers the four coding platforms and GitHub. Aqua’s page scripts run on supported practice routes. GitHub’s sign-in and API hosts handle authorization and repository sync.
-- **GitHub authorization** requests the OAuth `repo` scope for public and private repository operations. The grant can cover multiple repositories. Aqua uses your chosen repository and branch for automatic sync.
+- **GitHub authorization.** OAuth Device Flow requests `repo` for public and private repository operations. The grant can cover multiple repositories. The selected repository and branch control where Aqua automatically syncs. The OAuth token retains the access GitHub granted it. After disconnecting in Aqua, you can also revoke the grant under **GitHub Settings → Applications → Authorized OAuth Apps**. [Sign-in implementation](src/backend/github/connect.ts) · [GitHub setup](docs/github-setup.md)
 - **No Aqua backend or tracking.** Aqua has no developer-operated backend, analytics, advertising trackers, or telemetry. The developer does not receive, sell, or use your data for profiling.
 - **Verification notifications and clipboard.** Chrome’s notification permission lets Aqua show GitHub’s one-time code while you’re on GitHub. Aqua tries to copy the code automatically. You can also press **Copy code** on the notification where supported or enter the displayed code yourself. Aqua writes this code to the clipboard and never reads the clipboard. The notification clears when verification ends.
 - **Local Credentials**. Your GitHub token and settings stay in your browser's local storage. Aqua stores the progress used across browsers in your selected GitHub repository.
+
+**What happens to your data.** Aqua reads editor code when you submit on a supported problem page and waits for an accepted result before sending the solution and available problem metadata to GitHub. Browser extension storage holds your settings, GitHub credential, recent sync records, pending retries, and cached progress. Retry entries may include code and retain their original sync destination. The background worker uses the token for GitHub requests and keeps it out of UI and site-script responses. Aqua writes shared progress into the linked repository so installations can show the same history. The account owner and anyone with access to the repository can see the synced data according to its visibility. There is no developer-operated service receiving it. [Submission observer](src/content/observe-submission.ts) · [Local storage](src/backend/storage/index.ts) · [Sync worker](src/backend/index.ts)
 - **Direct to GitHub**: Your code goes directly from your browser to GitHub's official REST API—nowhere else.
 
 <p>
@@ -99,6 +103,8 @@ I named this extension **Aqua**, derived from the Latin word for water. Just as 
 | <img src="public/images/platforms/hackerrank.png" width="22" height="22" alt="HackerRank" /><br />[**HackerRank**](https://www.hackerrank.com/) | ✅ | ✅ | ✅ |
 
 The Aqua sync pill scales down in narrow browser windows. On LeetCode it stays in the Code header when there’s room and moves to the upper right if the header is too narrow or offscreen.
+
+The popup shows connection and repository setup, the streak and progress dashboard, or Privacy Zone as appropriate. GitHub verification and sync results can appear in browser notifications. The Aqua, welcome, and goodbye pages offer Light and Dark controls. The UI uses labelled controls, live status announcements for changing state, and reduced-motion handling for some animations. The maintainer reports manual accessibility and dark-mode checks. [Popup](src/frontend/popup/main.tsx) · [Aqua page](src/frontend/options/main.tsx) · [UI styles](src/frontend/popup/style.css)
 
 ---
 
@@ -144,7 +150,9 @@ The Aqua sync pill scales down in narrow browser windows. On LeetCode it stays i
 
 Confirming **Link repository**, **Confirm switch**, or **Create repository and enable sync** authorizes Aqua to save accepted solutions, set up platform folders, and replace and maintain the linked branch’s root README. The repository-wide **About** option is on by default. Turn it off before confirming to keep the existing description, website link, and topics.
 
-The managed README groups solutions by problem and platform, so you, friends, and recruiters can browse your practice and see which platforms you use. The optional About description identifies Aqua and supported platforms. The website links to the Chrome Web Store, and topics help people find the repository.
+The managed README groups solutions by problem and platform, so you, friends, and recruiters can browse your practice and see which platforms you use. The optional About description identifies Aqua and supported platforms. The website currently points to the Chrome Web Store homepage, and topics help people find the repository.
+
+Both behaviors reduce the work of maintaining a coding portfolio. The About setting covers the description, website link, and topics for the repository. Aqua discloses it before confirmation, and disabling it preserves those values. The root README is a separate sync feature. Aqua discloses replacement before you confirm, and previous committed versions remain in Git history. Where branch protections require a pull request and GitHub permits it, Aqua can write to a separate branch and open a PR for review. [Sync worker](src/backend/index.ts) · [GitHub setup](docs/github-setup.md)
 
 ### Why new repositories default to Public
 
@@ -195,6 +203,13 @@ your-repo/
 **Local data controls.** Logging out or disconnecting clears Aqua’s GitHub connection, sync history, pending solutions, and progress cache from that browser. Uninstalling clears all local Aqua data, including preferences. Files already on GitHub stay there. [Privacy Policy](PRIVACY.md#local-data-and-controls)
 
 **Onboarding and store privacy.** Aqua explains GitHub access at sign-in and asks you to confirm a sync destination after disclosing accepted-code uploads, root README replacement, and public visibility. [Store disclosures and reviewer checks](docs/chrome-store-review.md)
+
+### Release verification
+
+- **Package.** Aqua uses Manifest V3 with browser-specific build targets. Keep the package version and the target manifest version aligned. Run `npm run package:chrome` to bundle executable code locally and produce the Chrome ZIP and SHA-256 checksum. The packager checks required files and manifest placement and rejects remote script tags, dynamic JavaScript evaluation, and files such as private keys or environment files. [Build scripts](package.json) · [Chrome packager](scripts/package-chrome.ps1)
+- **Automated checks.** GitHub Actions runs TypeScript, ESLint, Vitest, browser builds, and Chrome and Firefox packaging. The tests cover supported problem routes and platform adapters, repository access, progress, and retry behavior. [CI workflow](.github/workflows/ci.yml) · [Tests](tests/)
+- **Manual checks.** The maintainer reports testing LeetCode, GeeksforGeeks, CodeChef, and HackerRank with real accepted submissions and checking the release ZIP. Those checks complement CI and cover the tested browser sessions and flows. [Test repository](https://github.com/chimataraghuram/testing)
+- **Store submission.** The privacy policy, permission justifications, support links, and reviewer walkthrough are documented above. The maintainer will add the final screenshots. Store approval remains a separate step. [Chrome release and review](docs/chrome-store-review.md)
 
 ---
 
@@ -247,6 +262,7 @@ If Aqua makes your coding journey easier, consider giving this repository a **�
 ## License & Legal
 
 The official Aqua extension is free to use and source-available under the [Aqua Source-Available License](LICENSE).
+The license restricts redistribution and carries no claim of OSI approval.
 
 ### Permitted Activities
 - Inspect Aqua&apos;s source code.
