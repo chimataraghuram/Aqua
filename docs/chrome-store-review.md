@@ -20,6 +20,40 @@ Show this before install alongside the privacy policy and complete the dashboard
 
 The listing and onboarding should make these uses clear before the user authorizes GitHub or links a repository. A privacy policy alone does not replace prominent disclosure and informed consent. [Chrome Web Store disclosure requirements](https://developer.chrome.com/docs/webstore/program-policies/disclosure-requirements)
 
+## Dashboard answers
+
+**Single purpose**
+
+> Save accepted coding-practice solutions to a GitHub repository and branch chosen by the user.
+
+**Detailed description** — Use the listing disclosure above. Include LeetCode, GeeksforGeeks, CodeChef, and HackerRank only as supported platforms. On LeetCode and HackerRank, Aqua can also read the source-code field in the user's own submission request. Aqua waits for an accepted verdict before syncing to GitHub.
+
+| Packaged permission | Justification |
+| --- | --- |
+| `storage` | Stores GitHub sign-in state, the selected destination, preferences, sync history, pending retries, and cached progress in browser extension storage. |
+| `alarms` | Resumes GitHub verification polling if the worker suspends and periodically refreshes progress from the linked repository. |
+| `notifications` | Shows the GitHub verification code and sync results. |
+| `activeTab` | Reads the active tab's committed URL when Aqua opens to select the regular popup or Privacy Zone. |
+| `clipboardWrite` | Copies the GitHub verification code to the clipboard. |
+| `offscreen` | Runs the bundled clipboard document used by the background worker to copy the verification code. |
+| Supported coding-site hosts | LeetCode, both GeeksforGeeks hosts, CodeChef, and HackerRank allow the scripts to read submitted code and problem details and observe verdicts on supported routes. |
+| `github.com` | Starts GitHub Device Flow and polls GitHub for authorization. |
+| `api.github.com` | Loads the profile and repository choices, saves solutions and repository documentation, refreshes progress, and supports pull requests on protected branches. |
+
+**Data categories** — Disclose personally identifiable information for the GitHub username, authentication information for OAuth credentials and device codes, website content for source code and problem details, user activity for submission actions and verdicts, and URL handling under the applicable browsing category. Describe the active-tab URL as local popup routing and the problem URL as sync metadata. Verify the labels against the current dashboard. [Google User Data FAQ](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq)
+
+> Aqua processes GitHub account identifiers and OAuth credentials for sign-in. It handles submitted source, verdicts, problem links and metadata, and repository information for synchronization. Browser extension storage keeps credentials, preferences, recent sync records, pending retries, and cached progress. Pending retries can include source code and have no automatic expiry. Aqua sends sign-in and sync data directly to GitHub over HTTPS. Public repositories make synced files visible to anyone. The developer does not operate a data backend or receive or sell this data.
+
+**Limited Use** — Certify only against the submitted build and actual publishing practices. Aqua uses and transfers data for its stated features and does not sell it, use it for unrelated purposes, or use it for lending or credit decisions. [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies)
+
+**Remote hosted code** — Select **No** for the verified build. Its executable logic, including the editor bridge, is bundled. GitHub responses and avatars are data. [Manifest V3 requirements](https://developer.chrome.com/docs/webstore/program-policies/mv3-requirements)
+
+**Listing and distribution** — Choose **Developer Tools**, **English**, and **Free**. Use **Public** when the release hold is lifted. Select regions covered by your intended distribution and any permission conditions. Use the policy and support URLs above. Verify the publisher contact email, enable 2-Step Verification, and complete any identity or trader-status fields that apply. [Account setup](https://developer.chrome.com/docs/webstore/set-up-account) · [2-Step Verification](https://developer.chrome.com/docs/webstore/program-policies/two-step-verification) · [Distribution settings](https://developer.chrome.com/docs/webstore/cws-dashboard-distribution)
+
+## Pre-publishing verification
+
+At source commit [`5c18b47`](https://github.com/chimataraghuram/Aqua/commit/5c18b47), full and production-only npm audits reported zero known vulnerabilities. Type checking, lint, and all 79 automated tests passed. The existing Chrome ZIP's packaged manifest and checksum were verified. The live goodbye page and deployment passed. This pass did not repeat production OAuth, new submissions on all four services, or a full uninstall cycle. Publisher dashboard settings remain unverified. The upload stays on hold while platform permission and artwork distribution rights are pending.
+
 ## Reviewer walkthrough
 
 1. Pin Aqua and click **Connect with GitHub**. If GitHub requests the device code, paste it from the clipboard or use the code from Aqua's system notification. Complete authorization. The Aqua page opens while your GitHub profile loads. Repository selection becomes available when sign-in finishes.
