@@ -4,7 +4,7 @@ import { HackerRankAdapter } from './hackerrank/adapter';
 import { LeetCodeAdapter } from './leetcode/adapter';
 import { problemKey } from './observe-submission';
 import type { PlatformAdapter } from './types';
-import type { SyncRecord } from '../shared/types';
+import type { SyncRecord, SyncRecovery } from '../shared/types';
 
 function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   if (!chrome?.runtime?.id || document.getElementById('aqua-push-pill')) return;
@@ -14,6 +14,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   style.textContent = `
     @keyframes aquaSpin { to { transform: rotate(360deg); } }
     #aqua-push-pill {
+      --aqua-pill-height: 34px;
       position: fixed;
       top: 6px;
       left: 66%;
@@ -23,7 +24,8 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       align-items: center;
       box-sizing: border-box;
       max-width: calc(68vw - 12px);
-      min-height: 32px;
+      height: var(--aqua-pill-height);
+      overflow: hidden;
       padding: 3px 9px;
       border: 1px solid #38bdf8;
       border-radius: 999px;
@@ -35,10 +37,32 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
     }
     #aqua-push-pill[data-platform="codechef"] { max-width: calc(70vw - 12px); }
     #aqua-push-pill[data-platform="geeksforgeeks"] { max-width: calc(50vw - 12px); }
-    #aqua-push-pill:is([data-platform="leetcode"], [data-platform="hackerrank"]) {
+    #aqua-push-pill[data-platform="hackerrank"] {
       top: auto;
       bottom: clamp(20px, 8vh, 52px);
     }
+    #aqua-push-pill[data-platform="leetcode"] { top: 58px; }
+    #aqua-push-pill[data-placement="editor-toolbar"] {
+      position: relative;
+      inset: auto;
+      transform: none;
+      flex: none;
+      padding: 2px 5px;
+      margin-inline: 4px;
+      --aqua-pill-height: 28px;
+      max-width: min(180px, 30vw);
+    }
+    #aqua-push-pill[data-placement="editor-toolbar"] > img { width: 19px; height: 19px; }
+    .flexlayout__tabset_tabbar_outer:has(> #aqua-push-pill[data-placement="code-header"]) { position: relative; }
+    #aqua-push-pill[data-placement="code-header"] {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      padding: 2px 5px;
+      --aqua-pill-height: 28px;
+      max-width: min(270px, max(36px, calc(100% - 144px)));
+    }
+    #aqua-push-pill[data-placement="code-header"] > img { width: 19px; height: 19px; }
     #aqua-push-pill[data-placement="inline"] {
       position: static;
       width: max-content;
@@ -50,31 +74,49 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
     #aqua-push-pill > img { flex: none; width: 22px; height: 22px; object-fit: contain; }
     #aqua-push-details {
       display: grid;
+      min-width: 0;
+      max-height: 100%;
+      overflow: hidden;
       grid-template-columns: 0fr;
+      grid-template-rows: 0fr;
       opacity: 0;
       transition: grid-template-columns .24s ease, opacity .2s ease;
     }
     #aqua-push-pill[data-expanded="true"] #aqua-push-details,
     #aqua-push-pill[data-state="already-solved"]:is(:hover, :focus-visible) #aqua-push-details {
       grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
       opacity: 1;
     }
     #aqua-push-details > span {
       display: flex;
       min-width: 0;
+      min-height: 0;
       align-items: center;
       gap: 5px;
       overflow: hidden;
     }
-    #aqua-push-status { flex: none; margin-left: 6px; }
-    #aqua-push-label { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+    #aqua-push-status { display: inline-flex; flex: none; margin-left: 6px; }
+    #aqua-push-status:empty { display: none; }
+    #aqua-push-status:empty + #aqua-push-label { margin-left: 6px; }
+    #aqua-push-label {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      min-width: 0;
+      overflow: hidden;
+      overflow-wrap: break-word;
+      line-height: 1;
+      text-align: left;
+    }
+    #aqua-push-pill:is([data-state="error"], [data-state="notice"]) #aqua-push-label {
+      display: block;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
     @media (max-width: 600px) {
-      #aqua-push-pill { font-size: 11px; min-height: 27px; padding: 3px 7px; }
+      #aqua-push-pill { --aqua-pill-height: 27px; font-size: 11px; padding: 3px 7px; }
       #aqua-push-pill > img { width: 18px; height: 18px; }
-      #aqua-push-pill[data-platform="leetcode"] { top: clamp(88px, 11vh, 108px); bottom: auto; right: clamp(110px, 16vw, 210px); }
-      @media (max-width: 900px) {
-        #aqua-push-pill[data-platform="leetcode"] { top: 64px; right: 16px; }
-      }
     }
     @media (prefers-reduced-motion: reduce) {
       #aqua-push-details { transition: none; }
@@ -93,7 +135,6 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
 
   const status = document.createElement('span');
   status.id = 'aqua-push-status';
-  status.style.display = 'inline-flex';
 
   const label = document.createElement('span');
   label.id = 'aqua-push-label';
@@ -119,15 +160,39 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
     header.after(pill);
   } else {
     document.body.appendChild(pill);
+    if (platform === 'leetcode') placeLeetCodePill(pill);
   }
+}
+
+function placeLeetCodePill(pill: HTMLElement) {
+  const codeTab = document.querySelector('.flexlayout__tab_button .fa-code');
+  const codeHeader = codeTab?.closest('.flexlayout__tabset_tabbar_outer');
+  if (codeHeader) {
+    if (pill.parentElement !== codeHeader) {
+      pill.dataset.placement = 'code-header';
+      codeHeader.appendChild(pill);
+    }
+    return;
+  }
+
+  const language = document.querySelector('#editor [data-e2e-locator="lang-selector-button"]');
+  const editor = language?.closest('#editor');
+  if (!language || !editor) return;
+  let toolbar = language;
+  while (toolbar.parentElement && toolbar.parentElement !== editor) toolbar = toolbar.parentElement;
+  const controls = toolbar.lastElementChild;
+  if (!controls || controls.contains(language) || pill.parentElement === toolbar) return;
+  pill.dataset.placement = 'editor-toolbar';
+  toolbar.insertBefore(pill, controls);
 }
 
 let lastCommitUrl = '';
 let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
 function setAquaPushState(
-  state: 'syncing' | 'done' | 'already-solved' | 'error' | 'notice' | 'idle',
-  message?: string
+  state: 'syncing' | 'done' | 'already-solved' | 'error' | 'notice' | 'idle' | 'hint',
+  message?: string,
+  recovery?: SyncRecovery,
 ) {
   const pill = document.getElementById('aqua-push-pill');
   const status = document.getElementById('aqua-push-status');
@@ -136,11 +201,16 @@ function setAquaPushState(
 
   clearTimeout(resetTimer);
   pill.dataset.state = state;
+  if (recovery) pill.dataset.recovery = recovery;
+  else delete pill.dataset.recovery;
   pill.dataset.expanded = String(state !== 'idle');
   if (state !== 'idle' && state !== 'syncing') {
-    resetTimer = setTimeout(() => { pill.dataset.expanded = 'false'; }, 3800);
+    resetTimer = setTimeout(() => {
+      if (state === 'hint' && pill.isConnected) setAquaPushState('idle');
+      else pill.dataset.expanded = 'false';
+    }, 3800);
   }
-  pill.title = message || '';
+  pill.title = recovery ? `${message || ''} Click to open Aqua Hub.` : message || '';
 
   if (state === 'syncing') {
     lastCommitUrl = '';
@@ -154,12 +224,12 @@ function setAquaPushState(
     check.style.cssText = 'color:#34d399;font-weight:800;display:inline-block';
     check.textContent = '✓';
     status.replaceChildren(check);
-    label.textContent = 'Synced';
+    label.textContent = 'Synced 👍';
     if (lastCommitUrl) pill.title = 'Click to view on GitHub';
-  } else if (state === 'notice') {
+  } else if (state === 'notice' || state === 'hint') {
     lastCommitUrl = '';
     status.replaceChildren();
-    label.textContent = message || '';
+    label.textContent = shortPillMessage(message);
   } else if (state === 'already-solved') {
     status.replaceChildren();
     label.textContent = message || 'Already solved';
@@ -170,7 +240,7 @@ function setAquaPushState(
     cross.style.cssText = 'color:#ef4444;font-weight:800;font-size:15px';
     cross.textContent = '✕';
     status.replaceChildren(cross);
-    label.textContent = message || 'Failed';
+    label.textContent = shortPillMessage(message) || 'Sync failed';
   } else {
     lastCommitUrl = '';
     status.replaceChildren();
@@ -178,11 +248,18 @@ function setAquaPushState(
   }
 }
 
+function shortPillMessage(message?: string) {
+  if (message?.startsWith('Repository or branch unavailable')) return 'Repo or branch unavailable';
+  if (message?.startsWith('GitHub sign-in expired')) return 'Reconnect GitHub';
+  return message || '';
+}
+
 type SyncResponse = {
   status?: SyncRecord['status'] | 'disabled' | 'paused';
   commitUrl?: string;
   reason?: 'already-solved' | 'path-in-use';
   error?: string;
+  recovery?: SyncRecovery;
 };
 
 const adapters: PlatformAdapter[] = [
@@ -197,14 +274,24 @@ let currentProblem: string | undefined;
 let cleanup: (() => void) | undefined;
 let currentRequest = 0;
 
-function checkCurrentProblem() {
+function checkCurrentProblem(showHint = false) {
   if (!currentAdapter || !currentProblem || !chrome?.runtime?.id) return;
   const request = ++currentRequest;
   chrome.runtime.sendMessage({ type: 'CHECK_PROBLEM', url: `${location.origin}${location.pathname}` }, (result?: SyncResponse) => {
     const disconnected = chrome.runtime.lastError;
-    if (!disconnected && request === currentRequest && result?.commitUrl) {
+    const pill = document.getElementById('aqua-push-pill');
+    if (request !== currentRequest || !pill) return;
+    if (disconnected || result?.error || !result) {
+      pill.title = result?.error || 'Aqua could not check GitHub. Click to retry.';
+      if (showHint || result?.recovery) {
+        setAquaPushState('notice', result?.error || 'Could not check GitHub. Try again.', result?.recovery);
+      }
+    } else if (result.commitUrl) {
       lastCommitUrl = result.commitUrl;
       setAquaPushState('already-solved');
+    } else {
+      pill.dataset.unsolved = 'true';
+      if (showHint) setAquaPushState('hint', 'Focus on solving. Aqua takes care of sync.');
     }
   });
 }
@@ -234,7 +321,15 @@ function updateMount(force = false) {
 
 function mountCapture(active: PlatformAdapter, problem: string, destinationKey?: string) {
   mountAquaPushPill(active.platform, () => {
-    if (lastCommitUrl) window.open(lastCommitUrl, '_blank', 'noopener');
+    const pill = document.getElementById('aqua-push-pill');
+    const target = pill?.dataset.recovery;
+    if (target === 'github' || target === 'repository') {
+      chrome.runtime.sendMessage({ type: 'OPEN_SYNC_RECOVERY', target }, () => { void chrome.runtime.lastError; });
+    } else if (lastCommitUrl) window.open(lastCommitUrl, '_blank', 'noopener');
+    else if (pill?.dataset.state === 'idle' || pill?.dataset.state === 'notice') {
+      if (pill.dataset.unsolved === 'true') setAquaPushState('hint', 'Focus on solving. Aqua takes care of sync.');
+      else checkCurrentProblem(true);
+    }
   });
   checkCurrentProblem();
 
@@ -251,7 +346,7 @@ function mountCapture(active: PlatformAdapter, problem: string, destinationKey?:
       const disconnected = chrome.runtime.lastError;
       if (!isCurrent()) return;
       if (disconnected || result?.error) {
-        setAquaPushState('error', result?.error || 'Reload page');
+        setAquaPushState('error', result?.error || 'Reload page', result?.recovery);
         return;
       }
 
@@ -278,8 +373,10 @@ function mountCapture(active: PlatformAdapter, problem: string, destinationKey?:
 
 let lastPath = location.pathname;
 function updateOnNavigation() {
-  const replacedHeader = currentAdapter?.platform === 'hackerrank' &&
-    cleanup && !document.getElementById('aqua-push-pill');
+  const pill = document.getElementById('aqua-push-pill');
+  const platform = currentAdapter?.platform;
+  if (pill && platform === 'leetcode') placeLeetCodePill(pill);
+  const replacedHeader = (platform === 'hackerrank' || platform === 'leetcode') && cleanup && !pill;
   if (lastPath === location.pathname && !replacedHeader) return;
   lastPath = location.pathname;
   updateMount(Boolean(replacedHeader));

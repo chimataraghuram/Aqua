@@ -2,7 +2,7 @@ import PlatformMark from '../components/PlatformMark';
 import GitHubVerificationCode from '../components/GitHubVerificationCode';
 import { createRoot } from 'react-dom/client';
 import './style.css';
-import { matchesSyncDestination, type GitHubConnectionState, type SyncRecord } from '../../shared/types';
+import { matchesSyncDestination, type GitHubConnectionState, type SyncRecord, type SyncRecovery } from '../../shared/types';
 import { slugify } from '../../shared/utils';
 import { useEffect, useRef, useState } from 'react';
 import Particles from '../components/Particles';
@@ -155,6 +155,7 @@ function App() {
   const [pendingAction, setPendingAction] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [progressStatus, setProgressStatus] = useState<'checking' | 'ready' | 'failed'>('checking');
+  const [progressRecovery, setProgressRecovery] = useState<SyncRecovery>();
   const loadId = useRef(0);
 
   const githubConnection: GitHubConnectionState | undefined = data?.githubConnection;
@@ -176,6 +177,7 @@ function App() {
     const state = await msg({ type: 'GET_STATE' });
     if (loadId.current !== request) return;
     if (!state || state.error) {
+      setProgressRecovery(undefined);
       setProgressStatus('failed');
       return;
     }
@@ -187,9 +189,11 @@ function App() {
       return;
     }
     setProgressStatus('checking');
+    setProgressRecovery(undefined);
     const result = await msg({ type: 'REFRESH_PROGRESS' });
     if (loadId.current !== request) return;
     if (result?.key !== state.progressKey) {
+      setProgressRecovery(result?.recovery);
       setProgressStatus('failed');
       return;
     }
@@ -295,11 +299,17 @@ function App() {
       refreshing = true;
       try {
         const result = await msg({ type: 'REFRESH_PROGRESS' });
-        if (stopped || result?.key !== linkedProgressKey) return;
+        if (stopped) return;
+        if (result?.key !== linkedProgressKey) {
+          setProgressRecovery(result?.recovery);
+          setProgressStatus('failed');
+          return;
+        }
         setData((current: typeof data) => current?.progressKey === result.key
           ? { ...current, progress: result.progress }
           : current);
         setProgressStatus('ready');
+        setProgressRecovery(undefined);
       } finally {
         refreshing = false;
       }
@@ -461,15 +471,35 @@ function App() {
 
   /* ── Stats ─────────────────────────────────────────────── */
   const pending = (data.pending || []) as SyncRecord[];
+  const recoveryTitle = progressRecovery === 'github' ? 'Reconnect GitHub'
+    : progressRecovery === 'repository' ? 'Choose a repository' : 'GitHub connection interrupted';
+  const recoveryDescription = progressRecovery === 'github' ? 'Your GitHub sign-in expired. Reconnect in Aqua Hub.'
+    : progressRecovery === 'repository' ? 'Your linked repository or branch is unavailable.'
+      : 'Aqua couldn’t refresh progress. Try again.';
+  const recoveryCard = (
+    <section className="popup-recovery-card" aria-label={recoveryTitle}>
+      <span className="popup-recovery-icon" aria-hidden="true">
+        <img src="/assets/icons/icon32.png" alt="" width="20" height="20" />
+      </span>
+      <div className="popup-recovery-copy" role="status">
+        <strong>{recoveryTitle}</strong>
+        <p>{recoveryDescription}</p>
+      </div>
+      <button type="button" className="secondary popup-recovery-action" onClick={() => {
+        if (progressRecovery) void msg({ type: 'OPEN_SYNC_RECOVERY', target: progressRecovery });
+        else void load();
+      }}>{progressRecovery ? 'Open Hub' : 'Retry'}</button>
+    </section>
+  );
   if (data.progressKey && !history.length && !pending.length && progressStatus !== 'ready') {
+    if (progressStatus === 'failed') return <main className="popup-shell">{recoveryCard}</main>;
     return (
       <main aria-live="polite">
         <div className="glass-loader">
           {progressStatus === 'checking' && <div className="loader-ring" />}
           <p className="subtitle" style={{ marginTop: '12px' }}>
-            {progressStatus === 'checking' ? 'Checking GitHub…' : 'Could not refresh progress from GitHub.'}
+            Checking GitHub…
           </p>
-          {progressStatus === 'failed' && <button className="secondary" onClick={load}>Retry</button>}
         </div>
       </main>
     );
@@ -596,6 +626,7 @@ function App() {
                 </svg>
               </div>
             </div>
+            <p className="card-sub">GitHub authorization lets Aqua access repositories. Linking a destination starts syncing accepted code and problem details to GitHub.</p>
             <button
               type="button"
               className="cta-sync-btn"
@@ -610,6 +641,7 @@ function App() {
               <span aria-hidden="true">→</span>
             </button>
             <GitHubVerificationCode connection={githubConnection} />
+            <p className="card-sub">Logging out clears local GitHub sync data. Uninstalling clears all Aqua data from this browser.</p>
             {githubConnection?.status === 'error' && <p role="status" className="bad">{githubConnection.error}</p>}
             <p style={{ margin: '12px 0 0', fontSize: '10px', color: '#64748b', fontWeight: 500 }}>
               👩‍💻 • Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer — A student never wants your data{' '}
@@ -623,12 +655,7 @@ function App() {
         </main>
       ) : (
       <main className="popup-shell" style={{ padding: '12px 16px 10px' }}>
-      {progressStatus === 'failed' && (
-        <p className="subtitle" role="status" style={{ textAlign: 'center' }}>
-          Showing saved progress. GitHub could not be reached.{' '}
-          <button className="secondary" onClick={load}>Retry</button>
-        </p>
-      )}
+      {progressStatus === 'failed' && recoveryCard}
       {/* ── Top Utility Bar + Centered Brand Header ── */}
       <div className="popup-header-wrap">
         <button
@@ -642,7 +669,7 @@ function App() {
             <circle cx="12" cy="12" r="3" />
           </svg>
         </button>
-        {!hasTodaySolved && (
+        {showSolveReminder && (
           <div className="popup-topbar" style={{ position: 'absolute', top: 0, left: 0, zIndex: 3, margin: 0 }}>
             <div className={`pending-alert-pill${alertExpanded ? '' : ' compact'}`} title="1 Pending Alert">
               <span className="pending-alert-bell bell-ring-always">
@@ -847,7 +874,7 @@ function App() {
         </div>
       </div>
 
-      {data.auth && (
+      {data.auth && (hasTodaySolved || progressStatus === 'ready') && (
         <div className="actions" style={{ marginTop: '-20px', marginBottom: 0, display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 2 }}>
           <button
             type="button"

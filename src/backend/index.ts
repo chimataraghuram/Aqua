@@ -5,7 +5,7 @@ import { GitHubClient, GitHubError } from './github/client';
 import { cancelGitHubConnection, githubConnectionState, isGitHubConnectionBusy, startGitHubConnection, verificationNotificationId } from './github/connect';
 import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecords, publishProgress, solutionUrl } from './progress';
 import { findCatalogProblem, problemFromUrl, problemId, progressWithCatalog, readSolutionCatalog } from './catalog';
-import { aquaChromeWebStoreUrl, commitMessage, readme, repoReadme, solutionPath } from '../shared/utils';
+import { aquaChromeWebStoreUrl, commitMessage, platformLabel, readme, repoReadme, solutionPath } from '../shared/utils';
 
 const notify = async (title: string, message: string) =>
   chrome.notifications.create({ type: 'basic', iconUrl: 'assets/icons/icon128.png', title, message });
@@ -84,12 +84,20 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
   const { submission } = record;
   const client = new GitHubClient(auth.token);
   const message = commitMessage(settings.commitTemplate, submission);
-  const path = record.path ?? solutionPath(submission, settings);
+  const queuedPath = record.path;
+  const hasPlatformFolder = queuedPath?.split('/').slice(0, -2).includes(platformLabel(submission.platform));
+  const path = queuedPath && (record.commitSha || record.writeBranch || hasPlatformFolder)
+    ? queuedPath
+    : solutionPath(submission, settings);
   record.error = undefined;
   try {
     if (!record.commitSha) {
       const existing = await existingSolution(client, destination, submission.url, path);
       if (existing) return skipExisting(record, destination, existing);
+      if (queuedPath && queuedPath !== path) {
+        const previous = await existingSolution(client, destination, submission.url, queuedPath);
+        if (previous) return skipExisting(record, destination, previous);
+      }
       let result;
       try {
         result = await client.putOnce(repository, path, record.writeBranch ?? baseBranch, submission.code, message);
@@ -325,16 +333,27 @@ async function refreshProgress(publishLocal: boolean) {
   const key = progressKey(destination);
   const client = new GitHubClient(auth.token);
   const cached = await storage.progress(key);
-  const [snapshot, discovered] = await Promise.all([
+  const [sharedResult, catalogResult] = await Promise.allSettled([
     fetchProgress(client, destination, cached),
-    readSolutionCatalog(client, destination).then(result => [...result.solves.values()]).catch(() => undefined),
+    readSolutionCatalog(client, destination),
   ]);
+  if (catalogResult.status === 'rejected' && catalogResult.reason instanceof GitHubError &&
+      (catalogResult.reason.status === 401 || catalogResult.reason.status === 404)) throw catalogResult.reason;
+  if (sharedResult.status === 'rejected') throw sharedResult.reason;
+  const snapshot = sharedResult.value;
+  const discovered = catalogResult.status === 'fulfilled' ? [...catalogResult.value.solves.values()] : undefined;
   let local = localProgress(await storage.history(), destination);
   const catalog = discovered ?? cached?.catalog ?? [];
   if (!discovered && !catalog.length && !snapshot.entries.length && !local.length) {
     throw new Error('GitHub could not verify the repository inventory.');
   }
   const remoteIds = new Set(snapshot.entries.map(entry => entry.id));
+  const saveCurrentProgress = (entries: typeof snapshot.entries, etag?: string) => serialize(async () => {
+    const currentAuth = await storage.auth();
+    const current = selectedDestination(currentAuth, await storage.settings());
+    if (currentAuth?.token !== auth.token || !current || progressKey(current) !== key) return;
+    await storage.saveProgress(key, { entries, etag, catalog });
+  }).catch(() => {});
   if (publishLocal && settings.autoSync && local.some(entry => !remoteIds.has(entry.id))) {
     // Publish prior successful local solves during the first refresh after an upgrade.
     const published = await serialize(async () => {
@@ -347,11 +366,11 @@ async function refreshProgress(publishLocal: boolean) {
       return publishProgress(client, destination, local);
     }).catch(() => undefined);
     if (published) {
-      await storage.saveProgress(key, { entries: published, catalog }).catch(() => {});
+      await saveCurrentProgress(published);
       return { key, progress: progressRecords(progressWithCatalog(published, catalog), destination), added: Math.max(0, published.length - (cached?.entries.length ?? 0)) };
     }
   }
-  await storage.saveProgress(key, { ...snapshot, catalog }).catch(() => {});
+  await saveCurrentProgress(snapshot.entries, snapshot.etag);
   return {
     key,
     progress: progressRecords(progressWithCatalog(mergeProgress(snapshot.entries, local), catalog), destination),
@@ -417,6 +436,9 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
     }
     case 'REFRESH_PROGRESS':
       return queueProgressRefresh(true);
+    case 'OPEN_SYNC_RECOVERY':
+      await chrome.tabs.create({ url: chrome.runtime.getURL(`options.html?focus=${message.target}`) });
+      return { ok: true };
     case 'GET_CAPTURE_STATE': {
       const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
       const problem = problemFromUrl(sender.url!);
@@ -429,8 +451,12 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       const destination = selectedDestination(auth, settings);
       const problem = problemFromUrl(message.url);
       if (!auth || !destination || !settings.autoSync || !problem || !settings.enabledPlatforms[problem.platform]) return {};
-      const existing = await existingSolution(new GitHubClient(auth.token), destination, message.url);
-      return existing?.confirmed ? { commitUrl: solutionUrl(destination, existing.path) } : {};
+      const client = new GitHubClient(auth.token);
+      const progress = await fetchProgress(client, destination).catch(() => undefined);
+      const fromProgress = progress?.entries.find(entry => problemId(entry) === problemId(problem));
+      if (fromProgress) return { commitUrl: solutionUrl(destination, fromProgress.path) };
+      const existing = await findCatalogProblem(client, destination, await readSolutionCatalog(client, destination), problem);
+      return existing ? { commitUrl: solutionUrl(destination, existing.path) } : {};
     }
     case 'SAVE_SETTINGS':
       return serialize(async () => {
@@ -548,6 +574,9 @@ function canSend(message: Message, sender: chrome.runtime.MessageSender) {
     const url = chrome.runtime.getURL(page);
     return sender.url === url || sender.url!.startsWith(url + '?') || sender.url!.startsWith(url + '#');
   });
+  if (message.type === 'OPEN_SYNC_RECOVERY') {
+    return extensionPage || (sender.frameId === 0 && Boolean(problemFromUrl(sender.url)));
+  }
   if (message.type === 'CHECK_PROBLEM' || message.type === 'GET_CAPTURE_STATE' ||
       message.type === 'SUBMISSION_ACCEPTED' || message.type === 'LEETCODE_ACCEPTED') {
     if (sender.frameId !== 0) return false;
@@ -577,7 +606,10 @@ chrome.runtime.onMessage.addListener((raw, sender, respond) => {
     respond(value);
   };
   void trustedStorage.then(() => handleMessage(raw, sender, reply)).then(reply, error => {
-    reply({ error: error instanceof Error ? error.message : 'Unexpected error' });
+    const recovery = error instanceof GitHubError
+      ? (error.status === 401 ? 'github' : error.status === 404 ? 'repository' : undefined)
+      : undefined;
+    reply({ error: error instanceof Error ? error.message : 'Unexpected error', ...(recovery && { recovery }) });
   }).finally(() => {
     activeMessages--;
     void tryReloadUpdate();

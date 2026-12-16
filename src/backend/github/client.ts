@@ -32,7 +32,8 @@ export class GitHubClient {
   private check(response: Response) {
     if (response.ok) return;
     const status = response.status;
-    if (status === 401) throw new GitHubError(status, 'GitHub (401) ? please reconnect in Options.');
+    if (status === 401) throw new GitHubError(status, 'GitHub sign-in expired or was revoked. Reconnect in Aqua Hub.');
+    if (status === 404) throw new GitHubError(status, 'Repository or branch unavailable. It may have moved, been deleted, or be inaccessible. Link an available repository and branch in Aqua Hub.');
     if (status === 403) throw new GitHubError(status, 'GitHub API error (403): permission denied or rate limited.');
     throw new GitHubError(status, 'GitHub API error (' + status + ')');
   }

@@ -88,15 +88,18 @@ beforeEach(async () => {
     alarms: {
       get: vi.fn(),
       create: vi.fn(),
+      clear: vi.fn(),
       onAlarm: { addListener: (listener: (alarm: { name: string }) => void) => { alarmListeners.push(listener); } },
     },
     storage: {
       local: {
         get: async (key: keyof typeof local) => ({ [key]: structuredClone(local[key]) }),
         set: async (values: Partial<typeof local>) => Object.assign(local, structuredClone(values)),
+        remove: async (key: keyof typeof local) => { delete local[key]; },
       },
     },
     tabs: {
+      create: vi.fn(async () => ({})),
       onRemoved: { addListener: (listener: () => void) => { onTabRemoved = listener; } },
       onUpdated: event,
       onActivated: event,
@@ -196,6 +199,17 @@ it('selects a newly created repository and responds without waiting for README s
 });
 
 describe('pending solution syncs', () => {
+  it('routes an unwritten legacy queue item into its platform folder', async () => {
+    const destination = { login: 'tester', repository: settings.repository, branch: 'main' };
+    local.pending.push({ id: 'legacy-path', status: 'pending', submission, timestamp: 1, destination, path: 'fixture/fixture.py' });
+    local.settings.platformFolders = false;
+    offline = false;
+    expect(await send({ type: 'RETRY', id: 'legacy-path' })).toMatchObject({
+      status: 'success', path: 'LeetCode/fixture/fixture.py',
+    });
+    expect(solutionWrites).toEqual([{ path: '/repos/tester/private-solutions/contents/LeetCode/fixture/fixture.py', branch: 'main' }]);
+  });
+
   it('retains one item and one history row across repeated or concurrent failures', async () => {
     const failure = { error: 'Failed to fetch' };
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toEqual(failure);
@@ -292,6 +306,18 @@ describe('pending solution syncs', () => {
 });
 
 describe('release privacy boundaries', () => {
+  it('clears local sync data on logout and retains general preferences', async () => {
+    local.settings.darkMode = true;
+    await send({ type: 'SUBMISSION_ACCEPTED', submission });
+    expect(local.pending).toHaveLength(1);
+    await chrome.storage.local.set({ progressCache: { fixture: true }, lastCelebratedDate: '2026-12-16' });
+    expect(await send({ type: 'DISCONNECT_GITHUB' })).toEqual({ ok: true });
+    expect(local).toMatchObject({ auth: null, pending: [], history: [], progressCache: null, lastCelebratedDate: null });
+    expect(local.settings.darkMode).toBe(true);
+    expect(local.settings.repository).toBeUndefined();
+    expect(local.settings.branch).toBeUndefined();
+  });
+
   it.each([true, false])('switches to the verified default branch even when listing repositories fails (known default: %s)', async (knownDefault) => {
     const original = globalThis.fetch;
     const repository = 'tester/new-practice';
@@ -382,6 +408,31 @@ describe('pre-existing solutions', () => {
     expect(local.pending).toEqual([]);
     const progress = await send({ type: 'REFRESH_PROGRESS' });
     expect(progress).toMatchObject({ progress: [{ timestamp: 0, submission: { platform: 'leetcode', slug: 'fixture' } }] });
+  });
+
+  it('finds a saved solution for the pill when the shared progress file is unavailable', async () => {
+    repositoryFiles['LeetCode/fixture/fixture.py'] = 'print(1)';
+    const fetch = globalThis.fetch;
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => (
+      url.includes('/.aqua/progress/')
+        ? Promise.resolve(Response.json({}, { status: 503 }))
+        : fetch(url, init)
+    ));
+    expect(await send({ type: 'CHECK_PROBLEM', url: submission.url })).toEqual({
+      commitUrl: 'https://github.com/tester/private-solutions/blob/main/LeetCode/fixture/fixture.py',
+    });
+  });
+
+  it.each([
+    [404, 'Repository or branch unavailable', 'repository'],
+    [401, 'GitHub sign-in expired or was revoked', 'github'],
+  ] as const)('reports actionable GitHub errors for status %i', async (status, message, target) => {
+    vi.stubGlobal('fetch', async () => Response.json({}, { status }));
+    const expected = { error: expect.stringContaining(message), recovery: target };
+    expect(await send({ type: 'CHECK_PROBLEM', url: submission.url })).toEqual(expected);
+    expect(await send({ type: 'REFRESH_PROGRESS' })).toEqual(expected);
+    expect(await send({ type: 'OPEN_SYNC_RECOVERY', target }, codingSender)).toEqual({ ok: true });
+    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: `${extensionBase}options.html?focus=${target}` });
   });
 
   it('uses the current account’s shared progress after reinstalling without creating another event', async () => {

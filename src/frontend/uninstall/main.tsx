@@ -291,7 +291,7 @@ function UninstallApp() {
           </div>
 
           <p className="subtitle" style={{ margin: '0 0 12px' }}>
-            Your browser cleared Aqua’s local data when you uninstalled. Files already synced to GitHub are still there.
+            Uninstalling automatically clears Aqua data from this browser. Files already synced to GitHub stay there.
           </p>
           <a href="https://github.com/chimataraghuram/Aqua/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy policy</a>
           <hr style={{ margin: '0 0 16px' }} />

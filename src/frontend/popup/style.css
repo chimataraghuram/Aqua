@@ -194,6 +194,42 @@ main.options {
   margin: 0;
 }
 
+.popup-recovery-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 12px;
+  padding: 9px;
+  border: 1px solid rgba(2, 132, 199, .28);
+  border-radius: 16px;
+  background: rgba(247, 252, 255, .63);
+  color: #0c3554;
+}
+
+.popup-recovery-icon {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: #0c1b2f;
+}
+
+.popup-recovery-copy { font-size: 12px; line-height: 1.35; }
+.popup-recovery-copy p { margin: 2px 0 0; font-size: 11px; }
+.popup-recovery-card button.popup-recovery-action {
+  width: auto;
+  margin: 0;
+  padding: 6px 9px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+body.dark .popup-recovery-card {
+  background: rgba(12, 27, 47, .85);
+  color: #e0f2fe;
+}
+
 .hub-title {
   font-size: clamp(20px, 3vw, 26px);
   font-weight: 800;

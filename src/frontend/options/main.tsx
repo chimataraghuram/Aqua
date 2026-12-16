@@ -191,6 +191,7 @@ function App() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const repoCardRef = useRef<HTMLElement | null>(null);
+  const githubCardRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!confirmDisconnect) return;
@@ -261,11 +262,14 @@ function App() {
 
   const connectedFromGitHub = new URLSearchParams(location.search).get('connected') === '1';
   const needsRepository = connectedFromGitHub && Boolean(authLogin && s && !s.repository);
+  const recoveryFocus = new URLSearchParams(location.search).get('focus');
   useEffect(() => {
-    if (!needsRepository) return;
-    repoCardRef.current?.scrollIntoView({ block: 'nearest' });
-    repoCardRef.current?.focus({ preventScroll: true });
-  }, [needsRepository]);
+    if (!s) return;
+    const card = recoveryFocus === 'github' ? githubCardRef.current
+      : recoveryFocus === 'repository' || needsRepository ? repoCardRef.current : null;
+    card?.scrollIntoView({ block: 'nearest' });
+    card?.focus({ preventScroll: true });
+  }, [Boolean(s), needsRepository, recoveryFocus]);
 
   if (!s) return <main>Loading…</main>;
 
@@ -289,12 +293,16 @@ function App() {
     const mode = confirmDisconnect;
     setConfirmDisconnect(null);
     setError('');
-    await msg({ type: 'DISCONNECT_GITHUB' });
+    const result = await msg({ type: 'DISCONNECT_GITHUB' });
+    if (!result?.ok) {
+      setError(result?.error || 'Could not clear local sync data. Try again.');
+      return;
+    }
     setAuthLogin('');
     setS(previous => previous && { ...previous, repository: undefined, branch: undefined });
     setRepos([]);
     setBranches([]);
-    setNotice(mode === 'logout' ? 'Logged out from GitHub.' : 'Disconnected from GitHub.');
+    setNotice(mode === 'logout' ? 'Logged out. Local sync data cleared.' : 'Disconnected. Local sync data cleared.');
   };
 
   const connectGitHub = async () => {
@@ -521,7 +529,7 @@ function App() {
       </div>
 
       <div className="options-grid">
-        <section className="card gh-conn-card">
+        <section className="card gh-conn-card" ref={githubCardRef} tabIndex={-1}>
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge card-icon-badge-github" aria-hidden="true">
@@ -626,6 +634,7 @@ function App() {
               </div>
             </div>
           )}
+          {!authLogin && <p className="card-sub">GitHub authorization lets Aqua access repositories. Linking a destination starts syncing accepted code and problem details to GitHub.</p>}
           <div className="actions" style={{ marginTop: 'auto', marginBottom: '2px' }}>
             <button
               type="button"
@@ -908,7 +917,8 @@ function App() {
               </div>
               <div className="card-sub" style={{ display: 'flex', flexDirection: 'column', gap: '3px', margin: '4px 0 10px', fontSize: '11.5px', lineHeight: 1.45 }}>
                 <span>⭐ Creates &amp; selects your new repository for automatic solution syncing</span>
-                <span>⭐ Manages and updates the repository&apos;s root README</span>
+                <span>⭐ Aqua replaces and maintains the repository’s root README</span>
+                <span>⭐ Aqua sets the repository’s About description, website link, and topics</span>
                 {!newRepoPrivate && <span>⭐ Anyone can view files in a public repository</span>}
               </div>
               <button
@@ -919,7 +929,7 @@ function App() {
                 disabled={creatingRepo || !authLogin}
                 aria-busy={creatingRepo}
               >
-                {creatingRepo ? 'Creating repository…' : '+ Create & select repository'}
+                {creatingRepo ? 'Creating repository…' : '+ Create repository and enable sync'}
                 {creatingRepo && <progress className="repo-create-progress" aria-label="Creating repository" />}
               </button>
             </div>
@@ -930,32 +940,11 @@ function App() {
                   (r) => r.full_name?.toLowerCase() === s.repository?.toLowerCase()
                 );
                 const isPriv = selectedRepo?.private;
-                const selectRepository = async (repo: string) => {
-                  setCreatedRepo('');
-                  setRepoError('');
+                const selectRepository = (repository: string) => {
                   setOpenMenu(null);
-                  if (!repo) {
-                    setBranches([]);
-                    set('repository', '');
-                    return;
-                  }
-                  const optimisticNext = { ...s, repository: repo };
-                  setS(optimisticNext);
-                  setRepoSection('existing');
-                  const b = await msg({ type: 'GET_BRANCHES', repository: repo });
-                  const names = Array.isArray(b) ? b.map((x: any) => x.name) : [];
-                  const match = repos.find(r => r.full_name === repo);
-                  const nextBranch = match?.default_branch || names[0] || '';
-                  setBranches(names);
-                  const saved = { ...optimisticNext, branch: nextBranch };
-                  setS(saved);
-                  const result = await msg({ type: 'SAVE_SETTINGS', settings: saved });
-                  if (!result?.ok) {
-                    setS(s);
-                    setRepoError(result?.error || 'Could not select the repository.');
-                    return;
-                  }
-                  if (result.warning) setRepoError(result.warning);
+                  if (!repository || repository.toLowerCase() === s.repository?.toLowerCase()) return;
+                  openRepositoryPicker();
+                  setCandidateRepository(repository);
                 };
                 const repoOptions = [
                   ...(s.repository &&
@@ -1517,7 +1506,7 @@ function App() {
           </p>
         )}
         <p style={{ margin: 0 }}>
-          Aqua automatically manages the new repository&apos;s root README. Synced files in a public repository are visible to anyone.
+          Aqua replaces and maintains the selected branch’s root README and can replace the repository’s About description, website link, and topics. Synced files in a public repository are visible to anyone.
         </p>
       </div>
       {repositoryListStatus === 'loading' && <p role="status">Loading repositories…</p>}
@@ -1625,7 +1614,7 @@ function App() {
           </div>
           <h3 id="repo-switch-confirm-title" className="confirm-title">Switching repository</h3>
           <p style={{ fontSize: '12.5px', lineHeight: 1.5, margin: '0 0 16px' }}>
-            New code pushes, README updates, and everything will be changed to <strong>{confirmRepoSwitch}</strong> instead of <strong>{s.repository}</strong>. Aqua will not touch your old repository.
+            Future solutions go to <strong>{confirmRepoSwitch}</strong>. Aqua can replace its root README, About description, website link, and topics. Existing commits stay in <strong>{s.repository}</strong>.
           </p>
           <div className="confirm-actions">
             <button
@@ -1762,8 +1751,7 @@ function App() {
                 <path d="M12 17h.01" />
               </svg>
               <span>
-                Your GitHub contribution graph will no longer receive updates from Aqua.{' '}
-                <span aria-hidden="true">🛑</span>
+                Logging out clears cached progress, sync history, and pending solutions from this browser. Files already on GitHub stay there.
               </span>
             </div>
           </div>
