@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/images/brand/aqua-logo.png" alt="Aqua by TechBoy Logo" width="240" />
+<img src="public/images/brand/aqua-logo.png" alt="Aqua by TechBoy Logo" width="320" />
 
 # Aqua by TechBoy
 
@@ -115,14 +115,14 @@ The Aqua sync pill keeps its usual position on each platform and scales down in 
 
 ---
 
-## Supported Operating Systems
+## Desktop operating systems
 
-| Operating System | Supported Browsers | Notes |
+| Operating System | Browser targets | Verification |
 | :---: | :--- | :--- |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/windows11/windows11-original.svg" width="22" height="22" alt="Windows" /><br />**Windows** (10 / 11) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Firefox | Full MV3 support; install via Chrome Web Store (coming soon) or unpacked `dist/chrome` |
-| <img src="https://cdn.simpleicons.org/apple/808080" width="22" height="22" alt="macOS" /><br />**macOS** (Intel & Apple Silicon) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Arc, Firefox, Safari | Full MV3 support; Safari uses Xcode Safari Web Extension packaging |
-| <img src="https://cdn.simpleicons.org/linux/FCC624" width="22" height="22" alt="Linux" /><br />**Linux** (Ubuntu, Fedora, Arch, etc.) | Chrome 120+, Chromium, Brave, Vivaldi, Firefox | Full MV3 support on X11 and Wayland |
-| <img src="https://cdn.simpleicons.org/googlechrome/4285F4" width="22" height="22" alt="ChromeOS" /><br />**ChromeOS** | Chrome 120+ | Full MV3 support on Chromebook / Chromebox |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/windows11/windows11-original.svg" width="22" height="22" alt="Windows" /><br />**Windows** (10 / 11) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Firefox | Live sync was exercised in a Chromium-based browser. The remaining browser entries are build targets. |
+| <img src="https://cdn.simpleicons.org/apple/808080" width="22" height="22" alt="macOS" /><br />**macOS** (Intel & Apple Silicon) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Arc, Firefox, Safari | Browser build targets. Safari provides source packaging for Xcode. Live macOS verification is pending. |
+| <img src="https://cdn.simpleicons.org/linux/FCC624" width="22" height="22" alt="Linux" /><br />**Linux** (Ubuntu, Fedora, Arch, etc.) | Chrome 120+, Chromium, Brave, Vivaldi, Firefox | Browser build targets. Live X11 and Wayland verification is pending. |
+| <img src="https://cdn.simpleicons.org/googlechrome/4285F4" width="22" height="22" alt="ChromeOS" /><br />**ChromeOS** | Chrome 120+ | Chrome build target. Live Chromebook and Chromebox verification is pending. |
 
 > **Note:** Aqua is designed for desktop browsers (`120+` on Chromium). Mobile browsers without desktop extension support are not supported.
 
@@ -175,6 +175,10 @@ your-repo/
 - [Supported Platforms](docs/supported-platforms.md) — URL patterns and detection details
 - [Troubleshooting](docs/troubleshooting.md) & [FAQ](docs/faq.md) — Common fixes and answers
 - [Support](docs/support.md) · [Changelog](CHANGELOG.md)
+
+**Local data controls.** Logging out or disconnecting clears Aqua’s GitHub connection, sync history, pending solutions, and progress cache from that browser. Uninstalling clears all local Aqua data, including preferences. Files already on GitHub stay there. [Privacy Policy](PRIVACY.md#local-data-and-controls)
+
+**Onboarding and store privacy.** Aqua explains GitHub access at sign-in and asks you to confirm a sync destination after disclosing accepted-code uploads, root README replacement, and public visibility. [Store disclosures and reviewer checks](docs/chrome-store-review.md)
 
 ---
 
