@@ -1128,7 +1128,7 @@ function App() {
                 {canLinkRepository && (
                   <div className="repo-link-actions">
                     <p className="card-sub" id="repo-link-disclosure">
-                      Aqua syncs accepted solutions and replaces this branch’s root README. Public repositories share synced files with anyone.
+                      ⭐ Aqua syncs accepted solutions and replaces this branch’s root README. Public repositories share synced files with anyone.
                     </p>
                     <RepoMetadataChoice checked={linkRepoMetadata} disabled={switchingRepo} onChange={setLinkRepoMetadata}>
                       Replace the repository’s About description, website link, and topics
@@ -1138,7 +1138,9 @@ function App() {
                       onClick={() => {
                         if (s.repository) setConfirmRepoSwitch(candidateRepository);
                         else void switchRepository(candidateRepository);
-                      }}>{s.repository ? 'Switch repository' : 'Link repository'}</button>
+                      }}
+                      aria-busy={switchingRepo}>{switchingRepo ? (s.repository ? 'Switching repository…' : 'Linking repository…') : (s.repository ? 'Switch repository' : 'Link repository')}
+                      {switchingRepo && <progress className="repo-create-progress" aria-label={s.repository ? 'Switching repository' : 'Linking repository'} />}</button>
                   </div>
                 )}
               </>}
@@ -1291,12 +1293,7 @@ function App() {
               ) : null}
             </div>
           )}
-          {switchingRepo && (
-            <div className="repo-switch-progress" role="status">
-              {s.repository ? 'Switching repository…' : 'Linking repository…'}
-              <progress aria-label={s.repository ? 'Switching repository' : 'Linking repository'} />
-            </div>
-          )}
+
           {repoError && <p className="bad" role="alert">{repoError}</p>}
           {createdRepo && createdRepo === s.repository && (
             <p className="ok repo-create-success" role="status">
