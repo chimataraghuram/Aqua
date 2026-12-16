@@ -142,7 +142,7 @@ The Aqua sync pill scales down in narrow browser windows. On LeetCode it stays i
 
 ### What linking a repository authorizes
 
-Confirming **Link repository**, **Confirm switch**, or **Create repository and enable sync** authorizes Aqua to save accepted solutions, set up platform folders, and replace and maintain the linked branch’s root README. Aqua offers to set the repository-wide **About** description, website link, and topics. The option is checked for new repositories and unchecked when linking or switching to an existing repository. Enabling it for an existing repository can replace those values.
+Confirming **Link repository**, **Confirm switch**, or **Create repository and enable sync** authorizes Aqua to save accepted solutions, set up platform folders, and replace and maintain the linked branch’s root README. The repository-wide **About** option is on by default. Turn it off before confirming to keep the existing description, website link, and topics.
 
 The managed README groups solutions by problem and platform, so you, friends, and recruiters can browse your practice and see which platforms you use. The optional About description identifies Aqua and supported platforms. The website links to the Chrome Web Store, and topics help people find the repository.
 
@@ -150,7 +150,7 @@ The managed README groups solutions by problem and platform, so you, friends, an
 
 A public repository gives you one place to share your solutions and commit history with friends and recruiters. Aqua saves accepted solutions while you focus on practice. GitHub can count eligible commits on your profile, so people can see your work without checking each coding site. GitHub decides which commits count, and private contributions can also appear as anonymized counts if you enable them.
 
-The creation form displays **Public** and **Private** together as explicit choices. Anyone can view a public repository’s synced source code. Choose **Private** to limit access. Linking an existing repository keeps its current visibility. [GitHub contribution rules](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions)
+The visibility dropdown defaults to **Public (recommended)**. Anyone can view a public repository’s synced source code. Choose **Private** to limit access. Linking an existing repository keeps its current visibility. [GitHub contribution rules](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions)
 
 ```text
 your-repo/

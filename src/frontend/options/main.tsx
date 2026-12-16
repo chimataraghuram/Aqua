@@ -988,9 +988,13 @@ function App() {
               </div>
               <div style={{ margin: '2px 0 8px', fontSize: '12px' }}>
                 <RepoMetadataChoice checked={newRepoMetadata} disabled={creatingRepo} onChange={setNewRepoMetadata}>
-                  Let Aqua manage the root README, About description, and topics
+                  Add Aqua’s About description, website link, and topics
                 </RepoMetadataChoice>
               </div>
+              <p className="card-sub" id="repo-create-disclosure">
+                Aqua syncs accepted solutions and maintains the root README.
+                {!newRepoPrivate && ' Anyone can see files in a public repository.'}
+              </p>
               <button
                 type="button"
                 className="btn-full"
@@ -998,6 +1002,7 @@ function App() {
                 onClick={handleCreateRepo}
                 disabled={creatingRepo || !authLogin}
                 aria-busy={creatingRepo}
+                aria-describedby="repo-create-disclosure"
               >
                 {creatingRepo ? 'Creating repository…' : '+ Create repository and enable sync'}
                 {creatingRepo && <progress className="repo-create-progress" aria-label="Creating repository" />}
