@@ -49,7 +49,7 @@ I named this extension **Aqua**, derived from the Latin word for water. Just as 
 
 - **Automatic Accepted-Only Sync**: Aqua detects when a submission is **Accepted** (never syncing merely on clicking Submit) and pushes it to GitHub automatically—no manual push button needed.
 - **All-in-One Multi-Platform Sync**: Automatically detects accepted submissions on **LeetCode**, **GeeksforGeeks**, **CodeChef**, and **HackerRank**. All four are on when you connect GitHub and link a repository and branch.
-- **GitHub Sign-In**: Open GitHub directly from the popup. Aqua shows the verification code in a system notification and tries to copy it before GitHub opens. After GitHub confirms authorization, Aqua opens Aqua Hub automatically.
+- **GitHub Sign-In**: Open GitHub directly from the popup. Aqua shows the verification code in a system notification and tries to copy it before GitHub opens. After GitHub confirms authorization, the Aqua page opens and shows **Finishing sign-in…** while your profile loads.
 - **Create or Select Repository**: Create a repository or pick an existing repository and branch. New repositories default to Public so your practice is visible on GitHub as well as on the coding platforms. People can browse your solutions and commit history. Eligible commits can appear on your contribution graph. [GitHub contribution rules](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions)
 - **Automatic File Organization**: Saves the accepted answer code under `<Platform>/<id>-<slug>/<id>-<slug>.<ext>` by default. The optional problem README links to the original question and source file and records the platform, difficulty, language, and problem ID when available. Aqua keeps all supported platform folders available, and the horizontal README catalog shows only platforms with verified solutions, ordered by latest practice activity.
 - **Progress Across Browsers**: Connect the same GitHub account, repository, and branch on each installation. Aqua checks GitHub at browser startup, about every five minutes while the browser is running, and when you open the regular popup. It displays saved progress while refreshing and catches up after reconnecting.
@@ -136,8 +136,8 @@ The Aqua sync pill scales down in narrow browser windows. On LeetCode it stays i
 
 ## How It Works
 
-1. **Connect GitHub.** Pin Aqua and click **Connect with GitHub** in the popup. GitHub opens directly. If it asks for the one-time code, press **Ctrl+V** if Aqua copied it or use the code from the system notification. Aqua opens **Aqua Hub** when GitHub confirms authorization.
-2. **Choose where solutions go.** Select an existing repository and branch, or create one from Aqua Hub. Aqua automatically selects the new repo and switches to **Use existing**. New repositories default to **Public** so people can see the work you choose to share.
+1. **Connect GitHub.** Pin Aqua and click **Connect with GitHub** in the popup. GitHub opens directly. If it asks for the one-time code, press **Ctrl+V** if Aqua copied it or use the code from the system notification. Aqua opens the **Aqua** page when GitHub confirms authorization.
+2. **Choose where solutions go.** Select an existing repository and branch, or create one from the Aqua page. Aqua automatically selects the new repo and switches to **Use existing**. New repositories default to **Public** so people can see the work you choose to share.
 3. **Start solving.** All four supported platforms sync automatically after you link a repository and branch. Aqua saves the answer code after an accepted result, organizes the files, and maintains the linked branch’s root README. Click the status pill to open the saved file on GitHub.
 
 ### What linking a repository authorizes

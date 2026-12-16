@@ -418,6 +418,7 @@ chrome.alarms?.onAlarm.addListener(alarm => {
 async function handleMessage(message: Message, sender: chrome.runtime.MessageSender, reply: (value: unknown) => void): Promise<unknown> {
   switch (message.type) {
     case 'GET_STATE': {
+      const githubConnection = await githubConnectionState();
       const [settings, auth, history, pending] = await Promise.all([
         storage.settings(), storage.auth(), storage.history(), storage.pending(),
       ]);
@@ -434,13 +435,13 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       return {
         settings, auth: auth ? { login: auth.login } : null,
         history: history.map(withoutCode), pending: pending.map(withoutCode),
-        progress, progressKey: key, githubConnection: await githubConnectionState(),
+        progress, progressKey: key, githubConnection,
       };
     }
     case 'REFRESH_PROGRESS':
       return queueProgressRefresh(true);
     case 'OPEN_SYNC_RECOVERY':
-      await chrome.tabs.create({ url: chrome.runtime.getURL(`options.html?focus=${message.target}`) });
+      await chrome.tabs.create({ url: chrome.runtime.getURL(`aqua.html?focus=${message.target}`) });
       return { ok: true };
     case 'GET_CAPTURE_STATE': {
       const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
@@ -482,7 +483,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       });
     case 'CONNECT_GITHUB': {
       const settings = await storage.settings();
-      const hubTab = sender.url?.startsWith(chrome.runtime.getURL('options.html')) ? sender.tab?.id : undefined;
+      const hubTab = sender.url?.startsWith(chrome.runtime.getURL('aqua.html')) ? sender.tab?.id : undefined;
       return startGitHubConnection(settings.githubClientId || defaults.githubClientId, hubTab);
     }
     case 'DISCONNECT_GITHUB':
@@ -517,7 +518,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
     case 'SELECT_REPOSITORY':
       return serialize(async () => {
         const auth = await storage.auth();
-        if (auth?.login !== message.login) throw new Error('Your GitHub account changed. Reopen Aqua Hub and try again.');
+        if (auth?.login !== message.login) throw new Error('Your GitHub account changed. Reopen the Aqua page and try again.');
         const client = new GitHubClient(auth.token);
         const branches = (await client.branches(message.repository)).map(branch => branch.name);
         if (!branches.length) throw new Error('This repository needs at least one branch before Aqua can link it.');
@@ -575,7 +576,7 @@ async function notifyCapture() {
 
 function canSend(message: Message, sender: chrome.runtime.MessageSender) {
   if (sender.id !== chrome.runtime.id || !sender.url) return false;
-  const extensionPage = ['options.html', 'popup.html'].some(page => {
+  const extensionPage = ['aqua.html', 'popup.html'].some(page => {
     const url = chrome.runtime.getURL(page);
     return sender.url === url || sender.url!.startsWith(url + '?') || sender.url!.startsWith(url + '#');
   });

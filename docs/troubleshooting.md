@@ -17,7 +17,7 @@ Aqua captures the editor when you submit and waits for a fresh accepted result. 
 ---
 
 ## 3. Solution Didn't Auto-Sync
-Open **Aqua Hub** and check that GitHub is connected and both a **Repository** and a **Branch** are linked. Auto-sync is on for all four supported platforms once you link a destination. Confirm the judge accepted the submission and that the solution is new to the linked branch.
+Open the **Aqua** page and check that GitHub is connected and both a **Repository** and a **Branch** are linked. Auto-sync is on for all four supported platforms once you link a destination. Confirm the judge accepted the submission and that the solution is new to the linked branch.
 
 If the popup shows a pending sync, reconnect the original GitHub account and select the original repository and branch before retrying. For an older queue entry without a saved destination, resubmit the solution after selecting the intended repository and branch.
 

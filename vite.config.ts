@@ -69,6 +69,7 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         input: {
           popup: 'popup.html',
+          aqua: 'aqua.html',
           options: 'options.html',
           welcome: 'welcome.html',
           uninstall: 'uninstall.html',

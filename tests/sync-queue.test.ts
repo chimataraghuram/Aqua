@@ -44,7 +44,7 @@ let reload: ReturnType<typeof vi.fn>;
 const originalCommit = '1'.repeat(40);
 
 const extensionBase = 'chrome-extension://aqua-test/';
-const hubSender = { id: 'aqua-test', url: extensionBase + 'options.html' };
+const hubSender = { id: 'aqua-test', url: extensionBase + 'aqua.html' };
 const codingSender = { id: 'aqua-test', url: submission.url, frameId: 0 };
 function send(message: Message, sender?: object): Promise<unknown> {
   const content = ['GET_CAPTURE_STATE', 'CHECK_PROBLEM', 'SUBMISSION_ACCEPTED', 'LEETCODE_ACCEPTED'].includes(message.type);
@@ -459,7 +459,7 @@ describe('pre-existing solutions', () => {
     expect(await send({ type: 'CHECK_PROBLEM', url: submission.url })).toEqual(expected);
     expect(await send({ type: 'REFRESH_PROGRESS' })).toEqual(expected);
     expect(await send({ type: 'OPEN_SYNC_RECOVERY', target }, codingSender)).toEqual({ ok: true });
-    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: `${extensionBase}options.html?focus=${target}` });
+    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: `${extensionBase}aqua.html?focus=${target}` });
   });
 
   it('uses the current account’s shared progress after reinstalling without creating another event', async () => {

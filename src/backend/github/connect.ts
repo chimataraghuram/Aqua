@@ -21,7 +21,14 @@ interface PendingConnection {
   hubTabId?: number;
 }
 
-type Connection = PendingConnection | Extract<GitHubConnectionState, { status: 'error' }>;
+interface FinishingConnection {
+  status: 'finishing';
+  deviceCode: string;
+  token: string;
+  expiresAt: number;
+}
+
+type Connection = PendingConnection | FinishingConnection | Extract<GitHubConnectionState, { status: 'error' }>;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let starting: Promise<GitHubConnectionState> | undefined;
 let polling = false;
@@ -132,7 +139,7 @@ async function handleVerificationNotification(copy: boolean) {
 }
 
 async function openHub(connection: PendingConnection) {
-  const hub = chrome.runtime.getURL('options.html?connected=1');
+  const hub = chrome.runtime.getURL('aqua.html?connected=1');
   const tab = connection.tabId == null ? undefined : await chrome.tabs.get(connection.tabId).catch(() => undefined);
   if (tab?.id != null && isVerificationPage(tab.url ?? tab.pendingUrl)) {
     await focusTab(tab.id, hub);
@@ -169,17 +176,24 @@ async function fail(message: string) {
 
 export async function githubConnectionState(): Promise<GitHubConnectionState> {
   const connection = await getConnection();
+  if (connection?.status === 'finishing') {
+    void poll().catch(() => {});
+    return { status: 'finishing' };
+  }
   if (connection?.status !== 'pending') return connection ?? { status: 'idle' };
   if (Date.now() >= connection.expiresAt) return { status: 'error', error: 'Your GitHub code expired. Start again.' };
   return { status: 'pending', userCode: connection.userCode, expiresAt: connection.expiresAt };
 }
 
 export async function isGitHubConnectionBusy() {
-  return Boolean(starting || polling || (await githubConnectionState()).status === 'pending');
+  if (starting || polling) return true;
+  const status = (await githubConnectionState()).status;
+  return status === 'pending' || status === 'finishing';
 }
 
 async function start(clientId: string, hubTabId?: number): Promise<GitHubConnectionState> {
   const existing = await getConnection();
+  if (existing?.status === 'finishing') return { status: 'finishing' };
   if (existing?.status === 'pending' && Date.now() < existing.expiresAt) {
     await continueVerification(existing);
     return githubConnectionState();
@@ -206,11 +220,30 @@ export function startGitHubConnection(clientId: string, hubTabId?: number): Prom
   return starting;
 }
 
+async function finishConnection(connection: FinishingConnection) {
+  const isCurrent = async () => {
+    const current = await getConnection();
+    return current?.status === 'finishing' && current.deviceCode === connection.deviceCode;
+  };
+  try {
+    const remaining = connection.expiresAt - Date.now();
+    if (remaining <= 0) throw new Error('Sign-in timed out');
+    const { login } = await new GitHubClient(connection.token).user(AbortSignal.timeout(Math.min(remaining, 12000)));
+    if (!login) throw new Error('GitHub did not return an account');
+    if (!(await isCurrent())) return;
+    await storage.saveAuth({ token: connection.token, login });
+    if (await isCurrent()) await cancelGitHubConnection();
+  } catch {
+    if (await isCurrent()) await fail('Could not finish GitHub sign-in. Connect again to retry.');
+  }
+}
+
 async function poll() {
   if (polling || starting) return;
   polling = true;
   try {
     const connection = await getConnection();
+    if (connection?.status === 'finishing') return await finishConnection(connection);
     if (connection?.status !== 'pending') return;
     if (Date.now() >= connection.expiresAt) return await fail('Your GitHub code expired. Start again.');
     if (Date.now() < connection.pollAt) return schedule(connection);
@@ -231,11 +264,17 @@ async function poll() {
       });
       if (!(await stillPending())) return;
       if (response.access_token) {
-        const { login } = await new GitHubClient(response.access_token).user();
-        if (!(await stillPending())) return;
-        await storage.saveAuth({ token: response.access_token, login });
-        await cancelGitHubConnection();
-        await openHub(connection).catch(() => chrome.runtime.openOptionsPage());
+        const finishing: FinishingConnection = {
+          status: 'finishing', deviceCode: connection.deviceCode, token: response.access_token, expiresAt: Date.now() + 30000,
+        };
+        await saveConnection(finishing);
+        clearVerificationNotification();
+        void chrome.alarms?.create(alarm, { when: finishing.expiresAt });
+        // The token confirms authorization. Load the profile alongside the page navigation.
+        await Promise.all([
+          openHub(connection).catch(() => chrome.runtime.openOptionsPage()).catch(() => {}),
+          finishConnection(finishing),
+        ]);
         return;
       }
       if (response.error === 'slow_down') {

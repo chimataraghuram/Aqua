@@ -12,7 +12,7 @@
       "48": "assets/icons/icon48.png"
     }
   },
-  "options_page": "options.html",
+  "options_page": "aqua.html",
   "background": {
     "service_worker": "background.js",
     "type": "module"
