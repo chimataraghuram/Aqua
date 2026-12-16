@@ -188,7 +188,7 @@ function App() {
   const [repos, setRepos] = useState<any[]>([]);
   const [branches, setBranches] = useState<string[]>([]);
   const [repoSection, setRepoSection] = useState<'create' | 'existing' | 'both'>('both');
-  const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | 'vis' | null>(null);
   const [confirmRepoSwitch, setConfirmRepoSwitch] = useState<string | null>(null);
   const [newRepoName, setNewRepoName] = useState('');
   const [newRepoPrivate, setNewRepoPrivate] = useState(false);
@@ -883,15 +883,96 @@ function App() {
                   </div>
                 </div>
               </label>
-              <label className="repo-field-label">
+              <div className="repo-field-label">
                 Repository visibility
-                <select className="repo-select-pill repo-visibility-select"
-                  value={newRepoPrivate ? 'private' : 'public'} disabled={creatingRepo}
-                  onChange={event => setNewRepoPrivate(event.target.value === 'private')}>
-                  <option value="public">Public (recommended)</option>
-                  <option value="private">Private</option>
-                </select>
-              </label>
+                <div className={`repo-select-wrap${openMenu === 'vis' ? ' open' : ''}`}>
+                  <button
+                    type="button"
+                    className={`repo-select-pill repo-select-trigger${openMenu === 'vis' ? ' open' : ''}`}
+                    aria-haspopup="listbox"
+                    aria-expanded={openMenu === 'vis'}
+                    disabled={creatingRepo}
+                    onClick={() => setOpenMenu((m) => (m === 'vis' ? null : 'vis'))}
+                  >
+                    <span className="repo-select-left">
+                      <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        {newRepoPrivate ? (
+                          <>
+                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                          </>
+                        ) : (
+                          <>
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M2 12h20" />
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                          </>
+                        )}
+                      </svg>
+                      <span className="repo-select-text">{newRepoPrivate ? 'Private' : 'Public'}</span>
+                      {!newRepoPrivate && (
+                        <span className="repo-vis-badge" style={{ background: 'rgba(14, 165, 233, 0.12)', color: '#0284c7', borderColor: 'rgba(14, 165, 233, 0.28)' }}>
+                          ★ Recommended
+                        </span>
+                      )}
+                    </span>
+                    <svg className={`repo-chevron${openMenu === 'vis' ? ' open' : ''}`} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                  {openMenu === 'vis' && (
+                    <div className="repo-dropdown-menu" role="listbox" aria-label="Repository visibility">
+                      {[
+                        { priv: false, label: 'Public', badge: '★ Recommended' },
+                        { priv: true, label: 'Private', badge: '' },
+                      ].map((opt) => {
+                        const active = newRepoPrivate === opt.priv;
+                        return (
+                          <button
+                            key={opt.label}
+                            type="button"
+                            role="option"
+                            aria-selected={active}
+                            className={`repo-dropdown-item${active ? ' active' : ''}`}
+                            onClick={() => {
+                              setNewRepoPrivate(opt.priv);
+                              setOpenMenu(null);
+                            }}
+                          >
+                            <span className="repo-dropdown-left">
+                              <svg className="repo-select-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                {opt.priv ? (
+                                  <>
+                                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                  </>
+                                ) : (
+                                  <>
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M2 12h20" />
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                                  </>
+                                )}
+                              </svg>
+                              <span className="repo-dropdown-title">{opt.label}</span>
+                              {opt.badge && (
+                                <span className="repo-vis-badge" style={{ background: 'rgba(14, 165, 233, 0.12)', color: '#0284c7', borderColor: 'rgba(14, 165, 233, 0.28)' }}>
+                                  {opt.badge}
+                                </span>
+                              )}
+                            </span>
+                            {active && (
+                              <svg className="repo-dropdown-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
               <RepoMetadataChoice checked={newRepoMetadata} disabled={creatingRepo} onChange={setNewRepoMetadata}>
                 Add Aqua’s About description, website link, and topics
               </RepoMetadataChoice>
