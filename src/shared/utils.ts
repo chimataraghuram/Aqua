@@ -62,9 +62,7 @@ export const solutionPath = (s: Submission, c: Settings) => {
   if (c.languageFolders) {
     folder = `${slugify(s.language)}/${folder}`;
   }
-  if (c.platformFolders) {
-    folder = `${platformLabel(s.platform)}/${folder}`;
-  }
+  folder = `${platformLabel(s.platform)}/${folder}`;
   const fileName = folder.split('/').pop() || slugify(s.slug);
   const ext = languageExtensions[s.language.toLowerCase()] || '.txt';
   return safePath(`${c.rootFolder}/${folder}/${fileName}${ext}`);
@@ -263,7 +261,9 @@ ${previous}<div align="center">
 
 Maintained by the Aqua extension
 
-${storeLink}
+<p>
+  <a href="${aquaChromeWebStoreUrl}"><img src="https://img.shields.io/badge/Get_Aqua_Extension-Chrome_Web_Store-0ea5e9?style=for-the-badge&logo=googlechromewebstore&logoColor=white" alt="Get Aqua extension from Chrome Web Store" /></a>
+</p>
 
 <p>
   <a href="https://leetcode.com/"><img src="https://img.shields.io/badge/LEETCODE-FFA116?style=for-the-badge&logo=leetcode&logoColor=white" alt="LeetCode" /></a>
@@ -324,7 +324,9 @@ ${platformColumns.length ? `${centeredCatalog('🏷️ Click to browse problems 
 
 *⚡ Solve More. Code More. Manage Less ⚡*
 
-${storeLink}
+<p>
+  <a href="${aquaChromeWebStoreUrl}"><img src="https://img.shields.io/badge/Get_Aqua_Extension-Chrome_Web_Store-0ea5e9?style=for-the-badge&logo=googlechromewebstore&logoColor=white" alt="Get Aqua extension from Chrome Web Store" /></a>
+</p>
 
 ---
 
