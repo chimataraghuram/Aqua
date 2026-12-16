@@ -1241,7 +1241,7 @@ function App() {
                   <span>⭐ Manages and updates the linked branch&apos;s root README</span>
                   <span>⭐ Files in a public repository are visible to anyone</span>
                 </div>
-              ) : !s.repository ? (
+              ) : !s.repository && !canLinkRepository ? (
                 <div className="gh-oauth-box" style={{ marginTop: '12px' }}>
                   <div className="gh-oauth-body">
                     <div className="gh-oauth-title" style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '10px' }}>
