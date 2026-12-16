@@ -669,7 +669,6 @@ function App() {
               </div>
             </div>
           )}
-          {!authLogin && <p className="card-sub">GitHub authorization lets Aqua access repositories. Linking a destination starts syncing accepted code and problem details to GitHub.</p>}
           <div className="actions" style={{ marginTop: 'auto', marginBottom: '2px' }}>
             <button
               type="button"
@@ -1268,14 +1267,19 @@ function App() {
                       </svg>
                       <span>Choose your sync destination</span>
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', fontSize: '12.5px', lineHeight: 1.45 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '12.5px', lineHeight: 1.45 }}>
+                      <span aria-hidden="true" style={{ position: 'absolute', left: '10.5px', top: '12px', bottom: '12px', width: '1.5px', background: 'rgba(14, 165, 233, 0.25)' }} />
+                      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <span style={{ width: '22px', height: '22px', borderRadius: '9999px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', color: '#fff', fontSize: '11.5px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 10px rgba(37, 99, 235, 0.28)' }}>1</span>
                         <span>Select the repository you want to use from <strong>Repository</strong> above</span>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <span style={{ width: '22px', height: '22px', borderRadius: '9999px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', color: '#fff', fontSize: '11.5px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 10px rgba(37, 99, 235, 0.28)' }}>2</span>
                         <span>Don&apos;t have one yet? Switch to <strong>+ Create new</strong> to create &amp; link it automatically</span>
+                      </div>
+                      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ width: '22px', height: '22px', borderRadius: '9999px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', color: '#fff', fontSize: '11.5px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 10px rgba(37, 99, 235, 0.28)' }}>3</span>
+                        <span>Once you link your chosen repository, Aqua connects it and syncs accepted solutions automatically</span>
                       </div>
                     </div>
                   </div>
