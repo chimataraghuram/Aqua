@@ -370,6 +370,13 @@ function App() {
     return (
       <main>
         <div className="pz-hero-card" style={{ position: 'relative' }}>
+          <img
+            src="/images/brand/aqua-logo.png"
+            alt="Aqua"
+            width={74}
+            height={28}
+            style={{ position: 'absolute', top: '14px', left: '14px', height: '28px', width: 'auto', objectFit: 'contain' }}
+          />
           <button
             type="button"
             className="icon-circle-btn"
@@ -403,13 +410,17 @@ function App() {
           <p className="pz-desc">
             Aqua does not track activity on this page.
           </p>
-          <p style={{ margin: '6px 0 0', fontSize: '11px', fontWeight: 600, color: '#64748b', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <div style={{ margin: '8px auto 0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '7px', padding: '5px 12px', borderRadius: '9999px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.35)', color: '#047857', fontSize: '11px', fontWeight: 700 }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="11" width="18" height="11" rx="2" />
               <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
             <span>No activity logged on this page</span>
-          </p>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#10b981" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="m8.5 12.2 2.3 2.3 4.7-5" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
 
           <hr style={{ margin: '14px 0 12px' }} />
 
