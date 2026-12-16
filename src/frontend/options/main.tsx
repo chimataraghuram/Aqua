@@ -632,6 +632,10 @@ function App() {
                   </svg>
                 </span>
               </a>
+              <p className="card-sub" style={{ margin: '10px 16px 2px', fontSize: '11.5px', lineHeight: 1.45, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span aria-hidden="true">⭐</span>
+                <span>Every synced solve grows your GitHub contribution graph automatically</span>
+              </p>
               <div className="gh-profile-footer">
                 <span className="gh-oauth-privacy">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
