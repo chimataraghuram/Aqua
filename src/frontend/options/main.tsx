@@ -442,26 +442,39 @@ function App() {
       <BackgroundParticles />
       <main className="options">
       <header className="options-topbar">
+        <div className="topbar-left">
+          {(() => {
+            const ready = Boolean(authLogin && s.repository && s.branch);
+            const label = finishing ? 'Finishing sign-in…' : ready ? 'Auto-Sync Active' : 'Setup Needed';
+            const dotColor = ready ? '#16a34a' : '#d97706';
+            const textColor = ready ? '#15803d' : '#b45309';
+            const bg = ready ? 'rgba(22, 163, 74, 0.1)' : 'rgba(245, 158, 11, 0.12)';
+            const border = ready ? '1px solid rgba(22, 163, 74, 0.25)' : '1px solid rgba(245, 158, 11, 0.3)';
+            return (
+              <span
+                role="status"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '4px 12px',
+                  borderRadius: '9999px',
+                  fontSize: '11.5px',
+                  fontWeight: 700,
+                  background: bg,
+                  color: textColor,
+                  border,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <span style={{ width: '7px', height: '7px', borderRadius: '9999px', background: dotColor }} aria-hidden="true" />
+                {label}
+              </span>
+            );
+          })()}
+        </div>
         <div className="aqua-topbar-brand">
           <h1><img src="/images/brand/aqua-logo.png" alt="Aqua" width={126} height={48} /></h1>
-          <span
-            role="status"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '2px 10px',
-              borderRadius: '9999px',
-              fontSize: '11px',
-              fontWeight: 600,
-              background: authLogin ? 'rgba(22, 163, 74, 0.1)' : 'rgba(148, 163, 184, 0.14)',
-              color: authLogin ? '#15803d' : '#64748b',
-              border: authLogin ? '1px solid rgba(22, 163, 74, 0.25)' : '1px solid rgba(148, 163, 184, 0.25)',
-            }}
-          >
-            <span style={{ width: '6px', height: '6px', borderRadius: '9999px', background: authLogin ? '#16a34a' : '#94a3b8' }} aria-hidden="true" />
-            {finishing ? 'Finishing sign-in…' : authLogin ? `@${authLogin}${s.repository ? ` · ${s.repository}` : ' · No repo selected'}` : 'Not connected'}
-          </span>
         </div>
         <div className="topbar-actions">
           <div className="theme-segmented" role="group" aria-label="Theme">
