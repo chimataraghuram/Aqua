@@ -6,7 +6,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('copies the device code before opening GitHub and clears the notification on completion', async () => {
+it.each([false, true])('keeps the code available and clears it on completion (basic notification: %s)', async (basicOnly) => {
   vi.useFakeTimers();
   vi.resetModules();
   const saved: Record<string, unknown> = {};
@@ -14,8 +14,9 @@ it('copies the device code before opening GitHub and clears the notification on 
   const event = { addListener: vi.fn() };
   const onButtonClicked = { addListener: vi.fn() };
   const onUpdated = { addListener: vi.fn() };
-  const notify = vi.fn((_id, _options, callback) => {
+  const notify = vi.fn((_id, options, callback) => {
     order.push('notify');
+    if (basicOnly && options.buttons) throw new Error('Actions unavailable');
     callback();
   });
   const clear = vi.fn((_id, callback) => callback());
@@ -47,14 +48,17 @@ it('copies the device code before opening GitHub and clears the notification on 
     .mockResolvedValueOnce(Response.json({ login: 'fixture-user' }));
   vi.stubGlobal('fetch', fetch);
   const { startGitHubConnection, githubConnectionState, verificationNotificationId } = await import('../src/backend/github/connect');
-  expect(await startGitHubConnection('fixture-client', 7)).toEqual({ status: 'pending' });
-  expect(order).toEqual(['copy', 'notify', 'open']);
+  const pending = { status: 'pending', userCode: 'ABCD-1234', expiresAt: expect.any(Number) };
+  expect(await startGitHubConnection('fixture-client', 7)).toEqual(pending);
+  expect(order).toEqual(['copy', 'open', ...(basicOnly ? ['notify', 'notify', 'notify'] : ['notify'])]);
   expect(notify).toHaveBeenCalledWith(verificationNotificationId, expect.objectContaining({
     message: expect.stringContaining('ABCD-1234'),
+    title: expect.stringContaining('ABCD-1234'),
     requireInteraction: true,
     buttons: [{ title: 'Copy code' }],
   }), expect.any(Function));
-  expect(await githubConnectionState()).toEqual({ status: 'pending' });
+  if (basicOnly) expect(notify.mock.lastCall?.[1]).not.toHaveProperty('buttons');
+  expect(await githubConnectionState()).toEqual(pending);
 
   onButtonClicked.addListener.mock.calls[0][0](verificationNotificationId, 0);
   await vi.advanceTimersByTimeAsync(0);

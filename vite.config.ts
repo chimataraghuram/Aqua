@@ -40,13 +40,17 @@ export default defineConfig(({ mode }) => {
       name: 'manifest',
       closeBundle() {
         const source = `manifest/manifest.${target}.json`;
+        const manifest = JSON.parse(readFileSync(source, 'utf8'));
+        manifest.action.default_icon = {
+          16: manifest.icons['16'],
+          32: manifest.icons['32'],
+          48: manifest.icons['48'],
+        };
         if (!usesPageEditor) {
-          const manifest = JSON.parse(readFileSync(source, 'utf8'));
           if (target === 'firefox') manifest.permissions.push('clipboardWrite');
           writeFileSync(`${outDir}/manifest.json`, JSON.stringify(manifest, null, 2));
           return;
         }
-        const manifest = JSON.parse(readFileSync(source, 'utf8'));
         manifest.permissions.push('clipboardWrite', 'offscreen');
         const codingPages = manifest.content_scripts.find(
           (script: { js: string[] }) => script.js.includes('content.js'),

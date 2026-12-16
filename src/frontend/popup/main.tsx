@@ -1,4 +1,5 @@
 import PlatformMark from '../components/PlatformMark';
+import GitHubVerificationCode from '../components/GitHubVerificationCode';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 import { matchesSyncDestination, type GitHubConnectionState, type SyncRecord } from '../../shared/types';
@@ -54,13 +55,6 @@ const msg = (x: unknown) =>
     : Promise.resolve(
         (x as { type?: string })?.type === 'GET_STATE' ? PREVIEW_STATE : { ok: true }
       );
-
-const PLATFORM_META: Record<string, { color: string; icon: string }> = {
-  leetcode: { color: '#f59e0b', icon: 'LC' },
-  geeksforgeeks: { color: '#16a34a', icon: 'GG' },
-  codechef: { color: '#92400e', icon: '</>' },
-  hackerrank: { color: '#10b981', icon: 'H' },
-};
 
 const localDateStr = (ts: number): string => {
   const d = new Date(ts);
@@ -579,6 +573,7 @@ function App() {
               <span>{connecting ? 'Opening GitHub…' : githubConnection?.status === 'pending' ? 'Return to GitHub' : 'Connect with GitHub'}</span>
               <span aria-hidden="true">→</span>
             </button>
+            <GitHubVerificationCode connection={githubConnection} />
             {githubConnection?.status === 'error' && <p role="status" className="bad">{githubConnection.error}</p>}
             <p style={{ margin: '12px 0 0', fontSize: '10px', color: '#64748b', fontWeight: 500 }}>
               👩‍💻 • Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer — A student never wants your data{' '}

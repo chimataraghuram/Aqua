@@ -76,7 +76,7 @@ export interface Auth {
 
 export type GitHubConnectionState =
   | { status: 'idle' }
-  | { status: 'pending' }
+  | { status: 'pending'; userCode: string; expiresAt: number }
   | { status: 'error'; error: string };
 
 export const defaults: Settings = {

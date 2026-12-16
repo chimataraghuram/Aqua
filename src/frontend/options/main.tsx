@@ -1,8 +1,10 @@
 import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
-import { defaults, type Platform, type Settings, type SyncRecord } from '../../shared/types';
+import { defaults, type GitHubConnectionState, type Platform, type Settings, type SyncRecord } from '../../shared/types';
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import Particles from '../components/Particles';
+import PlatformMark from '../components/PlatformMark';
+import GitHubVerificationCode from '../components/GitHubVerificationCode';
 
 const PARTICLE_COLORS = ['#0284c7', '#2563eb', '#38bdf8'];
 
@@ -47,7 +49,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#ffffff',
     tileColor: '#1e293b',
     svg: (
-      <img src="/images/platforms/leetcode.png" alt="" width="22" height="22" style={{ objectFit: 'contain' }} />
+      <PlatformMark platform="leetcode" size={22} />
     ),
   },
   {
@@ -57,7 +59,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#ffffff',
     tileColor: '#16a34a',
     svg: (
-      <img src="/images/platforms/gfg.png" alt="" width="22" height="22" style={{ objectFit: 'contain' }} />
+      <PlatformMark platform="geeksforgeeks" size={22} />
     ),
   },
   {
@@ -67,7 +69,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#ffffff',
     tileColor: '#92400e',
     svg: (
-      <img src="/images/platforms/codechef.png" alt="" width="22" height="22" style={{ objectFit: 'contain' }} />
+      <PlatformMark platform="codechef" size={22} />
     ),
   },
   {
@@ -77,7 +79,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
     tileBg: '#0e141e',
     tileColor: '#ffffff',
     svg: (
-      <img src="/images/platforms/hackerrank.png" alt="" width="22" height="22" style={{ objectFit: 'contain' }} />
+      <PlatformMark platform="hackerrank" size={22} />
     ),
   },
 ];
@@ -156,6 +158,7 @@ const CardStatusPill = ({ ok, label }: { ok: boolean; label: string }) => (
 function App() {
   const [s, setS] = useState<Settings>();
   const [authLogin, setAuthLogin] = useState<string>('');
+  const [githubConnection, setGitHubConnection] = useState<GitHubConnectionState>();
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [now, setNow] = useState<number>(() => Date.now());
   const [repos, setRepos] = useState<any[]>([]);
@@ -208,6 +211,7 @@ function App() {
   useEffect(() => {
     if (!hasRuntime) return;
     const onStorage = (changes: Record<string, chrome.storage.StorageChange>, areaName: string) => {
+      if (areaName === 'local' && changes.auth) setGitHubConnection(undefined);
       if (areaName === 'local' && changes.history) {
         setLastSyncedAt(latestSuccessTs(changes.history.newValue as SyncRecord[] | undefined));
         setNow(Date.now());
@@ -220,6 +224,7 @@ function App() {
   useEffect(() => {
     msg({ type: 'GET_STATE' }).then(async (d) => {
       setS(d.settings);
+      setGitHubConnection(d.githubConnection);
       setLastSyncedAt(latestSuccessTs(d.history));
       document.body.classList.toggle('dark', Boolean(d.settings?.darkMode));
       if (d.auth) {
@@ -518,6 +523,7 @@ function App() {
                   return;
                 }
                 if (res?.status === 'pending') {
+                  setGitHubConnection(res);
                   setNotice('Approve Aqua on GitHub. Aqua Hub opens automatically when you’re connected.');
                 }
               }}
@@ -541,6 +547,7 @@ function App() {
                 </span>
               )}
             </button>
+            <GitHubVerificationCode connection={githubConnection} />
             {authLogin && (
               <button
                 type="button"
