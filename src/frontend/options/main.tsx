@@ -731,11 +731,22 @@ function App() {
                   </div>
                 </div>
               </div>
-              <div className="gh-oauth-footer">
-                <span className="gh-oauth-privacy">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              <div className="gh-oauth-footer" style={{ flexWrap: 'wrap', gap: '8px' }}>
+                <span
+                  className="gh-oauth-privacy"
+                  style={{
+                    color: '#dc2626',
+                    background: 'rgba(239, 68, 68, 0.08)',
+                    border: '1px solid rgba(239, 68, 68, 0.25)',
+                    padding: '4px 10px',
+                    borderRadius: '9999px',
+                    fontWeight: 600,
+                  }}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
                   </svg>
                   <span>Token stays locally in your browser · Never stores passwords</span>
                 </span>
@@ -753,6 +764,7 @@ function App() {
                     border: '1px solid rgba(14, 165, 233, 0.28)',
                     background: 'rgba(14, 165, 233, 0.08)',
                     fontWeight: 600,
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1140,11 +1152,33 @@ function App() {
                   </div>
                 );
               })()}
-              {s.repository && !canLinkRepository && <div className="card-sub" style={{ display: 'flex', flexDirection: 'column', gap: '3px', margin: '10px 2px 0', fontSize: '11.5px', lineHeight: 1.45 }}>
-                <span>⭐ Automatically pushes accepted solutions to your selected repository</span>
-                <span>⭐ Manages and updates the linked branch&apos;s root README</span>
-                <span>⭐ Files in a public repository are visible to anyone</span>
-              </div>}
+              {s.repository && !canLinkRepository ? (
+                <div className="card-sub" style={{ display: 'flex', flexDirection: 'column', gap: '3px', margin: '10px 2px 0', fontSize: '11.5px', lineHeight: 1.45 }}>
+                  <span>⭐ Automatically pushes accepted solutions to your selected repository</span>
+                  <span>⭐ Manages and updates the linked branch&apos;s root README</span>
+                  <span>⭐ Files in a public repository are visible to anyone</span>
+                </div>
+              ) : !s.repository ? (
+                <div
+                  style={{
+                    marginTop: '12px',
+                    padding: '12px 14px',
+                    borderRadius: '14px',
+                    background: s.darkMode ? 'rgba(13, 148, 136, 0.12)' : 'rgba(20, 184, 166, 0.08)',
+                    border: '1px solid rgba(20, 184, 166, 0.28)',
+                    fontSize: '12px',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, marginBottom: '6px', color: s.darkMode ? '#2dd4bf' : '#0f766e', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>📁</span>
+                    <span>Choose your sync destination</span>
+                  </div>
+                  <ol style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '4px', lineHeight: 1.45 }} className="card-sub">
+                    <li>Select the repository you want to use from <strong>Repository</strong> above</li>
+                    <li>Don&apos;t have one yet? Switch to <strong>+ Create new</strong> to create &amp; link it automatically</li>
+                  </ol>
+                </div>
+              ) : null}
             </div>
           )}
           {switchingRepo && (
@@ -1459,6 +1493,18 @@ function App() {
       >
         COOKED BY RAGHU❤️
       </p>
+      <a
+        className="feedback-fab"
+        href="https://github.com/chimataraghuram/Aqua/issues/new"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Send Feedback"
+      >
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span className="feedback-fab-label">Feedback</span>
+      </a>
     </main>
     {confirmSwitch && (
       <dialog ref={switchDialog} className="confirm-dialog switch-dialog"
