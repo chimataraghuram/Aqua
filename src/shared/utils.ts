@@ -259,7 +259,7 @@ ${previous}<div align="center">
 
 # 💻 ${repoTitle}
 
-<a href="${aquaChromeWebStoreUrl}"><img src="${assetBase}/images/brand/aqua-logo.png" alt="Aqua" width="160" /></a>
+<a href="${aquaChromeWebStoreUrl}"><img src="${assetBase}/images/brand/aqua-logo.png" alt="Aqua" width="220" /></a>
 
 Maintained by the Aqua extension
 
@@ -318,7 +318,7 @@ ${platformColumns.length ? `${centeredCatalog('🏷️ Click to browse problems 
 
 <div align="center">
 
-<a href="${aquaChromeWebStoreUrl}"><img src="${assetBase}/images/brand/aqua-logo.png" alt="Aqua" width="180" /></a>
+<a href="${aquaChromeWebStoreUrl}"><img src="${assetBase}/images/brand/aqua-logo.png" alt="Aqua" width="240" /></a>
 
 ### Managed & Auto-Synced by [Aqua](https://github.com/chimataraghuram/Aqua) extension
 
