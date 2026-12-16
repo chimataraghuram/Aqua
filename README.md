@@ -86,11 +86,11 @@ I named this extension **Aqua**, derived from the Latin word for water. Just as 
 ## Supported Platforms
 
 | Platform | Auto-Sync | Floating Push Pill | Problem `README.md` |
-| :--- | :---: | :---: | :---: |
-| <img src="public/images/platforms/leetcode.png" width="18" height="18" alt="LeetCode" /> [**LeetCode**](https://leetcode.com/) | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/gfg.png" width="18" height="18" alt="GeeksforGeeks" /> [**GeeksforGeeks**](https://www.geeksforgeeks.org/) | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/codechef.png" width="18" height="18" alt="CodeChef" /> [**CodeChef**](https://www.codechef.com/) | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/hackerrank.png" width="18" height="18" alt="HackerRank" /> [**HackerRank**](https://www.hackerrank.com/) | ✅ | ✅ | ✅ |
+| :---: | :---: | :---: | :---: |
+| <img src="public/images/platforms/leetcode.png" width="22" height="22" alt="LeetCode" /><br />[**LeetCode**](https://leetcode.com/) | ✅ | ✅ | ✅ |
+| <img src="public/images/platforms/gfg.png" width="22" height="22" alt="GeeksforGeeks" /><br />[**GeeksforGeeks**](https://www.geeksforgeeks.org/) | ✅ | ✅ | ✅ |
+| <img src="public/images/platforms/codechef.png" width="22" height="22" alt="CodeChef" /><br />[**CodeChef**](https://www.codechef.com/) | ✅ | ✅ | ✅ |
+| <img src="public/images/platforms/hackerrank.png" width="22" height="22" alt="HackerRank" /><br />[**HackerRank**](https://www.hackerrank.com/) | ✅ | ✅ | ✅ |
 
 The Aqua sync pill keeps its usual position on each platform and scales down in narrow or short browser windows.
 
@@ -99,30 +99,30 @@ The Aqua sync pill keeps its usual position on each platform and scales down in 
 ## Supported Browsers
 
 | Browser | Status | Notes |
-| :--- | :---: | :--- |
-| <img src="https://cdn.simpleicons.org/googlechrome/4285F4" width="18" height="18" alt="Google Chrome" /> [**Google Chrome**](https://www.google.com/chrome/) | Build Available | Native MV3 build (`build:chrome`) |
-| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/edge/edge.svg" width="18" height="18" alt="Microsoft Edge" /> [**Microsoft Edge**](https://www.microsoft.com/edge) | Build Available | Native MV3 build (`build:edge`) |
-| <img src="https://cdn.simpleicons.org/brave/FB542B" width="18" height="18" alt="Brave" /> [**Brave**](https://brave.com/) | Build Available | Native MV3 build (`build:brave`) |
-| <img src="https://cdn.simpleicons.org/opera/FF1B2D" width="18" height="18" alt="Opera" /> [**Opera**](https://www.opera.com/) | Build Available | Native MV3 build (`build:opera`) |
-| <img src="https://cdn.simpleicons.org/vivaldi/EF3939" width="18" height="18" alt="Vivaldi" /> [**Vivaldi**](https://vivaldi.com/) | Build Available | Native MV3 build (`build:vivaldi`) |
-| <img src="https://cdn.simpleicons.org/perplexity/1FB8CD" width="18" height="18" alt="Perplexity Comet" /> [**Perplexity Comet**](https://www.perplexity.ai/comet) | Build Available | Native MV3 build (`build:comet`) |
-| <img src="https://cdn.simpleicons.org/arc/FCBFBD" width="18" height="18" alt="Arc" /> [**Arc**](https://arc.net/) | Build Available | Native MV3 build (`build:arc`) |
-| 🌐 [**UC Browser (Desktop)**](https://www.ucweb.com/) | Build Available | Native MV3 build (`build:uc`) |
-| <img src="https://cdn.simpleicons.org/chromium/4285F4" width="18" height="18" alt="Chromium" /> [**Chromium**](https://www.chromium.org/) | Build Available | Native MV3 build (`build:chromium`) |
-| <img src="https://cdn.simpleicons.org/firefoxbrowser/FF7139" width="18" height="18" alt="Mozilla Firefox" /> [**Mozilla Firefox**](https://www.mozilla.org/firefox/) | Build Available | Native MV3 build (`build:firefox`) |
-| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/safari/safari.svg" width="18" height="18" alt="Apple Safari" /> [**Apple Safari**](https://www.apple.com/safari/) | Source Packaging | Safari WebExtension source (`build:safari-source` + Xcode) |
-| <img src="https://cdn.simpleicons.org/samsung/597DDE" width="18" height="18" alt="Samsung Internet" /> [**Samsung Internet**](https://www.samsung.com/global/galaxy/apps/samsung-internet/) / <img src="https://cdn.simpleicons.org/duckduckgo/DE5833" width="18" height="18" alt="DuckDuckGo" /> [**DuckDuckGo**](https://duckduckgo.com/) | Not Supported | Browsers do not allow general third-party WebExtensions |
+| :---: | :---: | :--- |
+| <img src="https://cdn.simpleicons.org/googlechrome/4285F4" width="22" height="22" alt="Google Chrome" /><br />[**Google Chrome**](https://www.google.com/chrome/) | Build Available | Native MV3 build (`build:chrome`) |
+| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/edge/edge.svg" width="22" height="22" alt="Microsoft Edge" /><br />[**Microsoft Edge**](https://www.microsoft.com/edge) | Build Available | Native MV3 build (`build:edge`) |
+| <img src="https://cdn.simpleicons.org/brave/FB542B" width="22" height="22" alt="Brave" /><br />[**Brave**](https://brave.com/) | Build Available | Native MV3 build (`build:brave`) |
+| <img src="https://cdn.simpleicons.org/opera/FF1B2D" width="22" height="22" alt="Opera" /><br />[**Opera**](https://www.opera.com/) | Build Available | Native MV3 build (`build:opera`) |
+| <img src="https://cdn.simpleicons.org/vivaldi/EF3939" width="22" height="22" alt="Vivaldi" /><br />[**Vivaldi**](https://vivaldi.com/) | Build Available | Native MV3 build (`build:vivaldi`) |
+| <img src="https://cdn.simpleicons.org/perplexity/1FB8CD" width="22" height="22" alt="Perplexity Comet" /><br />[**Perplexity Comet**](https://www.perplexity.ai/comet) | Build Available | Native MV3 build (`build:comet`) |
+| <img src="https://cdn.simpleicons.org/arc/FCBFBD" width="22" height="22" alt="Arc" /><br />[**Arc**](https://arc.net/) | Build Available | Native MV3 build (`build:arc`) |
+| 🌐<br />[**UC Browser (Desktop)**](https://www.ucweb.com/) | Build Available | Native MV3 build (`build:uc`) |
+| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/chromium/chromium.svg" width="22" height="22" alt="Chromium" /><br />[**Chromium**](https://www.chromium.org/) | Build Available | Native MV3 build (`build:chromium`) |
+| <img src="https://cdn.simpleicons.org/firefoxbrowser/FF7139" width="22" height="22" alt="Mozilla Firefox" /><br />[**Mozilla Firefox**](https://www.mozilla.org/firefox/) | Build Available | Native MV3 build (`build:firefox`) |
+| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/safari/safari.svg" width="22" height="22" alt="Apple Safari" /><br />[**Apple Safari**](https://www.apple.com/safari/) | Source Packaging | Safari WebExtension source (`build:safari-source` + Xcode) |
+| <img src="https://cdn.simpleicons.org/samsung/597DDE" width="22" height="22" alt="Samsung Internet" /> <img src="https://cdn.simpleicons.org/duckduckgo/DE5833" width="22" height="22" alt="DuckDuckGo" /><br />[**Samsung Internet**](https://www.samsung.com/global/galaxy/apps/samsung-internet/) / [**DuckDuckGo**](https://duckduckgo.com/) | Not Supported | Browsers do not allow general third-party WebExtensions |
 
 ---
 
 ## Supported Operating Systems
 
 | Operating System | Supported Browsers | Notes |
-| :--- | :--- | :--- |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/windows11/windows11-original.svg" width="18" height="18" alt="Windows" /> **Windows** (10 / 11) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Firefox | Full MV3 support; install via Chrome Web Store (coming soon) or unpacked `dist/chrome` |
-| <img src="https://cdn.simpleicons.org/apple/808080" width="18" height="18" alt="macOS" /> **macOS** (Intel & Apple Silicon) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Arc, Firefox, Safari | Full MV3 support; Safari uses Xcode Safari Web Extension packaging |
-| <img src="https://cdn.simpleicons.org/linux/FCC624" width="18" height="18" alt="Linux" /> **Linux** (Ubuntu, Fedora, Arch, etc.) | Chrome 120+, Chromium, Brave, Vivaldi, Firefox | Full MV3 support on X11 and Wayland |
-| <img src="https://cdn.simpleicons.org/googlechrome/4285F4" width="18" height="18" alt="ChromeOS" /> **ChromeOS** | Chrome 120+ | Full MV3 support on Chromebook / Chromebox |
+| :---: | :--- | :--- |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/windows11/windows11-original.svg" width="22" height="22" alt="Windows" /><br />**Windows** (10 / 11) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Firefox | Full MV3 support; install via Chrome Web Store (coming soon) or unpacked `dist/chrome` |
+| <img src="https://cdn.simpleicons.org/apple/808080" width="22" height="22" alt="macOS" /><br />**macOS** (Intel & Apple Silicon) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Arc, Firefox, Safari | Full MV3 support; Safari uses Xcode Safari Web Extension packaging |
+| <img src="https://cdn.simpleicons.org/linux/FCC624" width="22" height="22" alt="Linux" /><br />**Linux** (Ubuntu, Fedora, Arch, etc.) | Chrome 120+, Chromium, Brave, Vivaldi, Firefox | Full MV3 support on X11 and Wayland |
+| <img src="https://cdn.simpleicons.org/googlechrome/4285F4" width="22" height="22" alt="ChromeOS" /><br />**ChromeOS** | Chrome 120+ | Full MV3 support on Chromebook / Chromebox |
 
 > **Note:** Aqua is designed for desktop browsers (`120+` on Chromium). Mobile browsers without desktop extension support are not supported.
 
