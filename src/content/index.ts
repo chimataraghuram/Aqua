@@ -74,7 +74,11 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       margin: 6px auto 8px;
       transform: none;
     }
-    #aqua-push-pill[data-state="done"] { border-color: #34d399; }
+    #aqua-push-pill[data-state="done"][data-expanded="true"] {
+      border-color: #4ade80;
+      background: #166534;
+      color: #f0fdf4;
+    }
     #aqua-push-pill[data-state="error"] { border-color: #fb7185; }
     #aqua-push-pill > img { flex: none; width: 22px; height: 22px; object-fit: contain; }
     #aqua-push-details {
@@ -259,10 +263,10 @@ function setAquaPushState(
     label.textContent = 'Syncing…';
   } else if (state === 'done') {
     const check = document.createElement('span');
-    check.style.cssText = 'color:#34d399;font-weight:800;display:inline-block';
+    check.style.cssText = 'font-weight:800;display:inline-block';
     check.textContent = '✓';
     status.replaceChildren(check);
-    label.textContent = 'Synced 👍';
+    label.textContent = 'Synced';
     if (lastCommitUrl) pill.title = 'Click to view on GitHub';
   } else if (state === 'notice' || state === 'hint') {
     lastCommitUrl = '';
