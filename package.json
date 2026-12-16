@@ -11,6 +11,7 @@
     "build:pages": "vite build --mode pages",
     "build:edge": "vite build --mode edge",
     "build:firefox": "vite build --mode firefox",
+    "package:firefox": "npm run build:firefox && pwsh -NoProfile -File scripts/package-chrome.ps1 -Browser firefox",
     "build:brave": "vite build --mode brave",
     "build:opera": "vite build --mode opera",
     "build:vivaldi": "vite build --mode vivaldi",

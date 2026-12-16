@@ -2956,25 +2956,28 @@ body.dark .sync-feature-desc {
 }
 
 .repo-tree-branch-dim {
-  color: #475569;
+  color: #64748b;
+  font-weight: 800;
+  font-size: 1.08em;
+  -webkit-text-stroke: 0.85px rgba(56, 189, 248, 0.55);
   user-select: none;
   background: linear-gradient(
     110deg,
-    #334155 0%,
-    #475569 22%,
-    #0ea5e9 38%,
+    #64748b 0%,
+    #94a3b8 20%,
+    #0ea5e9 36%,
     #38bdf8 48%,
-    #bae6fd 52%,
+    #e0f2fe 52%,
     #38bdf8 56%,
-    #0ea5e9 66%,
-    #475569 80%,
-    #334155 100%
+    #0ea5e9 68%,
+    #94a3b8 82%,
+    #64748b 100%
   );
   background-size: 260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.25));
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
   transition: filter 0.35s ease;
   animation: liquidTreeFlow 3.4s linear infinite;
 }
