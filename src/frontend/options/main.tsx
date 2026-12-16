@@ -158,6 +158,27 @@ const CardStatusPill = ({ ok, label }: { ok: boolean; label: string }) => (
   </span>
 );
 
+function RepoMetadataChoice({ checked, disabled, onChange, children }: {
+  checked: boolean;
+  disabled: boolean;
+  onChange: (checked: boolean) => void;
+  children: ReactNode;
+}) {
+  return (
+    <label className="repo-metadata-choice">
+      <input type="checkbox" checked={checked} disabled={disabled}
+        onChange={event => onChange(event.target.checked)} />
+      <span className="repo-metadata-indicator" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+          strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m3.5 8 3 3 6-6" />
+        </svg>
+      </span>
+      <span>{children}</span>
+    </label>
+  );
+}
+
 function App() {
   const [s, setS] = useState<Settings>();
   const [authLogin, setAuthLogin] = useState<string>('');
@@ -172,7 +193,7 @@ function App() {
   const [newRepoName, setNewRepoName] = useState('');
   const [newRepoPrivate, setNewRepoPrivate] = useState(false);
   const [newRepoMetadata, setNewRepoMetadata] = useState(true);
-  const [linkRepoMetadata, setLinkRepoMetadata] = useState(false);
+  const [linkRepoMetadata, setLinkRepoMetadata] = useState(true);
   const [creatingRepo, setCreatingRepo] = useState(false);
   const creatingRepoRef = useRef(false);
   const [createdRepo, setCreatedRepo] = useState('');
@@ -181,7 +202,6 @@ function App() {
   const [confirmSwitch, setConfirmSwitch] = useState<'account' | null>(null);
   const switchDialog = useRef<HTMLDialogElement>(null);
   const [candidateRepository, setCandidateRepository] = useState('');
-  const [repositoryInput, setRepositoryInput] = useState('');
   const [repositoryListError, setRepositoryListError] = useState('');
   const [repositoryListStatus, setRepositoryListStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
 
@@ -303,9 +323,7 @@ function App() {
   if (!s) return <main role="status">{connectedFromGitHub ? 'Finishing sign-in…' : 'Loading Aqua…'}</main>;
 
   const syncReady = Boolean(authLogin && s.repository && s.branch);
-  const typedRepository = repositoryInput.trim().match(/^(?:https:\/\/github\.com\/)?([\w.-]+\/[\w.-]+)\/?$/i)?.[1];
-  const targetRepository = repositoryInput.trim() ? typedRepository : candidateRepository;
-  const canLinkRepository = Boolean(authLogin && targetRepository && targetRepository.toLowerCase() !== s.repository?.toLowerCase());
+  const canLinkRepository = Boolean(authLogin && candidateRepository && candidateRepository.toLowerCase() !== s.repository?.toLowerCase());
 
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) =>
     setS((prev) => {
@@ -332,8 +350,7 @@ function App() {
     setRepos([]);
     setBranches([]);
     setCandidateRepository('');
-    setRepositoryInput('');
-    setLinkRepoMetadata(false);
+    setLinkRepoMetadata(true);
     setNotice(mode === 'logout' ? 'Logged out. Local sync data cleared.' : 'Disconnected. Local sync data cleared.');
   };
 
@@ -375,8 +392,7 @@ function App() {
       setBranches(result.branches);
       setRepoSection('existing');
       setCandidateRepository('');
-      setRepositoryInput('');
-      setLinkRepoMetadata(false);
+      setLinkRepoMetadata(true);
       if (result.warning) setRepoError(result.warning);
     } catch {
       setRepoError(failureMessage);
@@ -408,6 +424,10 @@ function App() {
       setS(previous => previous && { ...previous, repository: created.full_name, branch: created.default_branch });
       setRepoSection('existing');
       setNewRepoName('');
+      setNewRepoPrivate(false);
+      setNewRepoMetadata(true);
+      setCandidateRepository('');
+      setLinkRepoMetadata(true);
       setCreatedRepo(created.full_name);
     } catch {
       setRepoError('Could not confirm repository creation. Check your GitHub repositories before trying again.');
@@ -863,25 +883,24 @@ function App() {
                   </div>
                 </div>
               </label>
-              <fieldset className="repo-visibility">
-                <legend>Repository visibility</legend>
-                <label>
-                  <input type="radio" name="repo-visibility" checked={!newRepoPrivate} onChange={() => setNewRepoPrivate(false)} />
-                  <span><strong>Public (default)</strong><small>Anyone can see your solutions and commit history.</small></span>
-                </label>
-                <label>
-                  <input type="radio" name="repo-visibility" checked={newRepoPrivate} onChange={() => setNewRepoPrivate(true)} />
-                  <span><strong>Private</strong><small>Only people with repository access can see your solutions.</small></span>
-                </label>
-              </fieldset>
-              <label className="repo-metadata-choice">
-                <input type="checkbox" checked={newRepoMetadata} onChange={event => setNewRepoMetadata(event.target.checked)} />
-                Add Aqua’s About description, website link, and topics
+              <label className="repo-field-label">
+                Repository visibility
+                <select className="repo-select-pill repo-visibility-select"
+                  value={newRepoPrivate ? 'private' : 'public'} disabled={creatingRepo}
+                  onChange={event => setNewRepoPrivate(event.target.value === 'private')}>
+                  <option value="public">Public (recommended)</option>
+                  <option value="private">Private</option>
+                </select>
               </label>
-              <div className="card-sub" style={{ display: 'flex', flexDirection: 'column', gap: '3px', margin: '4px 0 10px', fontSize: '11.5px', lineHeight: 1.45 }}>
-                <span>⭐ Creates &amp; selects your new repository for automatic solution syncing</span>
-                <span>⭐ Aqua replaces and maintains the repository’s root README</span>
-              </div>
+              <RepoMetadataChoice checked={newRepoMetadata} disabled={creatingRepo} onChange={setNewRepoMetadata}>
+                Add Aqua’s About description, website link, and topics
+              </RepoMetadataChoice>
+              <ul className="card-sub repo-create-notes">
+                <li>Accepted solutions sync automatically, and Aqua maintains the root README.</li>
+                <li>{newRepoPrivate
+                  ? 'Only people with repository access can view your solutions and commits.'
+                  : 'Anyone can view your solutions and commit history. Eligible commits can appear on your GitHub contribution graph.'}</li>
+              </ul>
               <button
                 type="button"
                 className="btn-full"
@@ -969,9 +988,8 @@ function App() {
                                   className={`repo-dropdown-item${active ? ' active' : ''}`}
                                   onClick={() => {
                                     setOpenMenu(null);
-                                    setRepositoryInput('');
                                     setRepoError('');
-                                    setLinkRepoMetadata(false);
+                                    if (!active) setLinkRepoMetadata(true);
                                     setCandidateRepository(r.full_name.toLowerCase() === s.repository?.toLowerCase() ? '' : r.full_name);
                                   }}
                                 >
@@ -1009,38 +1027,19 @@ function App() {
                     <button type="button" className="secondary" onClick={() => void loadRepositoryChoices()}>Retry</button>
                   </p>
                 )}
-                <details className="repo-manual-entry">
-                  <summary>Enter a repository manually</summary>
-                  <label className="repo-field-label">
-                    Repository name or URL
-                    <input className="repo-select-pill" type="text" value={repositoryInput} placeholder="owner/repository"
-                      autoCapitalize="none" spellCheck={false} aria-invalid={Boolean(repositoryInput.trim() && !typedRepository)}
-                      disabled={switchingRepo}
-                      onChange={event => {
-                        setRepositoryInput(event.target.value);
-                        setCandidateRepository('');
-                        setRepoError('');
-                      }} />
-                    {repositoryInput.trim() && !typedRepository && <span className="card-sub">Use owner/repository or paste its GitHub URL.</span>}
-                  </label>
-                </details>
-                {(!s.repository || canLinkRepository) && (
+                {canLinkRepository && (
                   <div className="repo-link-actions">
                     <p className="card-sub" id="repo-link-disclosure">
-                      Linking enables automatic uploads of accepted solutions and replaces the linked branch’s root README.
-                      Anyone can see synced files in a public repository.
+                      Aqua syncs accepted solutions and replaces this branch’s root README. Public repositories share synced files with anyone.
                     </p>
-                    <label className="repo-metadata-choice">
-                      <input type="checkbox" checked={linkRepoMetadata} disabled={switchingRepo}
-                        onChange={event => setLinkRepoMetadata(event.target.checked)} />
+                    <RepoMetadataChoice checked={linkRepoMetadata} disabled={switchingRepo} onChange={setLinkRepoMetadata}>
                       Replace the repository’s About description, website link, and topics
-                    </label>
-                    <button type="button" className="btn-full" disabled={!canLinkRepository || switchingRepo}
+                    </RepoMetadataChoice>
+                    <button type="button" className="btn-full" disabled={switchingRepo}
                       aria-describedby="repo-link-disclosure"
                       onClick={() => {
-                        if (!targetRepository || !canLinkRepository) return;
-                        if (s.repository) setConfirmRepoSwitch(targetRepository);
-                        else void switchRepository(targetRepository);
+                        if (s.repository) setConfirmRepoSwitch(candidateRepository);
+                        else void switchRepository(candidateRepository);
                       }}>{s.repository ? 'Switch repository' : 'Link repository'}</button>
                   </div>
                 )}
@@ -1166,24 +1165,17 @@ function App() {
                   <span>⭐ Files in a public repository are visible to anyone</span>
                 </div>
               ) : !s.repository ? (
-                <div
-                  style={{
-                    marginTop: '12px',
-                    padding: '12px 14px',
-                    borderRadius: '14px',
-                    background: s.darkMode ? 'rgba(13, 148, 136, 0.12)' : 'rgba(20, 184, 166, 0.08)',
-                    border: '1px solid rgba(20, 184, 166, 0.28)',
-                    fontSize: '12px',
-                  }}
-                >
-                  <div style={{ fontWeight: 700, marginBottom: '6px', color: s.darkMode ? '#2dd4bf' : '#0f766e', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span>📁</span>
-                    <span>Choose your sync destination</span>
+                <div className="gh-oauth-box" style={{ marginTop: '12px' }}>
+                  <div className="gh-oauth-body">
+                    <div className="gh-oauth-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span>📁</span>
+                      <span>Choose your sync destination</span>
+                    </div>
+                    <ol className="gh-oauth-steps">
+                      <li>Select the repository you want to use from <strong>Repository</strong> above</li>
+                      <li>Don&apos;t have one yet? Switch to <strong>+ Create new</strong> to create &amp; link it automatically</li>
+                    </ol>
                   </div>
-                  <ol style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '4px', lineHeight: 1.45 }} className="card-sub">
-                    <li>Select the repository you want to use from <strong>Repository</strong> above</li>
-                    <li>Don&apos;t have one yet? Switch to <strong>+ Create new</strong> to create &amp; link it automatically</li>
-                  </ol>
                 </div>
               ) : null}
             </div>
