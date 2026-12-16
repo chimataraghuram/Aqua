@@ -7,7 +7,7 @@
     "default_popup": "popup.html"
   },
   "options_ui": {
-    "page": "options.html",
+    "page": "aqua.html",
     "open_in_tab": true
   },
   "background": {

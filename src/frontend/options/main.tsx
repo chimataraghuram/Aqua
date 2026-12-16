@@ -247,7 +247,6 @@ function App() {
   useEffect(() => {
     if (!hasRuntime) return;
     const onStorage = (changes: Record<string, chrome.storage.StorageChange>, areaName: string) => {
-      if (areaName === 'local' && changes.auth) setGitHubConnection(undefined);
       if (areaName === 'local' && changes.history) {
         setLastSyncedAt(latestSuccessTs(changes.history.newValue as SyncRecord[] | undefined));
         setNow(Date.now());
@@ -258,12 +257,18 @@ function App() {
   }, []);
 
   useEffect(() => {
-    msg({ type: 'GET_STATE' }).then(async (d) => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const load = async () => {
+      const d = await msg({ type: 'GET_STATE' });
+      if (!active) return;
       setS(d.settings);
       setGitHubConnection(d.githubConnection);
       setLastSyncedAt(latestSuccessTs(d.history));
       document.body.classList.toggle('dark', Boolean(d.settings?.darkMode));
-      if (d.auth) {
+      if (d.githubConnection?.status === 'finishing') {
+        timer = setTimeout(() => void load(), 250);
+      } else if (d.auth) {
         setAuthLogin(d.auth.login || '');
         void loadRepositoryChoices();
         if (d.settings?.repository) {
@@ -272,10 +277,15 @@ function App() {
             type: 'GET_BRANCHES',
             repository: d.settings.repository,
           });
-          if (Array.isArray(b)) setBranches(b.map((x: any) => x.name));
+          if (active && Array.isArray(b)) setBranches(b.map((x: any) => x.name));
         }
       }
-    });
+    };
+    void load();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [loadRepositoryChoices]);
 
   const connectedFromGitHub = new URLSearchParams(location.search).get('connected') === '1';
@@ -289,7 +299,8 @@ function App() {
     card?.focus({ preventScroll: true });
   }, [Boolean(s), needsRepository, recoveryFocus]);
 
-  if (!s) return <main>Loading…</main>;
+  const finishing = githubConnection?.status === 'finishing';
+  if (!s) return <main role="status">{connectedFromGitHub ? 'Finishing sign-in…' : 'Loading Aqua…'}</main>;
 
   const syncReady = Boolean(authLogin && s.repository && s.branch);
   const typedRepository = repositoryInput.trim().match(/^(?:https:\/\/github\.com\/)?([\w.-]+\/[\w.-]+)\/?$/i)?.[1];
@@ -330,9 +341,12 @@ function App() {
     setError('');
     setNotice('Opening GitHub Device Flow…');
     const result = await msg({ type: 'CONNECT_GITHUB' });
-    if (result?.status === 'pending') {
+    if (result?.status === 'finishing') {
       setGitHubConnection(result);
-      setNotice('Approve Aqua on GitHub. Aqua Hub opens automatically when you’re connected.');
+      setNotice('Finishing sign-in…');
+    } else if (result?.status === 'pending') {
+      setGitHubConnection(result);
+      setNotice('Approve Aqua on GitHub. The Aqua page opens automatically when you’re connected.');
     } else {
       setNotice('');
       setError(result?.error || 'Could not open GitHub. Try again.');
@@ -408,18 +422,10 @@ function App() {
       <BackgroundParticles />
       <main className="options">
       <header className="options-topbar">
-        <div className="topbar-left">
-          <img
-            src="/images/brand/aqua-logo.png"
-            alt="Aqua"
-            width={126}
-            height={48}
-            style={{ width: '126px', height: '48px', objectFit: 'contain', filter: 'drop-shadow(0 4px 12px rgba(37, 99, 235, 0.24))' }}
-          />
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-          <h1 className="subtitle hub-title" style={{ margin: 0 }}>Aqua Hub</h1>
+        <div className="aqua-topbar-brand">
+          <h1><img src="/images/brand/aqua-logo.png" alt="Aqua" width={126} height={48} /></h1>
           <span
+            role="status"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -434,7 +440,7 @@ function App() {
             }}
           >
             <span style={{ width: '6px', height: '6px', borderRadius: '9999px', background: authLogin ? '#16a34a' : '#94a3b8' }} aria-hidden="true" />
-            {authLogin ? `@${authLogin}${s.repository ? ` · ${s.repository}` : ' · No repo selected'}` : 'Not connected'}
+            {finishing ? 'Finishing sign-in…' : authLogin ? `@${authLogin}${s.repository ? ` · ${s.repository}` : ' · No repo selected'}` : 'Not connected'}
           </span>
         </div>
         <div className="topbar-actions">
@@ -636,7 +642,7 @@ function App() {
               type="button"
               className={authLogin ? 'btn-full' : 'btn-full gh-connect-btn'}
               style={authLogin ? { background: 'linear-gradient(135deg, #1e293b, #0f172a)', color: '#fff', borderRadius: '9999px' } : undefined}
-              disabled={switchingRepo || creatingRepo}
+              disabled={switchingRepo || creatingRepo || finishing}
               onClick={() => {
                 if (authLogin) setConfirmSwitch('account');
                 else void connectGitHub();
@@ -657,11 +663,12 @@ function App() {
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
                   </svg>
-                  <span>Connect with GitHub</span>
+                  <span>{finishing ? 'Finishing sign-in…' : 'Connect with GitHub'}</span>
                 </span>
               )}
             </button>
             <GitHubVerificationCode connection={githubConnection} />
+            {githubConnection?.status === 'error' && <p className="bad" role="alert">{githubConnection.error}</p>}
             {authLogin && (
               <button
                 type="button"

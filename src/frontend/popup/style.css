@@ -168,10 +168,19 @@ main.options {
   align-items: center;
 }
 
-.topbar-left {
+.aqua-topbar-brand {
+  grid-column: 2;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
+}
+
+.aqua-topbar-brand h1 { margin: 0; }
+.aqua-topbar-brand img {
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(37, 99, 235, 0.24));
 }
 
 .brand {
@@ -228,22 +237,6 @@ main.options {
 body.dark .popup-recovery-card {
   background: rgba(12, 27, 47, .85);
   color: #e0f2fe;
-}
-
-.hub-title {
-  font-size: clamp(20px, 3vw, 26px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  text-align: center;
-  color: #075985;
-  background: linear-gradient(105deg, #0369a1 10%, #1d4ed8 64%, #6d28d9);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 5px rgba(37, 99, 235, .22));
-}
-
-body.dark .hub-title {
-  background-image: linear-gradient(110deg, #67e8f9, #93c5fd);
 }
 
 .stepper {
@@ -878,12 +871,6 @@ body.dark button.logout-btn {
     gap: 12px;
     padding: 14px;
     text-align: center;
-  }
-
-  .topbar-left {
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px;
   }
 
   .topbar-actions {

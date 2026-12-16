@@ -252,7 +252,7 @@ function setAquaPushState(
       else pill.dataset.expanded = 'false';
     }, 3800);
   }
-  pill.title = recovery ? `${message || ''} Click to open Aqua Hub.` : message || '';
+  pill.title = recovery ? `${message || ''} Click to open the Aqua page.` : message || '';
 
   if (state === 'syncing') {
     lastCommitUrl = '';

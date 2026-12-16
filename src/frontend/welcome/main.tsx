@@ -116,7 +116,7 @@ const STEPS = [
       </svg>
     ),
     title: 'Click Aqua — Connect GitHub',
-    desc: 'Click the pinned Aqua icon and select Connect with GitHub. Aqua Hub opens after you approve the connection, so you can choose a repository.',
+    desc: 'Click the pinned Aqua icon and select Connect with GitHub. The Aqua page opens after you approve the connection, so you can choose a repository.',
   },
   {
     badge: 'STEP 3',

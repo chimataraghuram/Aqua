@@ -79,6 +79,7 @@ export type SyncRecovery = 'github' | 'repository';
 export type GitHubConnectionState =
   | { status: 'idle' }
   | { status: 'pending'; userCode: string; expiresAt: number }
+  | { status: 'finishing' }
   | { status: 'error'; error: string };
 
 export const defaults: Settings = {

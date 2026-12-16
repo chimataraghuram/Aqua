@@ -45,7 +45,9 @@ it.each([false, true])('keeps the code available and clears it on completion (ba
       setTimeout(() => resolve(Response.json({ error: 'authorization_pending' })), 2000);
     }))
     .mockResolvedValueOnce(Response.json({ access_token: 'fixture-token' }))
-    .mockResolvedValueOnce(Response.json({ login: 'fixture-user' }));
+    .mockImplementationOnce(() => new Promise(resolve => {
+      setTimeout(() => resolve(Response.json({ login: 'fixture-user' })), 2000);
+    }));
   vi.stubGlobal('fetch', fetch);
   const { startGitHubConnection, githubConnectionState, verificationNotificationId } = await import('../src/backend/github/connect');
   const pending = { status: 'pending', userCode: 'ABCD-1234', expiresAt: expect.any(Number) };
@@ -84,6 +86,10 @@ it.each([false, true])('keeps the code available and clears it on completion (ba
   expect(fetch).toHaveBeenCalledTimes(2);
   await vi.advanceTimersByTimeAsync(1);
   expect(clear).toHaveBeenCalledWith(verificationNotificationId, expect.any(Function));
-  expect(updateTab).toHaveBeenCalledWith(42, { active: true, url: 'chrome-extension://aqua/options.html?connected=1' });
+  expect(updateTab).toHaveBeenCalledWith(42, { active: true, url: 'chrome-extension://aqua/aqua.html?connected=1' });
+  expect(saved.auth).toBeUndefined();
+  expect(await githubConnectionState()).toEqual({ status: 'finishing' });
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(saved.auth).toEqual({ login: 'fixture-user', token: 'fixture-token' });
   expect(await githubConnectionState()).toEqual({ status: 'idle' });
 });
