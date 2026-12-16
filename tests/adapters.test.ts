@@ -87,16 +87,17 @@ describe('multi-platform sync helpers', () => {
   });
 
   it('builds platform-specific folder paths', () => {
-    expect(solutionPath(sample('leetcode', { id: '1' }), defaults)).toBe(
+    const legacySettings = { ...defaults, platformFolders: false };
+    expect(solutionPath(sample('leetcode', { id: '1' }), legacySettings)).toBe(
       'LeetCode/0001-two-sum/0001-two-sum.cpp'
     );
-    expect(solutionPath(sample('geeksforgeeks'), defaults)).toBe(
+    expect(solutionPath(sample('geeksforgeeks'), legacySettings)).toBe(
       'GeeksforGeeks/two-sum/two-sum.cpp'
     );
-    expect(solutionPath(sample('codechef', { language: 'Python3' }), defaults)).toBe(
+    expect(solutionPath(sample('codechef', { language: 'Python3' }), legacySettings)).toBe(
       'CodeChef/two-sum/two-sum.py'
     );
-    expect(solutionPath(sample('hackerrank', { language: 'Java' }), defaults)).toBe(
+    expect(solutionPath(sample('hackerrank', { language: 'Java' }), legacySettings)).toBe(
       'HackerRank/two-sum/two-sum.java'
     );
   });
@@ -152,8 +153,7 @@ describe('multi-platform sync helpers', () => {
     expect(markdown).not.toContain('README before Aqua');
     expect(markdown).toContain(`<!-- aqua:previous-readme ${'a'.repeat(40)} -->`);
     expect(markdown.match(/href="https:\/\/chromewebstore\.google\.com\//g)).toHaveLength(4);
-    expect(markdown.match(/images\/ui\/chrome-web-store\.png/g)).toHaveLength(2);
-    expect(markdown.match(/Get Aqua extension from <a [^\n]*Chrome&nbsp;Web&nbsp;Store&nbsp;<img/g)).toHaveLength(2);
+    expect(markdown.match(/Get_Aqua_Extension-Chrome_Web_Store/g)).toHaveLength(2);
     expect(markdown.match(/href="https:\/\/chromewebstore\.google\.com\/"><img [^\n]*alt="Aqua"/g)).toHaveLength(2);
     expect(markdown).toContain('color=EF4444');
     expect(markdown).toContain('alt="COOKED BY AQUA ❤️"');
