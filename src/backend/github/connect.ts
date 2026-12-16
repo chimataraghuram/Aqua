@@ -77,22 +77,24 @@ async function openVerification(connection: PendingConnection) {
   await saveConnection(connection);
 }
 
+function verificationMessage(code: string, copied: boolean) {
+  return `${code} · ${copied ? 'Copied. Paste it on GitHub.' : 'Enter this code on GitHub.'}`;
+}
+
 async function showVerificationNotification(connection: PendingConnection, copied: boolean) {
   if (!chrome.notifications?.create) return;
-  const options: chrome.notifications.NotificationOptions<true> = {
+  const baseOptions: chrome.notifications.NotificationOptions<true> = {
     type: 'basic',
     iconUrl: chrome.runtime.getURL('assets/icons/icon128.png'),
-    title: 'Connect Aqua to GitHub',
-    message: `${connection.userCode} · ${copied ? 'Copied. Paste it on GitHub.' : 'Enter this code on GitHub.'}`,
-    requireInteraction: true,
-    priority: 2,
+    title: `GitHub code: ${connection.userCode}`,
+    message: verificationMessage(connection.userCode, copied),
   };
-  const create = (notification: typeof options) => new Promise<boolean>(resolve => {
+  const create = (notification: chrome.notifications.NotificationOptions<true>) => new Promise<boolean>(resolve => {
     chrome.notifications.create(verificationNotificationId, notification, () => resolve(!chrome.runtime.lastError));
-  });
-  if (!(await create({ ...options, buttons: [{ title: 'Copy code' }] }))) {
-    await create(options);
-  }
+  }).catch(() => false);
+  if (await create({ ...baseOptions, requireInteraction: true, priority: 2, buttons: [{ title: 'Copy code' }] })) return;
+  if (await create({ ...baseOptions, buttons: [{ title: 'Copy code' }] })) return;
+  await create(baseOptions);
 }
 
 function clearVerificationNotification() {
@@ -104,9 +106,9 @@ async function continueVerification(connection: PendingConnection) {
   const current = await getConnection();
   if (current?.status !== 'pending' || current.deviceCode !== connection.deviceCode ||
       Date.now() >= current.expiresAt) return;
-  await showVerificationNotification(connection, copied);
   await openVerification(connection);
   schedule(connection);
+  await showVerificationNotification(connection, copied);
 }
 
 async function handleVerificationNotification(copy: boolean) {
@@ -121,8 +123,8 @@ async function handleVerificationNotification(copy: boolean) {
   if (current?.status === 'pending' && current.deviceCode === connection.deviceCode &&
       Date.now() < current.expiresAt) {
     const updated = await new Promise<boolean>(resolve => chrome.notifications.update(verificationNotificationId, {
-      message: `${connection.userCode} · ${copied ? 'Copied. Paste it on GitHub.' : 'Enter this code on GitHub.'}`,
-    }, updated => resolve(updated && !chrome.runtime.lastError)));
+      message: verificationMessage(connection.userCode, copied),
+    }, updated => resolve(updated && !chrome.runtime.lastError))).catch(() => false);
     const latest = await getConnection();
     if (!updated && latest?.status === 'pending' && latest.deviceCode === connection.deviceCode &&
         Date.now() < latest.expiresAt) await showVerificationNotification(latest, copied);
@@ -169,7 +171,7 @@ export async function githubConnectionState(): Promise<GitHubConnectionState> {
   const connection = await getConnection();
   if (connection?.status !== 'pending') return connection ?? { status: 'idle' };
   if (Date.now() >= connection.expiresAt) return { status: 'error', error: 'Your GitHub code expired. Start again.' };
-  return { status: 'pending' };
+  return { status: 'pending', userCode: connection.userCode, expiresAt: connection.expiresAt };
 }
 
 export async function isGitHubConnectionBusy() {
@@ -180,7 +182,7 @@ async function start(clientId: string, hubTabId?: number): Promise<GitHubConnect
   const existing = await getConnection();
   if (existing?.status === 'pending' && Date.now() < existing.expiresAt) {
     await continueVerification(existing);
-    return { status: 'pending' };
+    return githubConnectionState();
   }
   const response = await request<{
     device_code?: string; user_code?: string; verification_uri?: string; interval?: number; expires_in?: number;
@@ -196,7 +198,7 @@ async function start(clientId: string, hubTabId?: number): Promise<GitHubConnect
   };
   await saveConnection(connection);
   await continueVerification(connection);
-  return { status: 'pending' };
+  return githubConnectionState();
 }
 
 export function startGitHubConnection(clientId: string, hubTabId?: number): Promise<GitHubConnectionState> {
