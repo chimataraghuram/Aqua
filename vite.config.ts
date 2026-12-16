@@ -33,7 +33,8 @@ export default defineConfig(({ mode }) => {
   }
   const target = process.env.npm_config_mode || (mode === 'production' ? 'chrome' : mode);
   const outDir = `dist/${target}`;
-  const usesPageEditor = target !== 'firefox' && target !== 'safari-source';
+  const usesPageEditor = target !== 'safari-source';
+  const usesOffscreenClipboard = usesPageEditor && target !== 'firefox';
 
   return {
     plugins: [react(), bundledNotices(outDir), {
@@ -46,21 +47,19 @@ export default defineConfig(({ mode }) => {
           32: manifest.icons['32'],
           48: manifest.icons['48'],
         };
-        if (!usesPageEditor) {
-          if (target === 'firefox') manifest.permissions.push('clipboardWrite');
-          writeFileSync(`${outDir}/manifest.json`, JSON.stringify(manifest, null, 2));
-          return;
+        if (usesOffscreenClipboard) manifest.permissions.push('offscreen');
+        if (usesPageEditor) {
+          manifest.permissions.push('clipboardWrite');
+          const codingPages = manifest.content_scripts.find(
+            (script: { js: string[] }) => script.js.includes('content.js'),
+          ).matches as string[];
+          manifest.content_scripts.unshift({
+            matches: codingPages,
+            js: ['editor.js'],
+            run_at: 'document_start',
+            world: 'MAIN',
+          });
         }
-        manifest.permissions.push('clipboardWrite', 'offscreen');
-        const codingPages = manifest.content_scripts.find(
-          (script: { js: string[] }) => script.js.includes('content.js'),
-        ).matches as string[];
-        manifest.content_scripts.unshift({
-          matches: codingPages,
-          js: ['editor.js'],
-          run_at: 'document_start',
-          world: 'MAIN',
-        });
         writeFileSync(`${outDir}/manifest.json`, JSON.stringify(manifest, null, 2));
       },
     }],
@@ -75,7 +74,8 @@ export default defineConfig(({ mode }) => {
           uninstall: 'uninstall.html',
           background: 'src/backend/index.ts',
           content: 'src/content/index.ts',
-          ...(usesPageEditor ? { editor: 'src/content/editor.ts', clipboard: 'clipboard.html' } : {}),
+          ...(usesPageEditor ? { editor: 'src/content/editor.ts' } : {}),
+          ...(usesOffscreenClipboard ? { clipboard: 'clipboard.html' } : {}),
         },
         output: {
           entryFileNames: ({ name }) => ['background', 'content', 'editor'].includes(name)

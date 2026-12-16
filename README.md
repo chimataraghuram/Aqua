@@ -101,17 +101,17 @@ The Aqua sync pill keeps its usual position on each platform and scales down in 
 | Browser | Status | Notes |
 | :---: | :---: | :--- |
 | <img src="https://cdn.simpleicons.org/googlechrome/4285F4" width="22" height="22" alt="Google Chrome" /><br />[**Google Chrome**](https://www.google.com/chrome/) | Build Available | Native MV3 build (`build:chrome`) |
-| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/edge/edge.svg" width="22" height="22" alt="Microsoft Edge" /><br />[**Microsoft Edge**](https://www.microsoft.com/edge) | Build Available | Native MV3 build (`build:edge`) |
-| <img src="https://cdn.simpleicons.org/brave/FB542B" width="22" height="22" alt="Brave" /><br />[**Brave**](https://brave.com/) | Build Available | Native MV3 build (`build:brave`) |
-| <img src="https://cdn.simpleicons.org/opera/FF1B2D" width="22" height="22" alt="Opera" /><br />[**Opera**](https://www.opera.com/) | Build Available | Native MV3 build (`build:opera`) |
-| <img src="https://cdn.simpleicons.org/vivaldi/EF3939" width="22" height="22" alt="Vivaldi" /><br />[**Vivaldi**](https://vivaldi.com/) | Build Available | Native MV3 build (`build:vivaldi`) |
-| <img src="https://cdn.simpleicons.org/perplexity/1FB8CD" width="22" height="22" alt="Perplexity Comet" /><br />[**Perplexity Comet**](https://www.perplexity.ai/comet) | Build Available | Native MV3 build (`build:comet`) |
-| <img src="https://cdn.simpleicons.org/arc/FCBFBD" width="22" height="22" alt="Arc" /><br />[**Arc**](https://arc.net/) | Build Available | Native MV3 build (`build:arc`) |
-| 🌐<br />[**UC Browser (Desktop)**](https://www.ucweb.com/) | Build Available | Native MV3 build (`build:uc`) |
-| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/chromium/chromium.svg" width="22" height="22" alt="Chromium" /><br />[**Chromium**](https://www.chromium.org/) | Build Available | Native MV3 build (`build:chromium`) |
-| <img src="https://cdn.simpleicons.org/firefoxbrowser/FF7139" width="22" height="22" alt="Mozilla Firefox" /><br />[**Mozilla Firefox**](https://www.mozilla.org/firefox/) | Build Available | Native MV3 build (`build:firefox`) |
 | <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/safari/safari.svg" width="22" height="22" alt="Apple Safari" /><br />[**Apple Safari**](https://www.apple.com/safari/) | Source Packaging | Safari WebExtension source (`build:safari-source` + Xcode) |
-| <img src="https://cdn.simpleicons.org/samsung/597DDE" width="22" height="22" alt="Samsung Internet" /> <img src="https://cdn.simpleicons.org/duckduckgo/DE5833" width="22" height="22" alt="DuckDuckGo" /><br />[**Samsung Internet**](https://www.samsung.com/global/galaxy/apps/samsung-internet/) / [**DuckDuckGo**](https://duckduckgo.com/) | Not Supported | Browsers do not allow general third-party WebExtensions |
+| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/edge/edge.svg" width="22" height="22" alt="Microsoft Edge" /><br />[**Microsoft Edge**](https://www.microsoft.com/edge) | Build Available | Native MV3 build (`build:edge`) |
+| <img src="https://cdn.simpleicons.org/firefoxbrowser/FF7139" width="22" height="22" alt="Mozilla Firefox" /><br />[**Mozilla Firefox**](https://www.mozilla.org/firefox/) | Native build for desktop 140+ | [Firefox build and installation](docs/installation.md#firefox-desktop) |
+| <img src="https://cdn.simpleicons.org/opera/FF1B2D" width="22" height="22" alt="Opera" /><br />[**Opera**](https://www.opera.com/) | Build Available | Native MV3 build (`build:opera`) |
+| <img src="https://cdn.simpleicons.org/brave/FB542B" width="22" height="22" alt="Brave" /><br />[**Brave**](https://brave.com/) | Build Available | Native MV3 build (`build:brave`) |
+| <img src="https://cdn.simpleicons.org/vivaldi/EF3939" width="22" height="22" alt="Vivaldi" /><br />[**Vivaldi**](https://vivaldi.com/) | Build Available | Native MV3 build (`build:vivaldi`) |
+| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/chromium/chromium.svg" width="22" height="22" alt="Chromium" /><br />[**Chromium**](https://www.chromium.org/) | Build Available | Native MV3 build (`build:chromium`) |
+| <img src="https://cdn.simpleicons.org/arc/FCBFBD" width="22" height="22" alt="Arc" /><br />[**Arc**](https://arc.net/) | Build Available | Native MV3 build (`build:arc`) |
+| <img src="https://cdn.simpleicons.org/perplexity/1FB8CD" width="22" height="22" alt="Perplexity Comet" /><br />[**Perplexity Comet**](https://www.perplexity.ai/comet) | Build Available | Native MV3 build (`build:comet`) |
+| 🌐<br />[**UC Browser (Desktop)**](https://www.ucweb.com/) | Build Available | Native MV3 build (`build:uc`) |
+| <img src="https://cdn.simpleicons.org/samsung/597DDE" width="22" height="22" alt="Samsung Internet" /> <img src="https://cdn.simpleicons.org/duckduckgo/DE5833" width="22" height="22" alt="DuckDuckGo" /><br />[**Samsung Internet**](https://www.samsung.com/global/galaxy/apps/samsung-internet/) / [**DuckDuckGo**](https://duckduckgo.com/) | Unavailable | DuckDuckGo limits extension installation to [selected password managers](https://duckduckgo.com/duckduckgo-help-pages/passwords-autofill/adding-third-party-extensions). |
 
 ---
 

@@ -13,3 +13,4 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: pwsh -NoProfile -File scripts/package-chrome.ps1
+      - run: pwsh -NoProfile -File scripts/package-chrome.ps1 -Browser firefox

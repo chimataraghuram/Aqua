@@ -71,7 +71,10 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
     @media (max-width: 600px) {
       #aqua-push-pill { font-size: 11px; min-height: 27px; padding: 3px 7px; }
       #aqua-push-pill > img { width: 18px; height: 18px; }
-      #aqua-push-pill[data-platform="leetcode"] { bottom: min(24vh, 140px); }
+      #aqua-push-pill[data-platform="leetcode"] { top: clamp(88px, 11vh, 108px); bottom: auto; right: clamp(110px, 16vw, 210px); }
+      @media (max-width: 900px) {
+        #aqua-push-pill[data-platform="leetcode"] { top: 64px; right: 16px; }
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       #aqua-push-details { transition: none; }
