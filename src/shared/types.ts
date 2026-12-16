@@ -74,6 +74,8 @@ export interface Auth {
   login: string;
 }
 
+export type SyncRecovery = 'github' | 'repository';
+
 export type GitHubConnectionState =
   | { status: 'idle' }
   | { status: 'pending'; userCode: string; expiresAt: number }
@@ -103,6 +105,7 @@ export const defaults: Settings = {
 export type Message =
   | { type: 'GET_STATE' }
   | { type: 'REFRESH_PROGRESS' }
+  | { type: 'OPEN_SYNC_RECOVERY'; target: SyncRecovery }
   | { type: 'GET_CAPTURE_STATE' }
   | { type: 'CHECK_PROBLEM'; url: string }
   | { type: 'SAVE_SETTINGS'; settings: Settings }
@@ -158,6 +161,8 @@ export function isMessage(value: unknown): value is Message {
       return true;
     case 'CHECK_PROBLEM':
       return nonempty(value.url);
+    case 'OPEN_SYNC_RECOVERY':
+      return value.target === 'github' || value.target === 'repository';
     case 'SAVE_SETTINGS':
       return isSettings(value.settings);
     case 'CREATE_REPO':

@@ -16,16 +16,16 @@ Run `npm ci` and `npm run package:chrome` with Node 22.12+ and PowerShell 7. The
 
 Show this before install alongside the privacy policy and complete the dashboard declarations using the actual behavior of the final ZIP:
 
-> Aqua connects to GitHub to save accepted coding solutions to the repository and branch you choose. After you link a destination, Aqua reads editor code when you submit on supported practice pages and sends accepted code and problem details to GitHub. It also manages the linked branch’s root README. New repositories default to Public, where anyone can see the synced files. Aqua uses a notification and can write the one-time sign-in code to your clipboard. Aqua has no developer-operated backend, advertising, or telemetry.
+> Aqua connects to GitHub to save accepted coding solutions to the repository and branch you choose. After you link a destination, Aqua reads editor code when you submit on supported practice pages and sends accepted code and problem details to GitHub. It replaces and maintains the linked branch’s root README and can replace the repository’s About description, website link, and topics. New repositories default to Public, where anyone can see the synced files. Aqua uses a notification and can write the one-time sign-in code to your clipboard. Aqua has no developer-operated backend, advertising, or telemetry.
 
 The listing and onboarding should make these uses clear before the user authorizes GitHub or links a repository. A privacy policy alone does not replace prominent disclosure and informed consent. [Chrome Web Store disclosure requirements](https://developer.chrome.com/docs/webstore/program-policies/disclosure-requirements)
 
 ## Reviewer walkthrough
 
 1. Pin Aqua and click **Connect with GitHub**. If GitHub requests the device code, paste it from the clipboard or use the code from Aqua’s system notification. Complete authorization. Aqua Hub opens after connection.
-2. Select a disposable GitHub repository and branch. Capture remains inactive until you are connected and have linked a repository and branch. Linking starts automatic sync for all four platforms and initializes the managed README.
+2. Select a disposable GitHub repository and review the confirmation before linking it. Check that Aqua discloses accepted-code uploads, root README replacement, repository-wide About and topic changes, and public visibility. Cancel once and confirm that capture remains inactive. Then link the destination and verify that capture becomes available.
 3. Submit a rejected answer on a supported practice page and confirm GitHub receives no source file. Submit a fresh accepted answer and open the result from Aqua's status pill. Compare the file with the editor source, then re-submit the same question to check the existing-solution message.
-4. Test an unlinked session and an unrelated website. On a second browser, connect to the same repo and branch and verify the original solve dates are visible. Uninstalling Aqua automatically clears extension storage and leaves GitHub files intact.
+4. Test an unlinked session and an unrelated website. On a second browser, connect to the same repo and branch and verify the original solve dates are visible. Log out and verify that the local GitHub connection, history, pending code, and cached progress clear. Uninstalling also clears preferences. GitHub files stay in the repository.
 
 Provide test-only access through the dashboard if a reviewer needs it. Keep passwords and personal access tokens out of GitHub, issue templates, the extension ZIP, and public notes. [Publishing and test instructions](https://developer.chrome.com/docs/webstore/publish)
 

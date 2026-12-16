@@ -21,7 +21,10 @@ export const storage = {
       const settings = await this.settings();
       delete settings.repository;
       delete settings.branch;
-      await area.set({ auth, settings });
+      if (auth) await area.set({ auth, settings });
+      else await area.set({
+        auth, settings, history: [], pending: [], progressCache: null, lastCelebratedDate: null,
+      });
       return;
     }
     await area.set({ auth });
