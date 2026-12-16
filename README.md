@@ -210,6 +210,7 @@ your-repo/
 - **Automated checks.** GitHub Actions runs TypeScript, ESLint, Vitest, browser builds, and Chrome and Firefox packaging. The tests cover supported problem routes and platform adapters, repository access, progress, and retry behavior. [CI workflow](.github/workflows/ci.yml) · [Tests](tests/)
 - **Manual checks.** The maintainer reports testing LeetCode, GeeksforGeeks, CodeChef, and HackerRank with real accepted submissions and checking the release ZIP. Those checks complement CI and cover the tested browser sessions and flows. [Test repository](https://github.com/chimataraghuram/testing)
 - **Store submission.** The privacy policy, permission justifications, support links, and reviewer walkthrough are documented above. The maintainer will add the final screenshots. Store approval remains a separate step. [Chrome release and review](docs/chrome-store-review.md)
+- **Platform permissions and the final ZIP.** The supported-platform list describes technical integration. Before Store submission, verify that each included integration is permitted and build the upload ZIP from the approved commit. Check the commit and checksum even if an older release uses the same version number. [Release checklist](docs/chrome-store-review.md#before-submitting)
 
 ---
 

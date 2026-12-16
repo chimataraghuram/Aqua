@@ -145,7 +145,7 @@ const STEPS = [
       </svg>
     ),
     title: 'Privacy Zone Only',
-    desc: 'Aqua only activates on coding platforms — zero tracking, zero logs stored, and your browsing stays 100% private.',
+    desc: 'Aqua detects submissions on supported practice pages and does not track activity on unrelated sites.',
   },
 ];
 
@@ -321,7 +321,7 @@ function WelcomeApp() {
                 <path d="M8 11V7a4 4 0 0 1 8 0v4" />
                 <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" />
               </svg>
-              <strong>Aqua is a 100% secure extension</strong>
+              <strong>Syncs directly to your chosen GitHub repository</strong>
             </span>
             <span className="subtitle" style={{ margin: '0 8px' }}>•</span>
             <span className="subtitle">👨‍💻 Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer — A student never wants your data</span>
