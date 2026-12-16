@@ -262,22 +262,11 @@ function UninstallApp() {
               }}
             >
 
-              <img src={`${import.meta.env.BASE_URL}images/ui/chrome-web-store.png`} alt="Chrome Web Store" width="18" height="18" style={{ objectFit: 'contain' }} />
-              <span>Reinstall Aqua from Chrome Web Store</span>
+              <span>View Aqua installation guide</span>
               <span aria-hidden="true">→</span>
             </a>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center' }}>
-              <a
-                href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md"
-                target="_blank"
-                rel="noreferrer"
-                className="dev-footer-pill"
-                style={{ height: '36px', padding: '0 14px', gap: '6px', fontSize: '12px' }}
-              >
-                <img src={`${import.meta.env.BASE_URL}images/ui/chrome-web-store.png`} alt="" width="15" height="15" style={{ objectFit: 'contain' }} />
-                <span>Star Aqua on Chrome Web Store</span>
-              </a>
               <a
                 href="https://github.com/chimataraghuram/Aqua"
                 target="_blank"
