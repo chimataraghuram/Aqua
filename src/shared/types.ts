@@ -112,9 +112,9 @@ export type Message =
   | { type: 'CONNECT_GITHUB' }
   | { type: 'DISCONNECT_GITHUB' }
   | { type: 'GET_REPOS' }
-  | { type: 'CREATE_REPO'; name: string; isPrivate: boolean; includeReadme?: boolean }
+  | { type: 'CREATE_REPO'; name: string; isPrivate: boolean; includeReadme?: boolean; updateMetadata?: boolean }
   | { type: 'GET_BRANCHES'; repository: string }
-  | { type: 'SELECT_REPOSITORY'; repository: string; login: string; defaultBranch?: string }
+  | { type: 'SELECT_REPOSITORY'; repository: string; login: string; defaultBranch?: string; updateMetadata?: boolean }
   | { type: 'RETRY'; id: string }
   | { type: 'CLEAR_PENDING' }
   | { type: 'SUBMISSION_ACCEPTED'; submission: Submission; destinationKey?: string }
@@ -167,11 +167,12 @@ export function isMessage(value: unknown): value is Message {
       return isSettings(value.settings);
     case 'CREATE_REPO':
       return typeof value.name === 'string' && /^[A-Za-z0-9_.-]{1,100}$/.test(value.name) &&
-        typeof value.isPrivate === 'boolean';
+        typeof value.isPrivate === 'boolean' && (value.updateMetadata === undefined || typeof value.updateMetadata === 'boolean');
     case 'GET_BRANCHES':
       return repositoryName(value.repository);
     case 'SELECT_REPOSITORY':
-      return repositoryName(value.repository) && nonempty(value.login) && optionalString(value.defaultBranch);
+      return repositoryName(value.repository) && nonempty(value.login) && optionalString(value.defaultBranch) &&
+        (value.updateMetadata === undefined || typeof value.updateMetadata === 'boolean');
     case 'RETRY':
       return nonempty(value.id);
     case 'SUBMISSION_ACCEPTED':

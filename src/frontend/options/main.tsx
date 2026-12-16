@@ -167,10 +167,12 @@ function App() {
   const [repos, setRepos] = useState<any[]>([]);
   const [branches, setBranches] = useState<string[]>([]);
   const [repoSection, setRepoSection] = useState<'create' | 'existing' | 'both'>('both');
-  const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | 'vis' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | null>(null);
   const [confirmRepoSwitch, setConfirmRepoSwitch] = useState<string | null>(null);
   const [newRepoName, setNewRepoName] = useState('');
   const [newRepoPrivate, setNewRepoPrivate] = useState(false);
+  const [newRepoMetadata, setNewRepoMetadata] = useState(true);
+  const [linkRepoMetadata, setLinkRepoMetadata] = useState(false);
   const [creatingRepo, setCreatingRepo] = useState(false);
   const creatingRepoRef = useRef(false);
   const [createdRepo, setCreatedRepo] = useState('');
@@ -326,6 +328,7 @@ function App() {
     try {
       const result = await msg({
         type: 'SELECT_REPOSITORY',
+        updateMetadata: linkRepoMetadata,
         login: authLogin,
         repository,
         defaultBranch: repos.find(repo => repo.full_name === repository)?.default_branch,
@@ -368,6 +371,7 @@ function App() {
   };
 
   const openRepositoryPicker = () => {
+    setLinkRepoMetadata(false);
     setOpenMenu(null);
     setCandidateRepository('');
     setRepositoryInput('');
@@ -388,7 +392,7 @@ function App() {
     setCreatingRepo(true);
     setOpenMenu(null);
     try {
-      const created = await msg({ type: 'CREATE_REPO', name, isPrivate: newRepoPrivate });
+      const created = await msg({ type: 'CREATE_REPO', name, isPrivate: newRepoPrivate, updateMetadata: newRepoMetadata });
       if (!created?.full_name || !created.default_branch) {
         setRepoError(created?.error || 'Could not confirm repository creation. Check your GitHub repositories before trying again.');
         return;
@@ -848,78 +852,24 @@ function App() {
                   </div>
                 </div>
               </label>
-              <div className="repo-field-label">
-                Visibility
-                <div className={`repo-select-wrap${openMenu === 'vis' ? ' open' : ''}`}>
-                  <button
-                    type="button"
-                    className={`repo-select-pill repo-select-trigger${openMenu === 'vis' ? ' open' : ''}`}
-                    aria-haspopup="listbox"
-                    aria-expanded={openMenu === 'vis'}
-                    onClick={() => setOpenMenu((m) => (m === 'vis' ? null : 'vis'))}
-                  >
-                    <span className="repo-select-left">
-                      <svg className="repo-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        {newRepoPrivate ? (
-                          <>
-                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                          </>
-                        ) : (
-                          <>
-                            <circle cx="12" cy="12" r="10" />
-                            <path d="M2 12h20" />
-                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                          </>
-                        )}
-                      </svg>
-                      <span className="repo-select-text">{newRepoPrivate ? 'Private' : 'Public'}</span>
-                      {!newRepoPrivate && (
-                        <span className="repo-rec-badge">★ Recommended</span>
-                      )}
-                    </span>
-                    <svg className={`repo-chevron${openMenu === 'vis' ? ' open' : ''}`} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
-                  </button>
-                  {openMenu === 'vis' && (
-                    <div className="repo-dropdown-menu" role="listbox">
-                      {[
-                        { val: false, label: 'Public', sub: 'Anyone on GitHub can see', rec: true },
-                        { val: true, label: 'Private', sub: 'Only visible to you', rec: false },
-                      ].map((opt) => (
-                        <button
-                          key={opt.label}
-                          type="button"
-                          role="option"
-                          aria-selected={newRepoPrivate === opt.val}
-                          className={`repo-dropdown-item${newRepoPrivate === opt.val ? ' active' : ''}`}
-                          onClick={() => {
-                            setNewRepoPrivate(opt.val);
-                            setOpenMenu(null);
-                          }}
-                        >
-                          <span className="repo-dropdown-left">
-                            <span className="repo-dropdown-title">{opt.label}</span>
-                            {opt.rec && <span className="repo-rec-badge">★ Recommended</span>}
-                            <span className="repo-dropdown-sub">{opt.sub}</span>
-                          </span>
-                          {newRepoPrivate === opt.val && (
-                            <svg className="repo-dropdown-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
+              <fieldset className="repo-visibility">
+                <legend>Repository visibility</legend>
+                <label>
+                  <input type="radio" name="repo-visibility" checked={!newRepoPrivate} onChange={() => setNewRepoPrivate(false)} />
+                  <span><strong>Public (default)</strong><small>Anyone can see your solutions and commit history.</small></span>
+                </label>
+                <label>
+                  <input type="radio" name="repo-visibility" checked={newRepoPrivate} onChange={() => setNewRepoPrivate(true)} />
+                  <span><strong>Private</strong><small>Only people with repository access can see your solutions.</small></span>
+                </label>
+              </fieldset>
+              <label className="repo-metadata-choice">
+                <input type="checkbox" checked={newRepoMetadata} onChange={event => setNewRepoMetadata(event.target.checked)} />
+                Add Aqua’s About description, website link, and topics
+              </label>
               <div className="card-sub" style={{ display: 'flex', flexDirection: 'column', gap: '3px', margin: '4px 0 10px', fontSize: '11.5px', lineHeight: 1.45 }}>
                 <span>⭐ Creates &amp; selects your new repository for automatic solution syncing</span>
                 <span>⭐ Aqua replaces and maintains the repository’s root README</span>
-                <span>⭐ Aqua sets the repository’s About description, website link, and topics</span>
-                {!newRepoPrivate && <span>⭐ Anyone can view files in a public repository</span>}
               </div>
               <button
                 type="button"
@@ -1506,7 +1456,7 @@ function App() {
           </p>
         )}
         <p style={{ margin: 0 }}>
-          Aqua replaces and maintains the selected branch’s root README and can replace the repository’s About description, website link, and topics. Synced files in a public repository are visible to anyone.
+          Aqua replaces and maintains the selected branch’s root README. Synced files in a public repository are visible to anyone.
         </p>
       </div>
       {repositoryListStatus === 'loading' && <p role="status">Loading repositories…</p>}
@@ -1544,6 +1494,10 @@ function App() {
             setCandidateRepository('');
           }} />
         {repositoryInput.trim() && !typedRepository && <span className="card-sub">Use owner/repository or paste the repository’s GitHub URL.</span>}
+      </label>
+      <label className="repo-metadata-choice">
+        <input type="checkbox" checked={linkRepoMetadata} onChange={event => setLinkRepoMetadata(event.target.checked)} />
+        Replace the repository’s About description, website link, and topics
       </label>
       <div className="confirm-actions">
         <button type="button" className="secondary confirm-cancel-btn" autoFocus
@@ -1614,7 +1568,7 @@ function App() {
           </div>
           <h3 id="repo-switch-confirm-title" className="confirm-title">Switching repository</h3>
           <p style={{ fontSize: '12.5px', lineHeight: 1.5, margin: '0 0 16px' }}>
-            Future solutions go to <strong>{confirmRepoSwitch}</strong>. Aqua can replace its root README, About description, website link, and topics. Existing commits stay in <strong>{s.repository}</strong>.
+            Future solutions go to <strong>{confirmRepoSwitch}</strong>. Aqua replaces its root README. {linkRepoMetadata && "Aqua also replaces its About description, website link, and topics. "} Existing commits stay in <strong>{s.repository}</strong>.
           </p>
           <div className="confirm-actions">
             <button

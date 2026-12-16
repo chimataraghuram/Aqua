@@ -14,7 +14,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   style.textContent = `
     @keyframes aquaSpin { to { transform: rotate(360deg); } }
     #aqua-push-pill {
-      --aqua-pill-height: 34px;
+      --aqua-pill-height: 36px;
       position: fixed;
       top: 6px;
       left: 66%;
@@ -49,20 +49,25 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       flex: none;
       padding: 2px 5px;
       margin-inline: 4px;
-      --aqua-pill-height: 28px;
+      --aqua-pill-height: 34px;
       max-width: min(180px, 30vw);
     }
     #aqua-push-pill[data-placement="editor-toolbar"] > img { width: 19px; height: 19px; }
     .flexlayout__tabset_tabbar_outer:has(> #aqua-push-pill[data-placement="code-header"]) { position: relative; }
     #aqua-push-pill[data-placement="code-header"] {
       position: absolute;
-      inset: 50% auto auto 50%;
+      inset: 50% auto auto var(--aqua-header-center, 50%);
       transform: translate(-50%, -50%);
       padding: 2px 5px;
-      --aqua-pill-height: 28px;
-      max-width: min(270px, max(36px, calc(100% - 144px)));
+      --aqua-pill-height: 34px;
+      max-width: var(--aqua-header-width, min(270px, max(36px, calc(100% - 144px))));
     }
     #aqua-push-pill[data-placement="code-header"] > img { width: 19px; height: 19px; }
+    #aqua-push-pill[data-placement="narrow-editor"] {
+      inset: clamp(8px, calc(100vh - 44px), 132px) 8px auto auto;
+      transform: none;
+      max-width: min(270px, calc(100vw - 16px));
+    }
     #aqua-push-pill[data-placement="inline"] {
       position: static;
       width: max-content;
@@ -106,17 +111,19 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       min-width: 0;
       overflow: hidden;
       overflow-wrap: break-word;
-      line-height: 1;
+      line-height: 14px;
       text-align: left;
     }
-    #aqua-push-pill:is([data-state="error"], [data-state="notice"]) #aqua-push-label {
+    #aqua-push-pill:is([data-state="syncing"], [data-state="done"], [data-state="error"], [data-state="notice"]) #aqua-push-label {
       display: block;
       white-space: nowrap;
       text-overflow: ellipsis;
+      line-height: 16px;
     }
     @media (max-width: 600px) {
-      #aqua-push-pill { --aqua-pill-height: 27px; font-size: 11px; padding: 3px 7px; }
+      #aqua-push-pill { --aqua-pill-height: 32px; font-size: 11px; padding: 2px 7px; }
       #aqua-push-pill > img { width: 18px; height: 18px; }
+      #aqua-push-label { line-height: 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
       #aqua-push-details { transition: none; }
@@ -165,9 +172,27 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
 }
 
 function placeLeetCodePill(pill: HTMLElement) {
-  const codeTab = document.querySelector('.flexlayout__tab_button .fa-code');
+  const codeTab = document.querySelector('.flexlayout__tab_button .fa-code')?.closest('.flexlayout__tab_button');
   const codeHeader = codeTab?.closest('.flexlayout__tabset_tabbar_outer');
-  if (codeHeader) {
+  const viewportWidth = document.documentElement.clientWidth;
+  if (codeHeader && codeTab) {
+    const header = codeHeader.getBoundingClientRect();
+    const left = Math.max(8, codeTab.getBoundingClientRect().right + 8);
+    const right = Math.min(viewportWidth - 8, header.right - 72);
+    const available = right - left;
+    // LeetCode can keep the editor wider than the window. Use only the visible
+    // portion of its header and preserve room for the title and toolbar.
+    if (available < 136) {
+      floatLeetCodePill(pill);
+      return;
+    }
+    if (header.left < 0 || header.right > viewportWidth) {
+      pill.style.setProperty('--aqua-header-center', `${(left + right) / 2 - header.left}px`);
+      pill.style.setProperty('--aqua-header-width', `${Math.min(270, available)}px`);
+    } else {
+      pill.style.removeProperty('--aqua-header-center');
+      pill.style.removeProperty('--aqua-header-width');
+    }
     if (pill.parentElement !== codeHeader) {
       pill.dataset.placement = 'code-header';
       codeHeader.appendChild(pill);
@@ -177,13 +202,26 @@ function placeLeetCodePill(pill: HTMLElement) {
 
   const language = document.querySelector('#editor [data-e2e-locator="lang-selector-button"]');
   const editor = language?.closest('#editor');
-  if (!language || !editor) return;
+  if (!language || !editor) {
+    floatLeetCodePill(pill);
+    return;
+  }
   let toolbar = language;
   while (toolbar.parentElement && toolbar.parentElement !== editor) toolbar = toolbar.parentElement;
   const controls = toolbar.lastElementChild;
-  if (!controls || controls.contains(language) || pill.parentElement === toolbar) return;
+  const bounds = toolbar.getBoundingClientRect();
+  if (!controls || controls.contains(language) || bounds.left < 0 || bounds.right > viewportWidth) {
+    floatLeetCodePill(pill);
+    return;
+  }
+  if (pill.parentElement === toolbar) return;
   pill.dataset.placement = 'editor-toolbar';
   toolbar.insertBefore(pill, controls);
+}
+
+function floatLeetCodePill(pill: HTMLElement) {
+  pill.dataset.placement = 'narrow-editor';
+  if (pill.parentElement !== document.body) document.body.appendChild(pill);
 }
 
 let lastCommitUrl = '';
@@ -387,5 +425,18 @@ chrome.runtime.onMessage.addListener((message, sender) => {
   if (sender.id === chrome.runtime.id && message?.type === 'AQUA_CAPTURE_CHANGED') updateMount(true);
 });
 window.addEventListener('popstate', updateOnNavigation);
+if (location.hostname === 'leetcode.com') {
+  let pendingLayout = 0;
+  const updatePlacement = () => {
+    if (pendingLayout) return;
+    pendingLayout = requestAnimationFrame(() => {
+      pendingLayout = 0;
+      const pill = document.getElementById('aqua-push-pill');
+      if (pill) placeLeetCodePill(pill);
+    });
+  };
+  window.addEventListener('resize', updatePlacement);
+  window.addEventListener('scroll', updatePlacement, { capture: true, passive: true });
+}
 (window as Window & { navigation?: EventTarget }).navigation?.addEventListener('currententrychange', updateOnNavigation);
 new MutationObserver(updateOnNavigation).observe(document.documentElement, { childList: true, subtree: true });

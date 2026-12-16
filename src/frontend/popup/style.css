@@ -375,6 +375,24 @@ dialog.switch-dialog {
   margin-top: 12px;
 }
 
+.repo-visibility {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(56, 189, 248, .32);
+  border-radius: 12px;
+}
+.repo-visibility label, .repo-metadata-choice {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12px;
+  text-align: left;
+}
+.repo-visibility small { display: block; }
+.repo-metadata-choice { margin: 10px 0; }
+
 .repository-picker .primary:disabled {
   opacity: .48;
   cursor: not-allowed;
@@ -3228,27 +3246,6 @@ body.dark .repo-vis-badge {
   background: rgba(30, 41, 59, 0.85);
   border-color: rgba(148, 163, 184, 0.28);
   color: #cbd5e1;
-}
-
-.repo-rec-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  background: linear-gradient(135deg, rgba(224, 242, 254, 0.95), rgba(219, 234, 254, 0.85));
-  border: 1px solid rgba(56, 189, 248, 0.42);
-  color: #0284c7;
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 1.3;
-  flex-shrink: 0;
-}
-
-body.dark .repo-rec-badge {
-  background: rgba(14, 165, 233, 0.16);
-  border-color: rgba(56, 189, 248, 0.36);
-  color: #38bdf8;
 }
 
 .repo-chevron {
