@@ -420,8 +420,9 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
     case 'GET_CAPTURE_STATE': {
       const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
       const problem = problemFromUrl(sender.url!);
-      return { enabled: Boolean(auth && settings.repository && settings.branch && settings.autoSync &&
-        problem && settings.enabledPlatforms[problem.platform]) };
+      const destination = selectedDestination(auth, settings);
+      return { enabled: Boolean(destination && settings.autoSync && problem && settings.enabledPlatforms[problem.platform]),
+        destinationKey: destination && progressKey(destination) };
     }
     case 'CHECK_PROBLEM': {
       const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
@@ -483,6 +484,27 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       if (!auth) throw new Error('Connect your GitHub account first.');
       return new GitHubClient(auth.token).branches(message.repository);
     }
+    case 'SELECT_REPOSITORY':
+      return serialize(async () => {
+        const auth = await storage.auth();
+        if (auth?.login !== message.login) throw new Error('Your GitHub account changed. Reopen Aqua Hub and try again.');
+        const client = new GitHubClient(auth.token);
+        const branches = (await client.branches(message.repository)).map(branch => branch.name);
+        if (!branches.length) throw new Error('This repository needs at least one branch before Aqua can link it.');
+        const defaultBranch = branches.includes(message.defaultBranch ?? '')
+          ? message.defaultBranch
+          : (await client.repository(message.repository)).default_branch;
+        const branch = branches.find(name => name === defaultBranch) ?? branches[0];
+        if ((await storage.auth())?.token !== auth.token) throw new Error('Your GitHub account changed. Try again.');
+        const settings = { ...await storage.settings(), repository: message.repository, branch };
+        const warning = await ensureRepoReady(client, settings.repository, branch, auth.login, settings.rootFolder)
+          .then(() => undefined, error => error instanceof Error ? error.message : 'Repository setup failed.');
+        if ((await storage.auth())?.token !== auth.token) throw new Error('Your GitHub account changed. Try again.');
+        await storage.saveSettings(settings);
+        void notifyCapture();
+        void refreshInBackground();
+        return { settings, branches, warning };
+      });
     case 'RETRY':
       return serialize(() => retryPending(message.id));
     case 'CLEAR_PENDING':
@@ -492,6 +514,12 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
     case 'LEETCODE_ACCEPTED':
       return serialize(async () => {
         const settings = await storage.settings();
+        if (message.type === 'SUBMISSION_ACCEPTED' && message.destinationKey) {
+          const destination = selectedDestination(await storage.auth(), settings);
+          if (!destination || progressKey(destination) !== message.destinationKey) {
+            throw new Error('Repository changed. Submit again to sync here.');
+          }
+        }
         const platform = message.submission.platform || 'leetcode';
         if (settings.enabledPlatforms?.[platform] === false) return { status: 'disabled' };
         if (!settings.autoSync) return { status: 'paused' };

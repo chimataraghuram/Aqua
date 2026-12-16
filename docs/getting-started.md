@@ -29,6 +29,8 @@ In the **Repository** card:
 
 Choose a branch where you want Aqua to manage the whole root README. Confirm the GitHub repository and branch in the Repository card. All four supported platforms sync automatically after linking. Any previous root README remains in Git history. A public repository makes the saved files visible to anyone.
 
+To change the destination later, click **Switch repository** in Aqua Hub, choose a repository, and confirm the switch. The Repository card shows progress while Aqua checks the branch and prepares the destination.
+
 ---
 
 ## Step 4: Solve & Sync!
@@ -41,7 +43,7 @@ Choose a branch where you want Aqua to manage the whole root README. Confirm the
 
 ## Use Aqua in another browser
 
-Update Aqua in both browsers, connect the same GitHub account, and select the same repository and branch in each. Aqua refreshes progress at browser startup, periodically, and in the regular popup. The regular popup shows your latest saved progress. Privacy Zone is shown on unrelated sites.
+Update Aqua in both browsers, connect the same GitHub account, and select the same repository and branch in each. The regular popup checks GitHub when it opens and about every 20 seconds while it stays visible. It waits for the first check before showing a reminder to solve a problem today. Aqua also refreshes progress at browser startup and periodically in the background.
 
 Aqua shares older local solves when it can verify their destination and original date. If those solves are missing after you update, open Aqua once in the browser that originally synced them. Pull-request progress appears on your other browsers after the PR merges into the linked branch.
 

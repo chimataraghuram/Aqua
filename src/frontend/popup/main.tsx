@@ -201,6 +201,7 @@ function App() {
   const todayKey = dayKey(Date.now());
   const todayDate = localDateStr(Date.now());
   const hasTodaySolved = history.some(record => record.status === 'success' && record.timestamp > 0 && dayKey(record.timestamp) === todayKey);
+  const showSolveReminder = !hasTodaySolved && progressStatus === 'ready';
   const streak = computeStreak(history);
   const [alertExpanded, setAlertExpanded] = useState(true);
   const [celebration, setCelebration] = useState<StreakCelebration | null>(null);
@@ -274,8 +275,43 @@ function App() {
 
   useEffect(() => {
     if (context !== null) void load();
-    return () => { loadId.current++; };
+    const onStorageChanged: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (changes, area) => {
+      if (context !== null && area === 'local' && (changes.settings || changes.auth)) void load();
+    };
+    if (hasRuntime) chrome.storage.onChanged.addListener(onStorageChanged);
+    return () => {
+      loadId.current++;
+      if (hasRuntime) chrome.storage.onChanged.removeListener(onStorageChanged);
+    };
   }, [context]);
+
+  const linkedProgressKey = data?.progressKey;
+  useEffect(() => {
+    if (!hasRuntime || !canRefreshProgress || !linkedProgressKey) return;
+    let stopped = false;
+    let refreshing = false;
+    const refresh = async () => {
+      if (refreshing || document.visibilityState !== 'visible') return;
+      refreshing = true;
+      try {
+        const result = await msg({ type: 'REFRESH_PROGRESS' });
+        if (stopped || result?.key !== linkedProgressKey) return;
+        setData((current: typeof data) => current?.progressKey === result.key
+          ? { ...current, progress: result.progress }
+          : current);
+        setProgressStatus('ready');
+      } finally {
+        refreshing = false;
+      }
+    };
+    const timer = window.setInterval(() => { void refresh(); }, 20_000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [canRefreshProgress, linkedProgressKey]);
 
   useEffect(() => {
     if (!shouldCelebrate || celebrationChecked.current || celebratedDay === undefined || progressStatus === 'checking') return;
@@ -627,9 +663,9 @@ function App() {
       <div
         className="glass-panel"
         onClick={skipStreakAnimation}
-        style={{ padding: !hasTodaySolved ? '0 14px 22px' : '14px 14px 22px', marginBottom: '10px', overflow: 'hidden', border: !hasTodaySolved ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}
+        style={{ padding: showSolveReminder ? '0 14px 22px' : '14px 14px 22px', marginBottom: '10px', overflow: 'hidden', border: showSolveReminder ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}
       >
-        {!hasTodaySolved && (
+        {showSolveReminder && (
           <div
             style={{
               margin: '0 -14px 8px',
@@ -653,7 +689,7 @@ function App() {
         <div className="hero-streak" style={{ padding: '0 0 8px' }} data-celebrating={Boolean(celebration)}>
           <StreakFlame live={streak > 0 && !waitingToCelebrate} />
 
-          {!hasTodaySolved && !celebration && (
+          {showSolveReminder && !celebration && (
             <div
               style={{
                 display: 'inline-flex',
@@ -753,7 +789,9 @@ function App() {
               <span className="streak-message-reveal">Streak extended!</span>
             ) : playedHere ? 'Streak extended! Keep coding, keep growing! 🚀'
               : hasTodaySolved ? 'Keep coding, keep growing! 🚀'
-                : "⏰ Solve today's problem to maintain your streak!"}
+                : progressStatus === 'checking' ? 'Checking today’s progress…'
+                  : progressStatus === 'failed' ? 'Could not verify today’s progress.'
+                    : "⏰ Solve today's problem to maintain your streak!"}
           </p>
         </div>
 
