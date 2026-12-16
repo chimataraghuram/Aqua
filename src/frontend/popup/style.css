@@ -335,45 +335,10 @@ dialog.switch-dialog {
   overflow-wrap: anywhere;
 }
 
-.repository-picker-trigger {
-  margin-top: 10px;
-}
-
-.repository-switch-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.repository-picker label {
-  display: grid;
-  gap: 6px;
-  text-align: left;
-}
-
-.repository-picker select {
-  width: 100%;
-  min-width: 0;
-  color: inherit;
-  color-scheme: inherit;
-}
-
-.repository-switch-warning {
-  text-align: left;
-}
-
-.repository-switch-warning p {
-  margin: 0;
-}
-
-.repository-switch-warning p + p {
-  margin-top: 6px;
-}
-
-.repository-manual-field {
-  margin-top: 12px;
-}
+.repo-manual-entry { margin-block: 8px; }
+.repo-manual-entry summary { cursor: pointer; font-size: 12px; }
+.repo-manual-entry label { margin-top: 8px; }
+.repo-link-actions { margin-block: 12px; }
 
 .repo-visibility {
   display: grid;
@@ -392,15 +357,6 @@ dialog.switch-dialog {
 }
 .repo-visibility small { display: block; }
 .repo-metadata-choice { margin: 10px 0; }
-
-.repository-picker .primary:disabled {
-  opacity: .48;
-  cursor: not-allowed;
-}
-
-body.dark .repository-picker select {
-  color-scheme: dark;
-}
 
 .repo-create-success span {
   margin-right: 4px;

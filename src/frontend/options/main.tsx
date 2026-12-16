@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
 import { defaults, type GitHubConnectionState, type Platform, type Settings, type SyncRecord } from '../../shared/types';
-import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Particles from '../components/Particles';
 import PlatformMark from '../components/PlatformMark';
 import GitHubVerificationCode from '../components/GitHubVerificationCode';
@@ -180,11 +180,28 @@ function App() {
   const [switchingRepo, setSwitchingRepo] = useState(false);
   const [confirmSwitch, setConfirmSwitch] = useState<'account' | null>(null);
   const switchDialog = useRef<HTMLDialogElement>(null);
-  const repositoryDialog = useRef<HTMLDialogElement>(null);
   const [candidateRepository, setCandidateRepository] = useState('');
   const [repositoryInput, setRepositoryInput] = useState('');
   const [repositoryListError, setRepositoryListError] = useState('');
   const [repositoryListStatus, setRepositoryListStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+
+  const loadRepositoryChoices = useCallback(async () => {
+    setRepositoryListStatus('loading');
+    setRepositoryListError('');
+    try {
+      const choices = await msg({ type: 'GET_REPOS' });
+      if (!Array.isArray(choices)) {
+        setRepositoryListError(choices?.error || 'GitHub did not return a repository list.');
+        setRepositoryListStatus('failed');
+        return;
+      }
+      setRepos(choices);
+      setRepositoryListStatus('ready');
+    } catch {
+      setRepositoryListError('Aqua could not reach GitHub. Try again.');
+      setRepositoryListStatus('failed');
+    }
+  }, []);
 
   useEffect(() => {
     if (confirmSwitch) switchDialog.current?.showModal();
@@ -248,8 +265,7 @@ function App() {
       document.body.classList.toggle('dark', Boolean(d.settings?.darkMode));
       if (d.auth) {
         setAuthLogin(d.auth.login || '');
-        const list = await msg({ type: 'GET_REPOS' });
-        if (Array.isArray(list)) setRepos(list);
+        void loadRepositoryChoices();
         if (d.settings?.repository) {
           setRepoSection('existing');
           const b = await msg({
@@ -260,7 +276,7 @@ function App() {
         }
       }
     });
-  }, []);
+  }, [loadRepositoryChoices]);
 
   const connectedFromGitHub = new URLSearchParams(location.search).get('connected') === '1';
   const needsRepository = connectedFromGitHub && Boolean(authLogin && s && !s.repository);
@@ -278,7 +294,7 @@ function App() {
   const syncReady = Boolean(authLogin && s.repository && s.branch);
   const typedRepository = repositoryInput.trim().match(/^(?:https:\/\/github\.com\/)?([\w.-]+\/[\w.-]+)\/?$/i)?.[1];
   const targetRepository = repositoryInput.trim() ? typedRepository : candidateRepository;
-  const canSwitchRepository = Boolean(targetRepository && targetRepository.toLowerCase() !== s.repository?.toLowerCase());
+  const canLinkRepository = Boolean(authLogin && targetRepository && targetRepository.toLowerCase() !== s.repository?.toLowerCase());
 
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) =>
     setS((prev) => {
@@ -304,6 +320,9 @@ function App() {
     setS(previous => previous && { ...previous, repository: undefined, branch: undefined });
     setRepos([]);
     setBranches([]);
+    setCandidateRepository('');
+    setRepositoryInput('');
+    setLinkRepoMetadata(false);
     setNotice(mode === 'logout' ? 'Logged out. Local sync data cleared.' : 'Disconnected. Local sync data cleared.');
   };
 
@@ -321,6 +340,7 @@ function App() {
   };
 
   const switchRepository = async (repository: string) => {
+    const failureMessage = s.repository ? 'Could not switch repositories. Try again.' : 'Could not link the repository. Try again.';
     setSwitchingRepo(true);
     setRepoError('');
     setCreatedRepo('');
@@ -331,52 +351,24 @@ function App() {
         updateMetadata: linkRepoMetadata,
         login: authLogin,
         repository,
-        defaultBranch: repos.find(repo => repo.full_name === repository)?.default_branch,
+        defaultBranch: repos.find(repo => repo.full_name.toLowerCase() === repository.toLowerCase())?.default_branch,
       });
       if (!result?.settings || !Array.isArray(result.branches)) {
-        setRepoError(result?.error || 'Could not switch repositories. Try again.');
+        setRepoError(result?.error || failureMessage);
         return;
       }
       setS(result.settings);
       setBranches(result.branches);
       setRepoSection('existing');
-      if (result.warning) {
-        setRepoError(result.warning);
-      } else {
-        window.setTimeout(() => window.location.reload(), 120);
-      }
+      setCandidateRepository('');
+      setRepositoryInput('');
+      setLinkRepoMetadata(false);
+      if (result.warning) setRepoError(result.warning);
     } catch {
-      setRepoError('Could not switch repositories. Try again.');
+      setRepoError(failureMessage);
     } finally {
       setSwitchingRepo(false);
     }
-  };
-
-  const loadRepositoryChoices = async () => {
-    setRepositoryListStatus('loading');
-    setRepositoryListError('');
-    try {
-      const choices = await msg({ type: 'GET_REPOS' });
-      if (!Array.isArray(choices)) {
-        setRepositoryListError(choices?.error || 'GitHub did not return a repository list.');
-        setRepositoryListStatus('failed');
-        return;
-      }
-      setRepos(choices);
-      setRepositoryListStatus('ready');
-    } catch {
-      setRepositoryListError('Aqua could not reach GitHub. Try again.');
-      setRepositoryListStatus('failed');
-    }
-  };
-
-  const openRepositoryPicker = () => {
-    setLinkRepoMetadata(false);
-    setOpenMenu(null);
-    setCandidateRepository('');
-    setRepositoryInput('');
-    repositoryDialog.current?.showModal();
-    void loadRepositoryChoices();
   };
 
   const handleCreateRepo = async () => {
@@ -886,16 +878,11 @@ function App() {
           ) : (
             <div key="existing" className="repo-tab-panel">
               {(() => {
+                const displayedRepository = candidateRepository || s.repository;
                 const selectedRepo = repos.find(
-                  (r) => r.full_name?.toLowerCase() === s.repository?.toLowerCase()
+                  (r) => r.full_name?.toLowerCase() === displayedRepository?.toLowerCase()
                 );
                 const isPriv = selectedRepo?.private;
-                const selectRepository = (repository: string) => {
-                  setOpenMenu(null);
-                  if (!repository || repository.toLowerCase() === s.repository?.toLowerCase()) return;
-                  openRepositoryPicker();
-                  setCandidateRepository(repository);
-                };
                 const repoOptions = [
                   ...(s.repository &&
                   !repos.some((r) => r.full_name?.toLowerCase() === s.repository?.toLowerCase())
@@ -912,6 +899,7 @@ function App() {
                         className={`repo-select-pill repo-select-trigger${openMenu === 'repo' ? ' open' : ''}`}
                         aria-haspopup="listbox"
                         aria-expanded={openMenu === 'repo'}
+                        disabled={!authLogin || switchingRepo}
                         onClick={() => setOpenMenu((m) => (m === 'repo' ? null : 'repo'))}
                       >
                         <span className="repo-select-left">
@@ -919,8 +907,8 @@ function App() {
                             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
                             <path d="M8 7h6" />
                           </svg>
-                          <span className={`repo-select-text${s.repository ? '' : ' repo-select-placeholder'}`}>
-                            {s.repository || 'Select repository'}
+                          <span className={`repo-select-text${displayedRepository ? '' : ' repo-select-placeholder'}`}>
+                            {displayedRepository || 'Select repository'}
                           </span>
                           {selectedRepo && (
                             <span className="repo-vis-badge">
@@ -952,7 +940,7 @@ function App() {
                             </div>
                           ) : (
                             repoOptions.map((r) => {
-                              const active = r.full_name?.toLowerCase() === s.repository?.toLowerCase();
+                              const active = r.full_name?.toLowerCase() === displayedRepository?.toLowerCase();
                               return (
                                 <button
                                   key={r.full_name}
@@ -961,12 +949,11 @@ function App() {
                                   aria-selected={active}
                                   className={`repo-dropdown-item${active ? ' active' : ''}`}
                                   onClick={() => {
-                                    if (s.repository && r.full_name.toLowerCase() !== s.repository.toLowerCase()) {
-                                      setOpenMenu(null);
-                                      setConfirmRepoSwitch(r.full_name);
-                                      return;
-                                    }
-                                    void selectRepository(r.full_name);
+                                    setOpenMenu(null);
+                                    setRepositoryInput('');
+                                    setRepoError('');
+                                    setLinkRepoMetadata(false);
+                                    setCandidateRepository(r.full_name.toLowerCase() === s.repository?.toLowerCase() ? '' : r.full_name);
                                   }}
                                 >
                                   <span className="repo-dropdown-left">
@@ -996,7 +983,51 @@ function App() {
                 );
               })()}
 
-              <div className="repo-field-label" style={{ marginBottom: 0 }}>
+              {authLogin && <>
+                {repositoryListStatus === 'loading' && <p className="card-sub" role="status">Loading repositories…</p>}
+                {repositoryListStatus === 'failed' && (
+                  <p className="card-sub" role="alert">{repositoryListError}{' '}
+                    <button type="button" className="secondary" onClick={() => void loadRepositoryChoices()}>Retry</button>
+                  </p>
+                )}
+                <details className="repo-manual-entry">
+                  <summary>Enter a repository manually</summary>
+                  <label className="repo-field-label">
+                    Repository name or URL
+                    <input className="repo-select-pill" type="text" value={repositoryInput} placeholder="owner/repository"
+                      autoCapitalize="none" spellCheck={false} aria-invalid={Boolean(repositoryInput.trim() && !typedRepository)}
+                      disabled={switchingRepo}
+                      onChange={event => {
+                        setRepositoryInput(event.target.value);
+                        setCandidateRepository('');
+                        setRepoError('');
+                      }} />
+                    {repositoryInput.trim() && !typedRepository && <span className="card-sub">Use owner/repository or paste its GitHub URL.</span>}
+                  </label>
+                </details>
+                {(!s.repository || canLinkRepository) && (
+                  <div className="repo-link-actions">
+                    <p className="card-sub" id="repo-link-disclosure">
+                      Linking enables automatic uploads of accepted solutions and replaces the linked branch’s root README.
+                      Anyone can see synced files in a public repository.
+                    </p>
+                    <label className="repo-metadata-choice">
+                      <input type="checkbox" checked={linkRepoMetadata} disabled={switchingRepo}
+                        onChange={event => setLinkRepoMetadata(event.target.checked)} />
+                      Replace the repository’s About description, website link, and topics
+                    </label>
+                    <button type="button" className="btn-full" disabled={!canLinkRepository || switchingRepo}
+                      aria-describedby="repo-link-disclosure"
+                      onClick={() => {
+                        if (!targetRepository || !canLinkRepository) return;
+                        if (s.repository) setConfirmRepoSwitch(targetRepository);
+                        else void switchRepository(targetRepository);
+                      }}>{s.repository ? 'Switch repository' : 'Link repository'}</button>
+                  </div>
+                )}
+              </>}
+
+              {s.repository && <div className="repo-field-label" style={{ marginBottom: 0 }}>
                 Branch
                 <div className={`repo-select-wrap${openMenu === 'branch' ? ' open' : ''}`}>
                   {branches.length > 0 ? (
@@ -1066,7 +1097,7 @@ function App() {
                     </div>
                   )}
                 </div>
-              </div>
+              </div>}
               {s.repository && (() => {
                 const selectedRepo = repos.find(
                   (r) => r.full_name?.toLowerCase() === s.repository?.toLowerCase()
@@ -1109,17 +1140,17 @@ function App() {
                   </div>
                 );
               })()}
-              <div className="card-sub" style={{ display: 'flex', flexDirection: 'column', gap: '3px', margin: '10px 2px 0', fontSize: '11.5px', lineHeight: 1.45 }}>
+              {s.repository && !canLinkRepository && <div className="card-sub" style={{ display: 'flex', flexDirection: 'column', gap: '3px', margin: '10px 2px 0', fontSize: '11.5px', lineHeight: 1.45 }}>
                 <span>⭐ Automatically pushes accepted solutions to your selected repository</span>
                 <span>⭐ Manages and updates the linked branch&apos;s root README</span>
                 <span>⭐ Files in a public repository are visible to anyone</span>
-              </div>
+              </div>}
             </div>
           )}
           {switchingRepo && (
             <div className="repo-switch-progress" role="status">
-              Switching repository…
-              <progress aria-label="Switching repository" />
+              {s.repository ? 'Switching repository…' : 'Linking repository…'}
+              <progress aria-label={s.repository ? 'Switching repository' : 'Linking repository'} />
             </div>
           )}
           {repoError && <p className="bad" role="alert">{repoError}</p>}
@@ -1429,87 +1460,6 @@ function App() {
         COOKED BY RAGHU❤️
       </p>
     </main>
-    <dialog ref={repositoryDialog} className="confirm-dialog switch-dialog repository-picker"
-      aria-labelledby="repository-picker-title" aria-describedby="repository-picker-description">
-      <div className="confirm-icon-wrap" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-          <path d="M3 3v5h5" />
-          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-          <path d="M16 16h5v5" />
-        </svg>
-      </div>
-      <h2 id="repository-picker-title" className="confirm-title">{s.repository ? 'Switch repository' : 'Choose a repository'}</h2>
-      <div
-        id="repository-picker-description"
-        className="confirm-warning-box repository-switch-warning"
-        style={{
-          background: 'rgba(245, 158, 11, 0.1)',
-          border: '1px solid rgba(245, 158, 11, 0.35)',
-          borderRadius: '12px',
-          padding: '12px 14px',
-        }}
-      >
-        {s.repository && (
-          <p style={{ margin: '0 0 6px', fontWeight: 600 }}>
-            ⚠️ Switching repositories moves all future code syncs, README updates, and contributions to the new repository instead of <strong>{s.repository}</strong>. Aqua will not touch your old repository.
-          </p>
-        )}
-        <p style={{ margin: 0 }}>
-          Aqua replaces and maintains the selected branch’s root README. Synced files in a public repository are visible to anyone.
-        </p>
-      </div>
-      {repositoryListStatus === 'loading' && <p role="status">Loading repositories…</p>}
-      {repositoryListStatus === 'failed' && (
-        <p role="alert">{repositoryListError}{' '}
-          <button type="button" className="secondary" onClick={() => void loadRepositoryChoices()}>Retry</button>
-        </p>
-      )}
-      {(repositoryListStatus === 'ready' || repos.length > 0) && (
-        <label className="repo-field-label">
-          GitHub repository
-          <select className="repo-select-pill" value={candidateRepository}
-            onChange={event => {
-              setCandidateRepository(event.target.value);
-              setRepositoryInput('');
-            }}>
-            <option value="">Select repository</option>
-            {repos.map(repo => (
-              <option key={repo.full_name} value={repo.full_name}
-                disabled={repo.full_name.toLowerCase() === s.repository?.toLowerCase()}>
-                {repo.full_name}{repo.full_name.toLowerCase() === s.repository?.toLowerCase() ? ' (current)' : ''}
-              </option>
-            ))}
-          </select>
-          {repositoryListStatus === 'ready' && !repos.some(repo => repo.full_name.toLowerCase() !== s.repository?.toLowerCase()) &&
-            <span className="card-sub">No other repositories are available on this account.</span>}
-        </label>
-      )}
-      <label className="repo-field-label repository-manual-field">
-        {repos.length ? 'Or enter a repository' : 'Enter a repository'}
-        <input className="repo-select-pill" type="text" value={repositoryInput} placeholder="owner/repository"
-          autoCapitalize="none" spellCheck={false} aria-invalid={Boolean(repositoryInput.trim() && !typedRepository)}
-          onChange={event => {
-            setRepositoryInput(event.target.value);
-            setCandidateRepository('');
-          }} />
-        {repositoryInput.trim() && !typedRepository && <span className="card-sub">Use owner/repository or paste the repository’s GitHub URL.</span>}
-      </label>
-      <label className="repo-metadata-choice">
-        <input type="checkbox" checked={linkRepoMetadata} onChange={event => setLinkRepoMetadata(event.target.checked)} />
-        Replace the repository’s About description, website link, and topics
-      </label>
-      <div className="confirm-actions">
-        <button type="button" className="secondary confirm-cancel-btn" autoFocus
-          onClick={() => repositoryDialog.current?.close()}>Cancel</button>
-        <button type="button" className="primary" disabled={!canSwitchRepository}
-          onClick={() => {
-            if (!targetRepository || !canSwitchRepository) return;
-            repositoryDialog.current?.close();
-            void switchRepository(targetRepository);
-          }}>{s.repository ? 'Confirm switch' : 'Link repository'}</button>
-      </div>
-    </dialog>
     {confirmSwitch && (
       <dialog ref={switchDialog} className="confirm-dialog switch-dialog"
         aria-labelledby="switch-title" aria-describedby="switch-description"
