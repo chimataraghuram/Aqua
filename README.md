@@ -16,7 +16,7 @@ Aqua is a privacy-first, all-in-one browser extension that automatically syncs y
 </p>
 <p>
   <img src="https://img.shields.io/badge/Platforms-LeetCode%20|%20GfG%20|%20CodeChef%20|%20HackerRank-16a34a?style=for-the-badge&logo=leetcode&logoColor=FFA116" alt="Supported Platforms" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Source_Available-7c3aed?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="Aqua source-available license" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Source_Available-7c3aed?style=for-the-badge" alt="Aqua source-available license" /></a>
   <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy-Policy-059669?style=for-the-badge&logo=letsencrypt&logoColor=white" alt="Privacy Policy" /></a>
 </p>
 
@@ -68,7 +68,13 @@ I named this extension **Aqua**, derived from the Latin word for water. Just as 
 > ⭐ **👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data**
 
 - **Privacy Zone Protection**. Aqua uses the active tab's committed address. Browser settings, new tabs, bookmarks, extension pages, Aqua pages, GitHub, LinkedIn, selected learning sites, and supported coding platforms show the regular popup. Other web pages, including search results, show Privacy Zone. When an address is unavailable, Aqua displays saved data without a popup-triggered refresh. Submission detection runs only on supported coding pages.
-- **Minimal Permissions**: Aqua only requests `storage`, `notifications`, `activeTab`, `alarms`, `clipboardWrite`, `offscreen`, and host access strictly limited to the 4 supported coding platforms and GitHub—never `<all_urls>`.
+- **Chrome permissions**
+  - `storage` keeps your settings, GitHub connection, recent history, and pending retries in this browser.
+  - `alarms` resumes GitHub sign-in checks and refreshes shared progress from your linked repository.
+  - `notifications` shows your GitHub verification code and sync notices. `clipboardWrite` and `offscreen` let Aqua copy the verification code from the background.
+  - `activeTab` reads the current page address to choose which popup view to show, including Privacy Zone.
+  - **Host access** covers the four coding platforms and GitHub. Aqua’s page scripts run on supported practice routes. GitHub’s sign-in and API hosts handle authorization and repository sync.
+- **GitHub authorization** requests the OAuth `repo` scope for public and private repository operations. The grant can cover multiple repositories. Aqua uses your chosen repository and branch for automatic sync.
 - **No Aqua backend or tracking.** Aqua has no developer-operated backend, analytics, advertising trackers, or telemetry. The developer does not receive, sell, or use your data for profiling.
 - **Verification notifications and clipboard.** Chrome’s notification permission lets Aqua show GitHub’s one-time code while you’re on GitHub. Aqua tries to copy the code automatically. You can also press **Copy code** on the notification where supported or enter the displayed code yourself. Aqua writes this code to the clipboard and never reads the clipboard. The notification clears when verification ends.
 - **Local Credentials**. Your GitHub token and settings stay in your browser's local storage. Aqua stores the progress used across browsers in your selected GitHub repository.
@@ -92,7 +98,7 @@ I named this extension **Aqua**, derived from the Latin word for water. Just as 
 | <img src="public/images/platforms/codechef.png" width="22" height="22" alt="CodeChef" /><br />[**CodeChef**](https://www.codechef.com/) | ✅ | ✅ | ✅ |
 | <img src="public/images/platforms/hackerrank.png" width="22" height="22" alt="HackerRank" /><br />[**HackerRank**](https://www.hackerrank.com/) | ✅ | ✅ | ✅ |
 
-The Aqua sync pill keeps its usual position on each platform and scales down in narrow or short browser windows.
+The Aqua sync pill scales down in narrow browser windows. On LeetCode it stays in the Code header when there’s room and moves to the upper right if the header is too narrow or offscreen.
 
 ---
 
@@ -136,11 +142,15 @@ The Aqua sync pill keeps its usual position on each platform and scales down in 
 
 ### What linking a repository authorizes
 
-Confirming **Link repository**, **Confirm switch**, or **Create repository and enable sync** authorizes Aqua to save accepted solutions, set up platform folders, and replace and maintain the linked branch’s root README. Aqua also updates the repository-wide **About** description, website link, and topics when GitHub permits it. These updates can replace existing About details and topics.
+Confirming **Link repository**, **Confirm switch**, or **Create repository and enable sync** authorizes Aqua to save accepted solutions, set up platform folders, and replace and maintain the linked branch’s root README. Aqua offers to set the repository-wide **About** description, website link, and topics. The option is checked for new repositories and unchecked when linking or switching to an existing repository. Enabling it for an existing repository can replace those values.
 
-Aqua does this by default so the repository explains what it contains, how the files are organized, and how they are kept up to date. The About description identifies Aqua and the supported platforms. The website links to the Chrome Web Store, and topics make the repository easier to find. Choose a repository and branch where you want Aqua to manage these details.
+The managed README groups solutions by problem and platform, so you, friends, and recruiters can browse your practice and see which platforms you use. The optional About description identifies Aqua and supported platforms. The website links to the Chrome Web Store, and topics help people find the repository.
 
-New repositories default to **Public** so you can share your practice and make your work visible on GitHub. Anyone can see synced files in a public repository. Choose **Private** before creating a repository if you want to restrict access. Linking an existing repository keeps its current visibility.
+### Why new repositories default to Public
+
+A public repository gives you one place to share your solutions and commit history with friends and recruiters. Aqua saves accepted solutions while you focus on practice. GitHub can count eligible commits on your profile, so people can see your work without checking each coding site. GitHub decides which commits count, and private contributions can also appear as anonymized counts if you enable them.
+
+The creation form displays **Public** and **Private** together as explicit choices. Anyone can view a public repository’s synced source code. Choose **Private** to limit access. Linking an existing repository keeps its current visibility. [GitHub contribution rules](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions)
 
 ```text
 your-repo/

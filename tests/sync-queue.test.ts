@@ -343,6 +343,33 @@ describe('release privacy boundaries', () => {
     expect(solutionWrites).toHaveLength(0);
   });
 
+  it.each([undefined, true])('updates an existing repository About only when requested (choice: %s)', async (updateMetadata) => {
+    const original = globalThis.fetch;
+    const repository = 'tester/new-practice';
+    const metadataWrites: string[] = [];
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      const path = new URL(url).pathname;
+      if (path === `/repos/${repository}` && !init?.method) {
+        return Promise.resolve(Response.json({ default_branch: 'main' }));
+      }
+      if (path === `/repos/${repository}/branches`) {
+        return Promise.resolve(Response.json([{ name: 'main' }]));
+      }
+      if (path === `/repos/${repository}/topics` || (path === `/repos/${repository}` && init?.method === 'PATCH')) {
+        metadataWrites.push(path);
+        return Promise.resolve(Response.json({}));
+      }
+      return original(url, init);
+    });
+    expect(await send({ type: 'SELECT_REPOSITORY', repository, login: 'tester', updateMetadata }))
+      .toMatchObject({ settings: { repository, branch: 'main' } });
+    const expected = updateMetadata ? [`/repos/${repository}`, `/repos/${repository}/topics`] : [];
+    expect(metadataWrites).toEqual(expected);
+    offline = false;
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'success' });
+    expect(metadataWrites).toEqual(expected);
+  });
+
   it('starts capture on every supported platform once a destination is selected', async () => {
     local.settings = { ...settings, repository: '', autoSync: false,
       enabledPlatforms: { leetcode: false, geeksforgeeks: false, codechef: false, hackerrank: false } };

@@ -308,9 +308,12 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
   }
 }
 
-async function ensureRepoReady(client: GitHubClient, repository: string, branch: string, login: string, rootFolder: string) {
+async function updateRepositoryMetadata(client: GitHubClient, repository: string) {
   await client.updateRepoAbout(repository, 'Aqua extension, Managed and auto-synced by the Aqua extension for LeetCode, GeeksforGeeks, CodeChef, and HackerRank.', aquaChromeWebStoreUrl).catch(() => {});
   await client.updateTopics(repository, ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank', 'dsa', 'competitive-programming']).catch(() => {});
+}
+
+async function ensureRepoReady(client: GitHubClient, repository: string, branch: string, login: string, rootFolder: string) {
   await updateProgressReadme(client, { login, repository, branch }, rootFolder);
   const prefix = rootFolder ? rootFolder.replace(/\/+$/, '') + '/' : '';
   for (const platform of ['LeetCode', 'GeeksforGeeks', 'CodeChef', 'HackerRank']) {
@@ -503,6 +506,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         void notifyCapture();
         reply(repo);
         // Keep setup serialized with later uploads, but report creation once the destination is saved.
+        if (message.updateMetadata !== false) await updateRepositoryMetadata(client, repo.full_name);
         await ensureRepoReady(client, repo.full_name, repo.default_branch, auth.login, settings.rootFolder).catch(() => {});
       });
     case 'GET_BRANCHES': {
@@ -527,6 +531,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
           .then(() => undefined, error => error instanceof Error ? error.message : 'Repository setup failed.');
         if ((await storage.auth())?.token !== auth.token) throw new Error('Your GitHub account changed. Try again.');
         await storage.saveSettings(settings);
+        if (message.updateMetadata) await updateRepositoryMetadata(client, settings.repository);
         void notifyCapture();
         void refreshInBackground();
         return { settings, branches, warning };
