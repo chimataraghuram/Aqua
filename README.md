@@ -39,7 +39,7 @@ I named this extension **Aqua**, derived from the Latin word for water. Just as 
 
 ---
 
-## Aqua walkthrough
+## Aqua Extension ScreenShots
 
 This walkthrough combines interface captures and promotional illustrations. Accounts, repositories, and progress shown in the illustrations are examples. Open an image at full size to read the details on a small screen.
 
@@ -100,17 +100,11 @@ The illustration places the status pill in the toolbar. In Aqua, the pill appear
 
 </details>
 
-### Your GitHub Repository, Automatically Organised
+### Your GitHub Repository, Automatically Organised & Automatically Maintained README
 
-Aqua puts accepted code in platform folders and can update the repository’s About description, website, and topics if you enable that option. This demo shows a public repository with illustrative star counts. Other files in the listing, such as `.github/` and `stats.json`, can already exist in the repository.
+Aqua puts accepted code in platform folders, updates the repository’s About description, website, and topics if enabled, and automatically generates and maintains the root README with total solves, platform progress, and links to your saved code.
 
-![Illustrative GitHub repository with platform folders, a root README, and About metadata](assets/screenshots/10-repository-organization.png)
-
-### Automatically Maintained README
-
-The generated README shows solve totals, platform progress, and links to the saved code. Expand the catalog to browse all solved problems or see them grouped by platform. Imported solutions may have an unknown difficulty.
-
-![Generated GitHub README with total solves and a Platforms & Progress table](assets/screenshots/11-generated-readme.png)
+![Your GitHub repository, automatically organised with platform folders and an auto-generated README](assets/screenshots/10-repository-organization.png)
 
 <details>
 <summary>See the solved problems and platform catalogs</summary>
