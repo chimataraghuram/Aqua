@@ -39,7 +39,7 @@ let onStartup: () => void;
 let alarmListeners: Array<(alarm: { name: string }) => void>;
 let onUpdate: () => void;
 let onTabRemoved: () => void;
-let onTabUpdated: (id: number, info: { url: string }, tab: { url: string }) => void;
+let onTabUpdated: (id: number, info: chrome.tabs.TabChangeInfo, tab: Pick<chrome.tabs.Tab, 'url'>) => void;
 let tabUrls: string[];
 let reload: ReturnType<typeof vi.fn>;
 const originalCommit = '1'.repeat(40);
@@ -319,6 +319,10 @@ describe('release privacy boundaries', () => {
     onTabUpdated(tabId, { url: submission.url }, { url: submission.url });
     await vi.waitFor(() => expect(chrome.action.setIcon).toHaveBeenLastCalledWith({
       tabId, path: { 16: 'assets/icons/icon16.png', 32: 'assets/icons/icon32.png', 48: 'assets/icons/icon48.png' },
+    }));
+    onTabUpdated(tabId, { status: 'complete' }, {});
+    await vi.waitFor(() => expect(chrome.action.setIcon).toHaveBeenLastCalledWith({
+      tabId, path: { 16: 'assets/icons/icon16-privacy.png', 32: 'assets/icons/icon32-privacy.png', 48: 'assets/icons/icon48-privacy.png' },
     }));
   });
 

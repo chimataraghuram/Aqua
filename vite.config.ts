@@ -43,9 +43,9 @@ export default defineConfig(({ mode }) => {
         const source = `manifest/manifest.${target}.json`;
         const manifest = JSON.parse(readFileSync(source, 'utf8'));
         manifest.action.default_icon = {
-          16: manifest.icons['16'],
-          32: manifest.icons['32'],
-          48: manifest.icons['48'],
+          16: 'assets/icons/icon16-privacy.png',
+          32: 'assets/icons/icon32-privacy.png',
+          48: 'assets/icons/icon48-privacy.png',
         };
         if (usesOffscreenClipboard) manifest.permissions.push('offscreen');
         if (usesPageEditor) {
