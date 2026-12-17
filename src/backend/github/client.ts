@@ -120,7 +120,46 @@ export class GitHubClient {
     });
   }
 
-  createRepo(name:string,isPrivate:boolean){return this.request<{full_name:string;private:boolean;default_branch:string}>('/user/repos',{method:'POST',body:JSON.stringify({name,private:isPrivate,auto_init:true}),headers:{'Content-Type':'application/json'}})} updateRepoAbout(repo:string,description:string,homepage:string){return this.request(`/repos/${repo}`,{method:'PATCH',body:JSON.stringify({description,homepage}),headers:{'Content-Type':'application/json'}})} updateTopics(repo:string,names:string[]){return this.request(`/repos/${repo}/topics`,{method:'PUT',body:JSON.stringify({names}),headers:{'Content-Type':'application/json'}})} async createBranch(repo:string,branch:string,fromBranch:string){const ref=await this.request<{object:{sha:string}}>(`/repos/${repo}/git/ref/heads/${encodeURIComponent(fromBranch)}`);return this.request(`/repos/${repo}/git/refs`,{method:'POST',body:JSON.stringify({ref:`refs/heads/${branch}`,sha:ref.object.sha}),headers:{'Content-Type':'application/json'}})} createPr(repo:string,title:string,head:string,base:string){return this.request<{html_url:string}>(`/repos/${repo}/pulls`,{method:'POST',body:JSON.stringify({title,head,base,body:'Auto-synced by Aqua by TechBoy'}),headers:{'Content-Type':'application/json'}})}
+  createRepo(name: string, isPrivate: boolean) {
+    return this.request<{ full_name: string; private: boolean; default_branch: string }>('/user/repos', {
+      method: 'POST',
+      body: JSON.stringify({ name, private: isPrivate, auto_init: true }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  updateRepoAbout(repo: string, description: string, homepage: string) {
+    return this.request(`/repos/${repo}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ description, homepage }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  updateTopics(repo: string, names: string[]) {
+    return this.request(`/repos/${repo}/topics`, {
+      method: 'PUT',
+      body: JSON.stringify({ names }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  async createBranch(repo: string, branch: string, fromBranch: string) {
+    const ref = await this.request<{ object: { sha: string } }>(`/repos/${repo}/git/ref/heads/${encodeURIComponent(fromBranch)}`);
+    return this.request(`/repos/${repo}/git/refs`, {
+      method: 'POST',
+      body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: ref.object.sha }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  createPr(repo: string, title: string, head: string, base: string) {
+    return this.request<{ html_url: string }>(`/repos/${repo}/pulls`, {
+      method: 'POST',
+      body: JSON.stringify({ title, head, base, body: 'Auto-synced by Aqua by TechBoy' }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
   branches(repo: string) {
     return this.listPages<{ name: string }>(`/repos/${repo}/branches`);
   }
