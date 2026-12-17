@@ -39,9 +39,108 @@ I named this extension **Aqua**, derived from the Latin word for water. Just as 
 
 ---
 
-## Extension Screenshots
+## Aqua walkthrough
 
-> *Screenshots coming soon — Chrome Web Store & live extension previews will be added here.*
+This walkthrough combines interface captures and promotional illustrations. Accounts, repositories, and progress shown in the illustrations are examples. Open an image at full size to read the details on a small screen.
+
+### Getting Started
+
+1. Pin Aqua and select **Connect with GitHub**. After GitHub verifies your sign-in, Aqua opens its setup page.
+
+![Aqua welcome popup with the Connect with GitHub button](assets/screenshots/01-welcome-connect.png)
+
+2. Choose **Use existing** to select a repository, **or** choose **Create new** to make a repository and choose its visibility. You only need one of these options.
+
+<details>
+<summary>Compare the two repository setup options</summary>
+
+![Illustrated Aqua setup page with the existing repository selector](assets/screenshots/02-repository-selection.png)
+
+![Create repository form with a name field, visibility dropdown, and About metadata option](assets/screenshots/03-create-repository.png)
+
+The selection illustration uses simplified permission and contribution wording. GitHub authorizes Aqua with the OAuth `repo` scope. Aqua uses that access to list available repositories and sync to the destination you choose. GitHub counts eligible commits. [Privacy policy](PRIVACY.md)
+
+</details>
+
+3. Confirm the repository and branch and review the About metadata option. Automatic sync starts once a destination is linked. See [what linking authorizes](#what-linking-a-repository-authorizes).
+
+<details>
+<summary>Connected account and active repository illustration</summary>
+
+![Illustrative connected GitHub account with an active demo repository and branch](assets/screenshots/04-github-connected.png)
+
+This illustration uses simplified permissions wording and overstates contributions. Aqua requests GitHub’s OAuth `repo` scope, and GitHub counts eligible commits according to its [contribution rules](#why-new-repositories-default-to-public).
+
+</details>
+
+### Sync & Organization
+
+Aqua syncs accepted submissions from LeetCode, GeeksforGeeks, CodeChef, and HackerRank. It sorts solutions into platform and problem folders, skips recognized duplicates, and maintains the linked branch’s root README.
+
+![Sync & Organization panel with four supported platforms and an example folder tree](assets/screenshots/05-sync-organization.png)
+
+The folder preview uses a sample filename. By default, Aqua names the source file after the problem ID and slug.
+
+### Solve, Submit & Sync
+
+**Solve → Submit → Accepted → Syncing → Synced to GitHub**
+
+The Aqua pill sits in the coding workspace and shows when an accepted submission is syncing. When the upload succeeds, the pill shows **Synced** and Aqua can display a system notification.
+
+![LeetCode coding workspace with the idle Aqua pill in the Code header](assets/screenshots/06-coding-workspace.png)
+
+![Accepted submission with Aqua’s Syncing status pill](assets/screenshots/07-syncing.png)
+
+![Aqua’s green Synced pill and an example success notification](assets/screenshots/08-synced.png)
+
+<details>
+<summary>See the automatic sync overview illustration</summary>
+
+![Promotional overview showing an accepted verdict, sync progress, and a GitHub upload](assets/screenshots/09-automatic-sync.png)
+
+The illustration places the status pill in the toolbar. In Aqua, the pill appears inside the coding page.
+
+</details>
+
+### Your GitHub Repository, Automatically Organised
+
+Aqua puts accepted code in platform folders and can update the repository’s About description, website, and topics if you enable that option. This demo shows a public repository with illustrative star counts. Other files in the listing, such as `.github/` and `stats.json`, can already exist in the repository.
+
+![Illustrative GitHub repository with platform folders, a root README, and About metadata](assets/screenshots/10-repository-organization.png)
+
+### Automatically Maintained README
+
+The generated README shows solve totals, platform progress, and links to the saved code. Expand the catalog to browse all solved problems or see them grouped by platform. Imported solutions may have an unknown difficulty.
+
+![Generated GitHub README with total solves and a Platforms & Progress table](assets/screenshots/11-generated-readme.png)
+
+<details>
+<summary>See the solved problems and platform catalogs</summary>
+
+![Solved Problems Catalog with problem names, platforms, difficulty, and solution links](assets/screenshots/12-problem-catalog.png)
+
+![Platform catalog showing LeetCode solutions in horizontally arranged tables](assets/screenshots/13-platform-catalog.png)
+
+</details>
+
+### Coding Streak & Progress
+
+The popup shows your coding streak, counts by difficulty, total problems solved, and daily reminders. The **99-day streak** and all counts below are demo data. The footer order and calendar in the illustration are illustrative. In v1.0.0 the Chrome Web Store icon comes first.
+
+![Illustrative Aqua popup with a 99-day demo streak, difficulty totals, and a daily reminder](assets/screenshots/14-coding-streak.png)
+
+### Privacy Zone
+
+On an unrelated website, Aqua shows the Privacy Zone popup with a lock and does not record activity from that page. The toolbar icon is grey for inactive or unidentified tabs. Scheduled progress checks against the linked GitHub repository can still run independently of the website open in the browser. [Privacy policy](PRIVACY.md)
+
+<details>
+<summary>Privacy Zone illustration with an outdated toolbar icon</summary>
+
+![Promotional illustration of the Privacy Zone popup lock on a search results page](assets/screenshots/15-privacy-zone.png)
+
+This illustration shows a blue toolbar icon and uses broader inactivity wording than v1.0.0. The live toolbar is grey in Privacy Zone, and scheduled GitHub progress checks can continue.
+
+</details>
 
 ---
 
