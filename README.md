@@ -115,11 +115,11 @@ Aqua puts accepted code in platform folders, updates the repository’s About de
 
 </details>
 
-### Coding Streak & Progress
+### Build Your Coding Streak & Track Progress
 
-The popup shows your coding streak, counts by difficulty, total problems solved, and daily reminders. The **99-day streak** and all counts below are demo data. The footer order and calendar in the illustration are illustrative. In v1.0.0 the Chrome Web Store icon comes first.
+Track your daily coding streak, difficulty breakdown (Easy, Medium, Hard), total problems solved, and end-of-day reminders to stay consistent every day.
 
-![Illustrative Aqua popup with a 99-day demo streak, difficulty totals, and a daily reminder](assets/screenshots/14-coding-streak.png)
+![Build your coding streak — Aqua popup showing daily streak, difficulty breakdown, total problems solved, and daily reminders](assets/screenshots/14-coding-streak.png)
 
 ### Privacy Zone
 
