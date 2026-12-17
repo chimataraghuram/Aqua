@@ -39,6 +39,7 @@ let onStartup: () => void;
 let alarmListeners: Array<(alarm: { name: string }) => void>;
 let onUpdate: () => void;
 let onTabRemoved: () => void;
+let onTabUpdated: (id: number, info: { url: string }, tab: { url: string }) => void;
 let tabUrls: string[];
 let reload: ReturnType<typeof vi.fn>;
 const originalCommit = '1'.repeat(40);
@@ -101,10 +102,11 @@ beforeEach(async () => {
     tabs: {
       create: vi.fn(async () => ({})),
       onRemoved: { addListener: (listener: () => void) => { onTabRemoved = listener; } },
-      onUpdated: event,
+      onUpdated: { addListener: (listener: typeof onTabUpdated) => { onTabUpdated = listener; } },
       onActivated: event,
       query: async () => tabUrls.map(url => ({ url })),
     },
+    action: { setBadgeText: vi.fn(), setIcon: vi.fn(), setTitle: vi.fn() },
     notifications: { onClicked: event },
   });
   vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
@@ -306,6 +308,20 @@ describe('pending solution syncs', () => {
 });
 
 describe('release privacy boundaries', () => {
+  it('uses grey toolbar art without a badge in Privacy Zone and restores blue on supported tabs', async () => {
+    const tabId = 7;
+    const unrelated = 'https://example.com/';
+    onTabUpdated(tabId, { url: unrelated }, { url: unrelated });
+    await vi.waitFor(() => expect(chrome.action.setIcon).toHaveBeenLastCalledWith({
+      tabId, path: { 16: 'assets/icons/icon16-privacy.png', 32: 'assets/icons/icon32-privacy.png', 48: 'assets/icons/icon48-privacy.png' },
+    }));
+    expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ tabId, text: '' });
+    onTabUpdated(tabId, { url: submission.url }, { url: submission.url });
+    await vi.waitFor(() => expect(chrome.action.setIcon).toHaveBeenLastCalledWith({
+      tabId, path: { 16: 'assets/icons/icon16.png', 32: 'assets/icons/icon32.png', 48: 'assets/icons/icon48.png' },
+    }));
+  });
+
   it('clears local sync data on logout and retains general preferences', async () => {
     local.settings.darkMode = true;
     await send({ type: 'SUBMISSION_ACCEPTED', submission });
