@@ -115,7 +115,7 @@ export class GitHubClient {
   }
 
   repository(repo: string) {
-    return this.request<{ default_branch: string }>(`/repos/${repo}`, {
+    return this.request<{ full_name: string; default_branch: string }>(`/repos/${repo}`, {
       signal: AbortSignal.timeout(12_000),
     });
   }
