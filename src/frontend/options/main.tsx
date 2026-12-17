@@ -190,6 +190,7 @@ function App() {
   const [repoSection, setRepoSection] = useState<'create' | 'existing' | 'both'>('both');
   const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | 'vis' | null>(null);
   const [confirmRepoSwitch, setConfirmRepoSwitch] = useState<string | null>(null);
+  const [projectRepoWarning, setProjectRepoWarning] = useState<{ repository: string; branch: string; confirmation: string } | null>(null);
   const [newRepoName, setNewRepoName] = useState('');
   const [newRepoPrivate, setNewRepoPrivate] = useState(false);
   const [newRepoMetadata, setNewRepoMetadata] = useState(true);
@@ -370,9 +371,10 @@ function App() {
     }
   };
 
-  const switchRepository = async (repository: string) => {
+  const switchRepository = async (repository: string, confirmation?: string) => {
     const failureMessage = s.repository ? 'Could not switch repositories. Try again.' : 'Could not link the repository. Try again.';
     setSwitchingRepo(true);
+    setProjectRepoWarning(null);
     setRepoError('');
     setCreatedRepo('');
     setOpenMenu(null);
@@ -382,8 +384,13 @@ function App() {
         updateMetadata: linkRepoMetadata,
         login: authLogin,
         repository,
+        confirmation,
         defaultBranch: repos.find(repo => repo.full_name.toLowerCase() === repository.toLowerCase())?.default_branch,
       });
+      if (result?.confirmation) {
+        setProjectRepoWarning(result);
+        return;
+      }
       if (!result?.settings || !Array.isArray(result.branches)) {
         setRepoError(result?.error || failureMessage);
         return;
@@ -1697,6 +1704,28 @@ function App() {
               }}
             >
               Confirm switch
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+    {projectRepoWarning && (
+      <div className="confirm-backdrop">
+        <div className="confirm-dialog" role="alertdialog" aria-modal="true"
+          aria-labelledby="project-repo-warning-title" aria-describedby="project-repo-warning-text"
+          onKeyDown={event => { if (event.key === 'Escape') setProjectRepoWarning(null); }}>
+          <h3 className="confirm-title" id="project-repo-warning-title">This repository already has files</h3>
+          <p id="project-repo-warning-text">
+            <strong>{projectRepoWarning.repository} ({projectRepoWarning.branch})</strong> already contains files.
+            Linking it will replace the branch’s root README and add synced solutions.
+            {linkRepoMetadata && ' Aqua will also update the repository’s About details.'}
+          </p>
+          <div className="confirm-actions">
+            <button type="button" className="secondary confirm-cancel-btn" autoFocus
+              onClick={() => setProjectRepoWarning(null)}>Cancel</button>
+            <button type="button" className="primary"
+              onClick={() => void switchRepository(projectRepoWarning.repository, projectRepoWarning.confirmation)}>
+              Link anyway
             </button>
           </div>
         </div>

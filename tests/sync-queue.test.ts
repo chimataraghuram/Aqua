@@ -347,7 +347,7 @@ describe('release privacy boundaries', () => {
         return Promise.resolve(Response.json([{ name: 'backup' }, { name: 'practice' }]));
       }
       if (new URL(url).pathname === `/repos/${repository}` && !init?.method) {
-        return Promise.resolve(Response.json({ default_branch: 'practice' }));
+        return Promise.resolve(Response.json({ full_name: repository, default_branch: 'practice' }));
       }
       return original(url, init);
     });
@@ -370,7 +370,7 @@ describe('release privacy boundaries', () => {
     vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
       const path = new URL(url).pathname;
       if (path === `/repos/${repository}` && !init?.method) {
-        return Promise.resolve(Response.json({ default_branch: 'main' }));
+        return Promise.resolve(Response.json({ full_name: repository, default_branch: 'main' }));
       }
       if (path === `/repos/${repository}/branches`) {
         return Promise.resolve(Response.json([{ name: 'main' }]));
@@ -381,13 +381,34 @@ describe('release privacy boundaries', () => {
       }
       return original(url, init);
     });
-    expect(await send({ type: 'SELECT_REPOSITORY', repository, login: 'tester', updateMetadata }))
+    repositoryFiles = { 'package.json': '{}' };
+    const selection = { type: 'SELECT_REPOSITORY', repository, login: 'tester', updateMetadata } as const;
+    const warning = await send(selection) as { confirmation: string };
+    expect(warning).toMatchObject({ repository, branch: 'main', confirmation: expect.any(String) });
+    expect(local.settings.repository).toBe(settings.repository);
+    expect(metadataWrites).toEqual([]);
+    expect(remoteWrites).toEqual([]);
+    expect(await send({ ...selection, confirmation: warning.confirmation }))
       .toMatchObject({ settings: { repository, branch: 'main' } });
     const expected = updateMetadata ? [`/repos/${repository}`, `/repos/${repository}/topics`] : [];
     expect(metadataWrites).toEqual(expected);
     offline = false;
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'success' });
     expect(metadataWrites).toEqual(expected);
+  });
+
+  it('blocks the Aqua project even if it was already configured as the destination', async () => {
+    const repository = 'ChimataRaghuram/AQUA';
+    const blocked = { error: expect.stringContaining('project repository is protected') };
+    expect(await send({ type: 'SELECT_REPOSITORY', repository, login: 'tester' })).toMatchObject(blocked);
+    expect(await send({ type: 'SAVE_SETTINGS', settings: { ...settings, repository } })).toMatchObject(blocked);
+    expect(local.settings.repository).toBe(settings.repository);
+    local.settings = { ...settings, repository };
+    expect(await send({ type: 'GET_CAPTURE_STATE' })).toMatchObject({ enabled: false });
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject(blocked);
+    expect(local.pending).toHaveLength(0);
+    expect(remoteWrites).toEqual([]);
+    expect(solutionWrites).toEqual([]);
   });
 
   it('starts capture on every supported platform once a destination is selected', async () => {

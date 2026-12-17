@@ -115,7 +115,7 @@ export type Message =
   | { type: 'GET_REPOS' }
   | { type: 'CREATE_REPO'; name: string; isPrivate: boolean; includeReadme?: boolean; updateMetadata?: boolean }
   | { type: 'GET_BRANCHES'; repository: string }
-  | { type: 'SELECT_REPOSITORY'; repository: string; login: string; defaultBranch?: string; updateMetadata?: boolean }
+  | { type: 'SELECT_REPOSITORY'; repository: string; login: string; defaultBranch?: string; updateMetadata?: boolean; confirmation?: string }
   | { type: 'RETRY'; id: string }
   | { type: 'CLEAR_PENDING' }
   | { type: 'SUBMISSION_ACCEPTED'; submission: Submission; destinationKey?: string }
@@ -172,7 +172,7 @@ export function isMessage(value: unknown): value is Message {
     case 'GET_BRANCHES':
       return repositoryName(value.repository);
     case 'SELECT_REPOSITORY':
-      return repositoryName(value.repository) && nonempty(value.login) && optionalString(value.defaultBranch) &&
+      return repositoryName(value.repository) && nonempty(value.login) && optionalString(value.defaultBranch) && optionalString(value.confirmation) &&
         (value.updateMetadata === undefined || typeof value.updateMetadata === 'boolean');
     case 'RETRY':
       return nonempty(value.id);
