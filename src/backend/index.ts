@@ -1,4 +1,5 @@
 import { popupContext } from '../shared/popup-context';
+import { setToolbarIcon } from '../shared/toolbar-icon';
 import { defaults, isMessage, matchesSyncDestination, type Auth, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
 import { storage, trustedStorage } from './storage';
 import { GitHubClient, GitHubError } from './github/client';
@@ -199,28 +200,8 @@ async function retryAllPending(settings: Settings, auth: Auth) {
     }
   }
 }
-const updateIcon = async (tabId: number, url?: string) => {
-  const context = popupContext(url, chrome.runtime.getURL('/'));
-  const suffix = context === 'privacy' ? '-privacy' : '';
-  try {
-    await chrome.action.setBadgeText({ tabId, text: '' });
-    await chrome.action.setIcon({
-      tabId,
-      path: {
-        16: `assets/icons/icon16${suffix}.png`,
-        32: `assets/icons/icon32${suffix}.png`,
-        48: `assets/icons/icon48${suffix}.png`,
-      },
-    });
-    await chrome.action.setTitle({
-      tabId,
-      title: context === 'privacy' ? 'Aqua — Privacy Zone' :
-        context === 'coding' ? 'Aqua by TechBoy — Coding platform' : 'Aqua by TechBoy',
-    });
-  } catch {
-    // The tab can close while the toolbar is being updated.
-  }
-};
+const updateIcon = (tabId: number, url?: string) =>
+  setToolbarIcon(tabId, popupContext(url, chrome.runtime.getURL('/')));
 chrome.runtime.onInstalled.addListener(async details => {
   try { await chrome.runtime.setUninstallURL('https://chimataraghuram.github.io/Aqua/uninstall.html'); } catch {}
   if (details.reason === 'install') {

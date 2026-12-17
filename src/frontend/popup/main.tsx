@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import Particles from '../components/Particles';
 import StreakFlame from './StreakFlame';
 import { popupContext, type PopupContext } from '../../shared/popup-context';
+import { setToolbarIcon } from '../../shared/toolbar-icon';
 
 const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
@@ -279,8 +280,12 @@ function App() {
         const queryFailed = Boolean(chrome.runtime.lastError);
         if (current !== request) return;
         // Use the committed page. A pending navigation does not change Privacy Zone.
-        const url = queryFailed ? undefined : tabs?.[0]?.url;
-        setContext(popupContext(url, chrome.runtime.getURL('/')));
+        const tab = queryFailed ? undefined : tabs?.[0];
+        const context = popupContext(tab?.url, chrome.runtime.getURL('/'));
+        setContext(context);
+        if (tab?.id !== undefined && context !== 'unavailable') {
+          void setToolbarIcon(tab.id, context);
+        }
       });
     };
     const onUpdated: Parameters<typeof chrome.tabs.onUpdated.addListener>[0] = (_tabId, change, tab) => {
