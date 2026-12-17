@@ -179,12 +179,12 @@ On unrelated pages, the Privacy Zone popup shows a lock and says **“Aqua does 
 
 ## Supported Platforms
 
-| Platform | Auto-Sync | Floating Push Pill | Problem `README.md` |
-| :---: | :---: | :---: | :---: |
-| <img src="public/images/platforms/leetcode.png" width="22" height="22" alt="LeetCode" /><br />[**LeetCode**](https://leetcode.com/) | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/gfg.png" width="22" height="22" alt="GeeksforGeeks" /><br />[**GeeksforGeeks**](https://www.geeksforgeeks.org/) | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/codechef.png" width="22" height="22" alt="CodeChef" /><br />[**CodeChef**](https://www.codechef.com/) | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/hackerrank.png" width="22" height="22" alt="HackerRank" /><br />[**HackerRank**](https://www.hackerrank.com/) | ✅ | ✅ | ✅ |
+| Platform | Auto-Sync | Aqua Pill (Syncing & Synced) | Problem `README.md` | Already Solved Detection |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="public/images/platforms/leetcode.png" width="22" height="22" alt="LeetCode" /><br />[**LeetCode**](https://leetcode.com/) | ✅ | ✅ | ✅ | ✅ |
+| <img src="public/images/platforms/gfg.png" width="22" height="22" alt="GeeksforGeeks" /><br />[**GeeksforGeeks**](https://www.geeksforgeeks.org/) | ✅ | ✅ | ✅ | ✅ |
+| <img src="public/images/platforms/codechef.png" width="22" height="22" alt="CodeChef" /><br />[**CodeChef**](https://www.codechef.com/) | ✅ | ✅ | ✅ | ✅ |
+| <img src="public/images/platforms/hackerrank.png" width="22" height="22" alt="HackerRank" /><br />[**HackerRank**](https://www.hackerrank.com/) | ✅ | ✅ | ✅ | ✅ |
 
 The Aqua sync pill scales down in narrow browser windows. On LeetCode it stays in the Code header when there’s room and moves to the upper right if the header is too narrow or offscreen.
 
