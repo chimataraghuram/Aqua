@@ -58,7 +58,7 @@ This walkthrough combines interface captures and promotional illustrations. Acco
 
 ![Create repository form with a name field, visibility dropdown, and About metadata option](assets/screenshots/03-create-repository.png)
 
-The selection illustration uses simplified permission and contribution wording. GitHub authorizes Aqua with the OAuth `repo` scope. Aqua uses that access to list available repositories and sync to the destination you choose. GitHub counts eligible commits. [Privacy policy](PRIVACY.md)
+GitHub authorizes Aqua with the OAuth `repo` scope. Your selected repository and branch determine where Aqua syncs. GitHub counts eligible commits. [Privacy policy](PRIVACY.md)
 
 </details>
 
@@ -68,8 +68,6 @@ The selection illustration uses simplified permission and contribution wording. 
 <summary>Connected account and active repository illustration</summary>
 
 ![Illustrative connected GitHub account with an active demo repository and branch](assets/screenshots/04-github-connected.png)
-
-This illustration uses simplified permissions wording and overstates contributions. Aqua requests GitHub’s OAuth `repo` scope, and GitHub counts eligible commits according to its [contribution rules](#why-new-repositories-default-to-public).
 
 </details>
 
@@ -87,7 +85,7 @@ The folder preview uses a sample filename. By default, Aqua names the source fil
 
 The Aqua pill sits in the coding workspace and shows when an accepted submission is syncing. When the upload succeeds, the pill shows **Synced** and Aqua can display a system notification.
 
-![LeetCode coding workspace with the idle Aqua pill in the Code header](assets/screenshots/06-coding-workspace.png)
+![LeetCode Code header with the idle Aqua pill and a magnified view of the blue Waterwave A](assets/screenshots/06-coding-workspace.png)
 
 ![Accepted submission with Aqua’s Syncing status pill](assets/screenshots/07-syncing.png)
 
@@ -131,16 +129,9 @@ The popup shows your coding streak, counts by difficulty, total problems solved,
 
 ### Privacy Zone
 
-On an unrelated website, Aqua shows the Privacy Zone popup with a lock and does not record activity from that page. The toolbar icon is grey for inactive or unidentified tabs. Scheduled progress checks against the linked GitHub repository can still run independently of the website open in the browser. [Privacy policy](PRIVACY.md)
+On unrelated pages, the Privacy Zone popup shows a lock and says **“Aqua does not track activity on this page.”** The toolbar icon is grey for inactive or unidentified tabs. Scheduled progress checks against the linked GitHub repository can still run independently of the open website. [Privacy policy](PRIVACY.md)
 
-<details>
-<summary>Privacy Zone illustration with an outdated toolbar icon</summary>
-
-![Promotional illustration of the Privacy Zone popup lock on a search results page](assets/screenshots/15-privacy-zone.png)
-
-This illustration shows a blue toolbar icon and uses broader inactivity wording than v1.0.0. The live toolbar is grey in Privacy Zone, and scheduled GitHub progress checks can continue.
-
-</details>
+![Privacy Zone popup illustration showing the lock, four supported platforms, and the magnified grey Aqua toolbar icon](assets/screenshots/15-privacy-zone.png)
 
 ---
 
@@ -308,7 +299,7 @@ your-repo/
 - **Package.** Aqua uses Manifest V3 with browser-specific build targets. Keep the package version and the target manifest version aligned. Run `npm run package:chrome` to bundle executable code locally and produce the Chrome ZIP and SHA-256 checksum. The packager checks required files and manifest placement and rejects remote script tags, dynamic JavaScript evaluation, and files such as private keys or environment files. [Build scripts](package.json) · [Chrome packager](scripts/package-chrome.ps1)
 - **Automated checks.** GitHub Actions runs TypeScript, ESLint, Vitest, browser builds, and Chrome and Firefox packaging. The tests cover supported problem routes and platform adapters, repository access, progress, and retry behavior. [CI workflow](.github/workflows/ci.yml) · [Tests](tests/)
 - **Manual checks.** The maintainer reports testing LeetCode, GeeksforGeeks, CodeChef, and HackerRank with real accepted submissions and checking the release ZIP. Those checks complement CI and cover the tested browser sessions and flows. [Test repository](https://github.com/chimataraghuram/testing)
-- **Store submission.** The privacy policy, permission justifications, support links, and reviewer walkthrough are documented above. The maintainer will add the final screenshots. Store approval remains a separate step. [Chrome release and review](docs/chrome-store-review.md)
+- **Store submission.** The privacy policy, permission justifications, support links, and reviewer walkthrough are documented above. The README walkthrough is complete. Screenshots for the Chrome Web Store listing are still pending. [Chrome release and review](docs/chrome-store-review.md)
 - **Platform permissions and the final ZIP.** The supported-platform list describes technical integration. Before Store submission, verify that each included integration is permitted and build the upload ZIP from the approved commit. Check the commit and checksum even if an older release uses the same version number. [Release checklist](docs/chrome-store-review.md#before-submitting)
 
 ---
