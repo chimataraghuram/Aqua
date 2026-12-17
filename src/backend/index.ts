@@ -201,16 +201,24 @@ async function retryAllPending(settings: Settings, auth: Auth) {
 }
 const updateIcon = async (tabId: number, url?: string) => {
   const context = popupContext(url, chrome.runtime.getURL('/'));
+  const suffix = context === 'privacy' ? '-privacy' : '';
   try {
-    await chrome.action.setBadgeText({ tabId, text: context === 'privacy' ? '🔒' : '' });
-    if (context === 'privacy') await chrome.action.setBadgeBackgroundColor({ tabId, color: '#64748b' });
+    await chrome.action.setBadgeText({ tabId, text: '' });
+    await chrome.action.setIcon({
+      tabId,
+      path: {
+        16: `assets/icons/icon16${suffix}.png`,
+        32: `assets/icons/icon32${suffix}.png`,
+        48: `assets/icons/icon48${suffix}.png`,
+      },
+    });
     await chrome.action.setTitle({
       tabId,
       title: context === 'privacy' ? 'Aqua — Privacy Zone' :
         context === 'coding' ? 'Aqua by TechBoy — Coding platform' : 'Aqua by TechBoy',
     });
   } catch {
-    // The tab can close while the badge is being updated.
+    // The tab can close while the toolbar is being updated.
   }
 };
 chrome.runtime.onInstalled.addListener(async details => {
