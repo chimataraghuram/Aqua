@@ -320,6 +320,10 @@ describe('release privacy boundaries', () => {
     await vi.waitFor(() => expect(chrome.action.setIcon).toHaveBeenLastCalledWith({
       tabId, path: { 16: 'assets/icons/icon16.png', 32: 'assets/icons/icon32.png', 48: 'assets/icons/icon48.png' },
     }));
+    onTabUpdated(tabId, { status: 'complete' }, {});
+    await vi.waitFor(() => expect(chrome.action.setIcon).toHaveBeenLastCalledWith({
+      tabId, path: { 16: 'assets/icons/icon16-privacy.png', 32: 'assets/icons/icon32-privacy.png', 48: 'assets/icons/icon48-privacy.png' },
+    }));
   });
 
   it('clears local sync data on logout and retains general preferences', async () => {
