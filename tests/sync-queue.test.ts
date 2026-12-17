@@ -39,7 +39,7 @@ let onStartup: () => void;
 let alarmListeners: Array<(alarm: { name: string }) => void>;
 let onUpdate: () => void;
 let onTabRemoved: () => void;
-let onTabUpdated: (id: number, info: { url: string }, tab: { url: string }) => void;
+let onTabUpdated: (id: number, info: chrome.tabs.TabChangeInfo, tab: Pick<chrome.tabs.Tab, 'url'>) => void;
 let tabUrls: string[];
 let reload: ReturnType<typeof vi.fn>;
 const originalCommit = '1'.repeat(40);
