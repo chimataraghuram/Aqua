@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import '../popup/style.css';
 import Particles from '../components/Particles';
+import { aquaChromeWebStoreUrl } from '../../shared/utils';
 
 const PROMISES = [
   {
@@ -244,7 +245,7 @@ function UninstallApp() {
 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
             <a
-              href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md"
+              href={aquaChromeWebStoreUrl}
               target="_blank"
               rel="noreferrer"
               className="cta-sync-btn"
@@ -262,7 +263,7 @@ function UninstallApp() {
               }}
             >
 
-              <span>View Aqua installation guide</span>
+              <span>Get Aqua on the Chrome Web Store</span>
               <span aria-hidden="true">→</span>
             </a>
 

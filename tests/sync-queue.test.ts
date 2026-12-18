@@ -196,7 +196,7 @@ it('selects a newly created repository and responds without waiting for README s
   expect(readmeWrites).toContain('/repos/tester/new-practice/contents/README.md');
   expect(aboutRequest).toHaveBeenCalledWith({
     description: 'Aqua extension, Managed and auto-synced by the Aqua extension for LeetCode, GeeksforGeeks, CodeChef, and HackerRank.',
-    homepage: 'https://chromewebstore.google.com/',
+    homepage: 'https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi',
   });
 });
 

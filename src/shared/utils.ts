@@ -112,7 +112,7 @@ export const languageLabel = (lang?: string, path?: string): string => {
   return lang && lang !== 'text' ? lang : 'Code';
 };
 
-export const aquaChromeWebStoreUrl = 'https://chromewebstore.google.com/';
+export const aquaChromeWebStoreUrl = 'https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi';
 
 const problemsPerColumn = 10;
 
