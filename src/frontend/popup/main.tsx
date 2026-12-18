@@ -3,7 +3,7 @@ import GitHubVerificationCode from '../components/GitHubVerificationCode';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 import { matchesSyncDestination, type GitHubConnectionState, type SyncRecord, type SyncRecovery } from '../../shared/types';
-import { slugify } from '../../shared/utils';
+import { aquaChromeWebStoreUrl, slugify } from '../../shared/utils';
 import { useEffect, useRef, useState } from 'react';
 import Particles from '../components/Particles';
 import StreakFlame from './StreakFlame';
@@ -141,11 +141,11 @@ const StarLinksRow = ({ margin = '8px 0 0' }: { margin?: string }) => (
       <span aria-hidden="true">⭐</span>
       <span>Give us a star on</span>
       <a
-        href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md"
+        href={aquaChromeWebStoreUrl}
         target="_blank"
         rel="noreferrer"
         className="star-link-item"
-        aria-label="Chrome Web Store release information"
+        aria-label="Aqua on the Chrome Web Store"
         style={{ display: 'inline-flex', alignItems: 'center' }}
       >
         <img src="/images/ui/chrome-web-store.png" alt="" width="15" height="15" style={{ objectFit: 'contain' }} />

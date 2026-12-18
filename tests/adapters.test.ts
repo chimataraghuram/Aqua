@@ -152,9 +152,10 @@ describe('multi-platform sync helpers', () => {
     expect(overviewAndCatalog).toContain('| Difficulty | Solved | Ratio | Progress |');
     expect(markdown).not.toContain('README before Aqua');
     expect(markdown).toContain(`<!-- aqua:previous-readme ${'a'.repeat(40)} -->`);
-    expect(markdown.match(/href="https:\/\/chromewebstore\.google\.com\//g)).toHaveLength(4);
+    const storeHref = 'href="https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi"';
+    expect(markdown.split(storeHref)).toHaveLength(5);
     expect(markdown.match(/Get_Aqua_Extension-Chrome_Web_Store/g)).toHaveLength(2);
-    expect(markdown.match(/href="https:\/\/chromewebstore\.google\.com\/"><img [^\n]*alt="Aqua"/g)).toHaveLength(2);
+    expect(markdown.split(storeHref).filter(part => /^><img [^\n]*alt="Aqua"/.test(part))).toHaveLength(2);
     expect(markdown).toContain('color=EF4444');
     expect(markdown).toContain('alt="COOKED BY AQUA ❤️"');
     expect(markdown.match(/<table align="center">/g)?.length).toBeGreaterThan(3);

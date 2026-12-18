@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
 import { defaults, type GitHubConnectionState, type Platform, type Settings, type SyncRecord } from '../../shared/types';
+import { aquaChromeWebStoreUrl } from '../../shared/utils';
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Particles from '../components/Particles';
 import PlatformMark from '../components/PlatformMark';
@@ -1495,10 +1496,10 @@ function App() {
           </div>
           <div className="dev-footer-btn-row">
             <a
-              href="https://github.com/chimataraghuram/Aqua/blob/main/docs/installation.md"
+              href={aquaChromeWebStoreUrl}
               target="_blank"
               rel="noreferrer"
-              title="Chrome Web Store release information"
+              title="Aqua on the Chrome Web Store"
               className="dev-footer-pill dev-footer-pill-cws"
             >
 
