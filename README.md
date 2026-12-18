@@ -184,6 +184,12 @@ Aqua creates the four supported platform folders in new repositories it creates.
 
 **Duplicate detection** preserves the existing solution and solve date when Aqua recognizes a problem in the linked branch. **Smart Problem Search** in the generated repository README lets you browse synced problems by platform, difficulty, topic, or language and find names in the full catalog with your browser’s Find command.
 
+Aqua records submission time separately from the time a GitHub sync succeeds. The popup uses your browser’s local dates. For a new progress file, the README heatmap uses the browser’s time zone at the first sync so browsers in different zones share one calendar. Existing progress files without a saved zone use UTC. Distinct solution file types can coexist without counting the problem twice.
+
+The Aqua page shows the last recorded successful sync and offers recovery when the linked repository or branch becomes unavailable. Temporary failures use bounded background retries. Pending solutions stay tied to their original GitHub account, repository, and branch. Aqua regenerates its managed README and repairs links it can match to existing solutions.
+
+**What’s New** uses bundled release notes on the Aqua page and eligible popups. Aqua remembers dismissed versions locally. Privacy Zone never displays release announcements.
+
 ![Your GitHub repository, automatically organised with platform folders and an auto-generated README](assets/screenshots/10-repository-organization.png)
 
 <details>
@@ -205,7 +211,7 @@ Track your daily coding streak, difficulty breakdown (Easy, Medium, Hard), total
 
 ### Privacy Zone
 
-On unrelated pages, the Privacy Zone popup shows a lock and says **“Aqua does not track activity on this page.”** The toolbar icon is grey for inactive or unidentified tabs. If the browser hides a tab’s address, Aqua opens the regular popup and can still recognize its own extension pages on browsers that expose extension contexts. Scheduled progress checks against the linked GitHub repository can still run independently of the open website. [Privacy policy](PRIVACY.md)
+On identified unrelated pages, the Privacy Zone popup shows a lock and says **“Aqua does not track activity on this page.”** These pages use the grey toolbar icon. Browser pages and recognized extension stores use the blue icon. If the browser hides a tab’s address, Aqua keeps the blue icon and uses cached progress for the popup unless it can identify its own extension page. Scheduled progress checks against the linked GitHub repository can still run independently of the open website. [Privacy policy](PRIVACY.md)
 
 ![Privacy Zone popup illustration showing the lock, four supported platforms, and the magnified grey Aqua toolbar icon](assets/screenshots/15-privacy-zone.png)
 

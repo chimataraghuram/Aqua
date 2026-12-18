@@ -7,8 +7,20 @@ const dayLabel = (day: number) => new Date(day * dayMs).toISOString().slice(0, 1
 const months = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' });
 const colors = ['#89929f', '#a0dbad', '#49a864', '#208344', '#00d85c'];
 
-export function codingActivity(entries: ProgressEntry[], now = Date.now()) {
-  const today = dayOf(now);
+export function codingActivity(entries: ProgressEntry[], now = Date.now(), zone = 'UTC') {
+  let formatter: Intl.DateTimeFormat;
+  try {
+    formatter = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
+  } catch {
+    zone = 'UTC';
+    formatter = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
+  }
+  const calendarDay = (time: number) => {
+    const parts = formatter.formatToParts(time);
+    const field = (name: 'year' | 'month' | 'day') => Number(parts.find(part => part.type === name)?.value);
+    return dayOf(Date.UTC(field('year'), field('month') - 1, field('day')));
+  };
+  const today = calendarDay(now);
   const start = new Date(today * dayMs);
   const anniversary = new Date(Date.UTC(start.getUTCFullYear() - 1, start.getUTCMonth(), 1));
   const lastDay = new Date(Date.UTC(anniversary.getUTCFullYear(), anniversary.getUTCMonth() + 1, 0)).getUTCDate();
@@ -22,7 +34,7 @@ export function codingActivity(entries: ProgressEntry[], now = Date.now()) {
       undated.add(key);
       continue;
     }
-    firstDates.set(key, Math.min(firstDates.get(key) ?? Infinity, dayOf(entry.timestamp)));
+    firstDates.set(key, Math.min(firstDates.get(key) ?? Infinity, calendarDay(entry.timestamp)));
   }
   const counts = new Map<number, number>();
   for (const [key, day] of firstDates) {
@@ -39,7 +51,7 @@ export function codingActivity(entries: ProgressEntry[], now = Date.now()) {
     previous = day;
   }
   return {
-    first, today, counts, longest, current: previous >= today - 1 ? run : 0,
+    first, today, counts, longest, timeZone: zone, current: previous >= today - 1 ? run : 0,
     active: days.filter(day => day >= first).length, undated: undated.size,
   };
 }
@@ -69,7 +81,7 @@ export function activitySvg(activity: ReturnType<typeof codingActivity>) {
     '<rect x="' + (611 + level * 14) + '" y="124" width="10" height="10" rx="2" fill="' + color + '"/>');
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730 143" role="img" aria-labelledby="title desc">' +
     '<title id="title">Coding activity over the previous 12 months</title>' +
-    '<desc id="desc">Daily accepted problems in UTC. Levels are zero, one, two to three, four to five, and six or more.</desc>' +
+    '<desc id="desc">Daily accepted problems. Levels are zero, one, two to three, four to five, and six or more.</desc>' +
     '<rect width="730" height="143" rx="9" fill="#f6f8fa" class="panel"/>' +
     '<style>text{fill:#24292f;font:10px sans-serif}@media(prefers-color-scheme:dark){.panel{fill:#161b22}text{fill:#f0f6fc}}</style>' +
     [...labels, ...weekdays, ...cells, '<text x="580" y="133">Less</text>', ...legend, '<text x="684" y="133">More</text>'].join('') +

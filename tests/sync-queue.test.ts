@@ -79,6 +79,7 @@ beforeEach(async () => {
   vi.stubGlobal('chrome', {
     runtime: {
       id: 'aqua-test',
+      getManifest: () => ({ version: '1.2.0' }),
       getURL: (path: string) => extensionBase + path.replace(/^\//, ''),
       onMessage: { addListener: (listener: Handler) => { handler = listener; } },
       onInstalled: event,
@@ -126,6 +127,7 @@ beforeEach(async () => {
       if (offline) throw new TypeError('Failed to fetch');
       if (protectMain && branch === 'main') return Response.json({ message: 'Changes must be made through a pull request.' }, { status: 403 });
       writtenSource = Buffer.from(content, 'base64').toString('utf-8');
+      if (branch === 'main') repositoryFiles[decodeURIComponent(path.split('/contents/')[1])] = writtenSource;
       return Response.json({ commit: { sha: 'solution-commit' } });
     }
     if (path.includes('/.aqua/progress/')) {
@@ -213,7 +215,7 @@ describe('pending solution syncs', () => {
   });
 
   it('retains one item and one history row across repeated or concurrent failures', async () => {
-    const failure = { error: 'Failed to fetch' };
+    const failure = { error: 'Could not reach GitHub. Check your internet connection. Aqua will retry.' };
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toEqual(failure);
     const { id } = local.pending[0];
     const retry = { type: 'RETRY', id } as const;
@@ -247,6 +249,7 @@ describe('pending solution syncs', () => {
 
     local.auth = { login: 'tester', token: 'test-token' };
     await send({ type: 'SAVE_SETTINGS', settings });
+    await send({ type: 'RETRY', id });
     expect(solutionWrites).toEqual([{ path: '/repos/tester/private-solutions/contents/LeetCode/fixture/fixture.py', branch: 'main' }]);
     expect(local.pending).toEqual([]);
   });
@@ -275,7 +278,7 @@ describe('pending solution syncs', () => {
   it('retries shared progress after GitHub has already saved the solution', async () => {
     offline = false;
     failProgress = true;
-    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toEqual({ error: 'GitHub API error (503)' });
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toEqual({ error: 'GitHub is temporarily unavailable. Aqua will retry.' });
     expect(local.pending[0]).toMatchObject({ commitSha: 'solution-commit', status: 'pending' });
     failProgress = false;
     expect(await send({ type: 'RETRY', id: local.pending[0].id })).toMatchObject({ status: 'success' });
@@ -301,13 +304,35 @@ describe('pending solution syncs', () => {
       }
       return original(url, init);
     });
-    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ error: expect.stringContaining('403') });
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ error: expect.stringContaining('limiting requests') });
     expect(local.pending).toHaveLength(1);
     expect(remoteWrites).toEqual([]);
   });
 });
 
 describe('release privacy boundaries', () => {
+  it('shows each surface’s update once and skips the current version for fresh installs', async () => {
+    expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' }, codingSender)).toMatchObject({ error: expect.any(String) });
+    expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' })).toEqual({ show: true });
+    expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' })).toEqual({ show: false });
+    expect(await send({ type: 'CLAIM_RELEASE', surface: 'aqua' })).toEqual({ show: true });
+    await chrome.storage.local.set({ aquaReleaseFresh: '1.2.0' });
+    await chrome.storage.local.remove('aquaReleaseSeen_aqua');
+    expect(await send({ type: 'CLAIM_RELEASE', surface: 'aqua' })).toEqual({ show: false });
+  });
+
+  it.each([
+    [401, 'github', 'expired'],
+    [404, 'repository', 'unavailable'],
+    [503, undefined, 'temporarily unavailable'],
+  ])('reports destination problems for GitHub status %s', async (status, recovery, part) => {
+    const original = globalThis.fetch;
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => url.endsWith('/repos/tester/private-solutions')
+      ? Promise.resolve(Response.json({}, { status })) : original(url, init));
+    const result = await send({ type: 'CHECK_DESTINATION' });
+    expect(result).toMatchObject({ error: expect.stringContaining(part) });
+    expect((result as { recovery?: string }).recovery).toBe(recovery);
+  });
   it('uses grey toolbar art without a badge in Privacy Zone and restores blue on supported tabs', async () => {
     const tabId = 7;
     const unrelated = 'https://example.com/';
@@ -322,7 +347,7 @@ describe('release privacy boundaries', () => {
     }));
     onTabUpdated(tabId, { status: 'complete' }, {});
     await vi.waitFor(() => expect(chrome.action.setIcon).toHaveBeenLastCalledWith({
-      tabId, path: { 16: 'assets/icons/icon16-privacy.png', 32: 'assets/icons/icon32-privacy.png', 48: 'assets/icons/icon48-privacy.png' },
+      tabId, path: { 16: 'assets/icons/icon16.png', 32: 'assets/icons/icon32.png', 48: 'assets/icons/icon48.png' },
     }));
   });
 
@@ -355,7 +380,7 @@ describe('release privacy boundaries', () => {
     expect(await send({ type: 'SELECT_REPOSITORY', repository: 'tester/missing', login: 'tester' }))
       .toMatchObject({ error: expect.any(String) });
     expect(local.settings.repository).toBe(settings.repository);
-    expect(await send({ type: 'GET_REPOS' })).toMatchObject({ error: expect.stringContaining('503') });
+    expect(await send({ type: 'GET_REPOS' })).toMatchObject({ error: expect.stringContaining('temporarily unavailable') });
     expect(await send({ type: 'SELECT_REPOSITORY', repository, login: 'tester', defaultBranch: knownDefault ? 'practice' : undefined }))
       .toMatchObject({ settings: { repository, branch: 'practice' }, branches: ['backup', 'practice'] });
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission, destinationKey: old.destinationKey }))
@@ -430,14 +455,14 @@ describe('release privacy boundaries', () => {
   it('returns no token or code to the UI and restricts messages to their originating context', async () => {
     local.history.push({ id: 'secret', submission, status: 'failed', timestamp: 10 });
     local.history.push({ id: 'older', submission, status: 'success', timestamp: 2 });
-    local.history.push({ id: 'newer', submission, status: 'success', timestamp: 4 });
+    local.history.push({ id: 'newer', submission, status: 'success', timestamp: 4, syncedAt: 8, destination: { login: 'tester', repository: settings.repository, branch: 'main' } });
     const state = await send({ type: 'GET_STATE' });
     expect(state).toMatchObject({ auth: { login: 'tester' } });
     expect(JSON.stringify(state)).not.toContain('test-token');
     expect(JSON.stringify(state)).not.toContain(submission.code);
     const denied = { error: 'Invalid or unauthorized message' };
     expect(await send({ type: 'GET_SETUP_STATE' })).toEqual({
-      settings: expect.any(Object), auth: { login: 'tester' }, lastSyncedAt: 4, githubConnection: { status: 'idle' },
+      settings: expect.any(Object), auth: { login: 'tester' }, lastSyncedAt: 8, githubConnection: { status: 'idle' },
     });
     expect(await send({ type: 'GET_SETUP_STATE' }, codingSender)).toEqual(denied);
     expect(await send({ type: 'GET_STATE' }, codingSender)).toEqual(denied);
@@ -470,21 +495,20 @@ describe('pre-existing solutions', () => {
     expect(repositoryFiles['custom/answer.py']).toBe('print("original answer")');
     expect(solutionWrites).toEqual([]);
   });
-  it('identifies a legacy solution across browsers with a different signer and editor language', async () => {
+  it('identifies an older solution and preserves it when syncing a different language', async () => {
     local.auth = { login: 'another-user', token: 'test-token' };
     repositoryFiles['old-folder/LeetCode/easy/0042-fixture/0042-fixture.cpp'] = '// older solution';
     const link = 'https://github.com/tester/private-solutions/blob/main/old-folder/LeetCode/easy/0042-fixture/0042-fixture.cpp';
     expect(await send({ type: 'CHECK_PROBLEM', url: submission.url })).toEqual({ commitUrl: link });
-    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({
-      status: 'skipped', reason: 'already-solved', commitUrl: link,
-    });
-    expect(solutionWrites).toEqual([]);
-    expect(remoteWrites).toEqual([]);
-    expect(readmeWrites).toEqual([]);
-    expect(local.history).toEqual([]);
+    offline = false;
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'success' });
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'skipped', reason: 'already-solved' });
+    expect(solutionWrites).toHaveLength(1);
+    expect(repositoryFiles['old-folder/LeetCode/easy/0042-fixture/0042-fixture.cpp']).toBe('// older solution');
+    expect(repositoryFiles['LeetCode/fixture/fixture.py']).toBe(submission.code);
     expect(local.pending).toEqual([]);
     const progress = await send({ type: 'REFRESH_PROGRESS' });
-    expect(progress).toMatchObject({ progress: [{ timestamp: 0, submission: { platform: 'leetcode', slug: 'fixture' } }] });
+    expect(progress).toMatchObject({ progress: [{ timestamp: submission.timestamp, submission: { platform: 'leetcode', slug: 'fixture' } }] });
   });
 
   it('finds a saved solution for the pill when the shared progress file is unavailable', async () => {

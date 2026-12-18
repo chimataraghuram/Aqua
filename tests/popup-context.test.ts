@@ -26,6 +26,8 @@ describe('popup context', () => {
     'edge://newtab/',
     'https://cr.m365copilotapp.svc.cloud.microsoft/chat?PC=BINBAN&surface=ntp',
     'https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi',
+    'https://microsoftedge.microsoft.com/addons/detail/example',
+    'https://addons.mozilla.org/en-US/firefox/',
     'about:blank',
     'extension://aqua/aqua.html',
     'about:preferences',

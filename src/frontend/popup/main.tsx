@@ -5,7 +5,8 @@ import './style.css';
 import { matchesSyncDestination, type GitHubConnectionState, type SyncRecord, type SyncRecovery } from '../../shared/types';
 import { aquaChromeWebStoreUrl, slugify } from '../../shared/utils';
 import { useEffect, useRef, useState } from 'react';
-import Particles from '../components/Particles';
+import AquaBackground from '../components/AquaBackground';
+import WhatsNew from '../components/WhatsNew';
 import StreakFlame from './StreakFlame';
 import { resolvePopupContext, type PopupContext } from '../../shared/popup-context';
 import { setToolbarIcon } from '../../shared/toolbar-icon';
@@ -112,6 +113,17 @@ const computeStreak = (records: SyncRecord[]): number => {
   return streak;
 };
 
+function firstAcceptedDates(records: SyncRecord[]) {
+  const first = new Map<string, SyncRecord>();
+  for (const record of records) {
+    if (record.status !== 'success' || !Number.isFinite(record.timestamp) || record.timestamp <= 0) continue;
+    const key = (record.submission.platform || 'leetcode') + ':' + record.submission.slug.toLowerCase();
+    const prior = first.get(key);
+    if (!prior || prior.timestamp > record.timestamp) first.set(key, record);
+  }
+  return [...first.values()];
+}
+
 const fmtTime = (ts: number): string => {
   const diff = Date.now() - ts;
   if (diff < 60000) return 'just now';
@@ -119,6 +131,14 @@ const fmtTime = (ts: number): string => {
   if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
   return `${Math.floor(diff / 86400000)}d ago`;
 };
+
+function DifficultyMark({ level }: { level: 1 | 2 | 3 }) {
+  return <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2"
+    strokeLinecap="round" aria-hidden="true">
+    <path d="M4 16v-5 M10 16V7 M16 16V3" opacity=".28" />
+    <path d={['M4 16v-5', 'M4 16v-5 M10 16V7', 'M4 16v-5 M10 16V7 M16 16V3'][level - 1]} />
+  </svg>;
+}
 
 const StarLinksRow = ({ margin = '8px 0 0' }: { margin?: string }) => (
   <div style={{ margin, display: 'flex', justifyContent: 'center' }}>
@@ -161,6 +181,7 @@ function App() {
   const [connecting, setConnecting] = useState(false);
   const [progressStatus, setProgressStatus] = useState<'checking' | 'ready' | 'failed'>('checking');
   const [progressRecovery, setProgressRecovery] = useState<SyncRecovery>();
+  const [progressError, setProgressError] = useState('');
   const loadId = useRef(0);
 
   const githubConnection: GitHubConnectionState | undefined = data?.githubConnection;
@@ -199,6 +220,7 @@ function App() {
     if (loadId.current !== request) return;
     if (result?.key !== state.progressKey) {
       setProgressRecovery(result?.recovery);
+      setProgressError(result?.error || '');
       setProgressStatus('failed');
       return;
     }
@@ -207,11 +229,12 @@ function App() {
   };
 
   const history = (data?.progress ?? data?.history ?? []) as SyncRecord[];
+  const datedSolves = firstAcceptedDates(history);
   const todayKey = dayKey(Date.now());
   const todayDate = localDateStr(Date.now());
-  const hasTodaySolved = history.some(record => record.status === 'success' && record.timestamp > 0 && dayKey(record.timestamp) === todayKey);
+  const hasTodaySolved = datedSolves.some(record => dayKey(record.timestamp) === todayKey);
   const showSolveReminder = !hasTodaySolved && progressStatus === 'ready';
-  const streak = computeStreak(history);
+  const streak = computeStreak(datedSolves);
   const [alertExpanded, setAlertExpanded] = useState(true);
   const [celebration, setCelebration] = useState<StreakCelebration | null>(null);
   const [celebratedDay, setCelebratedDay] = useState<string | null>();
@@ -312,6 +335,7 @@ function App() {
         if (stopped) return;
         if (result?.key !== linkedProgressKey) {
           setProgressRecovery(result?.recovery);
+          setProgressError(result?.error || '');
           setProgressStatus('failed');
           return;
         }
@@ -378,7 +402,8 @@ function App() {
       },
     ];
     return (
-      <main>
+      <main className="popup-privacy-shell">
+        <AquaBackground dark={Boolean(data?.settings?.darkMode)} compact />
         <div className="pz-hero-card" style={{ position: 'relative' }}>
           <img
             src="/images/brand/aqua-logo.png"
@@ -484,6 +509,7 @@ function App() {
   if (data.auth && !data.settings?.repository) {
     return (
       <main>
+        {(context === 'coding' || context === 'dashboard') && <div className="whats-new-setup"><WhatsNew surface="popup" /></div>}
         <div className="glass-panel" style={{ margin: '12px', padding: '20px', textAlign: 'center' }}>
           <h2 className="welcome-title">GitHub connected</h2>
           <p className="subtitle">Choose a repository and branch in the Aqua page to start syncing solutions.</p>
@@ -496,11 +522,14 @@ function App() {
 
   /* ── Stats ─────────────────────────────────────────────── */
   const pending = (data.pending || []) as SyncRecord[];
-  const recoveryTitle = progressRecovery === 'github' ? 'Reconnect GitHub'
-    : progressRecovery === 'repository' ? 'Choose a repository' : 'GitHub connection interrupted';
-  const recoveryDescription = progressRecovery === 'github' ? 'Your GitHub sign-in expired. Reconnect in the Aqua page.'
-    : progressRecovery === 'repository' ? 'Your linked repository or branch is unavailable.'
-      : 'Aqua couldn’t refresh progress. Try again.';
+  const blockedSync = pending.find(record => record.recovery && record.destination &&
+    JSON.stringify([record.destination.login.toLowerCase(), record.destination.repository.toLowerCase(), record.destination.branch]) === data.progressKey);
+  const activeRecovery = progressStatus === 'failed' ? progressRecovery || blockedSync?.recovery : blockedSync?.recovery;
+  const recoveryTitle = activeRecovery === 'github' ? 'Reconnect GitHub'
+    : activeRecovery === 'repository' ? 'Repository needs attention' : 'GitHub connection interrupted';
+  const recoveryDescription = (progressStatus === 'failed' ? progressError : blockedSync?.error) || (activeRecovery === 'github' ? 'Your GitHub sign-in expired. Reconnect in the Aqua page.'
+    : activeRecovery === 'repository' ? 'Your linked repository or branch is unavailable.'
+      : 'Aqua couldn’t refresh progress. Try again.');
   const recoveryCard = (
     <section className="popup-recovery-card" aria-label={recoveryTitle}>
       <span className="popup-recovery-icon" aria-hidden="true">
@@ -511,13 +540,16 @@ function App() {
         <p>{recoveryDescription}</p>
       </div>
       <button type="button" className="secondary popup-recovery-action" onClick={() => {
-        if (progressRecovery) void msg({ type: 'OPEN_SYNC_RECOVERY', target: progressRecovery });
+        if (activeRecovery) void msg({ type: 'OPEN_SYNC_RECOVERY', target: activeRecovery });
         else void load();
-      }}>{progressRecovery ? 'Open Hub' : 'Retry'}</button>
+      }}>{activeRecovery === 'repository' ? 'Reconnect Repository' : activeRecovery === 'github' ? 'Reconnect GitHub' : 'Retry'}</button>
     </section>
   );
   if (data.progressKey && !history.length && !pending.length && progressStatus !== 'ready') {
-    if (progressStatus === 'failed') return <main className="popup-shell">{recoveryCard}<StarLinksRow /></main>;
+    if (progressStatus === 'failed') return <main className="popup-shell">
+      {(context === 'coding' || context === 'dashboard') && <div className="whats-new-setup"><WhatsNew surface="popup" /></div>}
+      {recoveryCard}<StarLinksRow />
+    </main>;
     return (
       <main aria-live="polite">
         <div className="glass-loader">
@@ -542,7 +574,7 @@ function App() {
 
   const solvedList = Array.from(solved.values());
   const solvedDays = new Set(
-    history.filter((r) => r.status === 'success' && r.timestamp > 0).map((r) => dayKey(r.timestamp))
+    datedSolves.map((r) => dayKey(r.timestamp))
   );
   const now = new Date();
   const mondayOffset = (now.getDay() + 6) % 7;
@@ -567,25 +599,10 @@ function App() {
 
   return (
     <>
-      <Particles
-        particleColors={['#0284c7', '#2563eb', '#38bdf8']}
-        particleCount={110}
-        particleSpread={10}
-        speed={0.12}
-        particleBaseSize={160}
-        glow={0.65}
-        twinkle={0.3}
-        moveParticlesOnHover
-        hoverEffect="parallax"
-        sizeRandomness={1}
-        shape="circle"
-        cameraDistance={18}
-        clickBurst
-        intro
-        lightMode={false}
-      />
+      <AquaBackground dark={Boolean(data?.settings?.darkMode)} compact />
       {!data.auth ? (
         <main className="popup-shell" style={{ paddingTop: '62px', paddingBottom: '14px' }}>
+          {(context === 'coding' || context === 'dashboard') && <div className="whats-new-onboarding"><WhatsNew surface="popup" /></div>}
           <div className="glass-panel" style={{ padding: '62px 16px 20px', textAlign: 'center', position: 'relative' }}>
             <svg aria-hidden="true" width="220" height="70" viewBox="0 0 220 70" style={{ position: 'absolute', top: '-18px', left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none', zIndex: 1 }}>
               <line x1="46" y1="18" x2="78" y2="28" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
@@ -679,9 +696,10 @@ function App() {
         </main>
       ) : (
       <main className="popup-shell" style={{ padding: '12px 16px 10px' }}>
-      {progressStatus === 'failed' && recoveryCard}
+      {(progressStatus === 'failed' || activeRecovery) && recoveryCard}
       {/* ── Top Utility Bar + Centered Brand Header ── */}
       <div className="popup-header-wrap">
+        {(context === 'coding' || context === 'dashboard') && <WhatsNew surface="popup" />}
         <button
           type="button"
           className="icon-circle-btn popup-settings-btn"
@@ -694,7 +712,7 @@ function App() {
           </svg>
         </button>
         {showSolveReminder && (
-          <div className="popup-topbar" style={{ position: 'absolute', top: 0, left: 0, zIndex: 3, margin: 0 }}>
+          <div className="popup-topbar" style={{ position: 'absolute', top: 32, left: 0, zIndex: 3, margin: 0 }}>
             <div className={`pending-alert-pill${alertExpanded ? '' : ' compact'}`} title="1 Pending Alert">
               <span className="pending-alert-bell bell-ring-always">
                 🔔
@@ -850,19 +868,14 @@ function App() {
         <div className="unified-stats-bar" style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 12px' }}>
           <div className="difficulty-stats" data-wide-counts={wideDifficultyCounts}>
             <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.28)', color: 'var(--accent-success, #15803d)', fontWeight: 800 }}>&lt;/&gt;</span>
+              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.28)', color: 'var(--accent-success, #15803d)', fontWeight: 800 }}><DifficultyMark level={1} /></span>
               <div className="ustat-value-group">
                 <div className="ustat-lbl">Easy</div>
                 <div className="ustat-val" style={{ color: 'var(--accent-success, #15803d)' }}>{formatCount(easyCount)}</div>
               </div>
             </div>
             <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.28)', color: 'var(--accent-warning, #a65a05)' }}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="20" x2="18" y2="10" />
-                  <line x1="12" y1="20" x2="12" y2="4" />
-                  <line x1="6" y1="20" x2="6" y2="14" />
-                </svg>
+              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.28)', color: 'var(--accent-warning, #a65a05)' }}><DifficultyMark level={2} />
               </span>
               <div className="ustat-value-group">
                 <div className="ustat-lbl">Medium</div>
@@ -870,13 +883,7 @@ function App() {
               </div>
             </div>
             <div className="unified-stat">
-              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.28)', color: 'var(--accent-danger, #b91c1c)' }}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-                  <path d="M4 22h16" />
-                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-                </svg>
+              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.28)', color: 'var(--accent-danger, #b91c1c)' }}><DifficultyMark level={3} />
               </span>
               <div className="ustat-value-group">
                 <div className="ustat-lbl">Hard</div>

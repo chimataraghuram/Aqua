@@ -10,6 +10,13 @@ const entry = (slug: string, date: string, platform: ProgressEntry['platform'] =
 const now = Date.parse('2026-01-03T12:00:00Z');
 
 describe('README coding activity', () => {
+  it('uses the saved calendar zone across a daylight saving transition', () => {
+    const result = codingActivity([
+      entry('before', '2026-03-08T04:55:00Z'),
+      entry('after', '2026-03-09T03:55:00Z'),
+    ], Date.parse('2026-03-09T04:10:00Z'), 'America/New_York');
+    expect(result).toMatchObject({ timeZone: 'America/New_York', active: 2, current: 2, longest: 2 });
+  });
   it('uses first recorded dates, separates platforms, and handles offsets and year boundaries', () => {
     const result = codingActivity([
       entry('first', '2025-12-30T23:30:00-02:00'),
@@ -47,7 +54,7 @@ describe('README coding activity', () => {
     expect(readme.match(/Coding Activity Heatmap/g)).toHaveLength(1);
     expect(readme.indexOf('Platforms & Progress')).toBeLessThan(readme.indexOf('Coding Activity Heatmap'));
     expect(readme.indexOf('Coding Activity Heatmap')).toBeLessThan(readme.indexOf('Solved Problems Catalog'));
-    expect(readme).toContain('](' + activityPath + ')');
+    expect(readme).toContain('src="' + activityPath + '"');
     expect(readme).toContain('1 saved problem(s) have no recorded acceptance date');
   });
 });

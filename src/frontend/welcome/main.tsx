@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import '../popup/style.css';
-import Particles from '../components/Particles';
+import AquaBackground from '../components/AquaBackground';
 import { aquaChromeWebStoreUrl } from '../../shared/utils';
 
 const CELEBRATION_EMOJIS = ['👋', '🎉', '✨', '🚀'];
@@ -166,23 +166,7 @@ function WelcomeApp() {
 
   return (
     <>
-      <Particles
-        particleColors={['#0284c7', '#2563eb', '#38bdf8']}
-        particleCount={95}
-        particleSpread={10}
-        speed={0.1}
-        particleBaseSize={150}
-        glow={0.6}
-        twinkle={0.35}
-        moveParticlesOnHover
-        hoverEffect="parallax"
-        sizeRandomness={1}
-        shape="circle"
-        cameraDistance={18}
-        clickBurst
-        intro
-        lightMode={!dark}
-      />
+      <AquaBackground dark={dark} />
 
       <EmojiCelebration />
       <div

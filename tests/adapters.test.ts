@@ -138,14 +138,26 @@ describe('multi-platform sync helpers', () => {
     const submission = sample('leetcode', { title: 'Two Sum', difficulty: 'Easy', tags: ['Array', 'array'], language: 'Python3' });
     const markdown = repoReadme('owner', 'owner/solutions', [
       { id: 'fixture', timestamp: 1, status: 'success', submission, path: 'LeetCode/0001-two-sum/0001-two-sum.py' },
+      { id: 'retry', timestamp: 2, status: 'success', submission, path: 'LeetCode/0001-two-sum/0001-two-sum.py' },
     ]);
-    expect(markdown).toContain('#### Smart Problem Search');
-    expect(markdown).toContain('<summary>Easy (1)</summary>');
-    expect(markdown).toContain('<summary>Array (1)</summary>');
-    expect(markdown).toContain('<summary>Python (1)</summary>');
-    expect(markdown).toContain('[Two Sum](LeetCode/0001-two-sum/0001-two-sum.py) · LeetCode');
+    expect(markdown).toContain('<h4 align="center">Smart Problem Search</h4>');
+    expect(markdown).toContain('<summary align="center">Easy (1)</summary>');
+    expect(markdown).toContain('<summary align="center">Array (1)</summary>');
+    expect(markdown).toContain('<summary align="center">Python (1)</summary>');
+    expect(markdown).toContain('| [Two Sum](LeetCode/0001-two-sum/0001-two-sum.py) | LeetCode |');
     expect(markdown).toContain('Click to browse problems by Platform');
+    expect(markdown.match(/Smart Problem Search/g)).toHaveLength(1);
+    expect(markdown.match(/>Easy \(1\)<\/summary>/g)).toHaveLength(1);
+    expect(markdown).toContain('\n---\n\n<h3 align="center">📚 Solved Problems Catalog');
     expect(repoReadme('owner', 'owner/solutions')).not.toContain('Smart Problem Search');
+  });
+
+  it('sanitizes problem IDs and gives distinct file types their own paths', () => {
+    const problem = sample('codechef', { id: 'ROUND:42/1', slug: 'sample-problem' });
+    expect(solutionPath({ ...problem, language: ' Python3 ' }, defaults))
+      .toBe('CodeChef/round-42-1-sample-problem/round-42-1-sample-problem.py');
+    expect(solutionPath({ ...problem, language: 'Java' }, defaults)).toMatch(/\.java$/);
+    expect(solutionPath({ ...problem, language: 'Other / Language' }, defaults)).toMatch(/-other-language\.txt$/);
   });
 
   it('lays out large catalogs in one horizontal strip per section and keeps the original README link hidden', () => {

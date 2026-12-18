@@ -44,7 +44,7 @@ export function observeSubmission(
       onMissingCode();
       return;
     }
-    send({ ...submission, ...adapter.resultDetails?.(), timestamp: Date.now() });
+    send({ ...submission, ...adapter.resultDetails?.() });
   });
 
   const onClick = (event: MouseEvent) => {

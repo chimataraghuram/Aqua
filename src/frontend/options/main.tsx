@@ -1,9 +1,10 @@
 import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
-import { defaults, type GitHubConnectionState, type Platform, type Settings, type SyncRecord } from '../../shared/types';
+import { defaults, type GitHubConnectionState, type Platform, type Settings } from '../../shared/types';
 import { aquaChromeWebStoreUrl } from '../../shared/utils';
-import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import Particles from '../components/Particles';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import AquaBackground from '../components/AquaBackground';
+import WhatsNew from '../components/WhatsNew';
 import PlatformMark from '../components/PlatformMark';
 import GitHubVerificationCode from '../components/GitHubVerificationCode';
 
@@ -24,29 +25,6 @@ function RepositoryActivity({ label }: { label: string }) {
     </span>
   );
 }
-
-const PARTICLE_COLORS = ['#0284c7', '#2563eb', '#38bdf8'];
-
-const BackgroundParticles = memo(() => (
-  <Particles
-    particleColors={PARTICLE_COLORS}
-    particleCount={90}
-    particleSpread={10}
-    speed={0.1}
-    particleBaseSize={180}
-    glow={0.6}
-    twinkle={0.25}
-    moveParticlesOnHover
-    hoverEffect="parallax"
-    sizeRandomness={1}
-    shape="circle"
-    cameraDistance={18}
-    pixelRatio={1.25}
-    clickBurst
-    intro
-    lightMode={false}
-  />
-));
 
 const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
@@ -106,27 +84,16 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
   },
 ];
 
-const latestSuccessTs = (history?: SyncRecord[]): number | null => {
-  if (!Array.isArray(history)) return null;
-  let latest = 0;
-  for (const item of history) {
-    if (item?.status === 'success' && typeof item.timestamp === 'number' && item.timestamp > latest) {
-      latest = item.timestamp;
-    }
-  }
-  return latest > 0 ? latest : null;
-};
-
+const fullSyncDate = (ts: number) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(ts);
 const formatLastSynced = (ts: number | null, now: number): string => {
-  if (!ts) return 'Auto-sync ready';
+  if (!ts) return 'No solutions synced yet';
   const diffMs = Math.max(0, now - ts);
   const mins = Math.floor(diffMs / 60_000);
-  if (mins < 1) return 'Last synced just now';
-  if (mins < 60) return `Last synced ${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `Last synced ${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  return `Last synced ${days}d ago`;
+  if (mins < 1) return 'Last synced: Just now';
+  if (mins < 60) return `Last synced: ${mins} minute${mins === 1 ? '' : 's'} ago`;
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  return 'Last synced: ' + (new Date(ts).toDateString() === yesterday.toDateString() ? 'Yesterday' : fullSyncDate(ts));
 };
 
 const GitBranchIcon = ({ size = 15 }: { size?: number }) => (
@@ -220,6 +187,8 @@ function App() {
   const creatingRepoRef = useRef(false);
   const [createdRepo, setCreatedRepo] = useState('');
   const [repoError, setRepoError] = useState('');
+  const [destinationIssue, setDestinationIssue] = useState<{ error: string; recovery?: 'github' | 'repository' }>();
+  const [checkingDestination, setCheckingDestination] = useState(false);
   const [switchingRepo, setSwitchingRepo] = useState(false);
   const [confirmSwitch, setConfirmSwitch] = useState<'account' | null>(null);
   const switchDialog = useRef<HTMLDialogElement>(null);
@@ -289,8 +258,10 @@ function App() {
   useEffect(() => {
     if (!hasRuntime) return;
     const onStorage = (changes: Record<string, chrome.storage.StorageChange>, areaName: string) => {
-      if (areaName === 'local' && changes.history) {
-        setLastSyncedAt(latestSuccessTs(changes.history.newValue as SyncRecord[] | undefined));
+      if (areaName === 'local' && (changes.history || changes.progressCache || changes.settings)) {
+        void msg({ type: 'GET_SETUP_STATE' }).then(result => {
+          setLastSyncedAt(result?.lastSyncedAt ?? null);
+        });
         setNow(Date.now());
       }
     };
@@ -350,6 +321,28 @@ function App() {
     card?.focus({ preventScroll: true });
   }, [Boolean(s), needsRepository, recoveryFocus]);
 
+  const linkedRepo = s?.repository;
+  const linkedBranch = s?.branch;
+  useEffect(() => {
+    let active = true;
+    setDestinationIssue(undefined);
+    if (linkedRepo && linkedBranch && authLogin) {
+      void msg({ type: 'CHECK_DESTINATION' }).then(result => {
+        if (active && result?.error) setDestinationIssue(result);
+      });
+    }
+    return () => { active = false; };
+  }, [linkedRepo, linkedBranch, authLogin, githubConnection?.status]);
+
+  const recheckDestination = async () => {
+    setCheckingDestination(true);
+    try {
+      const result = await msg({ type: 'CHECK_DESTINATION', restore: true });
+      setDestinationIssue(result?.error ? result : undefined);
+    } finally {
+      setCheckingDestination(false);
+    }
+  };
   const finishing = githubConnection?.status === 'finishing';
   if (!s) return <main role="status">{connectedFromGitHub ? 'Finishing sign-in…' : 'Loading Aqua…'}</main>;
 
@@ -479,10 +472,11 @@ function App() {
 
   return (
     <>
-      <BackgroundParticles />
+      <AquaBackground dark={Boolean(s.darkMode)} />
       <main className="options">
       <header className="options-topbar">
         <div className="topbar-left">
+          <WhatsNew surface="aqua" />
           {(() => {
             const ready = Boolean(authLogin && s.repository && s.branch);
             const label = finishing ? 'Finishing sign-in…' : ready ? 'Auto-Sync Active' : 'Setup Needed';
@@ -666,7 +660,9 @@ function App() {
                         <path d="M12 7v5.2l3.4 2.1" className="gh-sync-clock-hands" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </span>
-                    <span>{formatLastSynced(lastSyncedAt, now)}</span>
+                    {lastSyncedAt ? <time dateTime={new Date(lastSyncedAt).toISOString()} title={fullSyncDate(lastSyncedAt)}
+                      aria-label={'Last synced ' + fullSyncDate(lastSyncedAt)}>{formatLastSynced(lastSyncedAt, now)}</time>
+                      : <span>No solutions synced yet</span>}
                   </div>
                 </div>
                 <span className="gh-profile-ext-btn" aria-label="Open GitHub profile">
@@ -870,8 +866,9 @@ function App() {
         </section>
 
         <section
+          id="repository"
           ref={repoCardRef}
-          className="card"
+          className={destinationIssue?.recovery === 'repository' ? 'card repository-recovery' : 'card'}
           tabIndex={-1}
           style={openMenu ? { zIndex: 25 } : undefined}
         >
@@ -892,8 +889,8 @@ function App() {
               </div>
             </div>
             <CardStatusPill
-              ok={Boolean(authLogin && s.repository)}
-              label={authLogin && s.repository ? 'Active' : 'Select Repository'}
+              ok={Boolean(authLogin && s.repository && !destinationIssue?.recovery)}
+              label={destinationIssue?.recovery ? 'Needs attention' : authLogin && s.repository ? 'Active' : 'Select Repository'}
             />
           </div>
 
@@ -1339,6 +1336,14 @@ function App() {
             </div>
           )}
 
+          {destinationIssue && <div className="repo-recovery-note" role="status">
+            <p>{destinationIssue.error}</p>
+            <button type="button" className="secondary" disabled={checkingDestination || openingGitHub}
+              onClick={() => destinationIssue.recovery === 'github' ? void connectGitHub() : void recheckDestination()}>
+              {checkingDestination ? 'Checking…' : destinationIssue.recovery === 'github' ? 'Reconnect GitHub' :
+                destinationIssue.recovery === 'repository' ? 'Reconnect Repository' : 'Retry'}
+            </button>
+          </div>}
           {repoError && <p className="bad" role="alert">{repoError}</p>}
           {createdRepo && createdRepo === s.repository && (
             <p className="ok repo-create-success" role="status">

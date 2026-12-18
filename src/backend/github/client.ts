@@ -1,7 +1,7 @@
 const api = 'https://api.github.com';
 
 export class GitHubError extends Error {
-  constructor(readonly status: number, message: string, readonly branchProtected = false) {
+  constructor(readonly status: number, message: string, readonly branchProtected = false, readonly retryAt?: number) {
     super(message);
   }
 }
@@ -20,6 +20,7 @@ export class GitHubClient {
   private fetch(path: string, init: RequestInit = {}) {
     return fetch(api + path, {
       ...init,
+      ...(init.method && init.method !== 'GET' ? { redirect: 'manual' as const } : {}),
       headers: {
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
@@ -32,9 +33,20 @@ export class GitHubClient {
   private check(response: Response) {
     if (response.ok) return;
     const status = response.status;
+    if (response.type === 'opaqueredirect' || status >= 300 && status < 400) {
+      throw new GitHubError(460, 'GitHub redirected this repository request. Select the current repository before syncing.');
+    }
     if (status === 401) throw new GitHubError(status, 'GitHub sign-in expired or was revoked. Reconnect in the Aqua page.');
     if (status === 404) throw new GitHubError(status, 'Repository or branch unavailable. It may have moved, been deleted, or be inaccessible. Link an available repository and branch in the Aqua page.');
-    if (status === 403) throw new GitHubError(status, 'GitHub API error (403): permission denied or rate limited.');
+    const retry = response.headers.get('Retry-After');
+    const reset = response.headers.get('X-RateLimit-Reset');
+    if (status === 429 || status === 403 && (retry || response.headers.get('X-RateLimit-Remaining') === '0')) {
+      const at = retry && /^\d+$/.test(retry) ? Date.now() + Number(retry) * 1000
+        : retry ? Date.parse(retry) : Number(reset) * 1000;
+      throw new GitHubError(429, 'GitHub is limiting requests. Aqua will retry after the limit resets.', false,
+        Number.isFinite(at) && at > Date.now() ? at : Date.now() + 300_000);
+    }
+    if (status === 403) throw new GitHubError(status, 'GitHub denied access. Check your permissions and reconnect the repository.');
     throw new GitHubError(status, 'GitHub API error (' + status + ')');
   }
 
@@ -51,6 +63,9 @@ export class GitHubClient {
     });
     if (response.status === 304) return null;
     this.check(response);
+    if (response.redirected && !response.url.includes('/repos/' + repo + '/git/trees/')) {
+      throw new GitHubError(460, 'GitHub redirected this repository request. Select the current repository before syncing.');
+    }
     const tree = await response.json() as GitTree;
     if (!Array.isArray(tree.tree) || typeof tree.sha !== 'string') throw new Error('GitHub did not return a repository tree.');
     return { ...tree, etag: response.headers.get('ETag') ?? undefined };
@@ -196,6 +211,10 @@ export class GitHubClient {
     );
     if (response.status === 403 || response.status === 422) {
       const details = await response.clone().json().catch(() => null) as { message?: string } | null;
+      if (response.status === 403 && /rate limit/i.test(details?.message ?? '') &&
+          !response.headers.has('Retry-After') && !response.headers.has('X-RateLimit-Remaining')) {
+        throw new GitHubError(429, 'GitHub is limiting requests. Aqua will retry after the limit resets.', false, Date.now() + 300_000);
+      }
       if (/protected branch|repository rule violations|through a pull request/i.test(details?.message ?? '')) {
         throw new GitHubError(response.status, 'GitHub branch rules require a pull request.', true);
       }
