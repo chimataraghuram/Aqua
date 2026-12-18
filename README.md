@@ -182,7 +182,7 @@ Aqua puts accepted code in platform folders, updates the repository’s About de
 
 Aqua creates the four supported platform folders in new repositories it creates. When linking an existing repository, and on later syncs, Aqua automatically organizes identifiable legacy solutions and clears empty placeholders from older builds. Other files stay in place. The generated README lists platforms with saved solutions, most recently active first, and shows up to 12 months of recorded coding activity.
 
-**Duplicate detection** preserves the existing solution and solve date when Aqua recognizes a problem in the linked branch. **Smart Problem Search** in the Aqua page finds synced problems by name, platform, difficulty, topic, or language using available catalog metadata.
+**Duplicate detection** preserves the existing solution and solve date when Aqua recognizes a problem in the linked branch. **Smart Problem Search** in the generated repository README lets you browse synced problems by platform, difficulty, topic, or language and find names in the full catalog with your browser’s Find command.
 
 ![Your GitHub repository, automatically organised with platform folders and an auto-generated README](assets/screenshots/10-repository-organization.png)
 

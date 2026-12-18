@@ -194,6 +194,40 @@ export const repoReadme = (
     return record.path ? `[${lang}](${pathLink(record.path)})` : lang;
   };
 
+  const markdownText = (text: string) => text.replace(/[\r\n]+/g, ' ').replace(/[\\<>[\]*_`]/g, '\\$&');
+  const htmlText = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const browseGroups = (label: string, values: (record: SyncRecord) => string[]) => {
+    const groups = new Map<string, { label: string; records: SyncRecord[] }>();
+    for (const record of list) {
+      const seen = new Set<string>();
+      for (const name of values(record).map(value => value.trim())) {
+        const value = name.toLowerCase();
+        if (!value || seen.has(value)) continue;
+        seen.add(value);
+        const group = groups.get(value) || { label: name, records: [] };
+        group.records.push(record);
+        groups.set(value, group);
+      }
+    }
+    if (!groups.size) return '';
+    const sections = [...groups.values()].sort((a, b) => a.label.localeCompare(b.label, 'en')).map(group => {
+      const links = group.records.map(record => {
+        const title = markdownText(record.submission.title);
+        const link = record.path ? `[${title}](${pathLink(record.path)})` : title;
+        return `- ${link} · ${platformLabel(record.submission.platform)}`;
+      });
+      return `<details>\n<summary>${htmlText(group.label)} (${links.length})</summary>\n\n${links.join('\n')}\n\n</details>`;
+    });
+    return `<details>\n<summary>${label}</summary>\n\n${sections.join('\n\n')}\n\n</details>`;
+  };
+  const searchSection = list.length ? [
+    '#### Smart Problem Search',
+    'Open the full catalog and use your browser’s Find command to look up a problem by name. Use the groups below to browse by difficulty, topic, or language, or open the platform catalog.',
+    browseGroups('Browse by difficulty', record => record.submission.difficulty ? [record.submission.difficulty] : []),
+    browseGroups('Browse by topic', record => record.submission.tags ?? []),
+    browseGroups('Browse by language', record => [languageLabel(record.submission.language, record.path)]),
+  ].filter(Boolean).join('\n\n') + '\n\n' : '';
+
   const allColumns: { table: string }[] = [];
   for (let start = 0; start < list.length; start += problemsPerColumn) {
     const end = Math.min(start + problemsPerColumn, list.length);
@@ -324,7 +358,7 @@ ${platformRows}
 
 ${activitySection}<h3 align="center">📚 Solved Problems Catalog</h3>
 
-${centeredCatalog(`Click to view all ${total} solved problems`, catalogTable(allColumns) || 'No problems synced yet.')}
+${searchSection}${centeredCatalog(`Click to view all ${total} solved problems`, catalogTable(allColumns) || 'No problems synced yet.')}
 
 ${platformColumns.length ? `${centeredCatalog('🏷️ Click to browse problems by Platform', catalogTable(platformColumns))}
 

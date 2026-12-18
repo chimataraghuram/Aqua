@@ -108,7 +108,6 @@ export type Message =
   | { type: 'GET_STATE' }
   | { type: 'GET_SETUP_STATE' }
   | { type: 'REFRESH_PROGRESS' }
-  | { type: 'GET_SEARCH_PROGRESS' }
   | { type: 'OPEN_SYNC_RECOVERY'; target: SyncRecovery }
   | { type: 'GET_CAPTURE_STATE' }
   | { type: 'CHECK_PROBLEM'; url: string }
@@ -159,7 +158,6 @@ export function isMessage(value: unknown): value is Message {
     case 'GET_SETUP_STATE':
     case 'GET_CAPTURE_STATE':
     case 'REFRESH_PROGRESS':
-    case 'GET_SEARCH_PROGRESS':
     case 'CONNECT_GITHUB':
     case 'DISCONNECT_GITHUB':
     case 'GET_REPOS':

@@ -476,8 +476,6 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
     }
     case 'REFRESH_PROGRESS':
       return queueProgressRefresh(true);
-    case 'GET_SEARCH_PROGRESS':
-      return queueProgressRefresh(false);
     case 'OPEN_SYNC_RECOVERY':
       await chrome.tabs.create({ url: chrome.runtime.getURL(`aqua.html?focus=${message.target}`) });
       return { ok: true };

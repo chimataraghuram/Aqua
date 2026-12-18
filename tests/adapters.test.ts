@@ -134,6 +134,20 @@ describe('multi-platform sync helpers', () => {
     expect(md).toContain('Solve More. Code More. Manage Less');
   });
 
+  it('adds searchable metadata groups to the managed README', () => {
+    const submission = sample('leetcode', { title: 'Two Sum', difficulty: 'Easy', tags: ['Array', 'array'], language: 'Python3' });
+    const markdown = repoReadme('owner', 'owner/solutions', [
+      { id: 'fixture', timestamp: 1, status: 'success', submission, path: 'LeetCode/0001-two-sum/0001-two-sum.py' },
+    ]);
+    expect(markdown).toContain('#### Smart Problem Search');
+    expect(markdown).toContain('<summary>Easy (1)</summary>');
+    expect(markdown).toContain('<summary>Array (1)</summary>');
+    expect(markdown).toContain('<summary>Python (1)</summary>');
+    expect(markdown).toContain('[Two Sum](LeetCode/0001-two-sum/0001-two-sum.py) · LeetCode');
+    expect(markdown).toContain('Click to browse problems by Platform');
+    expect(repoReadme('owner', 'owner/solutions')).not.toContain('Smart Problem Search');
+  });
+
   it('lays out large catalogs in one horizontal strip per section and keeps the original README link hidden', () => {
     const records = Array.from({ length: 35 }, (_, index) => {
       const slug = `fixture-${index + 1}`;

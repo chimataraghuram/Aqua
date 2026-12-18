@@ -614,8 +614,8 @@ body.dark .badge-oauth {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  justify-content: space-evenly;
+  gap: clamp(8px, 1.1vw, 14px);
   font-size: 13px;
   color: #475569;
   animation: glassFadeIn 190ms cubic-bezier(.2, .8, .2, 1) backwards;
@@ -4213,7 +4213,7 @@ body.dark .confirm-repo-chip {
   align-items: center;
   gap: 14px;
   min-width: 0;
-  flex: 1.35 1 auto;
+  flex: 0 1 auto;
 }
 
 .dev-footer-logo-wrap {
@@ -4557,7 +4557,7 @@ body.dark .dev-footer-social-linkedin {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     justify-items: center;
-    gap: 18px 24px;
+    gap: 16px 20px;
   }
 
   .dev-footer-divider {
@@ -4568,7 +4568,7 @@ body.dark .dev-footer-social-linkedin {
 @media (max-width: 640px) {
   .dev-footer {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 12px;
   }
 
   .options-topbar {
@@ -5250,59 +5250,5 @@ body.dark .dev-footer-contact-heading {
 
 body.dark .feedback-fab {
   border-color: #296386;
-  color: #7dd3fc;
-}
-
-.aqua-problem-search {
-  margin-block: 24px;
-}
-
-.aqua-problem-search h2 {
-  margin: 0 0 6px;
-}
-
-.aqua-problem-search label,
-.aqua-problem-search li span {
-  display: block;
-  color: #475569;
-}
-
-.aqua-problem-search input {
-  width: 100%;
-  margin-block-start: 10px;
-}
-
-.aqua-problem-search ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.aqua-problem-search li {
-  border-block-start: 1px solid #cbd5e1;
-  padding-block: 10px;
-  overflow-wrap: anywhere;
-}
-
-.aqua-problem-search li a {
-  color: #075985;
-  font-weight: 700;
-}
-
-.aqua-problem-search li span {
-  font-size: .85em;
-  margin-block-start: 4px;
-}
-
-body.dark .aqua-problem-search label,
-body.dark .aqua-problem-search li span {
-  color: #b8cee6;
-}
-
-body.dark .aqua-problem-search li {
-  border-color: #334155;
-}
-
-body.dark .aqua-problem-search li a {
   color: #7dd3fc;
 }

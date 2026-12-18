@@ -6,7 +6,6 @@ import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from '
 import Particles from '../components/Particles';
 import PlatformMark from '../components/PlatformMark';
 import GitHubVerificationCode from '../components/GitHubVerificationCode';
-import ProblemSearch from './ProblemSearch';
 
 function RepositoryActivity({ label }: { label: string }) {
   return (
@@ -63,8 +62,6 @@ const msg = (x: unknown) =>
           ? { settings: defaults, auth: null, lastSyncedAt: null }
           : { ok: true }
       );
-
-const loadSyncedProblems = () => msg({ type: 'GET_SEARCH_PROGRESS' });
 
 const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: string; tileColor: string; svg: ReactNode }> = [
   {
@@ -1481,8 +1478,6 @@ function App() {
           {error && <p className="bad">{error}</p>}
         </div>
       )}
-
-      {syncReady && <ProblemSearch key={JSON.stringify([authLogin, s.repository, s.branch])} load={loadSyncedProblems} />}
 
       <footer className="dev-footer">
         <div className="dev-footer-brand">
