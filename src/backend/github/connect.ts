@@ -142,13 +142,16 @@ async function handleVerificationNotification(copy: boolean) {
 
 async function openHub(connection: PendingConnection) {
   const hub = chrome.runtime.getURL('aqua.html?connected=1');
+  if (connection.hubTabId != null) {
+    const aqua = await chrome.tabs.get(connection.hubTabId).catch(() => undefined);
+    if (aqua?.url?.startsWith(chrome.runtime.getURL('/'))) {
+      await focusTab(connection.hubTabId, hub);
+      return;
+    }
+  }
   const tab = connection.tabId == null ? undefined : await chrome.tabs.get(connection.tabId).catch(() => undefined);
   if (tab?.id != null && isVerificationPage(tab.url ?? tab.pendingUrl)) {
     await focusTab(tab.id, hub);
-    return;
-  }
-  if (connection.hubTabId != null && await chrome.tabs.get(connection.hubTabId).catch(() => undefined)) {
-    await focusTab(connection.hubTabId, hub);
     return;
   }
   await chrome.tabs.create({ url: hub });
@@ -233,10 +236,10 @@ async function finishConnection(connection: FinishingConnection) {
   try {
     const remaining = connection.expiresAt - Date.now();
     if (remaining <= 0) throw new Error('Sign-in timed out');
-    const { login } = await new GitHubClient(connection.token).user(AbortSignal.timeout(Math.min(remaining, 12000)));
+    const { login, avatar_url: avatarUrl } = await new GitHubClient(connection.token).user(AbortSignal.timeout(Math.min(remaining, 12000)));
     if (!login) throw new Error('GitHub did not return an account');
     if (!(await isCurrent())) return;
-    await storage.saveAuth({ token: connection.token, login });
+    await storage.saveAuth({ token: connection.token, login, avatarUrl });
     if (await isCurrent()) await cancelGitHubConnection();
   } catch {
     if (await isCurrent()) await fail('Could not finish GitHub sign-in. Connect again to retry.');
@@ -304,7 +307,7 @@ async function poll() {
 chrome.alarms?.onAlarm.addListener(event => { if (event.name === alarm) void poll(); });
 chrome.runtime.onStartup?.addListener(() => { void poll(); });
 chrome.tabs.onUpdated?.addListener((tabId, change) => {
-  if (change.url || change.status === 'complete') {
+  if (change.url || change.status) {
     // A GitHub navigation is a wake-up signal. Only the token response confirms authorization.
     void getConnection().then(connection => {
       if (connection?.status === 'pending' && connection.tabId === tabId) return poll();

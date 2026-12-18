@@ -13,12 +13,14 @@ export interface ProgressEntry {
   tags?: string[];
   path: string;
   timestamp: number;
+  syncedAt?: number;
 }
 
 export interface ProgressSnapshot {
   entries: ProgressEntry[];
   etag?: string;
   catalog?: ProgressEntry[];
+  timeZone?: string;
 }
 
 export function progressKey(destination: SyncDestination) {
@@ -37,7 +39,8 @@ export function solutionUrl(destination: SyncDestination, path: string) {
 export function localProgress(records: SyncRecord[], destination: SyncDestination): ProgressEntry[] {
   return records.flatMap(record => {
     const { submission, path } = record;
-    if (record.status !== 'success' || !path || record.writeBranch || !submission.code) return [];
+    if (record.status !== 'success' || !path || record.writeBranch || !submission.code ||
+        !Number.isFinite(submission.timestamp) || submission.timestamp <= 0) return [];
 
     const knownDestination = record.destination
       ? matchesSyncDestination(record.destination, destination.login, destination)
@@ -55,7 +58,8 @@ export function localProgress(records: SyncRecord[], destination: SyncDestinatio
       difficulty: submission.difficulty,
       tags: submission.tags,
       path,
-      timestamp: submission.timestamp || record.timestamp,
+      timestamp: submission.timestamp,
+      syncedAt: record.syncedAt,
     }];
   });
 }
@@ -71,8 +75,8 @@ export function mergeProgress(...lists: ProgressEntry[][]): ProgressEntry[] {
 }
 
 export function progressRecords(entries: ProgressEntry[], destination: SyncDestination): SyncRecord[] {
-  return entries.map(({ id, path, timestamp, problemNumber, ...submission }) => ({
-    id, path, timestamp,
+  return entries.map(({ id, path, timestamp, syncedAt, problemNumber, ...submission }) => ({
+    id, path, timestamp, syncedAt,
     submission: { ...submission, id: problemNumber, timestamp, code: '' },
     status: 'success',
     commitUrl: solutionUrl(destination, path),
@@ -88,7 +92,8 @@ function isProgressEntry(value: unknown): value is ProgressEntry {
     (entry.difficulty === undefined || typeof entry.difficulty === 'string') &&
     (entry.tags === undefined || (Array.isArray(entry.tags) && entry.tags.every(tag => typeof tag === 'string'))) &&
     typeof entry.path === 'string' &&
-    typeof entry.timestamp === 'number' && Number.isFinite(entry.timestamp) && entry.timestamp > 0;
+    typeof entry.timestamp === 'number' && Number.isFinite(entry.timestamp) && entry.timestamp > 0 &&
+    (entry.syncedAt === undefined || typeof entry.syncedAt === 'number' && Number.isFinite(entry.syncedAt) && entry.syncedAt > 0);
 }
 
 async function readProgress(client: GitHubClient, target: SyncDestination, etag?: string, ref = target.branch) {
@@ -96,17 +101,23 @@ async function readProgress(client: GitHubClient, target: SyncDestination, etag?
   if (response.status === 'unchanged') return response;
   if (response.status === 'missing') return { status: 'missing', entries: [] as ProgressEntry[], etag: undefined, sha: undefined } as const;
 
-  const decoded: { version?: unknown; entries?: unknown } = JSON.parse(response.text ?? 'null');
-  if (decoded?.version !== 1 || !Array.isArray(decoded.entries) || !decoded.entries.every(isProgressEntry)) {
-    throw new Error('Aqua could not read the shared GitHub progress file.');
+  let decoded: { version?: unknown; entries?: unknown; timeZone?: unknown } | null;
+  try {
+    decoded = JSON.parse(response.text ?? 'null');
+  } catch {
+    decoded = null;
   }
-  return { status: 'found', entries: decoded.entries, etag: response.etag, sha: response.sha } as const;
+  if (decoded?.version !== 1 || !Array.isArray(decoded.entries) || !decoded.entries.every(isProgressEntry)) {
+    throw new GitHubError(460, 'The repository’s Aqua progress file is unreadable. Restore it from Git history or reconnect a working repository.');
+  }
+  const timeZone = typeof decoded.timeZone === 'string' ? decoded.timeZone : undefined;
+  return { status: 'found', entries: decoded.entries, etag: response.etag, sha: response.sha, timeZone } as const;
 }
 
 export async function fetchProgress(client: GitHubClient, destination: SyncDestination, cached?: ProgressSnapshot, ref = destination.branch): Promise<ProgressSnapshot> {
   const result = await readProgress(client, destination, cached?.etag, ref);
   if (result.status === 'unchanged' && cached) return cached;
-  if (result.status === 'found') return { entries: result.entries, etag: result.etag };
+  if (result.status === 'found') return { entries: result.entries, etag: result.etag, timeZone: result.timeZone };
   if (result.status === 'missing' && !cached?.entries.length) return { entries: [] };
   // A missing file can also mean that an existing private repository is inaccessible.
   throw new Error('Shared progress is unavailable on GitHub.');
@@ -122,7 +133,7 @@ export async function publishProgress(client: GitHubClient, destination: SyncDes
       const lines = [...entries].sort((a, b) => a.id.localeCompare(b.id)).map(entry => JSON.stringify(entry));
       await client.putOnce(
         destination.repository, progressPath(destination), ref,
-        `{"version":1,"entries":[\n${lines.join(',\n')}\n]}\n`, 'chore(aqua): record synced practice progress', current.sha,
+        `{"version":1,"timeZone":${JSON.stringify(current.status === 'found' ? current.timeZone || 'UTC' : Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC')},"entries":[\n${lines.join(',\n')}\n]}\n`, 'chore(aqua): record synced practice progress', current.sha,
       );
       return entries;
     } catch (error) {

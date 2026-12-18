@@ -134,6 +134,32 @@ describe('multi-platform sync helpers', () => {
     expect(md).toContain('Solve More. Code More. Manage Less');
   });
 
+  it('adds searchable metadata groups to the managed README', () => {
+    const submission = sample('leetcode', { title: 'Two Sum', difficulty: 'Easy', tags: ['Array', 'array'], language: 'Python3' });
+    const markdown = repoReadme('owner', 'owner/solutions', [
+      { id: 'fixture', timestamp: 1, status: 'success', submission, path: 'LeetCode/0001-two-sum/0001-two-sum.py' },
+      { id: 'retry', timestamp: 2, status: 'success', submission, path: 'LeetCode/0001-two-sum/0001-two-sum.py' },
+    ]);
+    expect(markdown).toContain('<h4 align="center">Smart Problem Search</h4>');
+    expect(markdown).toContain('<summary align="center">Easy (1)</summary>');
+    expect(markdown).toContain('<summary align="center">Array (1)</summary>');
+    expect(markdown).toContain('<summary align="center">Python (1)</summary>');
+    expect(markdown).toContain('| [Two Sum](LeetCode/0001-two-sum/0001-two-sum.py) | LeetCode |');
+    expect(markdown).toContain('Click to browse problems by Platform');
+    expect(markdown.match(/Smart Problem Search/g)).toHaveLength(1);
+    expect(markdown.match(/>Easy \(1\)<\/summary>/g)).toHaveLength(1);
+    expect(markdown).toContain('\n---\n\n<h3 align="center">📚 Solved Problems Catalog');
+    expect(repoReadme('owner', 'owner/solutions')).not.toContain('Smart Problem Search');
+  });
+
+  it('sanitizes problem IDs and gives distinct file types their own paths', () => {
+    const problem = sample('codechef', { id: 'ROUND:42/1', slug: 'sample-problem' });
+    expect(solutionPath({ ...problem, language: ' Python3 ' }, defaults))
+      .toBe('CodeChef/round-42-1-sample-problem/round-42-1-sample-problem.py');
+    expect(solutionPath({ ...problem, language: 'Java' }, defaults)).toMatch(/\.java$/);
+    expect(solutionPath({ ...problem, language: 'Other / Language' }, defaults)).toMatch(/-other-language\.txt$/);
+  });
+
   it('lays out large catalogs in one horizontal strip per section and keeps the original README link hidden', () => {
     const records = Array.from({ length: 35 }, (_, index) => {
       const slug = `fixture-${index + 1}`;
@@ -148,7 +174,9 @@ describe('multi-platform sync helpers', () => {
     expect(overviewAndCatalog).toMatch(/\| 10 \| \[fixture-10\][\s\S]*<\/td>\s*<td valign="top">[\s\S]*\| 11 \| \[fixture-11\]/);
     expect(browse.match(/#### LeetCode \(cont\.\)/g)).toHaveLength(3);
     expect(browse).toContain('[fixture-35](https://leetcode.com/problems/fixture-35/)');
-    expect(overviewAndCatalog).toMatch(/\| Platform \| Directory \| Solved \| Status \|[\s\S]*HackerRank[\s\S]*0 \| 🟡 Ready \|/);
+    const platformTable = overviewAndCatalog.split('| Platform | Directory | Solved | Status |')[1].split('</td>')[0];
+    expect(platformTable).toContain('[`LeetCode/`](LeetCode/)');
+    expect(platformTable).not.toContain('HackerRank');
     expect(overviewAndCatalog).toContain('| Difficulty | Solved | Ratio | Progress |');
     expect(markdown).not.toContain('README before Aqua');
     expect(markdown).toContain(`<!-- aqua:previous-readme ${'a'.repeat(40)} -->`);

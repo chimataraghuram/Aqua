@@ -33,10 +33,19 @@ export function problemFromUrl(input: string): Problem | undefined {
 
 export const problemId = (problem: Pick<Problem, 'platform' | 'slug'>) => `${problem.platform}:${slugify(problem.slug)}`;
 
+export function problemReadmeHeading(markdown: string) {
+  const heading = markdown.match(/^\s*#{1,2}\s+\[([^\]]+)\]\(([^)]+)\)/);
+  const html = !heading && markdown.match(/^\s*<h[12]>\s*<a\s+href=["']([^"']+)["'][^>]*>([^<]+)<\/a>/i);
+  const url = heading?.[2] || (html && html[1]);
+  const problem = url && problemFromUrl(url);
+  if (problem) return { problem, title: heading?.[1] || (html && html[2]) || problem.slug };
+}
+
 interface Catalog {
   sha: string;
   etag?: string;
   files: Map<string, GitTreeEntry>;
+  occupied: Set<string>;
   solves: Map<string, ProgressEntry>;
   unlabelled: Map<string, string[]>;
 }
@@ -123,6 +132,7 @@ export async function readSolutionCatalog(client: GitHubClient, target: SyncDest
   }
 
   const entries = snapshot.truncated ? await allFiles(client, target.repository, snapshot.sha) : snapshot.tree;
+  const occupied = new Set(entries.filter(entry => entry.type !== 'tree').map(entry => entry.path));
   const files = new Map(entries.filter(entry => entry.type === 'blob' && entry.mode !== '120000').map(entry => [entry.path, entry]));
   const solves = new Map<string, ProgressEntry>();
   const readme = files.get('README.md');
@@ -135,11 +145,18 @@ export async function readSolutionCatalog(client: GitHubClient, target: SyncDest
     const file = parts.pop()!;
     const folder = parts.pop();
     const basename = file.slice(0, file.lastIndexOf('.')).toLowerCase();
-    if (!folder || (basename !== folder.toLowerCase() && basename.replace(/-v\d+$/, '') !== folder.toLowerCase())) continue;
+    if (!folder) continue;
     const slug = slugify(folder.replace(/^\d{4,}-/, ''));
     if (!slug) continue;
     const platform = parts.reverse().map(part => part.toLowerCase())
       .find((part): part is Platform => platforms.includes(part as Platform));
+    if (basename !== folder.toLowerCase() && basename.replace(/-v\d+$/, '') !== folder.toLowerCase()) {
+      const sibling = files.get(path.slice(0, path.lastIndexOf('/')) + '/README.md');
+      if (!platform || !sibling) continue;
+      const markdown = await client.readBlob(target.repository, sibling.sha);
+      const identity = problemReadmeHeading(markdown)?.problem;
+      if (!identity || identity.platform !== platform || identity.slug !== slug || !markdown.includes('./' + file)) continue;
+    }
     if (platform) {
       const problem = knownProblem(platform, slug);
       const key = problemId(problem);
@@ -151,7 +168,7 @@ export async function readSolutionCatalog(client: GitHubClient, target: SyncDest
     }
   }
 
-  const catalog = { sha: snapshot.sha, etag: 'etag' in snapshot ? snapshot.etag : undefined, files, solves, unlabelled };
+  const catalog = { sha: snapshot.sha, etag: 'etag' in snapshot ? snapshot.etag : undefined, files, occupied, solves, unlabelled };
   lastCatalog = { key, catalog };
   return catalog;
 }
@@ -168,10 +185,9 @@ export async function findCatalogProblem(client: GitHubClient, target: SyncDesti
   for (const path of catalog.unlabelled.get(problem.slug) ?? []) {
     const readme = catalog.files.get(`${path.slice(0, path.lastIndexOf('/'))}/README.md`)!;
     const markdown = await client.readBlob(target.repository, readme.sha);
-    const heading = markdown.match(/^# \[([^\]]+)\]\(([^)]+)\)/);
-    const identity = heading && problemFromUrl(heading[2]);
-    if (identity && problemId(identity) === key) {
-      const entry = legacyEntry(identity, path, heading[1]);
+    const heading = problemReadmeHeading(markdown);
+    if (heading && problemId(heading.problem) === key) {
+      const entry = legacyEntry(heading.problem, path, heading.title);
       catalog.solves.set(key, entry);
       return entry;
     }

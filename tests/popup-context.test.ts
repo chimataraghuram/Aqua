@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { popupContext } from '../src/shared/popup-context';
+import { describe, expect, it, vi } from 'vitest';
+import { popupContext, resolvePopupContext } from '../src/shared/popup-context';
 
 describe('popup context', () => {
   const extension = 'chrome-extension://aqua/';
@@ -24,6 +24,12 @@ describe('popup context', () => {
     'chrome://extensions/',
     'chrome-search://local-ntp/local-ntp.html',
     'edge://newtab/',
+    'https://cr.m365copilotapp.svc.cloud.microsoft/chat?PC=BINBAN&surface=ntp',
+    'https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi',
+    'https://microsoftedge.microsoft.com/addons/detail/example',
+    'https://addons.mozilla.org/en-US/firefox/',
+    'about:blank',
+    'extension://aqua/aqua.html',
     'about:preferences',
     'chrome-extension://aqua/welcome.html',
     'chrome-extension://another-extension/settings.html',
@@ -39,11 +45,25 @@ describe('popup context', () => {
     'https://leetcode.com.example.org/',
     'https://example.org/?url=https://github.com/',
     'https://chimataraghuram.github.io/AnotherProject/',
+    'https://cr.m365copilotapp.svc.cloud.microsoft/chat',
   ])('defaults to Privacy Zone at %s', url => {
     expect(popupContext(url, extension)).toBe('privacy');
   });
 
   it.each([undefined, '', 'invalid URL'])('treats %s as an unavailable address', url => {
     expect(popupContext(url, extension)).toBe('unavailable');
+  });
+
+  it('recognizes Aqua tabs when the URL is withheld, without classifying unrelated unknown tabs', async () => {
+    const getContexts = vi.fn(async (filter: { tabIds: number[] }) => filter.tabIds.includes(4) ? [{ tabId: 4 }] : []);
+    vi.stubGlobal('chrome', { runtime: { getURL: () => extension, getContexts, ContextType: { TAB: 'TAB' } } });
+    try {
+      expect(await resolvePopupContext({ id: 4 })).toBe('dashboard');
+      expect(await resolvePopupContext({ id: 8 })).toBe('unavailable');
+      expect(await resolvePopupContext({ id: 9, url: 'https://www.google.com/' })).toBe('privacy');
+      expect(getContexts).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

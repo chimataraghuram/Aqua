@@ -48,6 +48,11 @@ export interface SyncRecord {
   destination?: SyncDestination;
   writeBranch?: string;
   problemReadmeWritten?: boolean;
+  syncedAt?: number;
+  retryAt?: number | null;
+  rateLimitedUntil?: number;
+  attempts?: number;
+  recovery?: SyncRecovery;
 }
 
 export interface SyncDestination {
@@ -72,6 +77,7 @@ export function matchesSyncDestination(
 export interface Auth {
   token: string;
   login: string;
+  avatarUrl?: string;
 }
 
 export type SyncRecovery = 'github' | 'repository';
@@ -105,7 +111,10 @@ export const defaults: Settings = {
 
 export type Message =
   | { type: 'GET_STATE' }
+  | { type: 'GET_SETUP_STATE' }
   | { type: 'REFRESH_PROGRESS' }
+  | { type: 'CHECK_DESTINATION'; restore?: boolean }
+  | { type: 'CLAIM_RELEASE'; surface: 'aqua' | 'popup' }
   | { type: 'OPEN_SYNC_RECOVERY'; target: SyncRecovery }
   | { type: 'GET_CAPTURE_STATE' }
   | { type: 'CHECK_PROBLEM'; url: string }
@@ -152,7 +161,12 @@ function isSubmission(value: unknown): value is Submission {
 export function isMessage(value: unknown): value is Message {
   if (!object(value)) return false;
   switch (value.type) {
+    case 'CHECK_DESTINATION':
+      return value.restore === undefined || typeof value.restore === 'boolean';
+    case 'CLAIM_RELEASE':
+      return value.surface === 'aqua' || value.surface === 'popup';
     case 'GET_STATE':
+    case 'GET_SETUP_STATE':
     case 'GET_CAPTURE_STATE':
     case 'REFRESH_PROGRESS':
     case 'CONNECT_GITHUB':

@@ -1,4 +1,5 @@
 import type { Platform, Settings, Submission, SyncRecord } from './types';
+import { activityPath, type codingActivity } from './activity';
 
 export const languageExtensions: Record<string, string> = {
   python: '.py',
@@ -52,10 +53,12 @@ export const safePath = (p: string) => {
 };
 
 export const solutionPath = (s: Submission, c: Settings) => {
+  const slug = slugify(s.slug) || slugify(s.title) || 'solution';
+  const problemId = s.id && slugify(s.id);
   let folder =
-    c.includeId && s.id
-      ? `${s.id.padStart(4, '0')}-${slugify(s.slug)}`
-      : slugify(s.slug);
+    c.includeId && problemId && problemId !== slug
+      ? `${/^\d+$/.test(problemId) ? problemId.padStart(4, '0') : problemId}-${slug}`
+      : slug;
   if (c.difficultyFolders && s.difficulty) {
     folder = `${slugify(s.difficulty)}/${folder}`;
   }
@@ -63,9 +66,11 @@ export const solutionPath = (s: Submission, c: Settings) => {
     folder = `${slugify(s.language)}/${folder}`;
   }
   folder = `${platformLabel(s.platform)}/${folder}`;
-  const fileName = folder.split('/').pop() || slugify(s.slug);
-  const ext = languageExtensions[s.language.toLowerCase()] || '.txt';
-  return safePath(`${c.rootFolder}/${folder}/${fileName}${ext}`);
+  const fileName = folder.split('/').pop() || slug;
+  const language = s.language.trim().toLowerCase();
+  const extension = Object.hasOwn(languageExtensions, language) ? languageExtensions[language] : '';
+  const suffix = extension || `-${slugify(language) || 'text'}.txt`;
+  return safePath(`${c.rootFolder}/${folder}/${fileName}${suffix}`);
 };
 
 export const readme = (s: Submission, path: string) =>
@@ -124,7 +129,8 @@ function catalogTable(columns: { heading?: string; table: string }[]) {
 }
 
 function centeredCatalog(label: string, contents: string) {
-  return `<table align="center">
+  return `<div align="center">
+<table align="center">
 <tr><td align="center">
 
 <details>
@@ -135,20 +141,27 @@ ${contents}
 </details>
 
 </td></tr>
-</table>`;
+</table>
+</div>`;
 }
 
 export const repoReadme = (
   login: string,
   repo: string,
   records: SyncRecord[] = [],
-  readmeOptions: { previousReadme?: string; rootFolder?: string } = {},
+  readmeOptions: { previousReadme?: string; rootFolder?: string; activity?: ReturnType<typeof codingActivity> } = {},
 ) => {
   const unique = new Map<string, SyncRecord>();
+  const alternatives = new Map<string, SyncRecord[]>();
   for (const r of records) {
     if (r.status === 'success') {
       const k = `${r.submission.platform || 'leetcode'}:${slugify(r.submission.slug)}`;
       if (!unique.has(k)) unique.set(k, r);
+      const files = alternatives.get(k) ?? [];
+      if (r.path && !files.some(item => item.path === r.path)) {
+        files.push(r);
+        alternatives.set(k, files);
+      }
     }
   }
   const list = Array.from(unique.values());
@@ -159,6 +172,7 @@ export const repoReadme = (
       const lastActive = items.reduce((latest, item) => Math.max(latest, item.timestamp), 0);
       return { platform, items, lastActive };
     })
+    .filter(({ items }) => items.length > 0)
     .sort((a, b) => b.lastActive - a.lastActive || b.items.length - a.items.length);
   const pathLink = (path: string) => path.split('/').map(encodeURIComponent).join('/');
   const diffCount = (d: string) =>
@@ -170,7 +184,8 @@ export const repoReadme = (
   const medium = diffCount('medium');
   const hard = diffCount('hard');
 
-  const lastSynced = new Date().toISOString().slice(0, 10);
+  const lastSyncTime = records.reduce((latest, record) => Math.max(latest, record.syncedAt ?? 0), 0);
+  const lastSynced = lastSyncTime ? new Date(lastSyncTime).toISOString().slice(0, 10) : 'Unavailable';
 
   const langCounts = new Map<string, number>();
   for (const r of list) {
@@ -181,16 +196,54 @@ export const repoReadme = (
 
   const diffBadge = (d?: string) => {
     const k = (d || '').toLowerCase();
-    if (k === 'easy') return '🟢 Easy';
-    if (k === 'medium') return '🟡 Medium';
-    if (k === 'hard') return '🔴 Hard';
-    return `⚪ ${d || 'Unknown'}`;
+    if (k === 'easy') return '<kbd>🟢 Easy</kbd>';
+    if (k === 'medium') return '<kbd>🟡 Medium</kbd>';
+    if (k === 'hard') return '<kbd>🔴 Hard</kbd>';
+    return '<kbd>⚪ Unknown</kbd>';
   };
 
   const solutionLink = (record: SyncRecord) => {
-    const lang = languageLabel(record.submission.language, record.path);
-    return record.path ? `[${lang}](${pathLink(record.path)})` : lang;
+    const key = `${record.submission.platform || 'leetcode'}:${slugify(record.submission.slug)}`;
+    return (alternatives.get(key) ?? [record]).map(item => {
+      const lang = languageLabel(item.submission.language, item.path);
+      return item.path ? `[${lang}](${pathLink(item.path)})` : lang;
+    }).join(' · ');
   };
+
+  const markdownText = (text: string) => text.replace(/[\r\n]+/g, ' ').replace(/[\\<>[\]*_`]/g, '\\$&');
+  const htmlText = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const browseGroups = (label: string, values: (record: SyncRecord) => string[]) => {
+    const groups = new Map<string, { label: string; records: SyncRecord[] }>();
+    for (const record of list) {
+      const seen = new Set<string>();
+      for (const name of values(record).map(value => value.trim())) {
+        const value = name.toLowerCase();
+        if (!value || seen.has(value)) continue;
+        seen.add(value);
+        const group = groups.get(value) || { label: name, records: [] };
+        group.records.push(record);
+        groups.set(value, group);
+      }
+    }
+    if (!groups.size) return '';
+    const sections = [...groups.values()].sort((a, b) => a.label.localeCompare(b.label, 'en')).map(group => {
+      const rows = group.records.map(record => {
+        const title = markdownText(record.submission.title);
+        const link = record.path ? `[${title}](${pathLink(record.path)})` : title;
+        return `| ${link.replaceAll('|', '\\|')} | ${platformLabel(record.submission.platform)} |`;
+      });
+      const table = ['| Solution | Platform |', '| :--- | :---: |', ...rows].join('\n');
+      return centeredCatalog(`${htmlText(group.label)} (${rows.length})`, table);
+    });
+    return centeredCatalog(label, sections.join('\n\n'));
+  };
+  const searchSection = list.length ? [
+    '<h4 align="center">Smart Problem Search</h4>',
+    '<p align="center">Open the full catalog and use your browser’s Find command to look up a problem by name.</p>',
+    browseGroups('Browse by difficulty', record => record.submission.difficulty ? [record.submission.difficulty] : []),
+    browseGroups('Browse by topic', record => record.submission.tags ?? []),
+    browseGroups('Browse by language', record => [languageLabel(record.submission.language, record.path)]),
+  ].filter(Boolean).join('\n\n') + '\n\n' : '';
 
   const allColumns: { table: string }[] = [];
   for (let start = 0; start < list.length; start += problemsPerColumn) {
@@ -245,12 +298,27 @@ export const repoReadme = (
       ? `[\`${platformLabel(platform)}/\`](${pathLink(directory)}/)`
       : 'See problem links below';
     const icon = `<img src="${assetBase}/images/platforms/${platformIcons[platform]}" width="16" height="16" align="absmiddle" alt="" />`;
-    return `| ${icon} **${platformLabel(platform)}** | ${folder} | ${items.length} | ${items.length ? '🟢 Active' : '🟡 Ready'} |`;
-  }).join('\n');
+    return `| ${icon} **${platformLabel(platform)}** | ${folder} | ${items.length} | 🟢 Active |`;
+  }).join('\n') || '| No solutions yet | — | 0 | — |';
   const progressBar = (count: number) => {
     const filled = total ? Math.round(count / total * 6) : 0;
     return `\`${'█'.repeat(filled)}${'░'.repeat(6 - filled)}\``;
   };
+  const activity = readmeOptions.activity;
+  const activitySection = activity ? `---
+
+<h3 align="center">📅 Coding Activity Heatmap</h3>
+
+<p align="center"><img src="${activityPath}" alt="Daily accepted problems over the previous 12 months" /></p>
+
+<table align="center">
+<tr><th>Active Coding Days (last 12 months)</th><th>Current Coding Streak</th><th>Longest Coding Streak</th></tr>
+<tr><td align="center">${activity.active}</td><td align="center">${activity.current} days</td><td align="center">${activity.longest} days</td></tr>
+</table>
+
+<p align="center">Counts unique problems with recorded acceptance dates across supported platforms. Calendar time zone: ${activity.timeZone}. Streaks use all recorded dates.${activity.undated ? ` ${activity.undated} saved problem(s) have no recorded acceptance date.` : ''}</p>
+
+` : '';
 
   return `<!-- aqua:managed-readme -->
 ${previous}<div align="center">
@@ -284,6 +352,8 @@ Maintained by the Aqua extension
 
 </div>
 
+---
+
 <h3 align="center">📊 Platforms & Progress</h3>
 
 <table align="center">
@@ -308,11 +378,15 @@ ${platformRows}
 </tr>
 </table>
 
+${activitySection}---
+
 <h3 align="center">📚 Solved Problems Catalog</h3>
 
-${centeredCatalog(`Click to view all ${total} solved problems`, catalogTable(allColumns) || 'No problems synced yet.')}
+${searchSection}${searchSection ? '---\n\n' : ''}${centeredCatalog(`Click to view all ${total} solved problems`, catalogTable(allColumns) || 'No problems synced yet.')}
 
-${platformColumns.length ? `${centeredCatalog('🏷️ Click to browse problems by Platform', catalogTable(platformColumns))}
+${platformColumns.length ? `---
+
+${centeredCatalog('🏷️ Click to browse problems by Platform', catalogTable(platformColumns))}
 
 ` : ''}---
 
