@@ -15,7 +15,7 @@ Aqua is a free, privacy-first browser extension that automatically syncs accepte
 Free · Ad-free · Tracker-free · Source-available
 
 <p>
-  <img src="https://img.shields.io/badge/Chrome_Web_Store-Under_Review-4285F4?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIxIiByeD0iMyIgZmlsbD0iI2VlZSIvPjxyZWN0IHg9IjgiIHk9IjQiIHdpZHRoPSI4IiBoZWlnaHQ9IjIiIHJ4PSIxIiBmaWxsPSIjYWFhIi8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iOCIgZmlsbD0iIzM0YTg1MyIvPjxwYXRoIGQ9Ik01IDExYTggOCAwIDAgMSAxNC0xSDEybC00IDd6IiBmaWxsPSIjZWE0MzM1Ii8%2BPHBhdGggZD0iTTE5IDEwYTggOCAwIDAgMS03IDEzbDQtOC00LTV6IiBmaWxsPSIjZmJiYzA0Ii8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iNC41IiBmaWxsPSIjZmZmIi8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iMy42IiBmaWxsPSIjNDI4NWY0Ii8%2BPC9zdmc%2B" alt="Chrome Web Store — Under Review" />
+  <a href="https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi"><img src="https://img.shields.io/badge/Chrome_Web_Store-Install_Aqua-4285F4?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIxIiByeD0iMyIgZmlsbD0iI2VlZSIvPjxyZWN0IHg9IjgiIHk9IjQiIHdpZHRoPSI4IiBoZWlnaHQ9IjIiIHJ4PSIxIiBmaWxsPSIjYWFhIi8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iOCIgZmlsbD0iIzM0YTg1MyIvPjxwYXRoIGQ9Ik01IDExYTggOCAwIDAgMSAxNC0xSDEybC00IDd6IiBmaWxsPSIjZWE0MzM1Ii8%2BPHBhdGggZD0iTTE5IDEwYTggOCAwIDAgMS03IDEzbDQtOC00LTV6IiBmaWxsPSIjZmJiYzA0Ii8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iNC41IiBmaWxsPSIjZmZmIi8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iMy42IiBmaWxsPSIjNDI4NWY0Ii8%2BPC9zdmc%2B" alt="Install Aqua from Chrome Web Store" /></a>
 </p>
 <p>
   <a href="https://github.com/chimataraghuram/Aqua/releases/latest"><img src="https://img.shields.io/badge/GitHub_Releases-Manual_Install-0284c7?style=for-the-badge&logo=github&logoColor=white" alt="GitHub releases — manual installation" /></a>
@@ -29,7 +29,7 @@ Free · Ad-free · Tracker-free · Source-available
 
 </div>
 
-> **Chrome Web Store status:** Submitted for review; public Store installation is not yet available. GitHub releases are separate manual-install builds. Check each release’s notes and checksum; an earlier GitHub ZIP may differ from the Store build.
+> **Chrome Web Store status:** Approved and published on 18 December 2026 (maintainer-reported). [Install Aqua from Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi). GitHub releases are separate manual-install builds. Check each release’s notes and checksum; an earlier GitHub ZIP may differ from the Store build.
 
 [![Quick Start](https://img.shields.io/badge/Quick_Start-334155?style=for-the-badge&logo=rocket&logoColor=white)](#quick-start) [![Features](https://img.shields.io/badge/Features-334155?style=for-the-badge&logo=lightning&logoColor=white)](#features) [![Screenshots](https://img.shields.io/badge/Screenshots-334155?style=for-the-badge&logo=image&logoColor=white)](#aqua-in-action) [![Platforms](https://img.shields.io/badge/Platforms-334155?style=for-the-badge&logo=stackblitz&logoColor=white)](#supported-platforms) [![Privacy](https://img.shields.io/badge/Privacy-334155?style=for-the-badge&logo=letsencrypt&logoColor=white)](#privacy--security) [![Development](https://img.shields.io/badge/Development-334155?style=for-the-badge&logo=github&logoColor=white)](#architecture--development) [![Support](https://img.shields.io/badge/Support-334155?style=for-the-badge&logo=github&logoColor=white)](#documentation--support)
 
@@ -54,7 +54,7 @@ I named this extension **Aqua**, derived from the Latin word for water. Just as 
 
 ## Quick Start
 
-1. **Install Aqua.** Until the Chrome Web Store listing is live, see the [installation guide](docs/installation.md) for manual installation and local builds.
+1. **Install Aqua.** [Get Aqua from Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi). For manual installation and local builds, see the [installation guide](docs/installation.md).
 2. **Connect GitHub.** Pin Aqua and click **Connect with GitHub** in the popup. GitHub opens directly. If it asks for the one-time code, press **Ctrl+V** if Aqua copied it or use the code from the system notification. Aqua opens the **Aqua** page when GitHub confirms authorization.
 3. **Choose where solutions go.** Select an existing repository and branch, or create one from the Aqua page. Aqua automatically selects the new repo and switches to **Use existing**. New repositories default to **Public** so people can see the work you choose to share.
 4. **Start solving.** All four supported platforms sync automatically after you link a repository and branch. Aqua saves the answer code after an accepted result, organizes the files, and maintains the linked branch’s root README. Click the status pill to open the saved file on GitHub.
@@ -382,7 +382,7 @@ Load `dist/chrome/` using **Load unpacked** at `chrome://extensions` with Develo
 - **Package.** Aqua uses Manifest V3 with browser-specific build targets. Keep the package version and the target manifest version aligned. Run `npm run package:chrome` to bundle executable code locally and produce the Chrome ZIP and SHA-256 checksum. The packager checks required files and manifest placement and rejects remote script tags, dynamic JavaScript evaluation, and files such as private keys or environment files. [Build scripts](package.json) · [Chrome packager](scripts/package-chrome.ps1)
 - **Automated checks.** GitHub Actions runs TypeScript, ESLint, Vitest, browser builds, and Chrome and Firefox packaging. The tests cover supported problem routes and platform adapters, repository access, progress, and retry behavior. [CI workflow](.github/workflows/ci.yml) · [Tests](tests/)
 - **Manual checks.** The maintainer reports testing LeetCode, GeeksforGeeks, CodeChef, and HackerRank with real accepted submissions and checking the release ZIP. Those checks complement CI and cover the tested browser sessions and flows. [Test repository](https://github.com/chimataraghuram/testing)
-- **Store submission.** The privacy policy, permission justifications, support links, and reviewer walkthrough are documented above. The README walkthrough is complete. Store screenshots were prepared and the maintainer reports submitting Aqua for review. Approval and public availability remain unconfirmed. Platform permission and artwork authorization are recorded as pending in the review notes unless separately resolved. [Chrome release and review](docs/chrome-store-review.md)
+- **Store submission.** The privacy policy, permission justifications, support links, and reviewer walkthrough are documented above. The README walkthrough is complete. The maintainer reports Chrome Web Store approval and publication on 18 December 2026. [Official Store listing](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi). Platform permission and artwork authorization are recorded as pending in the review notes unless separately resolved. [Chrome release and review](docs/chrome-store-review.md)
 - **Platform permissions and the final ZIP.** The supported-platform list describes technical integration. Before distributing any build, verify that each included integration is permitted and build the upload ZIP from the approved commit. Check the commit and checksum even if an older release uses the same version number. [Release checklist](docs/chrome-store-review.md#before-submitting)
 
 </details>
@@ -394,7 +394,7 @@ Load `dist/chrome/` using **Load unpacked** at `chrome://extensions` with Develo
 Aqua v1.0.0 marks the beginning of its journey. Future improvements will focus on making coding practice simpler, more accessible, and more productive for students and developers.
 
 ### Upcoming Releases
-- Official **Chrome Web Store** launch, pending review approval.
+- Official **Chrome Web Store** launch — published 18 December 2026 (maintainer-reported). [Install Aqua](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi).
 - Additional browser releases, subject to compatibility testing and store requirements.
 
 ### Planned Features
