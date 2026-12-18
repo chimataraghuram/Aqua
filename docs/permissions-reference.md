@@ -32,3 +32,11 @@ The [Chrome manifest](../manifest/manifest.chrome.json) and [build configuration
 Chrome grants coding-site access at the host level. The packaged `content_scripts.matches` limits where the scripts are injected. The worker also uses those matching URLs to notify open problem tabs when the linked destination changes. The editor bridge can obtain submitted source on LeetCode and HackerRank. It passes source code to the content script, and the worker receives the submission only after an accepted verdict. [Manifest](../manifest/manifest.chrome.json) · [Editor bridge](../src/content/editor.ts) · [Submission observer](../src/content/observe-submission.ts)
 
 Chrome permissions and GitHub authorization are separate grants. For the full reach of GitHub’s `repo` scope and how to revoke it, see [GitHub setup](github-setup.md).
+
+## Why repository write access is needed
+
+Aqua intentionally maintains a structured root README so students can turn accepted solutions into a recruiter-readable coding portfolio. Platform and problem organization, solve totals, difficulty and progress help visitors understand coding practice without visiting each coding platform. Linking replaces the existing root README on the selected branch; earlier committed versions remain in Git history. Use a dedicated practice repository if you want to preserve an existing README.
+
+New repositories default to Public to make a portfolio shareable with recruiters and peers. Anyone can view public solutions and progress; choose Private before creation if you prefer restricted access. Existing repository visibility is unchanged. Automatic commits can contribute to the GitHub contribution graph when they meet GitHub's eligibility rules; public visibility is not required and contributions are not guaranteed. Private contribution counts can also be displayed through GitHub profile settings.
+
+These are product design choices, not additional Chrome permissions. GitHub API host access and OAuth authorization support repository writes; the selected destination does not narrow the OAuth token's full scope. See [privacy policy](../PRIVACY.md) and [GitHub setup](github-setup.md).

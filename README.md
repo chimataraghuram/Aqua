@@ -10,6 +10,8 @@ Aqua is a free, privacy-first browser extension that automatically syncs accepte
 
 **Focus on solving problems. Let Aqua handle the organization.**
 
+**Turn your GitHub into a recruiter-readable coding portfolio, automatically.**
+
 Free · Ad-free · Tracker-free · Source-available
 
 <p>
@@ -61,6 +63,11 @@ I named this extension **Aqua**, derived from the Latin word for water. Just as 
 > GitHub authorization requests the `repo` scope, which can cover multiple public and private repositories. Sync targets the selected repository and branch. Linking replaces and maintains that branch’s root README; the About metadata option is on by default. New repositories default to Public, where anyone can see synced code. Choose Private if needed and disable About updates to keep existing metadata. Use a dedicated practice repository if you want to preserve an existing README.
 
 ### What linking a repository authorizes
+
+**Why Aqua manages your README:** Aqua intentionally maintains a structured root README so students can turn accepted solutions into a recruiter-readable coding portfolio. Platform and problem organization, solve totals, difficulty and progress help visitors understand coding practice without visiting each coding platform. Linking replaces the existing root README on the selected branch; earlier committed versions remain in Git history. Use a dedicated practice repository if you want to preserve an existing README.
+
+**Why Public is the default:** New repositories default to Public to make a portfolio shareable with recruiters and peers. Anyone can view public solutions and progress; choose Private before creation if you prefer restricted access. Existing repository visibility is unchanged. Automatic commits can contribute to the GitHub contribution graph when they meet GitHub's eligibility rules; public visibility is not required and contributions are not guaranteed. Private contribution counts can also be displayed through GitHub profile settings.
+
 
 The optional About setting can replace the repository-wide description, website and topics; turn it off before confirming to preserve them. The linked branch’s managed README is a separate feature, and earlier committed versions stay in Git history. GitHub determines which commits qualify for your contribution graph. [GitHub setup](docs/github-setup.md) · [Contribution rules](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions)
 
@@ -391,6 +398,8 @@ Aqua v1.0.0 marks the beginning of its journey. Future improvements will focus o
 - Additional browser releases, subject to compatibility testing and store requirements.
 
 ### Planned Features
+- **Target for v1.1:** DSA topic breakdown (arrays, strings, dynamic programming, trees, graphs and more), where reliable topic metadata is available. Not yet implemented.
+- Consider an explicit confirmation when linking a repository that already contains a README; not yet implemented.
 - Explore additional coding platforms, including **Codeforces**, **AtCoder**, and **InterviewBit**, subject to compatibility and platform permissions.
 - Improved conflict resolution for duplicate submissions.
 - Multi-repository routing for individual coding platforms.

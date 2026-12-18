@@ -18,7 +18,17 @@ GitHub’s OAuth App `repo` scope can authorize access to other public and priva
 
 If you operate your own GitHub OAuth app, enable Device Flow and enter its public client ID in the Aqua page. Aqua does not need its client secret.
 
+
+## Why Aqua manages your coding portfolio
+
+Aqua intentionally maintains a structured root README so students can turn accepted solutions into a recruiter-readable coding portfolio. Platform and problem organization, solve totals, difficulty and progress help visitors understand coding practice without visiting each coding platform. Linking replaces the existing root README on the selected branch; earlier committed versions remain in Git history. Use a dedicated practice repository if you want to preserve an existing README.
+
+New repositories default to Public to make a portfolio shareable with recruiters and peers. Anyone can view public solutions and progress; choose Private before creation if you prefer restricted access. Existing repository visibility is unchanged. Automatic commits can contribute to the GitHub contribution graph when they meet GitHub's eligibility rules; public visibility is not required and contributions are not guaranteed. Private contribution counts can also be displayed through GitHub profile settings.
+
+[GitHub contribution rules](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions)
+
 ## Protected Branches (Auto-PR Mode)
+
 
 If your selected branch (such as `main`) has branch protection rules enabled, Aqua will automatically:
 1. Create a new branch `aqua/<problem-slug>-<id>`.
