@@ -13,7 +13,7 @@ Aqua is a free, privacy-first browser extension that automatically syncs accepte
 Free · Ad-free · Tracker-free · Source-available
 
 <p>
-  <img src="https://img.shields.io/badge/Chrome_Web_Store-Under_Review-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store — Under Review" />
+  <img src="https://img.shields.io/badge/Chrome_Web_Store-Under_Review-4285F4?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIxIiByeD0iMyIgZmlsbD0iI2VlZSIvPjxyZWN0IHg9IjgiIHk9IjQiIHdpZHRoPSI4IiBoZWlnaHQ9IjIiIHJ4PSIxIiBmaWxsPSIjYWFhIi8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iOCIgZmlsbD0iIzM0YTg1MyIvPjxwYXRoIGQ9Ik01IDExYTggOCAwIDAgMSAxNC0xSDEybC00IDd6IiBmaWxsPSIjZWE0MzM1Ii8%2BPHBhdGggZD0iTTE5IDEwYTggOCAwIDAgMS03IDEzbDQtOC00LTV6IiBmaWxsPSIjZmJiYzA0Ii8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iNC41IiBmaWxsPSIjZmZmIi8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iMy42IiBmaWxsPSIjNDI4NWY0Ii8%2BPC9zdmc%2B" alt="Chrome Web Store — Under Review" />
 </p>
 <p>
   <a href="https://github.com/chimataraghuram/Aqua/releases/latest"><img src="https://img.shields.io/badge/GitHub_Releases-Manual_Install-0284c7?style=for-the-badge&logo=github&logoColor=white" alt="GitHub releases — manual installation" /></a>
@@ -29,7 +29,7 @@ Free · Ad-free · Tracker-free · Source-available
 
 > **Chrome Web Store status:** Submitted for review; public Store installation is not yet available. GitHub releases are separate manual-install builds. Check each release’s notes and checksum; an earlier GitHub ZIP may differ from the Store build.
 
-[Quick Start](#quick-start) · [Features](#features) · [Screenshots](#aqua-in-action) · [Platforms](#supported-platforms) · [Privacy](#privacy--security) · [Development](#architecture--development) · [Support](#documentation--support)
+[![Quick Start](https://img.shields.io/badge/Quick_Start-334155?style=for-the-badge&logo=rocket&logoColor=white)](#quick-start) [![Features](https://img.shields.io/badge/Features-334155?style=for-the-badge&logo=lightning&logoColor=white)](#features) [![Screenshots](https://img.shields.io/badge/Screenshots-334155?style=for-the-badge&logo=image&logoColor=white)](#aqua-in-action) [![Platforms](https://img.shields.io/badge/Platforms-334155?style=for-the-badge&logo=stackblitz&logoColor=white)](#supported-platforms) [![Privacy](https://img.shields.io/badge/Privacy-334155?style=for-the-badge&logo=letsencrypt&logoColor=white)](#privacy--security) [![Development](https://img.shields.io/badge/Development-334155?style=for-the-badge&logo=github&logoColor=white)](#architecture--development) [![Support](https://img.shields.io/badge/Support-334155?style=for-the-badge&logo=github&logoColor=white)](#documentation--support)
 
 ---
 
@@ -251,7 +251,9 @@ Aqua is designed for desktop browsers. Chrome 120+ is the primary release target
 
 </details>
 
-See the [installation guide](docs/installation.md) for browser-specific steps.
+For browser-specific steps:
+
+[![Installation Guide](https://img.shields.io/badge/Installation_Guide-334155?style=for-the-badge&logo=googlechrome&logoColor=white)](docs/installation.md)
 
 ---
 
@@ -357,15 +359,15 @@ Load `dist/chrome/` using **Load unpacked** at `chrome://extensions` with Develo
 
 ## Documentation & Support
 
-- [Installation Guide](docs/installation.md) — Build from source and load in Chrome/Edge/Brave
-- [Privacy Policy](PRIVACY.md) — What Aqua reads, sends to GitHub, and keeps locally
-- [Permissions Reference](docs/permissions-reference.md) — Each Chrome grant, its purpose, and the code that uses it
-- [Getting Started](docs/getting-started.md) — Connect GitHub and sync your first solution
-- [Chrome Release & Review](docs/chrome-store-review.md) — Build the upload ZIP and test the review flow
-- [GitHub Setup](docs/github-setup.md) — OAuth Device Flow and Auto-PR
-- [Supported Platforms](docs/supported-platforms.md) — URL patterns and detection details
-- [Troubleshooting](docs/troubleshooting.md) & [FAQ](docs/faq.md) — Common fixes and answers
-- [Support](docs/support.md) · [Changelog](CHANGELOG.md)
+- [![Installation Guide](https://img.shields.io/badge/Installation_Guide-334155?style=for-the-badge&logo=googlechrome&logoColor=white)](docs/installation.md) — Build from source and load in Chrome/Edge/Brave
+- [![Privacy Policy](https://img.shields.io/badge/Privacy_Policy-334155?style=for-the-badge&logo=letsencrypt&logoColor=white)](PRIVACY.md) — What Aqua reads, sends to GitHub, and keeps locally
+- [![Permissions Reference](https://img.shields.io/badge/Permissions_Reference-334155?style=for-the-badge&logo=keycdn&logoColor=white)](docs/permissions-reference.md) — Each Chrome grant, its purpose, and the code that uses it
+- [![Getting Started](https://img.shields.io/badge/Getting_Started-334155?style=for-the-badge&logo=gitbook&logoColor=white)](docs/getting-started.md) — Connect GitHub and sync your first solution
+- [![Chrome Release & Review](https://img.shields.io/badge/Chrome_Release_%26_Review-334155?style=for-the-badge&logo=googlechrome&logoColor=white)](docs/chrome-store-review.md) — Build the upload ZIP and test the review flow
+- [![GitHub Setup](https://img.shields.io/badge/GitHub_Setup-334155?style=for-the-badge&logo=github&logoColor=white)](docs/github-setup.md) — OAuth Device Flow and Auto-PR
+- [![Supported Platforms](https://img.shields.io/badge/Supported_Platforms-334155?style=for-the-badge&logo=leetcode&logoColor=white)](docs/supported-platforms.md) — URL patterns and detection details
+- [![Troubleshooting](https://img.shields.io/badge/Troubleshooting-334155?style=for-the-badge&logo=github&logoColor=white)](docs/troubleshooting.md) & [![FAQ](https://img.shields.io/badge/FAQ-334155?style=for-the-badge&logo=github&logoColor=white)](docs/faq.md) — Common fixes and answers
+- [![Support](https://img.shields.io/badge/Support-334155?style=for-the-badge&logo=github&logoColor=white)](docs/support.md) · [![Changelog](https://img.shields.io/badge/Changelog-334155?style=for-the-badge&logo=github&logoColor=white)](CHANGELOG.md)
 
 <details>
 <summary>Release verification and distribution checklist</summary>
