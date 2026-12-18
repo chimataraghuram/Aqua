@@ -131,7 +131,9 @@ function UninstallApp() {
               return (
                 <div
                   key={item.title}
+                  className="goodbye-choice"
                   role="button"
+                  aria-pressed={selected}
                   tabIndex={0}
                   onClick={() => setActiveCard(idx)}
                   onKeyDown={(e) => {
@@ -143,13 +145,11 @@ function UninstallApp() {
                   style={{
                     padding: '12px 12px',
                     borderRadius: '12px',
-                    border: selected ? '1.5px solid rgba(14,165,233,0.65)' : '1px solid rgba(148,163,184,0.25)',
+                    border: selected ? '1px solid rgba(14,165,233,0.65)' : '1px solid rgba(148,163,184,0.25)',
                     background: selected
                       ? dark ? 'rgba(14,165,233,0.14)' : 'rgba(224,242,254,0.65)'
                       : dark ? 'rgba(15,23,42,0.55)' : 'rgba(255,255,255,0.68)',
                     boxShadow: selected ? '0 8px 20px rgba(14,165,233,0.14)' : 'none',
-                    transform: selected ? 'translateY(-2px)' : 'none',
-                    transition: 'all 0.2s ease',
                     cursor: 'pointer',
                     textAlign: 'center',
                     color: 'inherit',
@@ -197,6 +197,8 @@ function UninstallApp() {
                   <button
                     key={r.id}
                     type="button"
+                    className="goodbye-choice"
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedReason(isSelected ? null : r.id)}
                     style={{
                       padding: '5px 10px',
@@ -206,12 +208,11 @@ function UninstallApp() {
                       whiteSpace: 'nowrap',
                       flexShrink: 0,
                       cursor: 'pointer',
-                      border: isSelected ? '1.5px solid #0ea5e9' : '1px solid rgba(148,163,184,0.32)',
+                      border: isSelected ? '1px solid #0ea5e9' : '1px solid rgba(148,163,184,0.32)',
                       background: isSelected
                         ? dark ? 'rgba(14,165,233,0.22)' : 'rgba(224,242,254,0.85)'
                         : dark ? 'rgba(30,41,59,0.75)' : '#ffffff',
                       color: 'inherit',
-                      transition: 'all 0.15s ease',
                     }}
                   >
                     {r.label}
@@ -220,7 +221,7 @@ function UninstallApp() {
               })}
             </div>
             {selectedReason && (
-              <div className="subtitle" style={{ marginTop: '8px', fontSize: '11.5px' }}>
+              <div className="subtitle motion-reveal" role="status" style={{ marginTop: '8px', fontSize: '11.5px' }}>
                 Thank you for your feedback! 💙
               </div>
             )}
@@ -293,12 +294,12 @@ function UninstallApp() {
                 borderRadius: '9999px',
                 background: 'rgba(239, 68, 68, 0.08)',
                 border: '1px solid rgba(239, 68, 68, 0.25)',
-                color: '#dc2626',
+                color: 'var(--accent-danger, #b91c1c)',
                 fontSize: '11.5px',
                 fontWeight: 600,
               }}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
                 <circle cx="12" cy="12" r="10" />
                 <line x1="12" y1="8" x2="12" y2="12" />
                 <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -329,7 +330,7 @@ function UninstallApp() {
           </div>
           <hr style={{ margin: '0 0 16px' }} />
 
-          <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#64748b', marginBottom: '8px' }}>
+          <div className="subtitle" style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '8px' }}>
             Connect with the Developer
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>

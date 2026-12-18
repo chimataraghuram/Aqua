@@ -1,4 +1,4 @@
-import { popupContext } from '../shared/popup-context';
+import { popupContext, resolvePopupContext } from '../shared/popup-context';
 import { setToolbarIcon } from '../shared/toolbar-icon';
 import { defaults, isMessage, matchesSyncDestination, type Auth, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
 import { storage, trustedStorage } from './storage';
@@ -6,7 +6,9 @@ import { GitHubClient, GitHubError } from './github/client';
 import { cancelGitHubConnection, githubConnectionState, isGitHubConnectionBusy, startGitHubConnection, verificationNotificationId } from './github/connect';
 import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecords, publishProgress, solutionUrl } from './progress';
 import { findCatalogProblem, problemFromUrl, problemId, progressWithCatalog, readSolutionCatalog } from './catalog';
-import { aquaChromeWebStoreUrl, commitMessage, platformLabel, readme, repoReadme, solutionPath } from '../shared/utils';
+import { organizationPlan } from './organize';
+import { aquaChromeWebStoreUrl, commitMessage, platformLabel, readme, repoReadme, safePath, solutionPath } from '../shared/utils';
+import { activityPath, activitySvg, codingActivity } from '../shared/activity';
 
 const isAquaProject = (repository?: string) => repository?.toLowerCase() === 'chimataraghuram/aqua';
 const protectedRepoError = 'The Aqua project repository is protected. Choose a repository for your coding solutions.';
@@ -173,7 +175,7 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
   await storage.add(record);
   await storage.removePending(record.id);
   if (!record.writeBranch) {
-    await ensureRepoReady(client, repository, baseBranch, auth.login, settings.rootFolder).catch(() => {});
+    await ensureRepoReady(client, destination, settings).catch(() => {});
   }
   if (settings.notifySuccess) {
     await notify('Aqua synced', `Aqua synced ${submission.title} to GitHub.`).catch(() => {});
@@ -205,8 +207,15 @@ async function retryAllPending(settings: Settings, auth: Auth) {
     }
   }
 }
-const updateIcon = (tabId: number, url?: string) =>
-  setToolbarIcon(tabId, popupContext(url, chrome.runtime.getURL('/')));
+const iconUpdates = new Map<number, symbol>();
+async function updateIcon(tabId: number, url?: string) {
+  const update = Symbol();
+  iconUpdates.set(tabId, update);
+  const context = await resolvePopupContext({ id: tabId, url });
+  if (iconUpdates.get(tabId) !== update) return;
+  iconUpdates.delete(tabId);
+  await setToolbarIcon(tabId, context);
+}
 chrome.runtime.onInstalled.addListener(async details => {
   try { await chrome.runtime.setUninstallURL('https://chimataraghuram.github.io/Aqua/uninstall.html'); } catch {}
   if (details.reason === 'install') {
@@ -225,7 +234,7 @@ chrome.runtime.onInstalled.addListener(async details => {
     if (entries.length) {
       await publishProgress(client, destination, entries).catch(() => {});
     }
-    await ensureRepoReady(client, destination.repository, destination.branch, auth.login, settings.rootFolder).catch(() => {});
+    await ensureRepoReady(client, destination, settings).catch(() => {});
   });
 });
 let updatePending = false;
@@ -255,7 +264,13 @@ async function tryReloadUpdate() {
 }
 
 chrome.runtime.onUpdateAvailable?.addListener(() => { updatePending = true; void tryReloadUpdate(); });
-chrome.tabs.onRemoved.addListener(() => { void tryReloadUpdate(); });
+chrome.tabs.onRemoved.addListener(tabId => {
+  iconUpdates.delete(tabId);
+  void tryReloadUpdate();
+});
+chrome.tabs.onCreated?.addListener(tab => {
+  if (tab.id != null && tab.active) void updateIcon(tab.id, tab.url);
+});
 chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
   if (info.url || info.status === 'complete') {
     void updateIcon(tabId, tab.url);
@@ -263,6 +278,12 @@ chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
   }
 });
 chrome.tabs.onActivated.addListener(({tabId})=>{chrome.tabs.get(tabId,tab=>{if (!chrome.runtime.lastError && tab) void updateIcon(tabId, tab.url)})});
+chrome.windows?.onFocusChanged?.addListener(windowId => {
+  if (windowId === chrome.windows.WINDOW_ID_NONE) return;
+  void chrome.tabs.query({ active: true, windowId }).then(([tab]) => {
+    if (tab?.id != null) return updateIcon(tab.id, tab.url);
+  }).catch(() => {});
+});
 
 function selectedDestination(auth: Auth | null, settings: Settings): SyncDestination | undefined {
   if (auth && settings.repository && settings.branch && !isAquaProject(settings.repository)) {
@@ -292,7 +313,17 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
           throw new GitHubError(409, 'The original README changed during migration.');
         }
       }
-      const markdown = repoReadme(login, repository, progressRecords(entries, destination), { previousReadme, rootFolder });
+      const activity = codingActivity(entries);
+      const svg = activitySvg(activity);
+      const encoder = new TextEncoder();
+      const blob = encoder.encode('blob ' + encoder.encode(svg).length + '\0' + svg);
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-1', blob));
+      const svgSha = Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('');
+      const existingSvg = catalog.files.get(activityPath);
+      if (existingSvg?.sha !== svgSha) {
+        await client.putOnce(repository, activityPath, branch, svg, 'docs(aqua): update coding activity heatmap', existingSvg?.sha);
+      }
+      const markdown = repoReadme(login, repository, progressRecords(entries, destination), { previousReadme, rootFolder, activity });
       if (file.status === 'found' && file.text === markdown) return;
       await client.putOnce(repository, 'README.md', branch, markdown, 'docs: update Aqua progress README', file.status === 'found' ? file.sha : undefined);
       return;
@@ -307,20 +338,24 @@ async function updateRepositoryMetadata(client: GitHubClient, repository: string
   await client.updateTopics(repository, ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank', 'dsa', 'competitive-programming']).catch(() => {});
 }
 
-async function ensureRepoReady(client: GitHubClient, repository: string, branch: string, login: string, rootFolder: string) {
-  await updateProgressReadme(client, { login, repository, branch }, rootFolder);
-  const prefix = rootFolder ? rootFolder.replace(/\/+$/, '') + '/' : '';
-  for (const platform of ['LeetCode', 'GeeksforGeeks', 'CodeChef', 'HackerRank']) {
-    const path = prefix + platform + '/.gitkeep';
-    if ((await client.conditionalFile(repository, path, branch)).status === 'missing') {
-      try {
-        await client.putOnce(repository, path, branch, '', 'chore: initialize platform folder');
-      } catch (error) {
-        if (!(error instanceof GitHubError) || ![409, 422].includes(error.status) ||
-            (await client.conditionalFile(repository, path, branch)).status !== 'found') throw error;
+const organizedDestinations = new Set<string>();
+
+async function ensureRepoReady(client: GitHubClient, destination: SyncDestination, settings: Settings) {
+  const key = JSON.stringify([progressKey(destination), settings.rootFolder]);
+  if (!organizedDestinations.has(key)) {
+    try {
+      const plan = await organizationPlan(client, destination, settings);
+      if (plan.moves.length || plan.placeholders.length) {
+        await client.moveFiles(destination.repository, destination.branch, plan.head, plan.moves, plan.placeholders);
       }
+      organizedDestinations.add(key);
+    } catch (error) {
+      // Read-only branches can still accept a solution through the existing PR flow.
+      await updateProgressReadme(client, destination, settings.rootFolder);
+      throw error;
     }
   }
+  await updateProgressReadme(client, destination, settings.rootFolder);
 }
 
 async function refreshProgress(publishLocal: boolean) {
@@ -411,10 +446,17 @@ chrome.alarms?.onAlarm.addListener(alarm => {
 
 async function handleMessage(message: Message, sender: chrome.runtime.MessageSender, reply: (value: unknown) => void): Promise<unknown> {
   switch (message.type) {
+    case 'GET_SETUP_STATE': {
+      const [settings, auth, history, githubConnection] = await Promise.all([
+        storage.settings(), storage.auth(), storage.history(), githubConnectionState(),
+      ]);
+      const lastSyncedAt = history.reduce<number | null>((latest, record) =>
+        record.status === 'success' && (latest === null || record.timestamp > latest) ? record.timestamp : latest, null);
+      return { settings, auth: auth ? { login: auth.login, avatarUrl: auth.avatarUrl } : null, lastSyncedAt, githubConnection };
+    }
     case 'GET_STATE': {
-      const githubConnection = await githubConnectionState();
-      const [settings, auth, history, pending] = await Promise.all([
-        storage.settings(), storage.auth(), storage.history(), storage.pending(),
+      const [settings, auth, history, pending, githubConnection] = await Promise.all([
+        storage.settings(), storage.auth(), storage.history(), storage.pending(), githubConnectionState(),
       ]);
       const destination = selectedDestination(auth, settings);
       const key = destination && progressKey(destination);
@@ -427,13 +469,15 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         return { ...record, submission };
       };
       return {
-        settings, auth: auth ? { login: auth.login } : null,
+        settings, auth: auth ? { login: auth.login, avatarUrl: auth.avatarUrl } : null,
         history: history.map(withoutCode), pending: pending.map(withoutCode),
         progress, progressKey: key, githubConnection,
       };
     }
     case 'REFRESH_PROGRESS':
       return queueProgressRefresh(true);
+    case 'GET_SEARCH_PROGRESS':
+      return queueProgressRefresh(false);
     case 'OPEN_SYNC_RECOVERY':
       await chrome.tabs.create({ url: chrome.runtime.getURL(`aqua.html?focus=${message.target}`) });
       return { ok: true };
@@ -469,7 +513,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         let warning: string | undefined;
         if (auth && destination) {
           if (changed || previous.rootFolder !== settings.rootFolder) {
-            warning = await ensureRepoReady(new GitHubClient(auth.token), destination.repository, destination.branch, auth.login, settings.rootFolder)
+            warning = await ensureRepoReady(new GitHubClient(auth.token), destination, settings)
               .then(() => undefined, error => error instanceof Error ? error.message : 'Repository setup failed.');
           }
           await retryAllPending(settings, auth);
@@ -503,7 +547,14 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         reply(repo);
         // Keep setup serialized with later uploads, but report creation once the destination is saved.
         if (message.updateMetadata !== false) await updateRepositoryMetadata(client, repo.full_name);
-        await ensureRepoReady(client, repo.full_name, repo.default_branch, auth.login, settings.rootFolder).catch(() => {});
+        const destination = { login: auth.login, repository: repo.full_name, branch: repo.default_branch };
+        for (const platform of ['LeetCode', 'GeeksforGeeks', 'CodeChef', 'HackerRank']) {
+          // A nonempty marker distinguishes newly initialized folders from old placeholders.
+          const marker = safePath(settings.rootFolder + '/' + platform + '/.gitkeep');
+          await client.putOnce(repo.full_name, marker, repo.default_branch, 'Aqua platform folder\n',
+            'chore(aqua): initialize platform folder').catch(() => {});
+        }
+        await ensureRepoReady(client, destination, settings).catch(() => {});
       });
     case 'GET_BRANCHES': {
       const auth = await storage.auth();
@@ -533,7 +584,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         }
         if ((await storage.auth())?.token !== auth.token) throw new Error('Your GitHub account changed. Try again.');
         const settings = { ...await storage.settings(), repository, branch };
-        const warning = await ensureRepoReady(client, settings.repository, branch, auth.login, settings.rootFolder)
+        const warning = await ensureRepoReady(client, { login: auth.login, repository, branch }, settings)
           .then(() => undefined, error => error instanceof Error ? error.message : 'Repository setup failed.');
         if ((await storage.auth())?.token !== auth.token) throw new Error('Your GitHub account changed. Try again.');
         await storage.saveSettings(settings);

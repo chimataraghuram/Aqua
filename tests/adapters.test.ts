@@ -148,7 +148,9 @@ describe('multi-platform sync helpers', () => {
     expect(overviewAndCatalog).toMatch(/\| 10 \| \[fixture-10\][\s\S]*<\/td>\s*<td valign="top">[\s\S]*\| 11 \| \[fixture-11\]/);
     expect(browse.match(/#### LeetCode \(cont\.\)/g)).toHaveLength(3);
     expect(browse).toContain('[fixture-35](https://leetcode.com/problems/fixture-35/)');
-    expect(overviewAndCatalog).toMatch(/\| Platform \| Directory \| Solved \| Status \|[\s\S]*HackerRank[\s\S]*0 \| 🟡 Ready \|/);
+    const platformTable = overviewAndCatalog.split('| Platform | Directory | Solved | Status |')[1].split('</td>')[0];
+    expect(platformTable).toContain('[`LeetCode/`](LeetCode/)');
+    expect(platformTable).not.toContain('HackerRank');
     expect(overviewAndCatalog).toContain('| Difficulty | Solved | Ratio | Progress |');
     expect(markdown).not.toContain('README before Aqua');
     expect(markdown).toContain(`<!-- aqua:previous-readme ${'a'.repeat(40)} -->`);

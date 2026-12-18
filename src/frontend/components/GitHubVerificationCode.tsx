@@ -17,7 +17,7 @@ export default function GitHubVerificationCode({ connection }: { connection?: Gi
   if (connection?.status !== 'pending' || expired || Date.now() >= connection.expiresAt) return null;
 
   return (
-    <p>
+    <p className="motion-reveal">
       GitHub code <code style={{ userSelect: 'text' }}>{connection.userCode}</code>{' '}
       <button type="button" onClick={async () => {
         if (Date.now() >= connection.expiresAt) return;
@@ -28,7 +28,7 @@ export default function GitHubVerificationCode({ connection }: { connection?: Gi
           setFeedback('Select and copy the code manually.');
         }
       }}>Copy code</button>
-      {feedback && <span role="status"> {feedback}</span>}
+      {feedback && <>{' '}<span className="motion-reveal motion-reveal-inline" role="status">{feedback}</span></>}
     </p>
   );
 }

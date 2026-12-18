@@ -31,6 +31,8 @@ Free · Ad-free · Tracker-free · Source-available
 
 > **Chrome Web Store status:** Approved and published on 18 December 2026 (maintainer-reported). [Install Aqua from Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi). GitHub releases are separate manual-install builds. Check each release’s notes and checksum; an earlier GitHub ZIP may differ from the Store build.
 
+**Source build version:** 1.2
+
 [![Quick Start](https://img.shields.io/badge/Quick_Start-334155?style=for-the-badge&logo=rocket&logoColor=white)](#quick-start) [![Features](https://img.shields.io/badge/Features-334155?style=for-the-badge&logo=lightning&logoColor=white)](#features) [![Screenshots](https://img.shields.io/badge/Screenshots-334155?style=for-the-badge&logo=image&logoColor=white)](#aqua-in-action) [![Platforms](https://img.shields.io/badge/Platforms-334155?style=for-the-badge&logo=stackblitz&logoColor=white)](#supported-platforms) [![Privacy](https://img.shields.io/badge/Privacy-334155?style=for-the-badge&logo=letsencrypt&logoColor=white)](#privacy--security) [![Development](https://img.shields.io/badge/Development-334155?style=for-the-badge&logo=github&logoColor=white)](#architecture--development) [![Support](https://img.shields.io/badge/Support-334155?style=for-the-badge&logo=github&logoColor=white)](#documentation--support)
 
 ---
@@ -178,6 +180,10 @@ The illustration places the status pill in the toolbar. In Aqua, the pill appear
 
 Aqua puts accepted code in platform folders, updates the repository’s About description, website, and topics if enabled, and automatically generates and maintains the root README with total solves, platform progress, and links to your saved code.
 
+Aqua creates the four supported platform folders in new repositories it creates. When linking an existing repository, and on later syncs, Aqua automatically organizes identifiable legacy solutions and clears empty placeholders from older builds. Other files stay in place. The generated README lists platforms with saved solutions, most recently active first, and shows up to 12 months of recorded coding activity.
+
+**Duplicate detection** preserves the existing solution and solve date when Aqua recognizes a problem in the linked branch. **Smart Problem Search** in the Aqua page finds synced problems by name, platform, difficulty, topic, or language using available catalog metadata.
+
 ![Your GitHub repository, automatically organised with platform folders and an auto-generated README](assets/screenshots/10-repository-organization.png)
 
 <details>
@@ -199,7 +205,7 @@ Track your daily coding streak, difficulty breakdown (Easy, Medium, Hard), total
 
 ### Privacy Zone
 
-On unrelated pages, the Privacy Zone popup shows a lock and says **“Aqua does not track activity on this page.”** The toolbar icon is grey for inactive or unidentified tabs. Scheduled progress checks against the linked GitHub repository can still run independently of the open website. [Privacy policy](PRIVACY.md)
+On unrelated pages, the Privacy Zone popup shows a lock and says **“Aqua does not track activity on this page.”** The toolbar icon is grey for inactive or unidentified tabs. If the browser hides a tab’s address, Aqua opens the regular popup and can still recognize its own extension pages on browsers that expose extension contexts. Scheduled progress checks against the linked GitHub repository can still run independently of the open website. [Privacy policy](PRIVACY.md)
 
 ![Privacy Zone popup illustration showing the lock, four supported platforms, and the magnified grey Aqua toolbar icon](assets/screenshots/15-privacy-zone.png)
 

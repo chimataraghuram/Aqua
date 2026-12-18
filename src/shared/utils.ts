@@ -1,4 +1,5 @@
 import type { Platform, Settings, Submission, SyncRecord } from './types';
+import { activityPath, type codingActivity } from './activity';
 
 export const languageExtensions: Record<string, string> = {
   python: '.py',
@@ -142,7 +143,7 @@ export const repoReadme = (
   login: string,
   repo: string,
   records: SyncRecord[] = [],
-  readmeOptions: { previousReadme?: string; rootFolder?: string } = {},
+  readmeOptions: { previousReadme?: string; rootFolder?: string; activity?: ReturnType<typeof codingActivity> } = {},
 ) => {
   const unique = new Map<string, SyncRecord>();
   for (const r of records) {
@@ -159,6 +160,7 @@ export const repoReadme = (
       const lastActive = items.reduce((latest, item) => Math.max(latest, item.timestamp), 0);
       return { platform, items, lastActive };
     })
+    .filter(({ items }) => items.length > 0)
     .sort((a, b) => b.lastActive - a.lastActive || b.items.length - a.items.length);
   const pathLink = (path: string) => path.split('/').map(encodeURIComponent).join('/');
   const diffCount = (d: string) =>
@@ -245,12 +247,24 @@ export const repoReadme = (
       ? `[\`${platformLabel(platform)}/\`](${pathLink(directory)}/)`
       : 'See problem links below';
     const icon = `<img src="${assetBase}/images/platforms/${platformIcons[platform]}" width="16" height="16" align="absmiddle" alt="" />`;
-    return `| ${icon} **${platformLabel(platform)}** | ${folder} | ${items.length} | ${items.length ? '🟢 Active' : '🟡 Ready'} |`;
-  }).join('\n');
+    return `| ${icon} **${platformLabel(platform)}** | ${folder} | ${items.length} | 🟢 Active |`;
+  }).join('\n') || '| No solutions yet | — | 0 | — |';
   const progressBar = (count: number) => {
     const filled = total ? Math.round(count / total * 6) : 0;
     return `\`${'█'.repeat(filled)}${'░'.repeat(6 - filled)}\``;
   };
+  const activity = readmeOptions.activity;
+  const activitySection = activity ? `<h3 align="center">📅 Coding Activity Heatmap</h3>
+
+![Daily accepted problems over the previous 12 months, in UTC](${activityPath})
+
+| Active Coding Days (last 12 months) | Current Coding Streak | Longest Coding Streak |
+| :---: | :---: | :---: |
+| ${activity.active} | ${activity.current} days | ${activity.longest} days |
+
+Counts unique problems with recorded acceptance dates across supported platforms. Dates use UTC. Streaks use all recorded dates.${activity.undated ? ` ${activity.undated} saved problem(s) have no recorded acceptance date.` : ''}
+
+` : '';
 
   return `<!-- aqua:managed-readme -->
 ${previous}<div align="center">
@@ -308,7 +322,7 @@ ${platformRows}
 </tr>
 </table>
 
-<h3 align="center">📚 Solved Problems Catalog</h3>
+${activitySection}<h3 align="center">📚 Solved Problems Catalog</h3>
 
 ${centeredCatalog(`Click to view all ${total} solved problems`, catalogTable(allColumns) || 'No problems synced yet.')}
 

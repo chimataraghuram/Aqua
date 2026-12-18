@@ -429,11 +429,17 @@ describe('release privacy boundaries', () => {
 
   it('returns no token or code to the UI and restricts messages to their originating context', async () => {
     local.history.push({ id: 'secret', submission, status: 'failed', timestamp: 10 });
+    local.history.push({ id: 'older', submission, status: 'success', timestamp: 2 });
+    local.history.push({ id: 'newer', submission, status: 'success', timestamp: 4 });
     const state = await send({ type: 'GET_STATE' });
     expect(state).toMatchObject({ auth: { login: 'tester' } });
     expect(JSON.stringify(state)).not.toContain('test-token');
     expect(JSON.stringify(state)).not.toContain(submission.code);
     const denied = { error: 'Invalid or unauthorized message' };
+    expect(await send({ type: 'GET_SETUP_STATE' })).toEqual({
+      settings: expect.any(Object), auth: { login: 'tester' }, lastSyncedAt: 4, githubConnection: { status: 'idle' },
+    });
+    expect(await send({ type: 'GET_SETUP_STATE' }, codingSender)).toEqual(denied);
     expect(await send({ type: 'GET_STATE' }, codingSender)).toEqual(denied);
     expect(await send({ type: 'GET_STATE' }, { ...hubSender, id: 'another-extension' })).toEqual(denied);
     expect(await send({ type: 'CHECK_PROBLEM', url: submission.url }, { ...codingSender, url: 'https://leetcode.com/problems/different/' })).toEqual(denied);

@@ -73,6 +73,27 @@ export class GitHubClient {
     return ref.object.sha;
   }
 
+  async moveFiles(repo: string, branch: string, head: string, moves: { from: string; to: string; sha: string; mode: string }[], placeholders: string[]) {
+    const commit = await this.request<{ tree: { sha: string } }>(`/repos/${repo}/git/commits/${head}`);
+    const tree = await this.request<{ sha: string }>(`/repos/${repo}/git/trees`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ base_tree: commit.tree.sha, tree: [
+        ...moves.flatMap(({ from, to, sha, mode }) => [
+          { path: from, mode, type: 'blob', sha: null }, { path: to, mode, type: 'blob', sha },
+        ]),
+        ...placeholders.map(path => ({ path, mode: '100644', type: 'blob', sha: null })),
+      ] }),
+    });
+    const next = await this.request<{ sha: string }>(`/repos/${repo}/git/commits`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'chore(aqua): organize existing solutions by platform', tree: tree.sha, parents: [head] }),
+    });
+    await this.request(`/repos/${repo}/git/refs/heads/${encodeURIComponent(branch)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sha: next.sha, force: false }),
+    });
+  }
+
   async conditionalFile(repo: string, path: string, branch: string, etag?: string) {
     const response = await this.fetch(contentsPath(repo, path) + '?ref=' + encodeURIComponent(branch), {
       cache: etag ? 'no-cache' : 'no-store',
@@ -108,7 +129,7 @@ export class GitHubClient {
     }
   }
 
-  user(signal?: AbortSignal) { return this.request<{ login: string }>('/user', { signal }); }
+  user(signal?: AbortSignal) { return this.request<{ login: string; avatar_url?: string }>('/user', { signal }); }
 
   repos() {
     return this.listPages<{ full_name: string; private: boolean; default_branch: string }>('/user/repos?sort=updated');

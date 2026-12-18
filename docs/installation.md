@@ -40,7 +40,7 @@ This generates the ready-to-load extension inside `dist/chrome/`.
 
 Use Firefox 140 or later. Build Aqua with `npm run build:firefox`. To test it locally, open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on**, and choose `dist/firefox/manifest.json`. Temporary add-ons are removed when Firefox restarts.
 
-Run `npm run package:firefox` with PowerShell 7 to create the unsigned `dist/Aqua-Firefox-1.0.0.zip` and checksum. Submit the Firefox ZIP to Mozilla for signing and distribution. Firefox uses its native MV3 background page and its built-in data consent prompt for the authentication and submission data Aqua handles. [Temporary installation](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) · [Mozilla signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/)
+Run `npm run package:firefox` with PowerShell 7 to create the unsigned `dist/Aqua-Firefox-<version>.zip` and checksum. Submit the Firefox ZIP to Mozilla for signing and distribution. Firefox uses its native MV3 background page and its built-in data consent prompt for the authentication and submission data Aqua handles. [Temporary installation](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) · [Mozilla signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/)
 
 ## Next step
 

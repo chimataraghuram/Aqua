@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import '../popup/style.css';
 import Particles from '../components/Particles';
+import { aquaChromeWebStoreUrl } from '../../shared/utils';
 
 const CELEBRATION_EMOJIS = ['👋', '🎉', '✨', '🚀'];
 
@@ -185,7 +186,7 @@ function WelcomeApp() {
 
       <EmojiCelebration />
       <div
-        aria-hidden="true"
+        className="motion-reveal"
         style={{
           position: 'fixed',
           top: '14px',
@@ -198,7 +199,7 @@ function WelcomeApp() {
           pointerEvents: 'none',
         }}
       >
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" style={{ filter: 'drop-shadow(0 4px 10px rgba(2,132,199,0.35))' }}>
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true" style={{ filter: 'drop-shadow(0 4px 10px rgba(2,132,199,0.35))' }}>
           <path d="M12 40 C22 34, 30 24, 34 8" stroke="#0284c7" strokeWidth="3" strokeLinecap="round" strokeDasharray="4 4" />
           <path d="M26 14 L34 6 L40 16" stroke="#0284c7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -341,9 +342,13 @@ function WelcomeApp() {
             🚨 Notifications are enabled automatically for sync &amp; device-code alerts
           </div>
 
-          <div style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.05em', color: '#ef4444' }}>
+          <div style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.05em', color: 'var(--accent-danger, #b91c1c)' }}>
             COOKED BY RAGHU ❤️
           </div>
+          <a className="dev-footer-pill" href={aquaChromeWebStoreUrl} target="_blank" rel="noreferrer" style={{ marginTop: '12px' }}>
+            <img src="/images/ui/chrome-web-store.png" alt="" width="16" height="16" />
+            Aqua on the Chrome Web Store
+          </a>
         </section>
       </main>
     </>

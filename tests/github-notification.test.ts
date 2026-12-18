@@ -6,7 +6,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it.each(['normal', 'basic', 'stalled'])('completes device sign-in with a %s notification', async (mode) => {
+it.each(['normal', 'basic', 'stalled', 'existing Aqua tab'])('completes device sign-in with %s', async (mode) => {
   const basicOnly = mode === 'basic';
   vi.useFakeTimers();
   vi.resetModules();
@@ -27,7 +27,7 @@ it.each(['normal', 'basic', 'stalled'])('completes device sign-in with a %s noti
   const create = vi.fn(async () => { order.push('open'); return { id: 42 }; });
   const updateTab = vi.fn(async () => ({ id: 42 }));
   vi.stubGlobal('chrome', {
-    runtime: { getURL: (name: string) => `chrome-extension://aqua/${name}`, onStartup: event, sendMessage },
+    runtime: { getURL: (name: string) => new URL(name, 'chrome-extension://aqua/').href, onStartup: event, sendMessage },
     offscreen: { Reason: { CLIPBOARD: 'CLIPBOARD' }, createDocument: vi.fn(), closeDocument: vi.fn(async () => {}) },
     storage: { local: {
       get: async (key: string) => ({ [key]: saved[key] }),
@@ -35,7 +35,15 @@ it.each(['normal', 'basic', 'stalled'])('completes device sign-in with a %s noti
       remove: async (key: string) => { delete saved[key]; },
     } },
     notifications: { create: notify, clear, update, onClicked: event, onButtonClicked },
-    tabs: { create, get: async (id: number) => ({ id, url: 'https://github.com/login/device' }), update: updateTab, onUpdated },
+    tabs: {
+      create,
+      get: async (id: number) => ({
+        id,
+        url: id === 7 && mode === 'existing Aqua tab' ? 'chrome-extension://aqua/aqua.html' : 'https://github.com/login/device',
+      }),
+      update: updateTab,
+      onUpdated,
+    },
     alarms: { create: vi.fn(), clear: vi.fn(), onAlarm: event },
   });
   const fetch = vi.fn()
@@ -88,7 +96,10 @@ it.each(['normal', 'basic', 'stalled'])('completes device sign-in with a %s noti
   expect(fetch).toHaveBeenCalledTimes(2);
   await vi.advanceTimersByTimeAsync(1);
   expect(clear).toHaveBeenCalledWith(verificationNotificationId, expect.any(Function));
-  expect(updateTab).toHaveBeenCalledWith(42, { active: true, url: 'chrome-extension://aqua/aqua.html?connected=1' });
+  expect(updateTab).toHaveBeenCalledWith(mode === 'existing Aqua tab' ? 7 : 42, {
+    active: true,
+    url: 'chrome-extension://aqua/aqua.html?connected=1',
+  });
   expect(saved.auth).toBeUndefined();
   expect(await githubConnectionState()).toEqual({ status: 'finishing' });
   await vi.advanceTimersByTimeAsync(2000);

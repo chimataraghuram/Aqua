@@ -6,6 +6,25 @@ import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from '
 import Particles from '../components/Particles';
 import PlatformMark from '../components/PlatformMark';
 import GitHubVerificationCode from '../components/GitHubVerificationCode';
+import ProblemSearch from './ProblemSearch';
+
+function RepositoryActivity({ label }: { label: string }) {
+  return (
+    <span className="repo-activity" role="status">
+      <span className="repo-activity-content">
+        <span className="repo-activity-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path className="repo-activity-link-a" d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1.7 1.8" />
+            <path className="repo-activity-link-b" d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.8" />
+          </svg>
+        </span>
+        <span>{label}</span>
+        <span className="repo-activity-dots" aria-hidden="true"><i /><i /><i /></span>
+      </span>
+      <span className="repo-activity-track" aria-hidden="true" />
+    </span>
+  );
+}
 
 const PARTICLE_COLORS = ['#0284c7', '#2563eb', '#38bdf8'];
 
@@ -40,10 +59,12 @@ const msg = (x: unknown) =>
         resolve(error ? { error: error.message || 'Aqua could not reach its background worker.' } : reply);
       }))
     : Promise.resolve(
-        (x as { type?: string })?.type === 'GET_STATE'
-          ? { settings: defaults, auth: null, history: [] }
+        (x as { type?: string })?.type === 'GET_SETUP_STATE'
+          ? { settings: defaults, auth: null, lastSyncedAt: null }
           : { ok: true }
       );
+
+const loadSyncedProblems = () => msg({ type: 'GET_SEARCH_PROGRESS' });
 
 const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: string; tileColor: string; svg: ReactNode }> = [
   {
@@ -183,7 +204,9 @@ function RepoMetadataChoice({ checked, disabled, onChange, children }: {
 function App() {
   const [s, setS] = useState<Settings>();
   const [authLogin, setAuthLogin] = useState<string>('');
+  const [authAvatar, setAuthAvatar] = useState<string>();
   const [githubConnection, setGitHubConnection] = useState<GitHubConnectionState>();
+  const [openingGitHub, setOpeningGitHub] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [now, setNow] = useState<number>(() => Date.now());
   const [repos, setRepos] = useState<any[]>([]);
@@ -281,17 +304,19 @@ function App() {
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
+    let request = 0;
     const load = async () => {
-      const d = await msg({ type: 'GET_STATE' });
-      if (!active) return;
+      const current = ++request;
+      clearTimeout(timer);
+      const d = await msg({ type: 'GET_SETUP_STATE' });
+      if (!active || current !== request) return;
       setS(d.settings);
-      setGitHubConnection(d.githubConnection);
-      setLastSyncedAt(latestSuccessTs(d.history));
+      setGitHubConnection(d.auth && d.githubConnection?.status === 'finishing' ? { status: 'idle' } : d.githubConnection);
+      setLastSyncedAt(d.lastSyncedAt ?? null);
       document.body.classList.toggle('dark', Boolean(d.settings?.darkMode));
-      if (d.githubConnection?.status === 'finishing') {
-        timer = setTimeout(() => void load(), 250);
-      } else if (d.auth) {
+      if (d.auth) {
         setAuthLogin(d.auth.login || '');
+        setAuthAvatar(d.auth.avatarUrl);
         void loadRepositoryChoices();
         if (d.settings?.repository) {
           setRepoSection('existing');
@@ -299,14 +324,21 @@ function App() {
             type: 'GET_BRANCHES',
             repository: d.settings.repository,
           });
-          if (active && Array.isArray(b)) setBranches(b.map((x: any) => x.name));
+          if (active && current === request && Array.isArray(b)) setBranches(b.map((x: any) => x.name));
         }
+      } else if (d.githubConnection?.status === 'finishing') {
+        timer = setTimeout(() => void load(), 250);
       }
     };
+    const onAuthChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area === 'local' && changes.auth?.newValue) void load();
+    };
+    if (hasRuntime) chrome.storage?.onChanged?.addListener(onAuthChanged);
     void load();
     return () => {
       active = false;
       clearTimeout(timer);
+      if (hasRuntime) chrome.storage?.onChanged?.removeListener(onAuthChanged);
     };
   }, [loadRepositoryChoices]);
 
@@ -324,6 +356,7 @@ function App() {
   const finishing = githubConnection?.status === 'finishing';
   if (!s) return <main role="status">{connectedFromGitHub ? 'Finishing sign-in…' : 'Loading Aqua…'}</main>;
 
+  const avatarUrl = authAvatar || `https://github.com/${encodeURIComponent(authLogin)}.png?size=160`;
   const syncReady = Boolean(authLogin && s.repository && s.branch);
   const canLinkRepository = Boolean(authLogin && candidateRepository && candidateRepository.toLowerCase() !== s.repository?.toLowerCase());
 
@@ -348,6 +381,7 @@ function App() {
       return;
     }
     setAuthLogin('');
+    setAuthAvatar(undefined);
     setS(previous => previous && { ...previous, repository: undefined, branch: undefined });
     setRepos([]);
     setBranches([]);
@@ -358,17 +392,18 @@ function App() {
 
   const connectGitHub = async () => {
     setError('');
-    setNotice('Opening GitHub Device Flow…');
-    const result = await msg({ type: 'CONNECT_GITHUB' });
-    if (result?.status === 'finishing') {
-      setGitHubConnection(result);
-      setNotice('Finishing sign-in…');
-    } else if (result?.status === 'pending') {
-      setGitHubConnection(result);
-      setNotice('Approve Aqua on GitHub. The Aqua page opens automatically when you’re connected.');
-    } else {
-      setNotice('');
-      setError(result?.error || 'Could not open GitHub. Try again.');
+    setNotice('');
+    setOpeningGitHub(true);
+    try {
+      const result = await msg({ type: 'CONNECT_GITHUB' });
+      if (result?.status === 'finishing' || result?.status === 'pending') {
+        setGitHubConnection(result);
+        if (result.status === 'pending') setNotice('Approve Aqua on GitHub. The Aqua page opens automatically when you’re connected.');
+      } else {
+        setError(result?.error || 'Could not open GitHub. Try again.');
+      }
+    } finally {
+      setOpeningGitHub(false);
     }
   };
 
@@ -455,7 +490,7 @@ function App() {
             const ready = Boolean(authLogin && s.repository && s.branch);
             const label = finishing ? 'Finishing sign-in…' : ready ? 'Auto-Sync Active' : 'Setup Needed';
             const dotColor = ready ? '#16a34a' : '#d97706';
-            const textColor = ready ? '#15803d' : '#b45309';
+            const textColor = ready ? 'var(--accent-success, #15803d)' : 'var(--accent-warning, #b45309)';
             const bg = ready ? 'rgba(22, 163, 74, 0.1)' : 'rgba(245, 158, 11, 0.12)';
             const border = ready ? '1px solid rgba(22, 163, 74, 0.25)' : '1px solid rgba(245, 158, 11, 0.3)';
             return (
@@ -603,9 +638,13 @@ function App() {
                 rel="noreferrer"
               >
                 <div className="gh-profile-avatar-wrap">
+                  <span className="gh-profile-avatar-fallback" aria-hidden="true">{authLogin.slice(0, 2).toUpperCase()}</span>
                   <img
                     className="gh-profile-avatar"
-                    src={`https://github.com/${authLogin}.png?size=160`}
+                    key={avatarUrl}
+                    src={avatarUrl}
+                    decoding="async"
+                    onError={event => { event.currentTarget.style.visibility = 'hidden'; }}
                     alt={authLogin}
                     width={78}
                     height={78}
@@ -684,9 +723,10 @@ function App() {
           <div className="actions" style={{ marginTop: 'auto', marginBottom: '2px' }}>
             <button
               type="button"
-              className={authLogin ? 'btn-full' : 'btn-full gh-connect-btn'}
+              className={authLogin ? 'btn-full motion-busy' : 'btn-full gh-connect-btn motion-busy'}
               style={authLogin ? { background: 'linear-gradient(135deg, #1e293b, #0f172a)', color: '#fff', borderRadius: '9999px' } : undefined}
-              disabled={switchingRepo || creatingRepo || finishing}
+              disabled={switchingRepo || creatingRepo || openingGitHub || finishing}
+              aria-busy={openingGitHub || finishing}
               onClick={() => {
                 if (authLogin) setConfirmSwitch('account');
                 else void connectGitHub();
@@ -700,19 +740,19 @@ function App() {
                     <path d="m7 22-4-4 4-4" />
                     <path d="M21 13v1a4 4 0 0 1-4 4H3" />
                   </svg>
-                  Switch GitHub Account
+                  {finishing ? 'Finishing sign-in…' : openingGitHub ? 'Opening GitHub…' : 'Switch GitHub Account'}
                 </span>
               ) : (
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '9px' }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
                   </svg>
-                  <span>{finishing ? 'Finishing sign-in…' : 'Connect with GitHub'}</span>
+                  <span>{finishing ? 'Finishing sign-in…' : openingGitHub ? 'Opening GitHub…' : 'Connect with GitHub'}</span>
                 </span>
               )}
             </button>
             <GitHubVerificationCode connection={githubConnection} />
-            {githubConnection?.status === 'error' && <p className="bad" role="alert">{githubConnection.error}</p>}
+            {githubConnection?.status === 'error' && <p className="bad motion-reveal" role="alert">{githubConnection.error}</p>}
             {authLogin && (
               <button
                 type="button"
@@ -786,7 +826,7 @@ function App() {
                 <span
                   className="gh-oauth-privacy"
                   style={{
-                    color: '#dc2626',
+                    color: 'var(--accent-danger, #b91c1c)',
                     background: 'rgba(239, 68, 68, 0.08)',
                     border: '1px solid rgba(239, 68, 68, 0.25)',
                     padding: '4px 10px',
@@ -794,7 +834,7 @@ function App() {
                     fontWeight: 600,
                   }}
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="10" />
                     <line x1="12" y1="8" x2="12" y2="12" />
                     <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -935,7 +975,7 @@ function App() {
                       </svg>
                       <span className="repo-select-text">{newRepoPrivate ? 'Private' : 'Public'}</span>
                       {!newRepoPrivate && (
-                        <span className="repo-vis-badge" style={{ background: 'rgba(14, 165, 233, 0.12)', color: '#0284c7', borderColor: 'rgba(14, 165, 233, 0.28)' }}>
+                        <span className="repo-vis-badge" style={{ background: 'rgba(14, 165, 233, 0.12)', color: 'var(--accent-link, #0369a1)', borderColor: 'rgba(14, 165, 233, 0.28)' }}>
                           ★ Recommended
                         </span>
                       )}
@@ -980,7 +1020,7 @@ function App() {
                               </svg>
                               <span className="repo-dropdown-title">{opt.label}</span>
                               {opt.badge && (
-                                <span className="repo-vis-badge" style={{ background: 'rgba(14, 165, 233, 0.12)', color: '#0284c7', borderColor: 'rgba(14, 165, 233, 0.28)' }}>
+                                <span className="repo-vis-badge" style={{ background: 'rgba(14, 165, 233, 0.12)', color: 'var(--accent-link, #0369a1)', borderColor: 'rgba(14, 165, 233, 0.28)' }}>
                                   {opt.badge}
                                 </span>
                               )}
@@ -1015,8 +1055,7 @@ function App() {
                 aria-busy={creatingRepo}
                 aria-describedby="repo-create-disclosure"
               >
-                {creatingRepo ? 'Creating repository…' : '+ Create repository and enable sync'}
-                {creatingRepo && <progress className="repo-create-progress" aria-label="Creating repository" />}
+                {creatingRepo ? <RepositoryActivity label="Creating repository" /> : '+ Create repository and enable sync'}
               </button>
             </div>
           ) : (
@@ -1147,8 +1186,9 @@ function App() {
                         if (s.repository) setConfirmRepoSwitch(candidateRepository);
                         else void switchRepository(candidateRepository);
                       }}
-                      aria-busy={switchingRepo}>{switchingRepo ? (s.repository ? 'Switching repository…' : 'Linking repository…') : (s.repository ? 'Switch repository' : 'Link repository')}
-                      {switchingRepo && <progress className="repo-create-progress" aria-label={s.repository ? 'Switching repository' : 'Linking repository'} />}</button>
+                      aria-busy={switchingRepo}>{switchingRepo
+                        ? <RepositoryActivity label={s.repository ? 'Switching repository' : 'Linking repository'} />
+                        : (s.repository ? 'Switch repository' : 'Link repository')}</button>
                   </div>
                 )}
               </>}
@@ -1232,7 +1272,7 @@ function App() {
                 return (
                   <div className="repo-active-banner repo-selected-banner" style={{ marginTop: '12px', marginBottom: 0 }}>
                     <div className="repo-active-left">
-                      <span className="repo-active-dot" aria-hidden="true" />
+                      <span key={s.repository} className="repo-active-dot" aria-hidden="true" />
                       <span className="repo-active-name">{s.repository}</span>
                       {selectedRepo && (
                         <span className="repo-vis-badge" style={{ background: 'rgba(255, 255, 255, 0.72)' }}>
@@ -1442,6 +1482,8 @@ function App() {
         </div>
       )}
 
+      {syncReady && <ProblemSearch key={JSON.stringify([authLogin, s.repository, s.branch])} load={loadSyncedProblems} />}
+
       <footer className="dev-footer">
         <div className="dev-footer-brand">
           <div className="dev-footer-logo-wrap">
@@ -1560,17 +1602,14 @@ function App() {
             </svg>
             <span>CONTACT ME</span>
           </div>
-          <a
-            className="dev-footer-email"
-            href="mailto:chimataraghuram02a@gmail.com"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="2" y="4" width="20" height="16" rx="2" />
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-            </svg>
-            <span>chimataraghuram02a@gmail.com</span>
-          </a>
           <div className="dev-footer-socials">
+            <a className="feedback-fab feedback-fab-gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=techboy02a%40gmail.com"
+              target="_blank" rel="noreferrer" aria-label="Compose email in Gmail" title="Gmail">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 18V6" stroke="#4285f4" /><path d="M21 18V6" stroke="#34a853" />
+                <path d="m3 6 9 7 9-7" stroke="#ea4335" />
+              </svg>
+            </a>
             <a
               href="https://github.com/chimataraghuram"
               target="_blank"
@@ -1672,7 +1711,7 @@ function App() {
             aria-hidden="true"
             style={{
               background: 'rgba(239, 68, 68, 0.14)',
-              color: '#dc2626',
+              color: 'var(--accent-danger, #b91c1c)',
               border: '1px solid rgba(239, 68, 68, 0.3)',
             }}
           >
@@ -1718,7 +1757,7 @@ function App() {
           <h3 className="confirm-title" id="project-repo-warning-title">This repository already has files</h3>
           <p id="project-repo-warning-text">
             <strong>{projectRepoWarning.repository} ({projectRepoWarning.branch})</strong> already contains files.
-            Linking it will replace the branch’s root README and add synced solutions.
+            Linking it will replace the branch’s root README, organize recognized older solutions, and add new synced solutions.
             {linkRepoMetadata && ' Aqua will also update the repository’s About details.'}
           </p>
           <div className="confirm-actions">
@@ -1779,7 +1818,7 @@ function App() {
           <div className="confirm-user-pill">
             <span className="confirm-avatar-wrap">
               <img
-                src={`https://github.com/${authLogin}.png?size=64`}
+                src={avatarUrl}
                 alt={authLogin}
                 width={22}
                 height={22}

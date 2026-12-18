@@ -13,6 +13,10 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   style.id = 'aqua-push-style';
   style.textContent = `
     @keyframes aquaSpin { to { transform: rotate(360deg); } }
+    @keyframes aquaSyncCheck {
+      from { opacity: .55; transform: scale(.75); }
+      to { opacity: 1; transform: scale(1); }
+    }
     #aqua-push-pill {
       --aqua-pill-height: 36px;
       position: fixed;
@@ -34,6 +38,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       font: 650 13px/1.2 system-ui, sans-serif;
       box-shadow: 0 3px 10px rgba(15, 23, 42, .28);
       cursor: pointer;
+      transition: background-color .18s ease, border-color .18s ease, color .18s ease;
     }
     #aqua-push-pill[data-platform="codechef"] { max-width: calc(70vw - 12px); }
     #aqua-push-pill[data-platform="geeksforgeeks"] { max-width: calc(50vw - 12px); }
@@ -76,11 +81,20 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
     }
     #aqua-push-pill[data-state="done"][data-expanded="true"] {
       border-color: #4ade80;
-      background: #166534;
+      background-color: #166534;
       color: #f0fdf4;
+    }
+    #aqua-push-pill:is([data-state="done"], [data-state="already-solved"]) #aqua-push-label {
+      padding-inline-end: 8px;
+    }
+    #aqua-push-pill[data-state="already-solved"] #aqua-push-status {
+      color: #86efac;
     }
     #aqua-push-pill[data-state="error"] { border-color: #fb7185; }
     #aqua-push-pill > img { flex: none; width: 22px; height: 22px; object-fit: contain; }
+    #aqua-push-pill[data-state="done"] #aqua-push-status > span {
+      animation: aquaSyncCheck .2s ease-out backwards;
+    }
     #aqua-push-details {
       display: grid;
       min-width: 0;
@@ -89,7 +103,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       grid-template-columns: 0fr;
       grid-template-rows: 0fr;
       opacity: 0;
-      transition: grid-template-columns .24s ease, opacity .2s ease;
+      transition: grid-template-columns .2s cubic-bezier(.2,.8,.2,1), opacity .16s ease;
     }
     #aqua-push-pill[data-expanded="true"] #aqua-push-details,
     #aqua-push-pill[data-state="already-solved"]:is(:hover, :focus-visible) #aqua-push-details {
@@ -118,7 +132,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       line-height: 14px;
       text-align: left;
     }
-    #aqua-push-pill:is([data-state="syncing"], [data-state="done"], [data-state="error"], [data-state="notice"]) #aqua-push-label {
+    #aqua-push-pill:is([data-state="syncing"], [data-state="done"], [data-state="already-solved"], [data-state="error"], [data-state="notice"]) #aqua-push-label {
       display: block;
       white-space: nowrap;
       text-overflow: ellipsis;
@@ -130,7 +144,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       #aqua-push-label { line-height: 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      #aqua-push-details { transition: none; }
+      #aqua-push-pill, #aqua-push-details { transition: none; }
       #aqua-push-status > span { animation: none !important; }
     }
   `;
@@ -230,6 +244,7 @@ function floatLeetCodePill(pill: HTMLElement) {
 
 let lastCommitUrl = '';
 let resetTimer: ReturnType<typeof setTimeout> | undefined;
+const solveHint = 'Focus on solving. Aqua handles sync.';
 
 function setAquaPushState(
   state: 'syncing' | 'done' | 'already-solved' | 'error' | 'notice' | 'idle' | 'hint',
@@ -261,21 +276,18 @@ function setAquaPushState(
       'width:12px;height:12px;border:2px solid rgba(56,189,248,0.25);border-top-color:#38bdf8;border-radius:50%;display:inline-block;animation:aquaSpin .9s linear infinite';
     status.replaceChildren(spinner);
     label.textContent = 'Syncing…';
-  } else if (state === 'done') {
+  } else if (state === 'done' || state === 'already-solved') {
     const check = document.createElement('span');
     check.style.cssText = 'font-weight:800;display:inline-block';
+    check.setAttribute('aria-hidden', 'true');
     check.textContent = '✓';
-    status.replaceChildren(check);
-    label.textContent = 'Synced';
-    if (lastCommitUrl) pill.title = 'Click to view on GitHub';
+    status.replaceChildren(...(message === 'File already exists' ? [] : [check]));
+    label.textContent = state === 'done' ? 'Synced' : message || 'Already solved';
+    if (lastCommitUrl) pill.title = `${label.textContent} · Open on GitHub`;
   } else if (state === 'notice' || state === 'hint') {
     lastCommitUrl = '';
     status.replaceChildren();
     label.textContent = shortPillMessage(message);
-  } else if (state === 'already-solved') {
-    status.replaceChildren();
-    label.textContent = message || 'Already solved';
-    if (lastCommitUrl) pill.title = `${label.textContent} · Open on GitHub`;
   } else if (state === 'error') {
     lastCommitUrl = '';
     const cross = document.createElement('span');
@@ -334,7 +346,7 @@ function checkCurrentProblem(showHint = false) {
       setAquaPushState('already-solved');
     } else {
       pill.dataset.unsolved = 'true';
-      if (showHint) setAquaPushState('hint', 'Focus on solving. Aqua takes care of sync.');
+      if (showHint) setAquaPushState('hint', solveHint);
     }
   });
 }
@@ -370,7 +382,7 @@ function mountCapture(active: PlatformAdapter, problem: string, destinationKey?:
       chrome.runtime.sendMessage({ type: 'OPEN_SYNC_RECOVERY', target }, () => { void chrome.runtime.lastError; });
     } else if (lastCommitUrl) window.open(lastCommitUrl, '_blank', 'noopener');
     else if (pill?.dataset.state === 'idle' || pill?.dataset.state === 'notice') {
-      if (pill.dataset.unsolved === 'true') setAquaPushState('hint', 'Focus on solving. Aqua takes care of sync.');
+      if (pill.dataset.unsolved === 'true') setAquaPushState('hint', solveHint);
       else checkCurrentProblem(true);
     }
   });
