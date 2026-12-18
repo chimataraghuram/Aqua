@@ -699,7 +699,18 @@ function App() {
       {(progressStatus === 'failed' || activeRecovery) && recoveryCard}
       {/* ── Top Utility Bar + Centered Brand Header ── */}
       <div className="popup-header-wrap">
-        {(context === 'coding' || context === 'dashboard') && <WhatsNew surface="popup" />}
+        <div className="popup-header-actions">
+          {showSolveReminder && (
+            <div className={`pending-alert-pill${alertExpanded && context !== 'coding' && context !== 'dashboard' ? '' : ' compact'}`} title="1 Pending Alert">
+              <span className="pending-alert-bell bell-ring-always">
+                🔔
+                <span className="pending-alert-badge">1</span>
+              </span>
+              <span className="pending-alert-text">1 Pending Alert</span>
+            </div>
+          )}
+          {(context === 'coding' || context === 'dashboard') && <WhatsNew surface="popup" forceCompact={showSolveReminder} />}
+        </div>
         <button
           type="button"
           className="icon-circle-btn popup-settings-btn"
@@ -711,17 +722,6 @@ function App() {
             <circle cx="12" cy="12" r="3" />
           </svg>
         </button>
-        {showSolveReminder && (
-          <div className="popup-topbar" style={{ position: 'absolute', top: 32, left: 0, zIndex: 3, margin: 0 }}>
-            <div className={`pending-alert-pill${alertExpanded ? '' : ' compact'}`} title="1 Pending Alert">
-              <span className="pending-alert-bell bell-ring-always">
-                🔔
-                <span className="pending-alert-badge">1</span>
-              </span>
-              <span className="pending-alert-text">1 Pending Alert</span>
-            </div>
-          </div>
-        )}
         <img src="/images/brand/aqua-logo.png" alt="Aqua" width={124} height={47} className="popup-logo" style={{ width: '124px', height: '47px', objectFit: 'contain', margin: '0 auto 6px', display: 'block', filter: 'drop-shadow(0 4px 12px rgba(2,132,199,0.22))' }} />
         <p className="subtitle popup-brand-tagline">
           ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
