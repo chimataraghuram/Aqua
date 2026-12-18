@@ -13,7 +13,9 @@ Aqua is a free, privacy-first browser extension that automatically syncs accepte
 Free · Ad-free · Tracker-free · Source-available
 
 <p>
-  <img src="https://img.shields.io/badge/Chrome_Web_Store-Under_Review-4285F4?style=for-the-badge&logo=googlechromewebstore&logoColor=white" alt="Chrome Web Store — Under Review" />
+  <img src="https://img.shields.io/badge/Chrome_Web_Store-Under_Review-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store — Under Review" />
+</p>
+<p>
   <a href="https://github.com/chimataraghuram/Aqua/releases/latest"><img src="https://img.shields.io/badge/GitHub_Releases-Manual_Install-0284c7?style=for-the-badge&logo=github&logoColor=white" alt="GitHub releases — manual installation" /></a>
 </p>
 <p>
@@ -33,13 +35,16 @@ Free · Ad-free · Tracker-free · Source-available
 
 ## Why Aqua?
 
-> ⭐ **Built by a student, inspired by real student challenges.**
+> ⭐ **Built by a student, inspired by real student challenges.** <br />
+> ⭐ **Completely free, ad-free, and tracker-free — focus on coding, not managing code.**
 
-As an Indian student, I know the challenge of balancing college, responsibilities, and daily coding practice. On busy days I would solve a problem late at night just to keep my coding streak alive. Even after getting an accepted result, I still had to copy the code, organize files, add problem details, and push everything to GitHub.
+As an Indian student, I know how challenging it is to balance college life, assignments, projects, and daily responsibilities. Solving problems on coding platforms takes time and focus — understanding the problem, exploring different approaches, choosing the right algorithm, writing the code, and finally submitting it. On busy days, I would sometimes find myself solving a problem late at night just to keep my coding streak alive.
 
-I built Aqua to remove that extra work for students and developers like me. It is free, ad-free, tracker-free, and designed to be simple enough for beginners.
+Even after getting an accepted result, my work wasn't finished. I still had to manually copy the code, organize files, record problem details, and push everything to GitHub. I wanted to keep a consistent record of my practice and build a coding portfolio, but those repetitive tasks took time away from learning and solving the next problem.
 
-The name **Aqua** comes from the Latin word for water. Just as water adapts to its container, Aqua adapts to supported coding platforms so accepted solutions can flow into GitHub. It combines one-time setup, automated organization, and a dedicated Privacy Zone.
+Having personally used similar extensions, I appreciated their convenience, but wanted an alternative without advertisements, paid features, or usage tracking. My intention was never to compete with other extensions. It was to solve a problem I personally faced and help other students facing similar challenges. That's what inspired me to build Aqua — **completely free, ad-free, tracker-free, privacy-focused, and simple enough for beginners.**
+
+I named this extension **Aqua**, derived from the Latin word for water. Just as water adapts to the shape of any container, Aqua is designed to adapt across supported coding platforms, allowing verified, accepted solutions to flow directly into GitHub. That philosophy extends to its intuitive interface, one-time setup, and dedicated **Privacy Zone**. Simply install Aqua, connect GitHub, and choose your repository and branch. Aqua handles the repetitive work so you can focus on learning, coding, and solving problems.
 
 **Aqua — Solve more. Code more. Manage less.**
 
