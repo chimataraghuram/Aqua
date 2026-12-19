@@ -178,17 +178,35 @@ export class GitHubClient {
   }
 
   repository(repo: string) {
-    return this.request<{ full_name: string; default_branch: string; archived?: boolean; permissions?: { push?: boolean } }>(`/repos/${repo}`, {
+    return this.request<{ full_name: string; default_branch: string; private?: boolean; archived?: boolean; permissions?: { push?: boolean } }>(`/repos/${repo}`, {
       signal: AbortSignal.timeout(12_000),
     });
   }
 
-  createRepo(name: string, isPrivate: boolean) {
-    return this.request<{ full_name: string; private: boolean; default_branch: string }>('/user/repos', {
+  async createRepo(name: string, isPrivate: boolean) {
+    const response = await this.fetch('/user/repos', {
       method: 'POST',
       body: JSON.stringify({ name, private: isPrivate, auto_init: true }),
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(15_000),
     });
+    if (response.status === 422) {
+      const details = await response.json().catch(() => null);
+      const errors: unknown[] = Array.isArray(details?.errors) ? details.errors : [];
+      const duplicate = errors.some(error => {
+        if (!error || typeof error !== 'object') return false;
+        const field = error as { field?: string; code?: string; message?: string };
+        return field.field === 'name' && (field.code === 'already_exists' || /already exists/.test(field.message ?? ''));
+      });
+      throw new Error(duplicate ? 'A repository with this name already exists.' : 'GitHub could not create this repository. Check the name and try again.');
+    }
+    try {
+      await this.check(response, true);
+    } catch (error) {
+      if (error instanceof GitHubError && error.status === 403) throw new Error('GitHub denied permission to create this repository. Check your account access.');
+      throw error;
+    }
+    return response.json() as Promise<{ full_name: string; private: boolean; default_branch: string }>;
   }
 
   updateRepoAbout(repo: string, description: string, homepage: string) {

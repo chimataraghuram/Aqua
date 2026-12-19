@@ -174,12 +174,13 @@ beforeEach(async () => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-it('selects a newly created repository and responds without waiting for README setup', async () => {
+it.each(['new-practice', '  new   practice  '])('creates %j, selects it and initializes the folders and README', async (name) => {
   const fetch = globalThis.fetch;
   const { promise, resolve } = Promise.withResolvers<Response>();
   const created = { full_name: 'tester/new-practice', default_branch: 'main', private: false };
   const createRequest = vi.fn();
   const aboutRequest = vi.fn();
+  const markers: string[] = [];
   vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
     if (url.endsWith('/user/repos') && init?.method === 'POST') {
       createRequest(JSON.parse(String(init.body)));
@@ -189,11 +190,12 @@ it('selects a newly created repository and responds without waiting for README s
       aboutRequest(JSON.parse(String(init.body)));
       return promise;
     }
+    if (url.includes('/contents/') && url.includes('.gitkeep') && init?.method === 'PUT') markers.push(url);
     return fetch(url, init);
   });
 
   try {
-    expect(await send({ type: 'CREATE_REPO', name: 'new-practice', isPrivate: false })).toEqual(created);
+    expect(await send({ type: 'CREATE_REPO', name, isPrivate: false })).toEqual(created);
     expect(createRequest).toHaveBeenCalledWith({ name: 'new-practice', private: false, auto_init: true });
     expect(local.settings).toMatchObject({ repository: created.full_name, branch: 'main' });
     expect(readmeWrites).toEqual([]);
@@ -202,10 +204,25 @@ it('selects a newly created repository and responds without waiting for README s
     await send({ type: 'SAVE_SETTINGS', settings: local.settings });
   }
   expect(readmeWrites).toContain('/repos/tester/new-practice/contents/README.md');
+  expect(markers).toHaveLength(4);
   expect(aboutRequest).toHaveBeenCalledWith({
     description: 'Aqua extension, Managed and auto-synced by the Aqua extension for LeetCode, GeeksforGeeks, CodeChef, and HackerRank.',
     homepage: 'https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi',
   });
+});
+
+it('returns actionable creation errors without accepting invalid names or unauthorized senders', async () => {
+  const original = globalThis.fetch;
+  const create = vi.fn(() => Promise.resolve(Response.json({ errors: [{ field: 'name', message: 'name already exists on this account' }] }, { status: 422 })));
+  vi.stubGlobal('fetch', (url: string, init?: RequestInit) => url.endsWith('/user/repos') ? create() : original(url, init));
+  const message = { type: 'CREATE_REPO', isPrivate: true } as const;
+  expect(await send({ ...message, name: 'new-practice' }, codingSender)).toMatchObject({ error: 'Invalid or unauthorized message' });
+  for (const name of ['  ', '..', 'bad/repository', 'a'.repeat(101)]) {
+    expect(await send({ ...message, name })).toMatchObject({ error: expect.stringContaining('valid repository name') });
+  }
+  expect(create).not.toHaveBeenCalled();
+  expect(await send({ ...message, name: 'new-practice' })).toMatchObject({ error: expect.stringContaining('already exists') });
+  expect(create).toHaveBeenCalledOnce();
 });
 
 describe('pending solution syncs', () => {
@@ -427,7 +444,11 @@ describe('release privacy boundaries', () => {
       if (path === `/repos/${repository}/branches`) return Promise.resolve(Response.json([{ name: 'main' }, { name: 'practice' }]));
       return original(url, init);
     });
-    expect(await send({ type: 'SELECT_REPOSITORY', repository, login: 'tester', restore: true, branch: 'practice' }))
+    const selection = { type: 'SELECT_REPOSITORY', repository, login: 'tester', restore: true, branch: 'practice' } as const;
+    const result = await send(selection) as { confirmation: string };
+    expect(result).toMatchObject({ repository, branch: 'practice', previousRepository: settings.repository, previousBranch: 'main' });
+    expect(local.settings.repository).toBe(settings.repository);
+    expect(await send({ ...selection, confirmation: result.confirmation }))
       .toMatchObject({ settings: { repository, branch: 'practice' } });
     await send({ type: 'SAVE_APPEARANCE', darkMode: true });
     expect(local.settings).toMatchObject({ repository, branch: 'practice', darkMode: true });
@@ -506,7 +527,10 @@ describe('release privacy boundaries', () => {
       .toMatchObject({ error: expect.any(String) });
     expect(local.settings.repository).toBe(settings.repository);
     expect(await send({ type: 'GET_REPOS' })).toMatchObject({ error: expect.stringContaining('temporarily unavailable') });
-    expect(await send({ type: 'SELECT_REPOSITORY', repository, login: 'tester', defaultBranch: knownDefault ? 'practice' : undefined }))
+    const selection = { type: 'SELECT_REPOSITORY', repository, login: 'tester', defaultBranch: knownDefault ? 'practice' : undefined } as const;
+    const result = await send(selection) as { confirmation: string };
+    expect(result).toMatchObject({ repository, branch: 'practice', hasFiles: false });
+    expect(await send({ ...selection, confirmation: result.confirmation }))
       .toMatchObject({ settings: { repository, branch: 'practice' }, branches: ['backup', 'practice'] });
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission, destinationKey: old.destinationKey }))
       .toMatchObject({ error: expect.stringContaining('Repository changed') });
@@ -534,7 +558,7 @@ describe('release privacy boundaries', () => {
     repositoryFiles = { 'package.json': '{}' };
     const selection = { type: 'SELECT_REPOSITORY', repository, login: 'tester', updateMetadata } as const;
     const warning = await send(selection) as { confirmation: string };
-    expect(warning).toMatchObject({ repository, branch: 'main', confirmation: expect.any(String) });
+    expect(warning).toMatchObject({ repository, branch: 'main', hasFiles: true, confirmation: expect.any(String) });
     expect(local.settings.repository).toBe(settings.repository);
     expect(metadataWrites).toEqual([]);
     expect(remoteWrites).toEqual([]);

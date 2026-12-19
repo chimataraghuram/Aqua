@@ -239,6 +239,62 @@ body.dark .popup-recovery-card {
   color: #e0f2fe;
 }
 
+.repository-alert-slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 200ms ease, opacity 160ms ease, visibility 200ms;
+}
+.repository-alert-slot[data-open="true"] { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+.repository-alert-inner { min-height: 0; overflow: hidden; }
+.repository-alert {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 2px 2px 12px;
+  border: 1px solid #e47787;
+  border-radius: 14px;
+  background: linear-gradient(125deg, #fff2f3, #ffe4e8);
+  box-shadow: 0 3px 12px #e11d4826;
+  color: #461522;
+  text-align: left;
+}
+.repository-alert-icon { width: 30px; height: 30px; padding: 4px; border-radius: 9px; background: #ffe1e6; color: #a31830; }
+.repository-alert-copy > span { color: #a31830; font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.repository-alert h2 { margin: 1px 0 3px; color: inherit; font-size: 15px; line-height: 1.2; }
+.repository-alert p { margin: 0; font-size: 12px; line-height: 1.35; }
+.repository-alert button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  min-height: 30px;
+  margin: 7px 0 0;
+  padding: 4px 10px;
+  border: 1px solid #a91d39;
+  border-radius: 999px;
+  background: #a91d39;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+.repository-alert button:hover { background: #88172d; box-shadow: 0 2px 7px #88172d40; }
+.repository-alert button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+body.dark .repository-alert { background: linear-gradient(125deg, #351823, #25151e); border-color: #a95669; color: #fff0f2; }
+body.dark .repository-alert-icon { background: #572032; color: #ffb8c5; }
+body.dark .repository-alert-copy > span { color: #ffadbd; }
+body.dark .repository-alert button { border-color: #fd8198; }
+.repo-switch-destinations { display: grid; gap: 4px; margin: 12px 0; }
+.repo-switch-destinations dt { font-size: 12px; font-weight: 700; }
+.repo-switch-destinations dd { margin: 0 0 6px; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  .repository-alert-slot, .repository-alert button { transition: none; }
+}
+
 .stepper {
   display: flex;
   justify-content: center;
