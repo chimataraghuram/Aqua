@@ -1,6 +1,6 @@
 import { popupContext, resolvePopupContext } from '../shared/popup-context';
 import { setToolbarIcon } from '../shared/toolbar-icon';
-import { defaults, isMessage, matchesSyncDestination, type Auth, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
+import { defaults, formatRepositoryName, isMessage, matchesSyncDestination, validRepositoryName, type Auth, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
 import { storage, trustedStorage } from './storage';
 import { GitHubClient, GitHubError } from './github/client';
 import { disconnectGitHub, githubConnectionState, isGitHubConnectionBusy, startGitHubConnection, verificationNotificationId } from './github/connect';
@@ -657,10 +657,18 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
     }
     case 'CREATE_REPO':
       return serialize(async () => {
+        const name = formatRepositoryName(message.name);
+        if (!validRepositoryName(name)) throw new Error('Enter a valid repository name using up to 100 letters, numbers, dots, hyphens or underscores.');
         const auth = await storage.auth();
         if (!auth) throw new Error('Connect your GitHub account first.');
         const client = new GitHubClient(auth.token);
-        const repo = await client.createRepo(message.name, message.isPrivate);
+        const repo = await client.createRepo(name, message.isPrivate).catch(error => {
+          if (syncFailure(error).transient && !(error instanceof GitHubError && error.status === 429)) {
+            throw new Error('Could not confirm creation with GitHub. Check your repositories before trying again.');
+          }
+          throw error;
+        });
+        if ((await storage.auth())?.token !== auth.token) throw new Error('The repository was created. Select it after reconnecting the original GitHub account.');
         const settings = await storage.settings();
         await storage.saveSettings({ ...settings, repository: repo.full_name, branch: repo.default_branch });
         void notifyCapture();
@@ -711,9 +719,14 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         }
         const tree = await client.repositoryTree(repository, branch, false);
         if (!tree) throw new Error('Could not check the repository files. Try again.');
-        const confirmation = JSON.stringify([repository, branch, tree.sha]);
-        if ((tree.tree.length || tree.truncated) && message.confirmation !== confirmation) {
-          return { confirmation, repository, branch };
+        const hasFiles = Boolean(tree.tree.length || tree.truncated);
+        const confirmation = JSON.stringify([auth.login, previous.repository, previous.branch, repository, branch, tree.sha, Boolean(message.updateMetadata)]);
+        if (message.confirmation !== undefined && message.confirmation !== confirmation) {
+          throw new Error('The repository or current selection changed. Review the switch again.');
+        }
+        if ((previous.repository || hasFiles) && !message.confirmation) {
+          return { confirmation, repository, branch, hasFiles, private: repo.private,
+            previousRepository: previous.repository, previousBranch: previous.branch };
         }
         if ((await storage.auth())?.token !== auth.token) throw new Error('Your GitHub account changed. Try again.');
         const settings = { ...await storage.settings(), repository, branch };

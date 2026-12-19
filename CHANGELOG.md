@@ -6,6 +6,8 @@ All notable changes to **Aqua by TechBoy** are documented in this file.
 
 - Extension upgrades leave saved GitHub credentials, repository settings, history, and pending solutions in place. Normal scheduled maintenance resumes separately.
 - Repository recovery uses the existing picker and validates the repository and branch before switching. Pending solutions stay with their original destination.
+- Repository creation previews the GitHub name, formats spaces as hyphens and surfaces validation and permission errors. A single switch dialog shows both destinations and the effect on existing files.
+- A compact Action Required alert opens the Repository section for confirmed access or branch problems.
 - What’s New remains available from the regular popup and Aqua page. The popup announcement appears once per update. Privacy Zone excludes release notes.
 - Extension-page content security policy limits scripts to bundled code and network requests to GitHub.
 
