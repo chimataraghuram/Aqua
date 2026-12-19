@@ -1,10 +1,9 @@
 export const aquaRelease = {
-  version: '1.2.0',
+  version: '1.3.0',
   publishedOn: null as string | null,
   highlights: [
-    { icon: '📊', title: 'Coding activity', detail: 'See recorded solves and streaks in your repository README.' },
-    { icon: '🔎', title: 'Problem catalog', detail: 'Browse synced solutions by platform, difficulty, topic or language.' },
-    { icon: '🛠️', title: 'Repository recovery', detail: 'Get clear recovery steps and keep pending solutions tied to their original destination.' },
-    { icon: '🌙', title: 'Refined motion', detail: 'Softer dark-mode backgrounds and clearer difficulty icons.' },
+    { icon: '⌨️', title: 'HackerRank editor pill', detail: 'The Aqua pill stays by the editor in vertical, split, and fullscreen views.' },
+    { icon: '🛠️', title: 'Clearer GitHub recovery', detail: 'Aqua checks sign-in separately from repository access and keeps pending solutions for retry.' },
+    { icon: '🔒', title: 'More reliable Privacy Zone icon', detail: 'The toolbar icon follows the current tab during quick switches and navigation.' },
   ],
 };

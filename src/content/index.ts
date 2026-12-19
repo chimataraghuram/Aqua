@@ -1,10 +1,14 @@
 import { CodeChefAdapter } from './codechef/adapter';
 import { GeeksforGeeksAdapter } from './geeksforgeeks/adapter';
 import { HackerRankAdapter } from './hackerrank/adapter';
+import { hackerRankLayoutChanged, placeHackerRankPill } from './hackerrank/placement';
 import { LeetCodeAdapter } from './leetcode/adapter';
 import { problemKey } from './observe-submission';
 import type { PlatformAdapter } from './types';
 import type { SyncRecord, SyncRecovery } from '../shared/types';
+
+let hackerRankPill: HTMLElement | undefined;
+const activePill = () => hackerRankPill ?? document.getElementById('aqua-push-pill');
 
 function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   if (!chrome?.runtime?.id || document.getElementById('aqua-push-pill')) return;
@@ -42,9 +46,25 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
     }
     #aqua-push-pill[data-platform="codechef"] { max-width: calc(70vw - 12px); }
     #aqua-push-pill[data-platform="geeksforgeeks"] { max-width: calc(50vw - 12px); }
-    #aqua-push-pill[data-platform="hackerrank"] {
-      top: auto;
-      bottom: clamp(20px, 8vh, 52px);
+    #aqua-push-pill:is([data-placement="hackerrank-toolbar"], [data-placement="hackerrank-editor"]) {
+      position: relative;
+      inset: auto;
+      z-index: 1;
+      transform: none;
+      align-self: center;
+      flex: 0 1 auto;
+      min-width: 34px;
+      max-width: min(180px, 23vw);
+      --aqua-pill-height: 34px;
+      margin-inline-end: 8px;
+      padding-inline: 5px;
+    }
+    #aqua-push-pill[data-placement="hackerrank-editor"] { margin: 4px 8px; }
+    #aqua-push-pill[data-placement="hackerrank-fullscreen-editor"] {
+      position: absolute;
+      inset: 8px 24px auto auto;
+      transform: none;
+      max-width: min(240px, calc(100% - 48px));
     }
     #aqua-push-pill[data-platform="leetcode"] { top: 58px; }
     #aqua-push-pill[data-placement="editor-toolbar"] {
@@ -179,10 +199,9 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   details.append(detailsContent);
   pill.append(img, details);
   if (onManualPush) pill.addEventListener('click', onManualPush);
-  const header = platform === 'hackerrank' ? document.querySelector('h1.page-label')?.closest('.content-header-wrapper') : null;
-  if (header) {
-    pill.dataset.placement = 'inline';
-    header.after(pill);
+  if (platform === 'hackerrank') {
+    hackerRankPill = pill;
+    placeHackerRankPill(pill);
   } else {
     document.body.appendChild(pill);
     if (platform === 'leetcode') placeLeetCodePill(pill);
@@ -251,9 +270,9 @@ function setAquaPushState(
   message?: string,
   recovery?: SyncRecovery,
 ) {
-  const pill = document.getElementById('aqua-push-pill');
-  const status = document.getElementById('aqua-push-status');
-  const label = document.getElementById('aqua-push-label');
+  const pill = activePill();
+  const status = pill?.querySelector<HTMLElement>('#aqua-push-status');
+  const label = pill?.querySelector<HTMLElement>('#aqua-push-label');
   if (!pill || !status || !label) return;
 
   clearTimeout(resetTimer);
@@ -333,7 +352,7 @@ function checkCurrentProblem(showHint = false) {
   const request = ++currentRequest;
   chrome.runtime.sendMessage({ type: 'CHECK_PROBLEM', url: `${location.origin}${location.pathname}` }, (result?: SyncResponse) => {
     const disconnected = chrome.runtime.lastError;
-    const pill = document.getElementById('aqua-push-pill');
+    const pill = activePill();
     if (request !== currentRequest || !pill) return;
     if (disconnected || result?.error || !result) {
       const error = result?.error === 'Invalid or unauthorized message' ? undefined : result?.error;
@@ -364,7 +383,8 @@ function updateMount(force = false) {
   currentProblem = problem;
   currentRequest++;
   lastCommitUrl = '';
-  document.getElementById('aqua-push-pill')?.remove();
+  activePill()?.remove();
+  hackerRankPill = undefined;
   document.getElementById('aqua-push-style')?.remove();
   const request = ++captureRequest;
   if (!active || !chrome.runtime?.id) return;
@@ -376,7 +396,7 @@ function updateMount(force = false) {
 
 function mountCapture(active: PlatformAdapter, problem: string, destinationKey?: string) {
   mountAquaPushPill(active.platform, () => {
-    const pill = document.getElementById('aqua-push-pill');
+    const pill = activePill();
     const target = pill?.dataset.recovery;
     if (target === 'github' || target === 'repository') {
       chrome.runtime.sendMessage({ type: 'OPEN_SYNC_RECOVERY', target }, () => { void chrome.runtime.lastError; });
@@ -420,7 +440,7 @@ function mountCapture(active: PlatformAdapter, problem: string, destinationKey?:
       }
     });
   }, () => {
-    if (document.getElementById('aqua-push-pill')?.dataset.state === 'already-solved') return;
+    if (activePill()?.dataset.state === 'already-solved') return;
     currentRequest++;
     setAquaPushState('error', 'Could not read the full editor');
   });
@@ -428,10 +448,10 @@ function mountCapture(active: PlatformAdapter, problem: string, destinationKey?:
 
 let lastPath = location.pathname;
 function updateOnNavigation() {
-  const pill = document.getElementById('aqua-push-pill');
+  const pill = activePill();
   const platform = currentAdapter?.platform;
   if (pill && platform === 'leetcode') placeLeetCodePill(pill);
-  const replacedHeader = (platform === 'hackerrank' || platform === 'leetcode') && cleanup && !pill;
+  const replacedHeader = platform === 'leetcode' && cleanup && !pill;
   if (lastPath === location.pathname && !replacedHeader) return;
   lastPath = location.pathname;
   updateMount(Boolean(replacedHeader));
@@ -448,7 +468,7 @@ if (location.hostname === 'leetcode.com') {
     if (pendingLayout) return;
     pendingLayout = requestAnimationFrame(() => {
       pendingLayout = 0;
-      const pill = document.getElementById('aqua-push-pill');
+      const pill = activePill();
       if (pill) placeLeetCodePill(pill);
     });
   };
@@ -456,4 +476,21 @@ if (location.hostname === 'leetcode.com') {
   window.addEventListener('scroll', updatePlacement, { capture: true, passive: true });
 }
 (window as Window & { navigation?: EventTarget }).navigation?.addEventListener('currententrychange', updateOnNavigation);
-new MutationObserver(updateOnNavigation).observe(document.documentElement, { childList: true, subtree: true });
+if (location.hostname === 'www.hackerrank.com') {
+  let placementFrame = 0;
+  const schedulePlacement = () => {
+    if (placementFrame) return;
+    placementFrame = requestAnimationFrame(() => {
+      placementFrame = 0;
+      updateOnNavigation();
+      if (hackerRankPill) placeHackerRankPill(hackerRankPill);
+    });
+  };
+  document.addEventListener('fullscreenchange', schedulePlacement);
+  window.addEventListener('resize', schedulePlacement);
+  new MutationObserver(records => {
+    if (lastPath !== location.pathname || hackerRankLayoutChanged(records)) schedulePlacement();
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden'] });
+} else {
+  new MutationObserver(updateOnNavigation).observe(document.documentElement, { childList: true, subtree: true });
+}

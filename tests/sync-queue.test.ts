@@ -40,6 +40,9 @@ let alarmListeners: Array<(alarm: { name: string }) => void>;
 let onUpdate: () => void;
 let onTabRemoved: () => void;
 let onTabUpdated: (id: number, info: chrome.tabs.TabChangeInfo, tab: Pick<chrome.tabs.Tab, 'url'>) => void;
+let onTabActivated: (info: { tabId: number }) => void;
+let answerTabLookup: (tab: Pick<chrome.tabs.Tab, 'url'>) => void;
+let onAuthChanged: (changes: Record<string, chrome.storage.StorageChange>, area: string) => void;
 let tabUrls: string[];
 let reload: ReturnType<typeof vi.fn>;
 const originalCommit = '1'.repeat(40);
@@ -94,6 +97,7 @@ beforeEach(async () => {
       onAlarm: { addListener: (listener: (alarm: { name: string }) => void) => { alarmListeners.push(listener); } },
     },
     storage: {
+      onChanged: { addListener: (listener: typeof onAuthChanged) => { onAuthChanged = listener; } },
       local: {
         get: async (key: keyof typeof local) => ({ [key]: structuredClone(local[key]) }),
         set: async (values: Partial<typeof local>) => Object.assign(local, structuredClone(values)),
@@ -104,7 +108,8 @@ beforeEach(async () => {
       create: vi.fn(async () => ({})),
       onRemoved: { addListener: (listener: () => void) => { onTabRemoved = listener; } },
       onUpdated: { addListener: (listener: typeof onTabUpdated) => { onTabUpdated = listener; } },
-      onActivated: event,
+      onActivated: { addListener: (listener: typeof onTabActivated) => { onTabActivated = listener; } },
+      get: (_id: number, callback: typeof answerTabLookup) => { answerTabLookup = callback; },
       query: async () => tabUrls.map(url => ({ url })),
     },
     action: { setBadgeText: vi.fn(), setIcon: vi.fn(), setTitle: vi.fn() },
@@ -311,6 +316,38 @@ describe('pending solution syncs', () => {
 });
 
 describe('release privacy boundaries', () => {
+  it('keeps the pending solution after confirmed sign-in failure and retries after same-account reconnect', async () => {
+    const original = globalThis.fetch;
+    offline = false;
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      const token = new Headers(init?.headers).get('Authorization');
+      if (token === 'Bearer test-token' && (url.endsWith('/user') || url.includes('/.aqua/progress/'))) {
+        return Promise.resolve(Response.json({}, { status: 401 }));
+      }
+      return original(url, init);
+    });
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ recovery: 'github' });
+    expect(local.pending).toMatchObject([{ recovery: 'github', submission: { code: submission.code } }]);
+    expect(solutionWrites).toHaveLength(0);
+    local.auth = { login: 'tester', token: 'replacement-fixture-token' };
+    onAuthChanged({ auth: { newValue: local.auth } }, 'local');
+    await vi.waitFor(() => expect(local.pending).toHaveLength(0));
+    expect(solutionWrites).toHaveLength(1);
+    expect(local.history).toMatchObject([{ status: 'success' }]);
+    expect(writtenSource).toBe(submission.code);
+  });
+
+  it('reports repository access when the account check accepts the same sign-in', async () => {
+    const original = globalThis.fetch;
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      if (url.endsWith('/user')) return Promise.resolve(Response.json({ login: 'tester' }));
+      if (url.endsWith('/repos/tester/private-solutions')) return Promise.resolve(Response.json({}, { status: 401 }));
+      return original(url, init);
+    });
+    expect(await send({ type: 'CHECK_DESTINATION' })).toMatchObject({
+      recovery: 'repository', error: expect.stringContaining('accepted the account sign-in'),
+    });
+  });
   it('shows each surface’s update once and skips the current version for fresh installs', async () => {
     expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' }, codingSender)).toMatchObject({ error: expect.any(String) });
     expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' })).toEqual({ show: true });
@@ -322,12 +359,12 @@ describe('release privacy boundaries', () => {
   });
 
   it.each([
-    [401, 'github', 'expired'],
+    [401, 'github', 'account check HTTP 401'],
     [404, 'repository', 'unavailable'],
     [503, undefined, 'temporarily unavailable'],
   ])('reports destination problems for GitHub status %s', async (status, recovery, part) => {
     const original = globalThis.fetch;
-    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => url.endsWith('/repos/tester/private-solutions')
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => url.endsWith('/repos/tester/private-solutions') || (status === 401 && url.endsWith('/user'))
       ? Promise.resolve(Response.json({}, { status })) : original(url, init));
     const result = await send({ type: 'CHECK_DESTINATION' });
     expect(result).toMatchObject({ error: expect.stringContaining(part) });
@@ -347,7 +384,18 @@ describe('release privacy boundaries', () => {
     }));
     onTabUpdated(tabId, { status: 'complete' }, {});
     await vi.waitFor(() => expect(chrome.action.setIcon).toHaveBeenLastCalledWith({
-      tabId, path: { 16: 'assets/icons/icon16.png', 32: 'assets/icons/icon32.png', 48: 'assets/icons/icon48.png' },
+      tabId, path: { 16: 'assets/icons/icon16-privacy.png', 32: 'assets/icons/icon32-privacy.png', 48: 'assets/icons/icon48-privacy.png' },
+    }));
+  });
+
+  it('ignores an older activation lookup after a new committed URL arrives', async () => {
+    const tabId = 65;
+    onTabActivated({ tabId });
+    onTabUpdated(tabId, { url: submission.url }, {});
+    answerTabLookup({ url: 'https://example.org/' });
+    await vi.waitFor(() => expect(chrome.action.setIcon).toHaveBeenCalledTimes(1));
+    expect(chrome.action.setIcon).toHaveBeenLastCalledWith(expect.objectContaining({
+      tabId, path: expect.objectContaining({ 16: 'assets/icons/icon16.png' }),
     }));
   });
 
@@ -526,7 +574,7 @@ describe('pre-existing solutions', () => {
 
   it.each([
     [404, 'Repository or branch unavailable', 'repository'],
-    [401, 'GitHub sign-in expired or was revoked', 'github'],
+    [401, 'GitHub rejected the saved sign-in', 'github'],
   ] as const)('reports actionable GitHub errors for status %i', async (status, message, target) => {
     vi.stubGlobal('fetch', async () => Response.json({}, { status }));
     const expected = { error: expect.stringContaining(message), recovery: target };

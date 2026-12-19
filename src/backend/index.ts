@@ -227,16 +227,42 @@ async function retryAllPending(settings: Settings, auth: Auth, restored = false)
     }
   }
 }
-const iconUpdates = new Map<number, symbol>();
-async function updateIcon(tabId: number, url?: string) {
-  const update = Symbol();
-  iconUpdates.set(tabId, update);
+const iconUpdates = new Map<number, number>();
+let iconEpoch = 0;
+
+function beginIconUpdate(tabId: number) {
+  const revision = ++iconEpoch;
+  iconUpdates.set(tabId, revision);
+  return revision;
+}
+
+async function applyTabIcon(tabId: number, revision: number, url?: string) {
+  if (iconUpdates.get(tabId) !== revision) return;
   const context = await resolvePopupContext({ id: tabId, url });
-  if (iconUpdates.get(tabId) !== update) return;
-  iconUpdates.delete(tabId);
+  if (iconUpdates.get(tabId) !== revision) return;
   await setToolbarIcon(tabId, context);
 }
+
+function updateIcon(tabId: number, url?: string) {
+  return applyTabIcon(tabId, beginIconUpdate(tabId), url);
+}
+
+function readTabIcon(tabId: number) {
+  const revision = beginIconUpdate(tabId);
+  chrome.tabs.get(tabId, tab => {
+    if (!chrome.runtime.lastError && tab) void applyTabIcon(tabId, revision, tab.url);
+  });
+}
+
+async function updateVisibleTabIcons(windowId?: number) {
+  const queryRevision = iconEpoch;
+  const tabs = await chrome.tabs.query({ active: true, ...(windowId === undefined ? {} : { windowId }) });
+  await Promise.all(tabs.map(tab => tab.id !== undefined && (iconUpdates.get(tab.id) ?? 0) <= queryRevision
+    ? updateIcon(tab.id, tab.url) : undefined));
+}
+
 chrome.runtime.onInstalled.addListener(async details => {
+  void updateVisibleTabIcons().catch(() => {});
   try { await chrome.runtime.setUninstallURL('https://chimataraghuram.github.io/Aqua/uninstall.html'); } catch {}
   if (details.reason === 'install') {
     await chrome.storage.local.set({ aquaReleaseFresh: chrome.runtime.getManifest().version }).catch(() => {});
@@ -294,16 +320,18 @@ chrome.tabs.onCreated?.addListener(tab => {
 });
 chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
   if (info.url || info.status === 'complete') {
-    void updateIcon(tabId, tab.url);
+    void updateIcon(tabId, info.url ?? tab.url);
     void tryReloadUpdate();
   }
 });
-chrome.tabs.onActivated.addListener(({tabId})=>{chrome.tabs.get(tabId,tab=>{if (!chrome.runtime.lastError && tab) void updateIcon(tabId, tab.url)})});
+chrome.tabs.onActivated.addListener(({ tabId }) => readTabIcon(tabId));
+chrome.tabs.onReplaced?.addListener((added, removed) => {
+  iconUpdates.delete(removed);
+  readTabIcon(added);
+});
 chrome.windows?.onFocusChanged?.addListener(windowId => {
   if (windowId === chrome.windows.WINDOW_ID_NONE) return;
-  void chrome.tabs.query({ active: true, windowId }).then(([tab]) => {
-    if (tab?.id != null) return updateIcon(tab.id, tab.url);
-  }).catch(() => {});
+  void updateVisibleTabIcons(windowId).catch(() => {});
 });
 
 function selectedDestination(auth: Auth | null, settings: Settings): SyncDestination | undefined {
@@ -479,6 +507,7 @@ async function ensureProgressAlarm() {
 
 void ensureProgressAlarm().catch(() => {});
 chrome.runtime.onStartup?.addListener(() => {
+  void updateVisibleTabIcons().catch(() => {});
   void ensureProgressAlarm().catch(() => {});
   refreshInBackground();
   void retryInBackground().catch(() => {});
@@ -566,6 +595,9 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
     }
     case 'REFRESH_PROGRESS':
       return queueProgressRefresh(true);
+    case 'REFRESH_TOOLBAR':
+      readTabIcon(message.tabId);
+      return { ok: true };
     case 'OPEN_SYNC_RECOVERY':
       await chrome.tabs.create({ url: chrome.runtime.getURL(`aqua.html?focus=${message.target}`) });
       return { ok: true };

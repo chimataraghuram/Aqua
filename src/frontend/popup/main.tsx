@@ -9,7 +9,6 @@ import AquaBackground from '../components/AquaBackground';
 import WhatsNew from '../components/WhatsNew';
 import StreakFlame from './StreakFlame';
 import { resolvePopupContext, type PopupContext } from '../../shared/popup-context';
-import { setToolbarIcon } from '../../shared/toolbar-icon';
 
 const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
@@ -292,9 +291,7 @@ function App() {
         const context = await resolvePopupContext(tab);
         if (current !== request) return;
         setContext(context);
-        if (tab?.id !== undefined && context !== 'unavailable') {
-          void setToolbarIcon(tab.id, context);
-        }
+        if (tab?.id !== undefined) void msg({ type: 'REFRESH_TOOLBAR', tabId: tab.id });
       });
     };
     const onUpdated: Parameters<typeof chrome.tabs.onUpdated.addListener>[0] = (_tabId, change, tab) => {
@@ -561,7 +558,9 @@ function App() {
       </main>
     );
   }
-  const nextRetry = pending.find(record => matchesSyncDestination(record.destination, data.auth?.login, data.settings));
+  const matchedPending = pending.filter(record => matchesSyncDestination(record.destination, data.auth?.login, data.settings));
+  const nextRetry = matchedPending.find(record => !record.recovery && (record.rateLimitedUntil ?? 0) <= Date.now());
+  const waitingRateLimit = matchedPending.find(record => (record.rateLimitedUntil ?? 0) > Date.now());
   const waitingDestination = pending.find(record => record.destination)?.destination;
   const solved = new Map<string, SyncRecord>();
 
@@ -1006,7 +1005,9 @@ function App() {
             ⚠ {pending.length} pending sync(s)
             {!nextRetry && (
               <small style={{ display: 'block' }}>
-                {waitingDestination
+                {waitingRateLimit ? 'GitHub rate-limited this sync. Aqua will retry after the limit resets.'
+                  : blockedSync ? 'Reconnect using the recovery action above. Your pending solutions are saved.'
+                  : waitingDestination
                   ? `Select ${waitingDestination.repository} (${waitingDestination.branch}) as ${waitingDestination.login} to retry.`
                   : 'Resubmit older pending solutions on the coding site.'}
               </small>
