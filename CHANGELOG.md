@@ -2,6 +2,13 @@
 
 All notable changes to **Aqua by TechBoy** are documented in this file.
 
+## [1.4.0] — Unreleased
+
+- Extension upgrades leave saved GitHub credentials, repository settings, history, and pending solutions in place. Normal scheduled maintenance resumes separately.
+- Repository recovery uses the existing picker and validates the repository and branch before switching. Pending solutions stay with their original destination.
+- What’s New remains available from the regular popup and Aqua page. The popup announcement appears once per update. Privacy Zone excludes release notes.
+- Extension-page content security policy limits scripts to bundled code and network requests to GitHub.
+
 ## [1.0.0] — Initial Public Release Preparation
 
 ### Added

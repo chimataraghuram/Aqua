@@ -13,9 +13,11 @@ export const storage = {
     await area.set({ settings: { ...settings, autoSync: true, enabledPlatforms: defaults.enabledPlatforms } });
   },
   async auth(): Promise<Auth | null> {
+    await trustedStorage;
     return (await area.get('auth')).auth || null;
   },
   async saveAuth(auth: Auth | null) {
+    await trustedStorage;
     const existing = await this.auth();
     if (!auth || existing?.login.toLowerCase() !== auth.login.toLowerCase()) {
       const settings = await this.settings();

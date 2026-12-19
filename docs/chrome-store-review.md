@@ -2,7 +2,7 @@
 
 ## Upload
 
-Run `npm ci` and `npm run package:chrome` with Node 22.12+ and PowerShell 7. The script creates `dist/Aqua-Chrome-1.0.0.zip` and a separate SHA-256 checksum. Upload only the ZIP. Chrome Web Store handles signing, so do not add SSH credentials, a signing key, or a GitHub token to the package.
+Run `npm ci` and `npm run package:chrome` with Node 22.12+ and PowerShell 7. The script creates a versioned `dist/Aqua-Chrome-<version>.zip` and a separate SHA-256 checksum. Upload only the ZIP. Chrome Web Store handles signing, so do not add SSH credentials, a signing key, or a GitHub token to the package.
 
 - **Single purpose** — Save accepted coding-practice solutions to a GitHub repository the user chooses.
 - **Privacy policy** — [Aqua Privacy Policy](https://github.com/chimataraghuram/Aqua/blob/main/PRIVACY.md). Use the live URL after the release branch is merged.

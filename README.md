@@ -31,7 +31,7 @@ Free · Ad-free · Tracker-free · Source-available
 
 > **Chrome Web Store status:** Approved and published on 18 December 2026 (maintainer-reported). [Install Aqua from Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi). GitHub releases are separate manual-install builds. Check each release’s notes and checksum; an earlier GitHub ZIP may differ from the Store build.
 
-**Source build version:** 1.3
+**Source build version:** 1.4
 
 [![Quick Start](https://img.shields.io/badge/Quick_Start-334155?style=for-the-badge&logo=rocket&logoColor=white)](#quick-start) [![Features](https://img.shields.io/badge/Features-334155?style=for-the-badge&logo=lightning&logoColor=white)](#features) [![Screenshots](https://img.shields.io/badge/Screenshots-334155?style=for-the-badge&logo=image&logoColor=white)](#aqua-in-action) [![Platforms](https://img.shields.io/badge/Platforms-334155?style=for-the-badge&logo=stackblitz&logoColor=white)](#supported-platforms) [![Privacy](https://img.shields.io/badge/Privacy-334155?style=for-the-badge&logo=letsencrypt&logoColor=white)](#privacy--security) [![Development](https://img.shields.io/badge/Development-334155?style=for-the-badge&logo=github&logoColor=white)](#architecture--development) [![Support](https://img.shields.io/badge/Support-334155?style=for-the-badge&logo=github&logoColor=white)](#documentation--support)
 
@@ -186,9 +186,9 @@ Aqua creates the four supported platform folders in new repositories it creates.
 
 Aqua records submission time separately from the time a GitHub sync succeeds. The popup uses your browser’s local dates. For a new progress file, the README heatmap uses the browser’s time zone at the first sync so browsers in different zones share one calendar. Existing progress files without a saved zone use UTC. Distinct solution file types can coexist without counting the problem twice.
 
-The Aqua page shows the last recorded successful sync and offers recovery when the linked repository or branch becomes unavailable. Temporary failures use bounded background retries. Pending solutions stay tied to their original GitHub account, repository, and branch. Aqua regenerates its managed README and repairs links it can match to existing solutions.
+The Aqua page shows the last recorded successful sync. When a repository or branch becomes unavailable, **Reconnect repository** opens the picker so you can confirm a reachable destination. If GitHub rejects your credentials, Aqua offers GitHub reauthorization. Updates preserve local GitHub and sync data. Temporary failures use bounded background retries, and pending solutions stay tied to their original account, repository, and branch. Aqua regenerates its managed README and repairs links it can match to existing solutions.
 
-**What’s New** uses bundled release notes on the Aqua page and eligible popups. Aqua remembers dismissed versions locally. Privacy Zone never displays release announcements.
+**What’s New** opens bundled release notes from the Aqua page and regular popups. The popup can show one announcement per update, and the sparkle keeps the notes available afterward. Privacy Zone excludes release notes.
 
 ![Your GitHub repository, automatically organised with platform folders and an auto-generated README](assets/screenshots/10-repository-organization.png)
 

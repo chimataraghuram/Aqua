@@ -17,19 +17,22 @@ export default function WhatsNew({ surface, forceCompact = false }: { surface: '
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const interacted = useRef(false);
+  const announcement = useRef<Promise<boolean>>(null);
   const popup = surface === 'popup';
   const compact = popup && (forceCompact || !showLabel);
 
   useEffect(() => {
+    if (!popup) return;
     let active = true;
-    void claim(surface).then(show => {
+    announcement.current ??= claim('popup');
+    void announcement.current.then(show => {
       if (!active || !show || interacted.current) return;
       setAutoOpened(true);
       setShowLabel(true);
       setOpen(true);
     }).catch(() => {});
     return () => { active = false; };
-  }, [surface]);
+  }, [popup]);
 
   useEffect(() => {
     if (!popup || !showLabel) return;

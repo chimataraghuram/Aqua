@@ -5439,10 +5439,27 @@ body.dark .whats-new-panel {
   animation: repo-recovery-in 900ms ease-out both;
 }
 @keyframes repo-recovery-in { from { opacity: .35; } to { opacity: 1; } }
-.repo-recovery-note { margin-block: 12px; padding: 12px; border-radius: 12px; background: #0284c71c; }
-.repo-recovery-note p { margin: 0 0 8px; }
+.repo-recovery-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  margin-block: 10px 16px;
+  padding: 14px;
+  border: 1px solid #0284c778;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0ea5e91a, #2563eb12);
+}
+.repo-recovery-info { color: #0369a1; font-size: 22px; line-height: 1; }
+body.dark .repo-recovery-info { color: #38bdf8; }
+.repo-recovery-note h3 { margin: 0 0 4px; font-size: 15px; }
+.repo-recovery-note p { margin: 0 0 12px; }
+.repo-recovery-note button { width: fit-content; max-width: 100%; }
+.repo-pending-note { margin-top: 12px; }
+.repository-restored { animation: repository-refresh 420ms ease-out both; }
+@keyframes repository-refresh { from { box-shadow: 0 0 0 3px #38bdf866; } }
+.repo-check-note { margin-block: 12px; }
 @media (prefers-reduced-motion: reduce) {
-  .whats-new-panel, .repository-recovery::after { animation: none; transition: none; }
+  .whats-new-panel, .repository-recovery::after, .repository-restored { animation: none; transition: none; }
   .whats-new-label { transition: none; }
 }
 @media (max-width: 650px) {

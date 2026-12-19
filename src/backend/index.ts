@@ -3,7 +3,7 @@ import { setToolbarIcon } from '../shared/toolbar-icon';
 import { defaults, isMessage, matchesSyncDestination, type Auth, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
 import { storage, trustedStorage } from './storage';
 import { GitHubClient, GitHubError } from './github/client';
-import { cancelGitHubConnection, githubConnectionState, isGitHubConnectionBusy, startGitHubConnection, verificationNotificationId } from './github/connect';
+import { disconnectGitHub, githubConnectionState, isGitHubConnectionBusy, startGitHubConnection, verificationNotificationId } from './github/connect';
 import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecords, publishProgress, solutionUrl } from './progress';
 import { findCatalogProblem, problemFromUrl, problemId, progressWithCatalog, readSolutionCatalog } from './catalog';
 import { organizationPlan } from './organize';
@@ -13,6 +13,12 @@ import { activityPath, activitySvg, codingActivity } from '../shared/activity';
 
 const isAquaProject = (repository?: string) => repository?.toLowerCase() === 'chimataraghuram/aqua';
 const protectedRepoError = 'The Aqua project repository is protected. Choose a repository for your coding solutions.';
+
+function requireWritableRepository(repo: { archived?: boolean; permissions?: { push?: boolean } }) {
+  if (repo.archived || repo.permissions?.push === false) {
+    throw new GitHubError(403, 'Aqua needs write access to an active repository. Check GitHub permissions or choose another repository.');
+  }
+}
 
 const notify = async (title: string, message: string) =>
   chrome.notifications.create({ type: 'basic', iconUrl: 'assets/icons/icon128.png', title, message });
@@ -214,9 +220,10 @@ async function retryAllPending(settings: Settings, auth: Auth, restored = false)
   if (!settings.autoSync) return;
   for (const record of await storage.pending()) {
     const platform = record.submission.platform || 'leetcode';
-    const due = restored && (record.rateLimitedUntil ?? 0) <= Date.now()
-      ? record.retryAt !== null || Boolean(record.recovery)
-      : record.retryAt === undefined || (typeof record.retryAt === 'number' && record.retryAt <= Date.now());
+    const now = Date.now();
+    const due = (record.rateLimitedUntil ?? 0) <= now &&
+      (restored && Boolean(record.recovery) || record.retryAt === undefined ||
+        typeof record.retryAt === 'number' && record.retryAt <= now);
     if (due && settings.enabledPlatforms?.[platform] !== false && matchesSyncDestination(record.destination, auth.login, settings)) {
       try {
         await syncPending(record, settings, auth);
@@ -269,20 +276,8 @@ chrome.runtime.onInstalled.addListener(async details => {
     try { await chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') }); } catch {}
   }
 
-  await serialize(async () => {
-    const settings = await storage.settings();
-    const auth = await storage.auth();
-    const destination = selectedDestination(auth, settings);
-    if (!auth || !destination || !settings.autoSync) return;
-
-    await retryAllPending(settings, auth);
-    const client = new GitHubClient(auth.token);
-    const entries = localProgress(await storage.history(), destination);
-    if (entries.length) {
-      await publishProgress(client, destination, entries).catch(() => {});
-    }
-    await ensureRepoReady(client, destination, settings).catch(() => {});
-  });
+  // Preserve local data on upgrades. The normal alarm handles retries and maintenance.
+  await ensureProgressAlarm().catch(() => {});
 });
 let updatePending = false;
 let checkingUpdate = false;
@@ -526,6 +521,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
   switch (message.type) {
     case 'CLAIM_RELEASE':
       return serialize(async () => {
+        if (message.surface !== 'popup') return { show: false };
         const version = chrome.runtime.getManifest().version;
         const seenKey = 'aquaReleaseSeen_' + message.surface;
         const fresh = (await chrome.storage.local.get('aquaReleaseFresh')).aquaReleaseFresh;
@@ -544,6 +540,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         if (repo.full_name.toLowerCase() !== destination.repository.toLowerCase()) {
           throw new GitHubError(460, 'The repository moved to ' + repo.full_name + '. Select it before syncing again.');
         }
+        requireWritableRepository(repo);
         try {
           await client.branchHead(destination.repository, destination.branch);
         } catch (error) {
@@ -552,7 +549,6 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
           }
           throw error;
         }
-        await fetchProgress(client, destination);
         if (message.restore) {
           await retryAllPending(settings, auth, true);
           await ensureRepoReady(client, destination, settings);
@@ -640,14 +636,18 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         }
         return { ok: true, warning };
       });
+    case 'SAVE_APPEARANCE':
+      return serialize(async () => {
+        await storage.saveSettings({ ...await storage.settings(), darkMode: message.darkMode });
+        return { ok: true };
+      });
     case 'CONNECT_GITHUB': {
       const settings = await storage.settings();
       const hubTab = sender.url?.startsWith(chrome.runtime.getURL('aqua.html')) ? sender.tab?.id : undefined;
       return startGitHubConnection(settings.githubClientId || defaults.githubClientId, hubTab);
     }
     case 'DISCONNECT_GITHUB':
-      await cancelGitHubConnection();
-      await serialize(() => storage.saveAuth(null));
+      await serialize(disconnectGitHub);
       void notifyCapture();
       return { ok: true };
     case 'GET_REPOS': {
@@ -690,12 +690,25 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         const repo = await client.repository(message.repository);
         const repository = repo.full_name;
         if (isAquaProject(repository)) throw new Error(protectedRepoError);
+        requireWritableRepository(repo);
         const branches = (await client.branches(repository)).map(branch => branch.name);
         if (!branches.length) throw new Error('This repository needs at least one branch before Aqua can link it.');
         const defaultBranch = branches.includes(message.defaultBranch ?? '')
           ? message.defaultBranch
           : repo.default_branch;
-        const branch = branches.find(name => name === defaultBranch) ?? branches[0];
+        if (message.branch && !branches.includes(message.branch)) {
+          throw new GitHubError(404, 'This branch is unavailable. Choose an existing branch.');
+        }
+        const branch = message.branch ?? branches.find(name => name === defaultBranch) ?? branches[0];
+        const previous = await storage.settings();
+        if (message.restore && matchesSyncDestination({ login: auth.login, repository, branch }, auth.login, previous)) {
+          await client.branchHead(repository, branch);
+          await ensureRepoReady(client, { login: auth.login, repository, branch }, previous);
+          if ((await storage.auth())?.token !== auth.token) throw new Error('Your GitHub account changed. Try again.');
+          void retryInBackground(true).catch(() => {});
+          void refreshInBackground();
+          return { settings: previous, branches };
+        }
         const tree = await client.repositoryTree(repository, branch, false);
         if (!tree) throw new Error('Could not check the repository files. Try again.');
         const confirmation = JSON.stringify([repository, branch, tree.sha]);
@@ -704,8 +717,13 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         }
         if ((await storage.auth())?.token !== auth.token) throw new Error('Your GitHub account changed. Try again.');
         const settings = { ...await storage.settings(), repository, branch };
-        const warning = await ensureRepoReady(client, { login: auth.login, repository, branch }, settings)
-          .then(() => undefined, error => error instanceof Error ? error.message : 'Repository setup failed.');
+        let warning: string | undefined;
+        try {
+          await ensureRepoReady(client, { login: auth.login, repository, branch }, settings);
+        } catch (error) {
+          if (message.restore) throw error;
+          warning = syncFailure(error).message;
+        }
         if ((await storage.auth())?.token !== auth.token) throw new Error('Your GitHub account changed. Try again.');
         await storage.saveSettings(settings);
         if (message.updateMetadata) await updateRepositoryMetadata(client, settings.repository);
