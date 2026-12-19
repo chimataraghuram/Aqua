@@ -68,7 +68,8 @@ export const solutionPath = (s: Submission, c: Settings) => {
   folder = `${platformLabel(s.platform)}/${folder}`;
   const fileName = folder.split('/').pop() || slug;
   const language = s.language.trim().toLowerCase();
-  const extension = Object.hasOwn(languageExtensions, language) ? languageExtensions[language] : '';
+  const compactLanguage = language.replace(/\s+/g, '');
+  const extension = Object.hasOwn(languageExtensions, compactLanguage) ? languageExtensions[compactLanguage] : '';
   const suffix = extension || `-${slugify(language) || 'text'}.txt`;
   return safePath(`${c.rootFolder}/${folder}/${fileName}${suffix}`);
 };

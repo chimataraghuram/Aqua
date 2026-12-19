@@ -17,6 +17,24 @@ function contentsPath(repo: string, path: string) {
 export class GitHubClient {
   constructor(private token: string) {}
 
+  private authCheck?: Promise<void>;
+
+  private async verifySignIn() {
+    const probe = await this.fetch('/user', { signal: AbortSignal.timeout(8000) });
+    if (probe.status === 401 || probe.status === 403 || probe.status === 429) {
+      try {
+        await this.check(probe, true);
+      } catch (error) {
+        if (error instanceof GitHubError && error.status !== 403) throw error;
+        throw new GitHubError(502, 'GitHub sign-in could not be verified. Try again.');
+      }
+    }
+    const profile = probe.ok ? await probe.json().catch(() => null) : null;
+    if (typeof profile?.login !== 'string' || !profile.login) {
+      throw new GitHubError(502, 'GitHub sign-in could not be verified. Try again.');
+    }
+  }
+
   private fetch(path: string, init: RequestInit = {}) {
     return fetch(api + path, {
       ...init,
@@ -30,17 +48,26 @@ export class GitHubClient {
     });
   }
 
-  private check(response: Response) {
+  private async check(response: Response, accountEndpoint = false) {
     if (response.ok) return;
     const status = response.status;
     if (response.type === 'opaqueredirect' || status >= 300 && status < 400) {
       throw new GitHubError(460, 'GitHub redirected this repository request. Select the current repository before syncing.');
     }
-    if (status === 401) throw new GitHubError(status, 'GitHub sign-in expired or was revoked. Reconnect in the Aqua page.');
+    if (status === 401) {
+      if (accountEndpoint) {
+        throw new GitHubError(401, 'GitHub rejected the saved sign-in (account check HTTP 401). Reconnect GitHub in Aqua.');
+      }
+      this.authCheck ??= this.verifySignIn().finally(() => { this.authCheck = undefined; });
+      await this.authCheck;
+      throw new GitHubError(403, 'GitHub accepted the account sign-in but denied the repository request. Check repository access and reconnect it in Aqua.');
+    }
     if (status === 404) throw new GitHubError(status, 'Repository or branch unavailable. It may have moved, been deleted, or be inaccessible. Link an available repository and branch in the Aqua page.');
     const retry = response.headers.get('Retry-After');
     const reset = response.headers.get('X-RateLimit-Reset');
-    if (status === 429 || status === 403 && (retry || response.headers.get('X-RateLimit-Remaining') === '0')) {
+    const secondaryLimit = status === 403 && !retry && response.headers.get('X-RateLimit-Remaining') !== '0'
+      && /rate limit/i.test((await response.clone().json().catch(() => null))?.message ?? '');
+    if (status === 429 || status === 403 && (retry || response.headers.get('X-RateLimit-Remaining') === '0' || secondaryLimit)) {
       const at = retry && /^\d+$/.test(retry) ? Date.now() + Number(retry) * 1000
         : retry ? Date.parse(retry) : Number(reset) * 1000;
       throw new GitHubError(429, 'GitHub is limiting requests. Aqua will retry after the limit resets.', false,
@@ -52,7 +79,7 @@ export class GitHubClient {
 
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
     const response = await this.fetch(path, init);
-    this.check(response);
+    await this.check(response, path === '/user');
     return response.json() as Promise<T>;
   }
 
@@ -62,7 +89,7 @@ export class GitHubClient {
       signal: AbortSignal.timeout(8000),
     });
     if (response.status === 304) return null;
-    this.check(response);
+    await this.check(response);
     if (response.redirected && !response.url.includes('/repos/' + repo + '/git/trees/')) {
       throw new GitHubError(460, 'GitHub redirected this repository request. Select the current repository before syncing.');
     }
@@ -76,7 +103,7 @@ export class GitHubClient {
       headers: { Accept: 'application/vnd.github.raw+json' },
       signal: AbortSignal.timeout(8000),
     });
-    this.check(response);
+    await this.check(response);
     return response.text();
   }
 
@@ -120,7 +147,7 @@ export class GitHubClient {
     });
     if (response.status === 304) return { status: 'unchanged' } as const;
     if (response.status === 404) return { status: 'missing' } as const;
-    this.check(response);
+    await this.check(response);
     const file = await response.json() as GitHubFile & { encoding?: string };
     let text;
     if (file.encoding === 'none') {
@@ -211,15 +238,11 @@ export class GitHubClient {
     );
     if (response.status === 403 || response.status === 422) {
       const details = await response.clone().json().catch(() => null) as { message?: string } | null;
-      if (response.status === 403 && /rate limit/i.test(details?.message ?? '') &&
-          !response.headers.has('Retry-After') && !response.headers.has('X-RateLimit-Remaining')) {
-        throw new GitHubError(429, 'GitHub is limiting requests. Aqua will retry after the limit resets.', false, Date.now() + 300_000);
-      }
       if (/protected branch|repository rule violations|through a pull request/i.test(details?.message ?? '')) {
         throw new GitHubError(response.status, 'GitHub branch rules require a pull request.', true);
       }
     }
-    this.check(response);
+    await this.check(response);
     return response.json() as Promise<{ commit: { sha: string; html_url?: string }; content?: { html_url?: string } }>;
   }
 

@@ -16,7 +16,7 @@ export async function resolvePopupContext(tab?: Pick<chrome.tabs.Tab, 'id' | 'ur
   const context = popupContext(tab?.url, chrome.runtime.getURL('/'));
   if (context !== 'unavailable' || tab?.id == null || !chrome.runtime.getContexts) return context;
   // Only Aqua's own documents can be recovered through extension contexts.
-  const ownTabs = await chrome.runtime.getContexts({ contextTypes: [chrome.runtime.ContextType.TAB], tabIds: [tab.id] })
+  const ownTabs = await chrome.runtime.getContexts({ contextTypes: ['TAB' as chrome.runtime.ContextType], tabIds: [tab.id] })
     .catch(() => []);
   return ownTabs.length ? 'dashboard' : 'unavailable';
 }

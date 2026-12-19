@@ -116,6 +116,7 @@ export type Message =
   | { type: 'CHECK_DESTINATION'; restore?: boolean }
   | { type: 'CLAIM_RELEASE'; surface: 'aqua' | 'popup' }
   | { type: 'OPEN_SYNC_RECOVERY'; target: SyncRecovery }
+  | { type: 'REFRESH_TOOLBAR'; tabId: number }
   | { type: 'GET_CAPTURE_STATE' }
   | { type: 'CHECK_PROBLEM'; url: string }
   | { type: 'SAVE_SETTINGS'; settings: Settings }
@@ -161,6 +162,8 @@ function isSubmission(value: unknown): value is Submission {
 export function isMessage(value: unknown): value is Message {
   if (!object(value)) return false;
   switch (value.type) {
+    case 'REFRESH_TOOLBAR':
+      return typeof value.tabId === 'number' && Number.isInteger(value.tabId) && value.tabId >= 0;
     case 'CHECK_DESTINATION':
       return value.restore === undefined || typeof value.restore === 'boolean';
     case 'CLAIM_RELEASE':
