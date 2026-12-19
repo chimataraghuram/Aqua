@@ -31,6 +31,8 @@ Aqua's content scripts are scoped to the four supported coding platforms. The re
 
 ## How to Delete All Local Data
 
+An extension update keeps local data. Reauthorizing the same GitHub account keeps its repository and branch selection. Repository recovery leaves queued source code attached to its original account, repository, and branch.
+
 1. Open the **Aqua** page and click **Logout** to clear the GitHub connection, linked destination, sync history, pending solutions, and cached progress from this browser.
 2. Uninstall Aqua from `chrome://extensions` to clear all local extension data automatically, including preferences.
 3. To revoke token access on GitHub’s side, open **GitHub Settings → Applications → Authorized OAuth Apps** and revoke Aqua.

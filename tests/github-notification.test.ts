@@ -6,7 +6,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it.each(['normal', 'basic', 'stalled', 'existing Aqua tab'])('completes device sign-in with %s', async (mode) => {
+it.each(['normal', 'basic', 'stalled', 'existing Aqua tab', 'temporary account failure', 'logout while finishing'])('handles device sign-in with %s', async (mode) => {
   const basicOnly = mode === 'basic';
   vi.useFakeTimers();
   vi.resetModules();
@@ -56,10 +56,11 @@ it.each(['normal', 'basic', 'stalled', 'existing Aqua tab'])('completes device s
     }))
     .mockResolvedValueOnce(Response.json({ access_token: 'fixture-token' }))
     .mockImplementationOnce(() => new Promise(resolve => {
-      setTimeout(() => resolve(Response.json({ login: 'fixture-user' })), 2000);
-    }));
+      setTimeout(() => resolve(mode === 'temporary account failure' ? Response.json({}, { status: 503 }) : Response.json({ login: 'fixture-user' })), 2000);
+    }))
+    .mockResolvedValueOnce(Response.json({ login: 'fixture-user' }));
   vi.stubGlobal('fetch', fetch);
-  const { startGitHubConnection, githubConnectionState, verificationNotificationId } = await import('../src/backend/github/connect');
+  const { disconnectGitHub, startGitHubConnection, githubConnectionState, verificationNotificationId } = await import('../src/backend/github/connect');
   const pending = { status: 'pending', userCode: 'ABCD-1234', expiresAt: expect.any(Number) };
   expect(await startGitHubConnection('fixture-client', 7)).toEqual(pending);
   expect(order).toEqual(['copy', 'open', ...(basicOnly ? ['notify', 'notify', 'notify'] : ['notify'])]);
@@ -102,7 +103,20 @@ it.each(['normal', 'basic', 'stalled', 'existing Aqua tab'])('completes device s
   });
   expect(saved.auth).toBeUndefined();
   expect(await githubConnectionState()).toEqual({ status: 'finishing' });
+  if (mode === 'logout while finishing') {
+    await disconnectGitHub();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(saved.auth).toBeNull();
+    expect(await githubConnectionState()).toEqual({ status: 'idle' });
+    return;
+  }
   await vi.advanceTimersByTimeAsync(2000);
+  if (mode === 'temporary account failure') {
+    expect(await githubConnectionState()).toEqual({ status: 'finishing' });
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(fetch).toHaveBeenCalledTimes(4);
+    await vi.advanceTimersByTimeAsync(1);
+  }
   expect(saved.auth).toEqual({ login: 'fixture-user', token: 'fixture-token' });
   expect(await githubConnectionState()).toEqual({ status: 'idle' });
 });

@@ -1,6 +1,19 @@
 # Aqua by TechBoy Chrome Web Store release audit
 
-## Current release decision
+## v1.4.0 candidate audit
+
+| Area | Review result |
+| --- | --- |
+| Browser permissions | The Chrome ZIP declares `storage`, `alarms`, `notifications`, `activeTab`, `clipboardWrite`, and `offscreen`. Their uses are documented in the [permission reference](permissions-reference.md). No grant was added or removed. The coding-site grants support the editor bridge, accepted-verdict capture and known-site routing. The two GitHub grants are used for device sign-in and repository API calls. |
+| OAuth scope and isolation | The `repo` scope covers repositories the account can access. Aqua limits its writes to the confirmed repository and branch, with separately disclosed About updates and protected-branch pull requests. GitHub Apps offer finer permissions and installation-level repository selection. A `public_repo` token would exclude private repositories. Replacing the OAuth app would require new authorization and separate validation of repository creation, private repos and pull requests. [GitHub scope reference](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps) |
+| Credentials and messages | The Chrome and Edge worker sets local storage to trusted contexts before using credentials. The device-flow state uses session storage where available. The worker checks the sender, required message fields and coding problem identity. Setup and popup responses return the account name and avatar without the OAuth token, and the worker removes queued source and descriptions from popup records. This is browser access control and does not encrypt data on disk. [Chrome storage](https://developer.chrome.com/docs/extensions/reference/api/storage) |
+| Executable code and network | Extension-page CSP permits bundled scripts and limits `fetch` connections to GitHub. Avatar images load from GitHub. The editor bridge runs only on matched practice routes and observes the user's existing submission traffic. The popup resolves its context locally. Reading GitHub progress on a schedule is independent of the current webpage. [Chrome remote-code guidance](https://developer.chrome.com/docs/extensions/develop/migrate/remote-hosted-code) |
+| Dependency scan | `npm audit` and `npm audit --omit=dev` both reported zero known findings against the candidate lockfile. This records the registry scan only. |
+| Store disclosures and consent | The review notes identify GitHub account and authentication information, practice activity, code and problem metadata, and local tab routing. Repository setup discloses the destination, automatic sync, root README management and the public visibility default with a Private option. Recovery retains those disclosures when switching. Dashboard answers and artwork rights require publisher verification. [Store policies](https://developer.chrome.com/docs/webstore/program-policies/policies) |
+| Platform terms | The integrations still require an established authorization basis. GeeksforGeeks and CodeChef restrict forms of automated data access, and LeetCode and HackerRank impose conditions on platform content and use. The integration's treatment of problem metadata and any redistribution of problem descriptions or platform artwork need separate review. A successful live submission establishes functionality only. [LeetCode](https://leetcode.com/terms/) · [GeeksforGeeks](https://www.geeksforgeeks.org/legal/terms-of-use/) · [CodeChef](https://www.codechef.com/terms) · [HackerRank](https://www.hackerrank.com/about-us/terms-of-service) |
+| Enhanced Safe Browsing | Google controls developer trust in Chrome. The release makes no changes to browser security warnings and does not guarantee a trust outcome. [Google Chrome Help](https://support.google.com/chrome/answer/2664769) |
+
+## Prior v1.0.0 release decision
 
 **Candidate: Chrome 1.0.0.** Start with the [current reviewer checklist](chrome-store-review.md), [privacy policy](../PRIVACY.md), and [permission reference](permissions-reference.md). The historical audit below records earlier builds and is superseded by this section for release status.
 

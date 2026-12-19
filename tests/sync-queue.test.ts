@@ -36,6 +36,7 @@ let repositoryFiles: Record<string, string>;
 let previousReadme: string | undefined;
 let savedReadme: string | undefined;
 let onStartup: () => void;
+let onInstalled: (details: { reason: string; previousVersion?: string }) => Promise<void>;
 let alarmListeners: Array<(alarm: { name: string }) => void>;
 let onUpdate: () => void;
 let onTabRemoved: () => void;
@@ -82,10 +83,10 @@ beforeEach(async () => {
   vi.stubGlobal('chrome', {
     runtime: {
       id: 'aqua-test',
-      getManifest: () => ({ version: '1.2.0' }),
+      getManifest: () => ({ version: '1.4.0' }),
       getURL: (path: string) => extensionBase + path.replace(/^\//, ''),
       onMessage: { addListener: (listener: Handler) => { handler = listener; } },
-      onInstalled: event,
+      onInstalled: { addListener: (listener: typeof onInstalled) => { onInstalled = listener; } },
       onStartup: { addListener: (listener: () => void) => { onStartup = listener; } },
       onUpdateAvailable: { addListener: (listener: () => void) => { onUpdate = listener; } },
       reload,
@@ -348,14 +349,90 @@ describe('release privacy boundaries', () => {
       recovery: 'repository', error: expect.stringContaining('accepted the account sign-in'),
     });
   });
-  it('shows each surface’s update once and skips the current version for fresh installs', async () => {
+  it('claims the popup announcement once and keeps configuration notes manual', async () => {
     expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' }, codingSender)).toMatchObject({ error: expect.any(String) });
-    expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' })).toEqual({ show: true });
-    expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' })).toEqual({ show: false });
-    expect(await send({ type: 'CLAIM_RELEASE', surface: 'aqua' })).toEqual({ show: true });
-    await chrome.storage.local.set({ aquaReleaseFresh: '1.2.0' });
-    await chrome.storage.local.remove('aquaReleaseSeen_aqua');
     expect(await send({ type: 'CLAIM_RELEASE', surface: 'aqua' })).toEqual({ show: false });
+    expect(await Promise.all([
+      send({ type: 'CLAIM_RELEASE', surface: 'popup' }), send({ type: 'CLAIM_RELEASE', surface: 'popup' }),
+    ])).toEqual([{ show: true }, { show: false }]);
+    await chrome.storage.local.set({ aquaReleaseFresh: '1.4.0' });
+    await chrome.storage.local.remove('aquaReleaseSeen_popup');
+    expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' })).toEqual({ show: false });
+  });
+
+  it.each(['1.2.0', '1.3.0'])('preserves credentials, settings and pending history on upgrade from %s', async (version) => {
+    await send({ type: 'SUBMISSION_ACCEPTED', submission });
+    local.settings.darkMode = true;
+    const existing = structuredClone(local);
+    const fetch = vi.fn().mockRejectedValue(new TypeError('Offline'));
+    vi.stubGlobal('fetch', fetch);
+    await onInstalled({ reason: 'update', previousVersion: version });
+    vi.resetModules();
+    await import('../src/backend/index');
+    expect(local).toEqual(existing);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await send({ type: 'GET_SETUP_STATE' })).toMatchObject({ auth: { login: 'tester' }, settings: { ...existing.settings } });
+    expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' })).toEqual({ show: true });
+  });
+
+  it('leaves the current selection intact when a recovery branch is missing or the repo is unwritable', async () => {
+    const original = globalThis.fetch;
+    const repo = 'tester/recovery';
+    let writeAllowed = true;
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      const path = new URL(url).pathname;
+      if (path === `/repos/${repo}`) return Promise.resolve(Response.json({ full_name: repo, permissions: { push: writeAllowed } }));
+      if (path === `/repos/${repo}/branches`) return Promise.resolve(Response.json([{ name: 'main' }]));
+      return original(url, init);
+    });
+    const selection = { type: 'SELECT_REPOSITORY', login: 'tester', repository: repo, restore: true, branch: 'gone' } as const;
+    expect(await send(selection)).toMatchObject({ recovery: 'repository', error: expect.stringContaining('branch') });
+    writeAllowed = false;
+    expect(await send({ ...selection, branch: 'main' })).toMatchObject({ recovery: 'repository', error: expect.stringContaining('write access') });
+    expect(local.settings.repository).toBe(settings.repository);
+    expect(readmeWrites).toHaveLength(0);
+  });
+
+  it('reconnects the same destination and resumes only the pending solutions bound to it', async () => {
+    const original = globalThis.fetch;
+    await send({ type: 'SUBMISSION_ACCEPTED', submission });
+    const pending = local.pending[0];
+    expect(pending).toBeDefined();
+    local.pending = [
+      { ...pending, retryAt: null, recovery: 'repository' },
+      { ...pending, id: 'other-item', destination: { ...pending.destination!, repository: 'tester/other' } },
+    ];
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      const path = new URL(url).pathname;
+      if (path === `/repos/${settings.repository}`) return Promise.resolve(Response.json({ full_name: settings.repository, default_branch: 'main' }));
+      if (path === `/repos/${settings.repository}/branches`) return Promise.resolve(Response.json([{ name: 'main' }]));
+      return original(url, init);
+    });
+    offline = false;
+    expect(await send({ type: 'SELECT_REPOSITORY', repository: settings.repository, login: 'tester', restore: true, branch: 'main' }))
+      .toMatchObject({ settings: { repository: settings.repository, branch: 'main' } });
+    await vi.waitFor(() => expect(local.pending.map(record => record.id)).toEqual(['other-item']));
+    expect(writtenSource).toBe(submission.code);
+    expect(local.history).toMatchObject([{ status: 'success' }]);
+  });
+
+  it('keeps pending solutions on their old destination after choosing and validating a different recovery branch', async () => {
+    const original = globalThis.fetch;
+    await send({ type: 'SUBMISSION_ACCEPTED', submission });
+    const pending = structuredClone(local.pending);
+    const repository = 'tester/replacement';
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      const path = new URL(url).pathname;
+      if (path === `/repos/${repository}`) return Promise.resolve(Response.json({ full_name: repository, default_branch: 'main' }));
+      if (path === `/repos/${repository}/branches`) return Promise.resolve(Response.json([{ name: 'main' }, { name: 'practice' }]));
+      return original(url, init);
+    });
+    expect(await send({ type: 'SELECT_REPOSITORY', repository, login: 'tester', restore: true, branch: 'practice' }))
+      .toMatchObject({ settings: { repository, branch: 'practice' } });
+    await send({ type: 'SAVE_APPEARANCE', darkMode: true });
+    expect(local.settings).toMatchObject({ repository, branch: 'practice', darkMode: true });
+    expect(local.pending).toEqual(pending);
+    expect(solutionWrites).toHaveLength(1);
   });
 
   it.each([

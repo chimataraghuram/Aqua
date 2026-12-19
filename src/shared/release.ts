@@ -1,9 +1,9 @@
 export const aquaRelease = {
-  version: '1.3.0',
+  version: '1.4.0',
   publishedOn: null as string | null,
   highlights: [
-    { icon: '⌨️', title: 'HackerRank editor pill', detail: 'The Aqua pill stays by the editor in vertical, split, and fullscreen views.' },
-    { icon: '🛠️', title: 'Clearer GitHub recovery', detail: 'Aqua checks sign-in separately from repository access and keeps pending solutions for retry.' },
-    { icon: '🔒', title: 'More reliable Privacy Zone icon', detail: 'The toolbar icon follows the current tab during quick switches and navigation.' },
+    { icon: '🔑', title: 'Quieter upgrades', detail: 'Aqua keeps your GitHub connection and saved sync data as the extension updates.' },
+    { icon: '🛠️', title: 'Reconnect a repository', detail: 'Choose an accessible repository and branch. Pending solutions stay with their original destination.' },
+    { icon: '✨', title: 'Find What’s New', detail: 'Open these notes from the sparkle in the regular Aqua popup or from the Aqua page.' },
   ],
 };

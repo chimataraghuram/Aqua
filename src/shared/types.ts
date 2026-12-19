@@ -120,12 +120,13 @@ export type Message =
   | { type: 'GET_CAPTURE_STATE' }
   | { type: 'CHECK_PROBLEM'; url: string }
   | { type: 'SAVE_SETTINGS'; settings: Settings }
+  | { type: 'SAVE_APPEARANCE'; darkMode: boolean }
   | { type: 'CONNECT_GITHUB' }
   | { type: 'DISCONNECT_GITHUB' }
   | { type: 'GET_REPOS' }
   | { type: 'CREATE_REPO'; name: string; isPrivate: boolean; includeReadme?: boolean; updateMetadata?: boolean }
   | { type: 'GET_BRANCHES'; repository: string }
-  | { type: 'SELECT_REPOSITORY'; repository: string; login: string; defaultBranch?: string; updateMetadata?: boolean; confirmation?: string }
+  | { type: 'SELECT_REPOSITORY'; repository: string; login: string; defaultBranch?: string; branch?: string; restore?: boolean; updateMetadata?: boolean; confirmation?: string }
   | { type: 'RETRY'; id: string }
   | { type: 'CLEAR_PENDING' }
   | { type: 'SUBMISSION_ACCEPTED'; submission: Submission; destinationKey?: string }
@@ -183,6 +184,8 @@ export function isMessage(value: unknown): value is Message {
       return value.target === 'github' || value.target === 'repository';
     case 'SAVE_SETTINGS':
       return isSettings(value.settings);
+    case 'SAVE_APPEARANCE':
+      return typeof value.darkMode === 'boolean';
     case 'CREATE_REPO':
       return typeof value.name === 'string' && /^[A-Za-z0-9_.-]{1,100}$/.test(value.name) &&
         typeof value.isPrivate === 'boolean' && (value.updateMetadata === undefined || typeof value.updateMetadata === 'boolean');
@@ -190,6 +193,7 @@ export function isMessage(value: unknown): value is Message {
       return repositoryName(value.repository);
     case 'SELECT_REPOSITORY':
       return repositoryName(value.repository) && nonempty(value.login) && optionalString(value.defaultBranch) && optionalString(value.confirmation) &&
+        (value.branch === undefined || nonempty(value.branch)) && (value.restore === undefined || typeof value.restore === 'boolean') &&
         (value.updateMetadata === undefined || typeof value.updateMetadata === 'boolean');
     case 'RETRY':
       return nonempty(value.id);

@@ -234,7 +234,6 @@ function App() {
   const hasTodaySolved = datedSolves.some(record => dayKey(record.timestamp) === todayKey);
   const showSolveReminder = !hasTodaySolved && progressStatus === 'ready';
   const streak = computeStreak(datedSolves);
-  const [alertExpanded, setAlertExpanded] = useState(true);
   const [celebration, setCelebration] = useState<StreakCelebration | null>(null);
   const [celebratedDay, setCelebratedDay] = useState<string | null>();
   const [playedHere, setPlayedHere] = useState(false);
@@ -273,10 +272,6 @@ function App() {
     return () => { delete preview.replayStreakAnimation; };
   }, [streak]);
 
-  useEffect(() => {
-    const t = setTimeout(() => setAlertExpanded(false), 3800);
-    return () => clearTimeout(t);
-  }, []);
 
   useEffect(() => {
     if (!hasRuntime) return;
@@ -506,7 +501,7 @@ function App() {
   if (data.auth && !data.settings?.repository) {
     return (
       <main>
-        {(context === 'coding' || context === 'dashboard') && <div className="whats-new-setup"><WhatsNew surface="popup" /></div>}
+        <div className="whats-new-setup"><WhatsNew surface="popup" /></div>
         <div className="glass-panel" style={{ margin: '12px', padding: '20px', textAlign: 'center' }}>
           <h2 className="welcome-title">GitHub connected</h2>
           <p className="subtitle">Choose a repository and branch in the Aqua page to start syncing solutions.</p>
@@ -544,7 +539,7 @@ function App() {
   );
   if (data.progressKey && !history.length && !pending.length && progressStatus !== 'ready') {
     if (progressStatus === 'failed') return <main className="popup-shell">
-      {(context === 'coding' || context === 'dashboard') && <div className="whats-new-setup"><WhatsNew surface="popup" /></div>}
+      <div className="whats-new-setup"><WhatsNew surface="popup" /></div>
       {recoveryCard}<StarLinksRow />
     </main>;
     return (
@@ -559,7 +554,7 @@ function App() {
     );
   }
   const matchedPending = pending.filter(record => matchesSyncDestination(record.destination, data.auth?.login, data.settings));
-  const nextRetry = matchedPending.find(record => !record.recovery && (record.rateLimitedUntil ?? 0) <= Date.now());
+  const nextRetry = !activeRecovery && matchedPending.find(record => !record.recovery && (record.rateLimitedUntil ?? 0) <= Date.now());
   const waitingRateLimit = matchedPending.find(record => (record.rateLimitedUntil ?? 0) > Date.now());
   const waitingDestination = pending.find(record => record.destination)?.destination;
   const solved = new Map<string, SyncRecord>();
@@ -601,7 +596,7 @@ function App() {
       <AquaBackground dark={Boolean(data?.settings?.darkMode)} compact />
       {!data.auth ? (
         <main className="popup-shell" style={{ paddingTop: '62px', paddingBottom: '14px' }}>
-          {(context === 'coding' || context === 'dashboard') && <div className="whats-new-onboarding"><WhatsNew surface="popup" /></div>}
+          <div className="whats-new-onboarding"><WhatsNew surface="popup" /></div>
           <div className="glass-panel" style={{ padding: '62px 16px 20px', textAlign: 'center', position: 'relative' }}>
             <svg aria-hidden="true" width="220" height="70" viewBox="0 0 220 70" style={{ position: 'absolute', top: '-18px', left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none', zIndex: 1 }}>
               <line x1="46" y1="18" x2="78" y2="28" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
@@ -700,7 +695,7 @@ function App() {
       <div className="popup-header-wrap">
         <div className="popup-header-actions">
           {showSolveReminder && (
-            <div className={`pending-alert-pill${alertExpanded && context !== 'coding' && context !== 'dashboard' ? '' : ' compact'}`} title="1 Pending Alert">
+            <div className="pending-alert-pill compact" title="1 Pending Alert">
               <span className="pending-alert-bell bell-ring-always">
                 🔔
                 <span className="pending-alert-badge">1</span>
@@ -708,7 +703,7 @@ function App() {
               <span className="pending-alert-text">1 Pending Alert</span>
             </div>
           )}
-          {(context === 'coding' || context === 'dashboard') && <WhatsNew surface="popup" forceCompact={showSolveReminder} />}
+          <WhatsNew surface="popup" forceCompact={showSolveReminder} />
         </div>
         <button
           type="button"
@@ -1014,7 +1009,7 @@ function App() {
             )}
           </span>
           <div style={{ display: 'flex', gap: '6px' }}>
-            <button
+            {!activeRecovery && <button
               type="button"
               className="secondary motion-busy"
               style={{ padding: '4px 10px', fontSize: '11px' }}
@@ -1034,7 +1029,7 @@ function App() {
               }}
             >
               {pendingAction === 'retry' ? 'Retrying…' : '↻ Retry'}
-            </button>
+            </button>}
             <button
               type="button"
               className="secondary motion-busy"
