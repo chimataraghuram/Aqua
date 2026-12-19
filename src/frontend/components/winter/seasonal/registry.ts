@@ -137,7 +137,64 @@ export const NEW_YEAR_2027: SeasonalEvent = {
   },
 };
 
+export const SANKRANTI_2027: SeasonalEvent = {
+  id: 'sankranti-2027',
+  name: 'Happy Sankranti',
+  type: 'harvest-festival',
+  enabled: true,
+  priority: 120,
+  schedule: {
+    timeZone: 'local',
+    start: { year: 2027, month: 1, day: 12, hour: 0, minute: 0, second: 0, millisecond: 0 },
+    end: { year: 2027, month: 1, day: 18, hour: 0, minute: 0, second: 0, millisecond: 0 },
+    autoActivate: true,
+    autoExpire: true,
+  },
+  effect: {
+    preset: 'sankranti-harvest',
+    enabled: true,
+  },
+  particles: {
+    densityScale: 1,
+    budgets: {
+      popup: { min: 8, max: 14, areaPerParticle: 9000 },
+      page: { min: 14, max: 28, areaPerParticle: 6500 },
+    },
+    sizeScale: 1,
+    speedScale: 1,
+    driftScale: 1,
+    opacityScale: 1,
+    windStrength: 1,
+  },
+  interaction: {
+    airborneWind: true,
+    pointerRadiusScale: 1,
+    scatterStrength: 1,
+    windStrength: 1,
+    damping: 2.2,
+    brushing: false,
+    brushRadius: 10,
+    brushStrength: 1,
+    fragmentGravity: 180,
+    fragmentDrift: 1,
+    maxFragments: 60,
+  },
+  accumulation: {
+    enabled: false,
+    initialAmount: 0,
+    rampSeconds: 1,
+    regrowPerSecond: 0,
+    maxHeightScale: 0,
+  },
+  accessibility: {
+    respectsReducedMotion: true,
+    reducedMotionMode: 'static',
+    disablePointerInteraction: true,
+  },
+};
+
 export const BUILT_IN_SEASONAL_EVENTS: readonly SeasonalEvent[] = Object.freeze([
   CHRISTMAS_WINTER_2026,
   NEW_YEAR_2027,
+  SANKRANTI_2027,
 ]);
