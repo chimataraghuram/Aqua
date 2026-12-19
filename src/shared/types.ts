@@ -103,6 +103,7 @@ export const defaults: Settings = {
   languageFolders: false,
   difficultyFolders: false,
   autoSync: true,
+  darkMode: true,
   commitTemplate: 'feat({platform}): add {problem} solution',
   notifySuccess: true,
   notifyFailure: true,
@@ -135,6 +136,8 @@ export type Message =
 const object = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const nonempty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+export const formatRepositoryName = (name: string) => name.trim().replace(/\s+/g, '-');
+export const validRepositoryName = (name: string) => /^[A-Za-z0-9_.-]{1,100}$/.test(name) && name !== '.' && name !== '..';
 const optionalString = (value: unknown) => value === undefined || typeof value === 'string';
 const repositoryName = (value: unknown): value is string =>
   typeof value === 'string' && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(value);
@@ -187,7 +190,7 @@ export function isMessage(value: unknown): value is Message {
     case 'SAVE_APPEARANCE':
       return typeof value.darkMode === 'boolean';
     case 'CREATE_REPO':
-      return typeof value.name === 'string' && /^[A-Za-z0-9_.-]{1,100}$/.test(value.name) &&
+      return typeof value.name === 'string' && value.name.length <= 512 &&
         typeof value.isPrivate === 'boolean' && (value.updateMetadata === undefined || typeof value.updateMetadata === 'boolean');
     case 'GET_BRANCHES':
       return repositoryName(value.repository);

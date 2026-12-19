@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import '../popup/style.css';
 import AquaBackground from '../components/AquaBackground';
+import WinterEffects from '../components/winter/WinterEffects';
 import { aquaChromeWebStoreUrl } from '../../shared/utils';
 
 const PROMISES = [
@@ -53,7 +54,7 @@ const REASONS = [
 ];
 
 function UninstallApp() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   const [activeCard, setActiveCard] = useState<number>(0);
   const [selectedReason, setSelectedReason] = useState<string | null>(null);
 
@@ -344,4 +345,9 @@ function UninstallApp() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(<UninstallApp />);
+createRoot(document.getElementById('root')!).render(
+  <>
+    <UninstallApp />
+    <WinterEffects variant="page" />
+  </>,
+);

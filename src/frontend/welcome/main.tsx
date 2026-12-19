@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import '../popup/style.css';
 import AquaBackground from '../components/AquaBackground';
+import WinterEffects from '../components/winter/WinterEffects';
 import { aquaChromeWebStoreUrl } from '../../shared/utils';
 
 const CELEBRATION_EMOJIS = ['👋', '🎉', '✨', '🚀'];
@@ -151,7 +152,7 @@ const STEPS = [
 ];
 
 function WelcomeApp() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -339,4 +340,9 @@ function WelcomeApp() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(<WelcomeApp />);
+createRoot(document.getElementById('root')!).render(
+  <>
+    <WelcomeApp />
+    <WinterEffects variant="page" />
+  </>,
+);
