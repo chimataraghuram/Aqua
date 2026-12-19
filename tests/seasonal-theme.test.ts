@@ -110,7 +110,7 @@ describe('Christmas Winter 2026 schedule', () => {
       millisecond: 0,
     });
     expect(CHRISTMAS_WINTER_2026.schedule.recurrence).toBeUndefined();
-    expect(BUILT_IN_SEASONAL_EVENTS).toHaveLength(2);
+    expect(BUILT_IN_SEASONAL_EVENTS).toHaveLength(3);
     expect(Object.isFrozen(BUILT_IN_SEASONAL_EVENTS)).toBe(true);
     expect(BUILT_IN_SEASONAL_EVENTS[0]).toBe(CHRISTMAS_WINTER_2026);
     expect(BUILT_IN_SEASONAL_EVENTS[1]).toBe(NEW_YEAR_2027);

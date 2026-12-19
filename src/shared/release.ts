@@ -2,8 +2,8 @@ export const aquaRelease = {
   version: '1.4.0',
   publishedOn: null as string | null,
   highlights: [
-    { icon: '🔑', title: 'Quieter upgrades', detail: 'Aqua keeps your GitHub connection and saved sync data as the extension updates.' },
-    { icon: '🛠️', title: 'Reconnect a repository', detail: 'Choose an accessible repository and branch. Pending solutions stay with their original destination.' },
-    { icon: '✨', title: 'Find What’s New', detail: 'Open these notes from the sparkle in the regular Aqua popup or from the Aqua page.' },
+    { icon: '🌙', title: 'Dark mode by default', detail: 'Aqua now opens in dark mode automatically. Switch to light mode anytime from the top bar.' },
+    { icon: '❄️', title: 'Smoother winter scrolling', detail: 'Snow caps now stay attached directly to cards and buttons with better light-mode visibility.' },
+    { icon: '🎉', title: 'New seasonal themes added', detail: 'Christmas Winter, New Year 2027, and Happy Sankranti 2027 activate and expire automatically.' },
   ],
 };

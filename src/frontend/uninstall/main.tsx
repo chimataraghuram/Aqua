@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import '../popup/style.css';
 import AquaBackground from '../components/AquaBackground';
+import WinterEffects from '../components/winter/WinterEffects';
 import { aquaChromeWebStoreUrl } from '../../shared/utils';
 
 const PROMISES = [
@@ -52,8 +53,23 @@ const REASONS = [
   { id: 'trying', label: '❓ Just trying it out' },
 ];
 
+function readInitialDark(): boolean {
+  try {
+    const saved = window.localStorage.getItem('aqua_uninstall_theme');
+    if (saved === 'dark') return true;
+    if (saved === 'light') return false;
+  } catch {
+    // Ignore storage access errors in restricted contexts.
+  }
+  if (typeof window.matchMedia === 'function') {
+    if (window.matchMedia('(prefers-color-scheme: light)').matches) return false;
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) return true;
+  }
+  return true;
+}
+
 function UninstallApp() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState<boolean>(readInitialDark);
   const [activeCard, setActiveCard] = useState<number>(0);
   const [selectedReason, setSelectedReason] = useState<string | null>(null);
 
@@ -66,6 +82,11 @@ function UninstallApp() {
 
   useEffect(() => {
     document.body.classList.toggle('dark', dark);
+    try {
+      window.localStorage.setItem('aqua_uninstall_theme', dark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage access errors.
+    }
   }, [dark]);
 
   return (
@@ -344,4 +365,9 @@ function UninstallApp() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(<UninstallApp />);
+createRoot(document.getElementById('root')!).render(
+  <>
+    <UninstallApp />
+    <WinterEffects variant="page" />
+  </>,
+);

@@ -6,6 +6,7 @@ import { matchesSyncDestination, type GitHubConnectionState, type SyncRecord, ty
 import { aquaChromeWebStoreUrl, slugify } from '../../shared/utils';
 import { useEffect, useRef, useState } from 'react';
 import AquaBackground from '../components/AquaBackground';
+import WinterEffects from '../components/winter/WinterEffects';
 import WhatsNew from '../components/WhatsNew';
 import StreakFlame from './StreakFlame';
 import { resolvePopupContext, type PopupContext } from '../../shared/popup-context';
@@ -206,7 +207,7 @@ function App() {
       setProgressStatus('failed');
       return;
     }
-    document.body.classList.toggle('dark', Boolean(state.settings?.darkMode));
+    document.body.classList.toggle('dark', state.settings?.darkMode !== false);
     document.body.classList.toggle('no-glass', state.settings?.liquidGlass === false);
     setData(state);
     if (!canRefreshProgress || !state.progressKey) {
@@ -276,7 +277,9 @@ function App() {
   useEffect(() => {
     if (!hasRuntime) return;
     let request = 0;
-    const updateContext = () => {
+    let contextRetry: ReturnType<typeof setTimeout> | undefined;
+    const updateContext = (retry = 0) => {
+      clearTimeout(contextRetry);
       const current = ++request;
       chrome.tabs.query({ active: true, currentWindow: true }, async tabs => {
         const queryFailed = Boolean(chrome.runtime.lastError);
@@ -285,6 +288,11 @@ function App() {
         const tab = queryFailed ? undefined : tabs?.[0];
         const context = await resolvePopupContext(tab);
         if (current !== request) return;
+        // Edge can grant activeTab access just after opening the popup.
+        if (context === 'unavailable' && tab?.id !== undefined && retry < 2) {
+          contextRetry = setTimeout(() => updateContext(retry + 1), 125);
+          return;
+        }
         setContext(context);
         if (tab?.id !== undefined) void msg({ type: 'REFRESH_TOOLBAR', tabId: tab.id });
       });
@@ -292,12 +300,14 @@ function App() {
     const onUpdated: Parameters<typeof chrome.tabs.onUpdated.addListener>[0] = (_tabId, change, tab) => {
       if (tab.active && (change.url || change.status === 'complete')) updateContext();
     };
-    chrome.tabs.onActivated.addListener(updateContext);
+    const onActivated = () => updateContext();
+    chrome.tabs.onActivated.addListener(onActivated);
     chrome.tabs.onUpdated.addListener(onUpdated);
     updateContext();
     return () => {
       request++;
-      chrome.tabs.onActivated.removeListener(updateContext);
+      clearTimeout(contextRetry);
+      chrome.tabs.onActivated.removeListener(onActivated);
       chrome.tabs.onUpdated.removeListener(onUpdated);
     };
   }, []);
@@ -305,7 +315,7 @@ function App() {
   useEffect(() => {
     if (context !== null) void load();
     const onStorageChanged: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (changes, area) => {
-      if (context !== null && area === 'local' && (changes.settings || changes.auth)) void load();
+      if (context !== null && context !== 'privacy' && area === 'local' && (changes.settings || changes.auth || changes.pending)) void load();
     };
     if (hasRuntime) chrome.storage.onChanged.addListener(onStorageChanged);
     return () => {
@@ -322,9 +332,10 @@ function App() {
     const refresh = async () => {
       if (refreshing || document.visibilityState !== 'visible') return;
       refreshing = true;
+      const currentLoad = loadId.current;
       try {
         const result = await msg({ type: 'REFRESH_PROGRESS' });
-        if (stopped) return;
+        if (stopped || currentLoad !== loadId.current) return;
         if (result?.key !== linkedProgressKey) {
           setProgressRecovery(result?.recovery);
           setProgressError(result?.error || '');
@@ -517,12 +528,32 @@ function App() {
   const blockedSync = pending.find(record => record.recovery && record.destination &&
     JSON.stringify([record.destination.login.toLowerCase(), record.destination.repository.toLowerCase(), record.destination.branch]) === data.progressKey);
   const activeRecovery = progressStatus === 'failed' ? progressRecovery || blockedSync?.recovery : blockedSync?.recovery;
+  const repositoryAlert = <div className="repository-alert-slot" data-open={activeRecovery === 'repository'} inert={activeRecovery !== 'repository'}>
+    <div className="repository-alert-inner">
+      <section className="repository-alert" aria-label="Action Required" role="status">
+        <svg className="repository-alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M10.3 4.7 2.6 18a1.8 1.8 0 0 0 1.6 2.7h15.6a1.8 1.8 0 0 0 1.6-2.7L13.7 4.7a2 2 0 0 0-3.4 0Z" />
+          <path d="M12 9v4m0 4h.01" />
+        </svg>
+        <div className="repository-alert-copy">
+          <span>Action Required</span>
+          <h2>Repository Disconnected</h2>
+          <p>Your repository is unavailable. Reconnect it to resume automatic syncing.</p>
+          <button type="button" onClick={() => void msg({ type: 'OPEN_SYNC_RECOVERY', target: 'repository' })}>
+            Open Aqua Page
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M13 5h6v6m0-6-9 9m1-7H6a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-5" />
+            </svg>
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>;
   const recoveryTitle = activeRecovery === 'github' ? 'Reconnect GitHub'
-    : activeRecovery === 'repository' ? 'Repository needs attention' : 'GitHub connection interrupted';
+    : 'GitHub connection interrupted';
   const recoveryDescription = (progressStatus === 'failed' ? progressError : blockedSync?.error) || (activeRecovery === 'github' ? 'Your GitHub sign-in expired. Reconnect in the Aqua page.'
-    : activeRecovery === 'repository' ? 'Your linked repository or branch is unavailable.'
-      : 'Aqua couldn’t refresh progress. Try again.');
-  const recoveryCard = (
+    : 'Aqua couldn’t refresh progress. Try again.');
+  const recoveryCard = activeRecovery !== 'repository' && (progressStatus === 'failed' || activeRecovery) && (
     <section className="popup-recovery-card" aria-label={recoveryTitle}>
       <span className="popup-recovery-icon" aria-hidden="true">
         <img src="/assets/icons/icon32.png" alt="" width="20" height="20" />
@@ -532,15 +563,15 @@ function App() {
         <p>{recoveryDescription}</p>
       </div>
       <button type="button" className="secondary popup-recovery-action" onClick={() => {
-        if (activeRecovery) void msg({ type: 'OPEN_SYNC_RECOVERY', target: activeRecovery });
+        if (activeRecovery === 'github') void msg({ type: 'OPEN_SYNC_RECOVERY', target: 'github' });
         else void load();
-      }}>{activeRecovery === 'repository' ? 'Reconnect Repository' : activeRecovery === 'github' ? 'Reconnect GitHub' : 'Retry'}</button>
+      }}>{activeRecovery === 'github' ? 'Reconnect GitHub' : 'Retry'}</button>
     </section>
   );
   if (data.progressKey && !history.length && !pending.length && progressStatus !== 'ready') {
     if (progressStatus === 'failed') return <main className="popup-shell">
       <div className="whats-new-setup"><WhatsNew surface="popup" /></div>
-      {recoveryCard}<StarLinksRow />
+      {repositoryAlert}{recoveryCard}<StarLinksRow />
     </main>;
     return (
       <main aria-live="polite">
@@ -690,7 +721,7 @@ function App() {
         </main>
       ) : (
       <main className="popup-shell" style={{ padding: '12px 16px 10px' }}>
-      {(progressStatus === 'failed' || activeRecovery) && recoveryCard}
+      {repositoryAlert}{recoveryCard}
       {/* ── Top Utility Bar + Centered Brand Header ── */}
       <div className="popup-header-wrap">
         <div className="popup-header-actions">
@@ -1001,7 +1032,7 @@ function App() {
             {!nextRetry && (
               <small style={{ display: 'block' }}>
                 {waitingRateLimit ? 'GitHub rate-limited this sync. Aqua will retry after the limit resets.'
-                  : blockedSync ? 'Reconnect using the recovery action above. Your pending solutions are saved.'
+                  : blockedSync ? 'Your pending solutions are saved.'
                   : waitingDestination
                   ? `Select ${waitingDestination.repository} (${waitingDestination.branch}) as ${waitingDestination.login} to retry.`
                   : 'Resubmit older pending solutions on the coding site.'}
@@ -1062,4 +1093,9 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+  <>
+    <App />
+    <WinterEffects variant="popup" />
+  </>,
+);

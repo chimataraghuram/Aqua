@@ -1,9 +1,10 @@
 import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
-import { defaults, type GitHubConnectionState, type Platform, type Settings } from '../../shared/types';
+import { defaults, formatRepositoryName, validRepositoryName, type GitHubConnectionState, type Platform, type Settings } from '../../shared/types';
 import { aquaChromeWebStoreUrl } from '../../shared/utils';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import AquaBackground from '../components/AquaBackground';
+import WinterEffects from '../components/winter/WinterEffects';
 import WhatsNew from '../components/WhatsNew';
 import PlatformMark from '../components/PlatformMark';
 import GitHubVerificationCode from '../components/GitHubVerificationCode';
@@ -177,9 +178,14 @@ function App() {
   const [branches, setBranches] = useState<string[]>([]);
   const [repoSection, setRepoSection] = useState<'create' | 'existing' | 'both'>('both');
   const [openMenu, setOpenMenu] = useState<'repo' | 'branch' | 'vis' | null>(null);
-  const [confirmRepoSwitch, setConfirmRepoSwitch] = useState<{ repository: string; branch?: string } | null>(null);
-  const [projectRepoWarning, setProjectRepoWarning] = useState<{ repository: string; branch: string; confirmation: string } | null>(null);
+  const [confirmRepoSwitch, setConfirmRepoSwitch] = useState<{
+    repository: string; branch: string; confirmation: string; hasFiles: boolean;
+    private?: boolean; previousRepository?: string; previousBranch?: string;
+  } | null>(null);
+  const repositoryDialog = useRef<HTMLDialogElement>(null);
   const [newRepoName, setNewRepoName] = useState('');
+  const formattedRepoName = formatRepositoryName(newRepoName);
+  const canCreateRepository = validRepositoryName(formattedRepoName);
   const [newRepoPrivate, setNewRepoPrivate] = useState(false);
   const [newRepoMetadata, setNewRepoMetadata] = useState(true);
   const [linkRepoMetadata, setLinkRepoMetadata] = useState(true);
@@ -193,6 +199,7 @@ function App() {
   const [recoveryBranch, setRecoveryBranch] = useState('');
   const [recoveryBranches, setRecoveryBranches] = useState<string[]>([]);
   const [recoverySuccess, setRecoverySuccess] = useState(false);
+  const [repositorySwitched, setRepositorySwitched] = useState(false);
   const [switchingRepo, setSwitchingRepo] = useState(false);
   const [confirmSwitch, setConfirmSwitch] = useState<'account' | null>(null);
   const switchDialog = useRef<HTMLDialogElement>(null);
@@ -227,6 +234,9 @@ function App() {
   useEffect(() => {
     if (confirmSwitch) switchDialog.current?.showModal();
   }, [confirmSwitch]);
+  useEffect(() => {
+    if (confirmRepoSwitch) repositoryDialog.current?.showModal();
+  }, [confirmRepoSwitch]);
   const [confirmDisconnect, setConfirmDisconnect] = useState<'logout' | 'disconnect' | null>(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -292,7 +302,7 @@ function App() {
       setS(d.settings);
       setGitHubConnection(d.auth && d.githubConnection?.status === 'finishing' ? { status: 'idle' } : d.githubConnection);
       setLastSyncedAt(d.lastSyncedAt ?? null);
-      document.body.classList.toggle('dark', Boolean(d.settings?.darkMode));
+      document.body.classList.toggle('dark', d.settings?.darkMode !== false);
       if (d.auth) {
         setAuthLogin(d.auth.login || '');
         setAuthAvatar(d.auth.avatarUrl);
@@ -345,10 +355,13 @@ function App() {
   const repositoryRecovery = destinationIssue?.recovery === 'repository';
   const githubRecovery = destinationIssue?.recovery === 'github';
   useEffect(() => {
-    if (!recoverySuccess) return;
-    const timer = window.setTimeout(() => setRecoverySuccess(false), 3500);
+    if (!recoverySuccess && !repositorySwitched) return;
+    const timer = window.setTimeout(() => {
+      setRecoverySuccess(false);
+      setRepositorySwitched(false);
+    }, 3500);
     return () => window.clearTimeout(timer);
-  }, [recoverySuccess]);
+  }, [recoverySuccess, repositorySwitched]);
 
   useEffect(() => {
     if (!repositoryRecovery || !candidateRepository) return;
@@ -449,7 +462,7 @@ function App() {
   const switchRepository = async (repository: string, confirmation?: string, branch?: string) => {
     const failureMessage = s.repository ? 'Could not switch repositories. Try again.' : 'Could not link the repository. Try again.';
     setSwitchingRepo(true);
-    setProjectRepoWarning(null);
+    setConfirmRepoSwitch(null);
     setRepoError('');
     setCreatedRepo('');
     setOpenMenu(null);
@@ -465,7 +478,7 @@ function App() {
         defaultBranch: repos.find(repo => repo.full_name.toLowerCase() === repository.toLowerCase())?.default_branch,
       });
       if (result?.confirmation) {
-        setProjectRepoWarning(result);
+        setConfirmRepoSwitch(result);
         return;
       }
       if (!result?.settings || !Array.isArray(result.branches)) {
@@ -483,6 +496,8 @@ function App() {
       if (repositoryRecovery) {
         setDestinationIssue(undefined);
         setRecoverySuccess(true);
+      } else if (s.repository) {
+        setRepositorySwitched(true);
       }
       if (result.warning) setRepoError(result.warning);
     } catch {
@@ -496,9 +511,9 @@ function App() {
     if (creatingRepoRef.current) return;
     setRepoError('');
     setCreatedRepo('');
-    const name = newRepoName.trim();
-    if (!name) {
-      setRepoError('Enter a repository name.');
+    const name = formattedRepoName;
+    if (!canCreateRepository) {
+      setRepoError('Enter a valid repository name.');
       return;
     }
     creatingRepoRef.current = true;
@@ -507,7 +522,8 @@ function App() {
     try {
       const created = await msg({ type: 'CREATE_REPO', name, isPrivate: newRepoPrivate, updateMetadata: newRepoMetadata });
       if (!created?.full_name || !created.default_branch) {
-        setRepoError(created?.error || 'Could not confirm repository creation. Check your GitHub repositories before trying again.');
+        if (created?.recovery === 'github') setDestinationIssue(created);
+        else setRepoError(created?.error || 'Could not confirm repository creation. Check your GitHub repositories before trying again.');
         return;
       }
       setRepos(previous => [created, ...previous.filter(repo => repo.full_name !== created.full_name)]);
@@ -927,7 +943,7 @@ function App() {
         <section
           id="repository"
           ref={repoCardRef}
-          className={`card${repositoryRecovery ? ' repository-recovery' : ''}${recoverySuccess ? ' repository-restored' : ''}`}
+          className={`card${repositoryRecovery ? ' repository-recovery' : ''}${recoverySuccess || repositorySwitched ? ' repository-restored' : ''}`}
           tabIndex={-1}
           style={openMenu ? { zIndex: 25 } : undefined}
         >
@@ -996,10 +1012,16 @@ function App() {
                       value={newRepoName}
                       onChange={(e) => setNewRepoName(e.target.value)}
                       placeholder="e.g. dsa-solutions"
+                      aria-describedby="repo-name-preview"
+                      aria-invalid={Boolean(newRepoName && !canCreateRepository)}
                     />
                   </div>
                 </div>
               </label>
+              <p className="card-sub" id="repo-name-preview" aria-live="polite">
+                {canCreateRepository ? <>Repository name on GitHub <strong>{formattedRepoName}</strong></>
+                  : 'Use up to 100 letters, numbers, dots, hyphens or underscores. Spaces become hyphens.'}
+              </p>
               <div className="repo-field-label">
                 Repository visibility
                 <div className={`repo-select-wrap${openMenu === 'vis' ? ' open' : ''}`}>
@@ -1104,7 +1126,7 @@ function App() {
                 className="btn-full"
                 style={{ borderRadius: '9999px' }}
                 onClick={handleCreateRepo}
-                disabled={creatingRepo || !authLogin}
+                disabled={creatingRepo || !authLogin || !canCreateRepository}
                 aria-busy={creatingRepo}
                 aria-describedby="repo-create-disclosure"
               >
@@ -1255,8 +1277,7 @@ function App() {
                     <button type="button" className="btn-full" disabled={switchingRepo}
                       aria-describedby="repo-link-disclosure"
                       onClick={() => {
-                        if (s.repository) setConfirmRepoSwitch({ repository: candidateRepository });
-                        else void switchRepository(candidateRepository);
+                        void switchRepository(candidateRepository);
                       }}
                       aria-busy={switchingRepo}>{switchingRepo
                         ? <RepositoryActivity label={s.repository ? 'Switching repository' : 'Linking repository'} />
@@ -1278,11 +1299,7 @@ function App() {
                   <p className="card-sub" id="repo-recovery-disclosure">Aqua manages the selected branch’s root README. Future solutions sent to public repositories are visible to anyone.</p>
                   <button type="button" className="btn-full" aria-describedby="repo-recovery-disclosure" aria-busy={switchingRepo} disabled={switchingRepo}
                     onClick={() => {
-                      if (candidateRepository.toLowerCase() === s.repository?.toLowerCase() && recoveryBranch === s.branch) {
-                        void switchRepository(candidateRepository, undefined, recoveryBranch);
-                      } else {
-                        setConfirmRepoSwitch({ repository: candidateRepository, branch: recoveryBranch });
-                      }
+                      void switchRepository(candidateRepository, undefined, recoveryBranch);
                     }}>{switchingRepo ? <RepositoryActivity label="Reconnecting repository" /> : 'Confirm repository and branch'}</button>
                   <button type="button" className="secondary" disabled={switchingRepo} onClick={() => {
                     setCandidateRepository('');
@@ -1328,7 +1345,7 @@ function App() {
                                 className={`repo-dropdown-item${active ? ' active' : ''}`}
                                 onClick={() => {
                                   setOpenMenu(null);
-                                  if (!active && s.repository) setConfirmRepoSwitch({ repository: s.repository, branch: b });
+                                  if (!active && s.repository) void switchRepository(s.repository, undefined, b);
                                 }}
                               >
                                 <span className="repo-dropdown-left">
@@ -1356,7 +1373,7 @@ function App() {
                           defaultValue={s.branch || ''}
                           onBlur={(event) => {
                             const branch = event.currentTarget.value.trim();
-                            if (branch && branch !== s.branch && s.repository) setConfirmRepoSwitch({ repository: s.repository, branch });
+                            if (branch && branch !== s.branch && s.repository) void switchRepository(s.repository, undefined, branch);
                           }}
                           placeholder="main"
                         />
@@ -1451,6 +1468,7 @@ function App() {
           </div>}
           {githubRecovery && <p className="card-sub" role="status">Reconnect GitHub above to resume syncing. Your repository selection and pending solutions are saved.</p>}
           {recoverySuccess && <p className="ok repo-create-success" role="status">Repository reconnected.</p>}
+          {repositorySwitched && <p className="ok repo-create-success" role="status">Sync destination updated.</p>}
           {repoError && <p className="bad" role="alert">{repoError}</p>}
           {createdRepo && createdRepo === s.repository && (
             <p className="ok repo-create-success" role="status">
@@ -1799,86 +1817,38 @@ function App() {
       </dialog>
     )}
     {confirmRepoSwitch && (
-      <div
-        className="confirm-backdrop"
-        role="presentation"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) setConfirmRepoSwitch(null);
-        }}
-      >
-        <div
-          className="confirm-dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="repo-switch-confirm-title"
-          style={{ display: 'block', position: 'relative' }}
-        >
-          <div
-            className="confirm-icon-wrap"
-            aria-hidden="true"
-            style={{
-              background: 'rgba(239, 68, 68, 0.14)',
-              color: 'var(--accent-danger, #b91c1c)',
-              border: '1px solid rgba(239, 68, 68, 0.3)',
-            }}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-          </div>
-          <h3 id="repo-switch-confirm-title" className="confirm-title">Switching repository</h3>
-          <p style={{ fontSize: '12.5px', lineHeight: 1.5, margin: '0 0 16px' }}>
-            Future solutions go to <strong>{confirmRepoSwitch.repository}{confirmRepoSwitch.branch && ` (${confirmRepoSwitch.branch})`}</strong>.
-            Aqua replaces the selected branch’s root README. {linkRepoMetadata && !repositoryRecovery && confirmRepoSwitch.repository !== s.repository && "Aqua also replaces its About description, website link, and topics. "}
-            Pending solutions stay with their original repository and branch.
+      <dialog ref={repositoryDialog} className="confirm-dialog" aria-labelledby="repo-switch-confirm-title"
+        aria-describedby="repo-switch-confirm-description"
+        onCancel={(event) => { event.preventDefault(); setConfirmRepoSwitch(null); }}>
+        <h3 id="repo-switch-confirm-title" className="confirm-title">
+          {confirmRepoSwitch.previousRepository ? 'Switch repository?' : 'Link this repository?'}
+        </h3>
+        <div id="repo-switch-confirm-description">
+          <dl className="repo-switch-destinations">
+            {confirmRepoSwitch.previousRepository && <>
+              <dt>Current destination</dt>
+              <dd>{confirmRepoSwitch.previousRepository} · {confirmRepoSwitch.previousBranch}</dd>
+            </>}
+            <dt>New destination</dt>
+            <dd>{confirmRepoSwitch.repository} · {confirmRepoSwitch.branch}
+              {typeof confirmRepoSwitch.private === 'boolean' && (confirmRepoSwitch.private ? ' · Private' : ' · Public')}
+            </dd>
+          </dl>
+          <p>Aqua replaces the selected branch’s root README{confirmRepoSwitch.hasFiles && ' and organizes recognized older solutions'}.
+            Unrelated files stay in place.
+            {linkRepoMetadata && !repositoryRecovery && confirmRepoSwitch.repository !== s.repository && ' Aqua also updates the repository’s About details.'}
+            {confirmRepoSwitch.private !== true && ' Anyone can see files in a public repository.'}
           </p>
-          <div className="confirm-actions">
-            <button
-              type="button"
-              className="secondary confirm-cancel-btn"
-              autoFocus
-              onClick={() => setConfirmRepoSwitch(null)}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="primary"
-              onClick={() => {
-                const nextRepo = confirmRepoSwitch;
-                setConfirmRepoSwitch(null);
-                void switchRepository(nextRepo.repository, undefined, nextRepo.branch);
-              }}
-            >
-              Confirm switch
-            </button>
-          </div>
+          <p>Pending solutions stay with their original repository and branch.</p>
         </div>
-      </div>
-    )}
-    {projectRepoWarning && (
-      <div className="confirm-backdrop">
-        <div className="confirm-dialog" role="alertdialog" aria-modal="true"
-          aria-labelledby="project-repo-warning-title" aria-describedby="project-repo-warning-text"
-          onKeyDown={event => { if (event.key === 'Escape') setProjectRepoWarning(null); }}>
-          <h3 className="confirm-title" id="project-repo-warning-title">This repository already has files</h3>
-          <p id="project-repo-warning-text">
-            <strong>{projectRepoWarning.repository} ({projectRepoWarning.branch})</strong> already contains files.
-            Linking it will replace the branch’s root README, organize recognized older solutions, and add new synced solutions.
-            {linkRepoMetadata && !repositoryRecovery && projectRepoWarning.repository !== s.repository && ' Aqua will also update the repository’s About details.'}
-          </p>
-          <div className="confirm-actions">
-            <button type="button" className="secondary confirm-cancel-btn" autoFocus
-              onClick={() => setProjectRepoWarning(null)}>Cancel</button>
-            <button type="button" className="primary"
-              onClick={() => void switchRepository(projectRepoWarning.repository, projectRepoWarning.confirmation, projectRepoWarning.branch)}>
-              Link anyway
-            </button>
-          </div>
+        <div className="confirm-actions">
+          <button type="button" className="secondary confirm-cancel-btn" autoFocus onClick={() => setConfirmRepoSwitch(null)}>Cancel</button>
+          <button type="button" className="primary"
+            onClick={() => void switchRepository(confirmRepoSwitch.repository, confirmRepoSwitch.confirmation, confirmRepoSwitch.branch)}>
+            {confirmRepoSwitch.previousRepository ? 'Switch repository' : 'Link repository'}
+          </button>
         </div>
-      </div>
+      </dialog>
     )}
     {confirmDisconnect && (
       <div
@@ -2019,4 +1989,9 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+  <>
+    <App />
+    <WinterEffects variant="page" />
+  </>,
+);

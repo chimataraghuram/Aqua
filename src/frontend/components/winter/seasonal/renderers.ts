@@ -1,5 +1,6 @@
 import type { WinterVariant } from '../config';
 import { createNewYearScene } from '../new-year-engine';
+import { createSankrantiScene } from '../sankranti-engine';
 import { createWinterScene } from '../snow-engine';
 import type { SeasonalEvent } from './types';
 
@@ -20,4 +21,6 @@ export const SEASONAL_RENDERERS: Record<string, SeasonalRenderer> = {
     createWinterScene(host, canvas, { variant, event }),
   'new-year-celebration': (host, canvas, variant, event) =>
     createNewYearScene(host, canvas, { variant, event }),
+  'sankranti-harvest': (host, canvas, variant, event) =>
+    createSankrantiScene(host, canvas, { variant, event }),
 };
