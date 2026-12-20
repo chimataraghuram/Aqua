@@ -14,6 +14,6 @@ export const aquaRelease = {
     },
     { icon: '✨', title: 'Adaptive onboarding & setup guide', detail: 'The 4-step progress tracker now reflects live setup status, highlights your next action, and reveals a collapsible completion banner once ready.' },
     { icon: '🌈', title: 'Gemini Live aurora Connect button', detail: 'Upgraded the Connect with GitHub button with a smooth flowing aurora glow across light and dark modes.' },
-    { icon: '🛠️', title: 'Privacy icon & seasonal theme polish', detail: 'Toolbar icon now stays colored outside the privacy zone, snow caps no longer overlap the popup logo, and Sankranti is now Happy Pongal.' },
+    { icon: '🛠️', title: 'Privacy icon & seasonal theme polish', detail: 'Toolbar icon now turns grey on unrelated and browser-internal pages, snow caps no longer overlap the popup logo, and Sankranti is now Happy Pongal.' },
   ],
 };
