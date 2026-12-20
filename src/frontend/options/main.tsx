@@ -208,6 +208,8 @@ function App() {
   const repositoryListRequest = useRef(0);
   const [repositoryListError, setRepositoryListError] = useState('');
   const [repositoryListStatus, setRepositoryListStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [setupGuideExpanded, setSetupGuideExpanded] = useState(false);
+  const setupGuideInteracting = useRef(false);
 
   const loadRepositoryChoices = useCallback(async () => {
     const request = ++repositoryListRequest.current;
@@ -411,6 +413,25 @@ function App() {
 
   const avatarUrl = authAvatar || `https://github.com/${encodeURIComponent(authLogin)}.png?size=160`;
   const syncReady = Boolean(authLogin && s.repository && s.branch && !destinationIssue && !validatingDestination);
+  useEffect(() => {
+    if (!syncReady) {
+      setSetupGuideExpanded(false);
+      return;
+    }
+    try {
+      if (window.localStorage.getItem('aqua_setup_complete_v1_4_1') !== '1') {
+        setSetupGuideExpanded(true);
+        window.localStorage.setItem('aqua_setup_complete_v1_4_1', '1');
+      }
+    } catch {
+      setSetupGuideExpanded(true);
+    }
+  }, [syncReady]);
+  useEffect(() => {
+    if (!setupGuideExpanded || setupGuideInteracting.current) return undefined;
+    const timer = window.setTimeout(() => setSetupGuideExpanded(false), 15_000);
+    return () => window.clearTimeout(timer);
+  }, [setupGuideExpanded]);
   const canLinkRepository = Boolean(authLogin && candidateRepository && !githubRecovery &&
     (repositoryRecovery ? recoveryBranch : candidateRepository.toLowerCase() !== s.repository?.toLowerCase()));
 
@@ -670,6 +691,31 @@ function App() {
           </div>
         </div>
       </div>
+
+      {syncReady && <section
+        className={`setup-success-guide${setupGuideExpanded ? ' is-expanded' : ''}`}
+        aria-live="polite"
+        onMouseEnter={() => { setupGuideInteracting.current = true; }}
+        onMouseLeave={() => { setupGuideInteracting.current = false; }}
+      >
+        <button type="button" className="setup-success-toggle" onClick={() => setSetupGuideExpanded(value => !value)}
+          aria-expanded={setupGuideExpanded} aria-controls="setup-success-content">
+          <span className="setup-success-check" aria-hidden="true">✓</span>
+          <span><strong>You&apos;re all set!</strong> Aqua is ready to sync.</span>
+          <span className="setup-success-chevron" aria-hidden="true">⌄</span>
+        </button>
+        {setupGuideExpanded && <div id="setup-success-content" className="setup-success-content">
+          <p className="setup-success-title">You&apos;re all set! 🎉</p>
+          <p>No further setup required. Aqua handles everything from here.</p>
+          <ul>
+            <li>💻 <strong>Solve a problem</strong> — Visit LeetCode, GeeksforGeeks, CodeChef or HackerRank.</li>
+            <li>⚡ <strong>Submit your solution</strong> — Aqua syncs accepted solutions. Click the Aqua pill to check status.</li>
+            <li>📂 <strong>Watch your portfolio grow</strong> — Your connected GitHub repository receives organised solutions and README updates.</li>
+            <li>📈 <strong>Build coding consistency</strong> — Eligible commits can contribute to your GitHub contribution graph.</li>
+          </ul>
+          <p className="setup-success-love">Happy coding! ❤️</p>
+        </div>}
+      </section>}
 
       <div className="options-grid">
         <section className="card gh-conn-card" ref={githubCardRef} tabIndex={-1}>
@@ -1255,7 +1301,7 @@ function App() {
                 <div>
                   <h3 id="repo-recovery-title">Repository unavailable</h3>
                   <p>Your GitHub account is connected. Reconnect your repository to resume automatic syncing.</p>
-                  <button type="button" className="primary" onClick={openRepositoryRecovery}>Reconnect repository</button>
+                  <button type="button" className="primary repo-reconnect-action" onClick={openRepositoryRecovery}>Reconnect repository</button>
                 </div>
               </section>}
 
@@ -1301,12 +1347,6 @@ function App() {
                     onClick={() => {
                       void switchRepository(candidateRepository, undefined, recoveryBranch);
                     }}>{switchingRepo ? <RepositoryActivity label="Reconnecting repository" /> : 'Confirm repository and branch'}</button>
-                  <button type="button" className="secondary" disabled={switchingRepo} onClick={() => {
-                    setCandidateRepository('');
-                    setRecoveryBranches([]);
-                    setRecoveryBranch('');
-                    setRepoError('');
-                  }}>Choose again</button>
                 </div>}
                 <p className="card-sub repo-pending-note">ⓘ Pending solutions stay with their original repository and branch.</p>
               </>}

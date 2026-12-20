@@ -245,11 +245,11 @@ function UninstallApp() {
               👨‍💻 Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer — A student never wants your data
             </p>
             <p className="subtitle" style={{ margin: 0, fontSize: '12px', lineHeight: 1.5 }}>
-              ⭐ We know we&apos;re still new in development and may not be perfect yet — we&apos;re learning every day and truly hope Aqua was useful to you.
+              Your feedback helps Aqua grow and improve.
             </p>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+          <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '10px', marginBottom: '20px' }}>
             <a
               href={aquaChromeWebStoreUrl}
               target="_blank"
@@ -339,12 +339,11 @@ function UninstallApp() {
             Connect with the Developer
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
-            <a className="dev-footer-pill" href="mailto:chimataraghuram02a@gmail.com" style={{ height: '34px', padding: '0 14px', gap: '7px', fontSize: '12px', fontWeight: 600 }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <a className="dev-footer-pill" href="mailto:techboy02a@gmail.com" aria-label="Email TechBoy" title="Email TechBoy" style={{ height: '34px', width: '34px', padding: 0, gap: 0, justifyContent: 'center', fontSize: '12px', fontWeight: 600 }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="2" y="4" width="20" height="16" rx="2" />
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
               </svg>
-              <span>chimataraghuram02a@gmail.com</span>
             </a>
             <a className="dev-footer-pill" href="https://github.com/chimataraghuram" target="_blank" rel="noreferrer" style={{ height: '34px', padding: '0 14px', gap: '7px', fontSize: '12px', fontWeight: 600 }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
@@ -359,6 +358,7 @@ function UninstallApp() {
               <span>LinkedIn</span>
             </a>
           </div>
+          <p style={{ margin: '16px 0 0', color: '#ef4444', fontWeight: 800, fontSize: '11px', letterSpacing: '0.08em' }}>COOKED BY RAGHU ❤️</p>
         </section>
       </main>
     </>

@@ -47,12 +47,25 @@ export default function WinterEffects({
       greeting.setAttribute('aria-hidden', 'true');
       greeting.textContent = '🎄 Merry Christmas 🎄';
       host.appendChild(greeting);
+      if (variant === 'page') {
+        const placeGreeting = () => {
+          const logo = document.querySelector('img[alt="Aqua"]');
+          if (!logo) return;
+          const rect = logo.getBoundingClientRect();
+          greeting.style.top = `${Math.max(8, rect.top - greeting.offsetHeight - 8)}px`;
+        };
+        requestAnimationFrame(placeGreeting);
+        window.addEventListener('resize', placeGreeting);
+        const stop = () => window.removeEventListener('resize', placeGreeting);
+        (host as HTMLDivElement & { __aquaDisposeGreeting?: () => void }).__aquaDisposeGreeting = stop;
+      }
     }
 
     document.body.appendChild(host);
 
     const dispose = renderer(host, canvas, variant, activeTheme);
     return () => {
+      (host as HTMLDivElement & { __aquaDisposeGreeting?: () => void }).__aquaDisposeGreeting?.();
       dispose();
       host.remove();
     };

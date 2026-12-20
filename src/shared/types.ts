@@ -117,6 +117,7 @@ export type Message =
   | { type: 'CHECK_DESTINATION'; restore?: boolean }
   | { type: 'CLAIM_RELEASE'; surface: 'aqua' | 'popup' }
   | { type: 'OPEN_SYNC_RECOVERY'; target: SyncRecovery }
+  | { type: 'OPEN_WELCOME_POPUP' }
   | { type: 'REFRESH_TOOLBAR'; tabId: number }
   | { type: 'GET_CAPTURE_STATE' }
   | { type: 'CHECK_PROBLEM'; url: string }
@@ -185,6 +186,8 @@ export function isMessage(value: unknown): value is Message {
       return nonempty(value.url);
     case 'OPEN_SYNC_RECOVERY':
       return value.target === 'github' || value.target === 'repository';
+    case 'OPEN_WELCOME_POPUP':
+      return true;
     case 'SAVE_SETTINGS':
       return isSettings(value.settings);
     case 'SAVE_APPEARANCE':
