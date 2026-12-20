@@ -1,5 +1,5 @@
 export const aquaRelease = {
-  version: '1.4.0',
+  version: '1.4.1',
   publishedOn: null as string | null,
   highlights: [
     { icon: '🌙', title: 'Dark mode by default', detail: 'Aqua now opens in dark mode automatically. Switch to light mode anytime from the top bar.' },

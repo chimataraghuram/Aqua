@@ -2,6 +2,14 @@
 
 All notable changes to **Aqua by TechBoy** are documented in this file.
 
+## [1.4.1] — Onboarding and Recovery Refinements
+
+- Repository recovery keeps the existing Aqua-blue focus, uses a red reconnect action, and leaves the replacement repository and branch controls interactive until confirmation.
+- First-time installs open the welcome page and attempt to open the existing welcome popup after a short delay, with a manual fallback when the browser blocks popup opening.
+- The welcome Connect with GitHub action has a lightweight aurora animation with reduced-motion support.
+- Welcome and uninstall pages use compact notification help, clearer developer messaging, and the updated Gmail contact link.
+- Completed setup shows a one-time collapsible success guide after account, repository, and branch validation succeed.
+
 ## [1.4.0] — Unreleased
 
 - Extension upgrades leave saved GitHub credentials, repository settings, history, and pending solutions in place. Normal scheduled maintenance resumes separately.

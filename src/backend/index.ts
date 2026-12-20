@@ -273,11 +273,23 @@ chrome.runtime.onInstalled.addListener(async details => {
   try { await chrome.runtime.setUninstallURL('https://chimataraghuram.github.io/Aqua/uninstall.html'); } catch {}
   if (details.reason === 'install') {
     await chrome.storage.local.set({ aquaReleaseFresh: chrome.runtime.getManifest().version }).catch(() => {});
-    try { await chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') }); } catch {}
+    try {
+      await chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
+      setTimeout(() => {
+        if (chrome.action?.openPopup) void chrome.action.openPopup().catch(() => {});
+      }, 2000);
+    } catch {}
   }
 
   // Preserve local data on upgrades. The normal alarm handles retries and maintenance.
   await ensureProgressAlarm().catch(() => {});
+});
+
+chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
+  if (!isMessage(message) || message.type !== 'OPEN_WELCOME_POPUP') return undefined;
+  if (!chrome.action?.openPopup) { sendResponse({ ok: false }); return false; }
+  void chrome.action.openPopup().then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
+  return true;
 });
 let updatePending = false;
 let checkingUpdate = false;

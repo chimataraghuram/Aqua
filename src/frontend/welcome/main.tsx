@@ -132,7 +132,7 @@ const STEPS = [
       </svg>
     ),
     title: 'Solve & Submit — Auto-Sync!',
-    desc: 'Submit accepted solutions on LeetCode, GeeksforGeeks, CodeChef, or HackerRank — Aqua pushes them to GitHub automatically.',
+    desc: 'Submit accepted solutions on LeetCode, GeeksforGeeks, CodeChef, or HackerRank — Aqua syncs them directly to your chosen GitHub repository.',
   },
   {
     badge: 'PRIVACY FIRST',
@@ -153,6 +153,7 @@ const STEPS = [
 
 function WelcomeApp() {
   const [dark, setDark] = useState(true);
+  const [popupFallback, setPopupFallback] = useState(false);
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -164,6 +165,16 @@ function WelcomeApp() {
   useEffect(() => {
     document.body.classList.toggle('dark', dark);
   }, [dark]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (typeof chrome === 'undefined' || !chrome.runtime?.sendMessage) return;
+      chrome.runtime.sendMessage({ type: 'OPEN_WELCOME_POPUP' }, response => {
+        if (chrome.runtime.lastError || !response?.ok) setPopupFallback(true);
+      });
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <>
@@ -291,41 +302,14 @@ function WelcomeApp() {
             ))}
           </div>
 
-          <div
-            style={{
-              padding: '10px 14px',
-              borderRadius: '12px',
-              background: dark ? 'rgba(30,41,59,0.65)' : 'rgba(248,250,252,0.85)',
-              border: '1px solid rgba(148,163,184,0.22)',
-              marginBottom: '10px',
-              fontSize: '12px',
-            }}
-          >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="4" y="11" width="16" height="10" rx="2" />
-                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" />
-              </svg>
-              <strong>Syncs directly to your chosen GitHub repository</strong>
-            </span>
-            <span className="subtitle" style={{ margin: '0 8px' }}>•</span>
-            <span className="subtitle">👨‍💻 Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer — A student never wants your data</span>
+          <div className="welcome-developer-banner">
+            👨‍💻 Built by an <span aria-label="Indian" role="img">🇮🇳</span> Indian student developer — A student never wants your data🔒
           </div>
 
-          <div
-            style={{
-              padding: '9px 14px',
-              borderRadius: '12px',
-              background: dark ? 'rgba(30,41,59,0.45)' : 'rgba(241,245,249,0.8)',
-              border: '1px solid rgba(148,163,184,0.2)',
-              marginBottom: '14px',
-              fontSize: '11.5px',
-            }}
-            className="subtitle"
-          >
-            🚨 Notifications are enabled automatically for sync &amp; device-code alerts
+          <div className="welcome-notification-help" tabIndex={0} aria-label="Notifications are enabled automatically for sync and device-code alerts">
+            🚨<span>Notifications are enabled automatically for sync &amp; device-code alerts.</span>
           </div>
+          {popupFallback && <p className="subtitle welcome-popup-fallback" role="status">Click the pinned Aqua icon to open the welcome popup and connect GitHub.</p>}
 
           <div style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.05em', color: 'var(--accent-danger, #b91c1c)' }}>
             COOKED BY RAGHU ❤️
