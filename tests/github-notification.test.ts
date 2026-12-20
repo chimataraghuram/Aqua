@@ -63,20 +63,20 @@ it.each(['normal', 'basic', 'stalled', 'existing Aqua tab', 'temporary account f
   const { disconnectGitHub, startGitHubConnection, githubConnectionState, verificationNotificationId } = await import('../src/backend/github/connect');
   const pending = { status: 'pending', userCode: 'ABCD-1234', expiresAt: expect.any(Number) };
   expect(await startGitHubConnection('fixture-client', 7)).toEqual(pending);
-  expect(order).toEqual(['copy', 'open', ...(basicOnly ? ['notify', 'notify', 'notify'] : ['notify'])]);
+  expect(order).toEqual(basicOnly ? ['notify', 'notify', 'notify'] : ['notify']);
   expect(notify).toHaveBeenCalledWith(verificationNotificationId, expect.objectContaining({
     message: expect.stringContaining('ABCD-1234'),
-    title: expect.stringContaining('ABCD-1234'),
+    title: 'Action Required: GitHub Verification',
     requireInteraction: true,
-    buttons: [{ title: 'Copy code' }],
+    buttons: [{ title: 'Open Aqua Verification' }, { title: 'Open GitHub' }],
   }), expect.any(Function));
   if (basicOnly) expect(notify.mock.lastCall?.[1]).not.toHaveProperty('buttons');
   expect(await githubConnectionState()).toEqual(pending);
 
-  onButtonClicked.addListener.mock.calls[0][0](verificationNotificationId, 0);
+  onButtonClicked.addListener.mock.calls[0][0](verificationNotificationId, 1);
   await vi.advanceTimersByTimeAsync(0);
-  expect(sendMessage).toHaveBeenCalledTimes(2);
-  expect(update).toHaveBeenCalledOnce();
+  expect(sendMessage).not.toHaveBeenCalled();
+  expect(update).not.toHaveBeenCalled();
 
   // Simulate losing the worker timer and then waking on a navigation in the verification tab.
   const startedAt = Date.now();

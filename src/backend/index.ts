@@ -247,7 +247,7 @@ async function applyTabIcon(tabId: number, revision: number, url?: string) {
   if (iconUpdates.get(tabId) !== revision) return;
   const context = await resolvePopupContext({ id: tabId, url });
   if (iconUpdates.get(tabId) !== revision) return;
-  await setToolbarIcon(tabId, context);
+  await setToolbarIcon(tabId, context, url);
 }
 
 function updateIcon(tabId: number, url?: string) {

@@ -1,7 +1,6 @@
 import type { GitHubConnectionState } from '../../shared/types';
 import { storage, trustedStorage } from '../storage';
 import { GitHubClient } from './client';
-import { copyGitHubCode } from './clipboard';
 import { syncFailure } from '../retry';
 
 const key = 'githubDeviceConnection';
@@ -101,23 +100,24 @@ async function openVerification(connection: PendingConnection) {
   });
 }
 
-function verificationMessage(code: string, copied: boolean) {
-  return `${code} · ${copied ? 'Copied. Paste it on GitHub.' : 'Enter this code on GitHub.'}`;
+function verificationMessage(code: string) {
+  return `Your GitHub verification code is: ${code}\nEnter this code on GitHub to connect Aqua. No need to wait for an SMS or email containing this code.`;
 }
 
-async function showVerificationNotification(connection: PendingConnection, copied: boolean) {
+async function showVerificationNotification(connection: PendingConnection) {
   if (!chrome.notifications?.create) return;
   const baseOptions: chrome.notifications.NotificationOptions<true> = {
     type: 'basic',
     iconUrl: chrome.runtime.getURL('assets/icons/icon128.png'),
-    title: `GitHub code: ${connection.userCode}`,
-    message: verificationMessage(connection.userCode, copied),
+    title: 'Action Required: GitHub Verification',
+    message: verificationMessage(connection.userCode),
   };
   const create = (notification: chrome.notifications.NotificationOptions<true>) => new Promise<boolean>(resolve => {
     chrome.notifications.create(verificationNotificationId, notification, () => resolve(!chrome.runtime.lastError));
   }).catch(() => false);
-  if (await create({ ...baseOptions, requireInteraction: true, priority: 2, buttons: [{ title: 'Copy code' }] })) return;
-  if (await create({ ...baseOptions, buttons: [{ title: 'Copy code' }] })) return;
+  const buttons = [{ title: 'Open Aqua Verification' }, { title: 'Open GitHub' }];
+  if (await create({ ...baseOptions, requireInteraction: true, priority: 2, buttons })) return;
+  if (await create({ ...baseOptions, buttons })) return;
   await create(baseOptions);
 }
 
@@ -126,35 +126,33 @@ function clearVerificationNotification() {
 }
 
 async function continueVerification(connection: PendingConnection) {
-  const copied = await copyGitHubCode(connection.userCode);
   const current = await getConnection();
   if (current?.status !== 'pending' || current.deviceCode !== connection.deviceCode ||
       Date.now() >= current.expiresAt) return;
-  await openVerification(connection);
   schedule(connection);
-  // An OS notification callback can stall. It must not keep sign-in marked
-  // as starting and block an otherwise due token poll.
-  void showVerificationNotification(connection, copied).catch(() => {});
+  // Show the verification notification without blocking polling or touching the clipboard.
+  void showVerificationNotification(connection).catch(() => {});
 }
 
-async function handleVerificationNotification(copy: boolean) {
+async function openAquaVerification() {
+  const url = chrome.runtime.getURL('aqua.html');
+  const existing = await chrome.tabs.query({ url }).catch(() => []);
+  const first = existing.find(t => t.id != null);
+  if (first?.id != null) {
+    await focusTab(first.id);
+    return;
+  }
+  await chrome.tabs.create({ url });
+}
+
+async function handleVerificationNotification(openGitHub: boolean) {
   const connection = await getConnection();
   if (connection?.status !== 'pending' || Date.now() >= connection.expiresAt) return;
-  if (!copy) {
+  if (openGitHub) {
     await openVerification(connection);
     return;
   }
-  const copied = await copyGitHubCode(connection.userCode);
-  const current = await getConnection();
-  if (current?.status === 'pending' && current.deviceCode === connection.deviceCode &&
-      Date.now() < current.expiresAt) {
-    const updated = await new Promise<boolean>(resolve => chrome.notifications.update(verificationNotificationId, {
-      message: verificationMessage(connection.userCode, copied),
-    }, updated => resolve(updated && !chrome.runtime.lastError))).catch(() => false);
-    const latest = await getConnection();
-    if (!updated && latest?.status === 'pending' && latest.deviceCode === connection.deviceCode &&
-        Date.now() < latest.expiresAt) await showVerificationNotification(latest, copied);
-  }
+  await openAquaVerification();
 }
 
 async function openHub(connection: PendingConnection) {
@@ -383,5 +381,7 @@ chrome.notifications?.onClicked?.addListener(id => {
   if (id === verificationNotificationId) void handleVerificationNotification(false).catch(() => {});
 });
 chrome.notifications?.onButtonClicked?.addListener((id, button) => {
-  if (id === verificationNotificationId && button === 0) void handleVerificationNotification(true).catch(() => {});
+  if (id !== verificationNotificationId) return;
+  if (button === 0) void handleVerificationNotification(false).catch(() => {});
+  else if (button === 1) void handleVerificationNotification(true).catch(() => {});
 });

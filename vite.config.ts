@@ -34,7 +34,6 @@ export default defineConfig(({ mode }) => {
   const target = process.env.npm_config_mode || (mode === 'production' ? 'chrome' : mode);
   const outDir = `dist/${target}`;
   const usesPageEditor = target !== 'safari-source';
-  const usesOffscreenClipboard = usesPageEditor && target !== 'firefox';
 
   return {
     plugins: [react(), bundledNotices(outDir), {
@@ -50,9 +49,7 @@ export default defineConfig(({ mode }) => {
           32: 'assets/icons/icon32.png',
           48: 'assets/icons/icon48.png',
         };
-        if (usesOffscreenClipboard) manifest.permissions.push('offscreen');
         if (usesPageEditor) {
-          manifest.permissions.push('clipboardWrite');
           const codingPages = manifest.content_scripts.find(
             (script: { js: string[] }) => script.js.includes('content.js'),
           ).matches as string[];
@@ -79,7 +76,6 @@ export default defineConfig(({ mode }) => {
           background: 'src/backend/index.ts',
           content: 'src/content/index.ts',
           ...(usesPageEditor ? { editor: 'src/content/editor.ts' } : {}),
-          ...(usesOffscreenClipboard ? { clipboard: 'clipboard.html' } : {}),
         },
         output: {
           entryFileNames: ({ name }) => ['background', 'content', 'editor'].includes(name)
