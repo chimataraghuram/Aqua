@@ -36,3 +36,9 @@ All notable changes to **Aqua by TechBoy** are documented in this file.
 - **On-page sync pill**: Shows sync progress, errors, and existing solutions, with a link to GitHub when available.
 - **Popup & Options UI**: Glassmorphic UI with Dark Mode toggle, Daily Streak counter, difficulty/platform breakdowns, Privacy Zone protection, and responsive Mobile/Tablet/Desktop layouts.
 - **Cross-Browser Manifests**: Build targets for Chrome, Edge, Brave, Opera, Vivaldi, Firefox, and Safari source packaging.
+## [1.4.2] — Onboarding and Seasonal Stability
+
+- Wait for the fresh-install Welcome page before attempting the existing welcome popup, with a clean pinned-icon fallback when browser policy blocks it.
+- Keep onboarding install-only so updates and normal visits do not replay it.
+- Anchor the Merry Christmas pill to the Aqua logo on Welcome, Uninstall and Dashboard pages so it scrolls naturally without overlap.
+

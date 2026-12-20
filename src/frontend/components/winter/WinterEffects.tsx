@@ -47,17 +47,21 @@ export default function WinterEffects({
       greeting.setAttribute('aria-hidden', 'true');
       greeting.textContent = '🎄 Merry Christmas 🎄';
       host.appendChild(greeting);
-      if (variant === 'page') {
-        const placeGreeting = () => {
-          const logo = document.querySelector('img[alt="Aqua"]');
-          if (!logo) return;
-          const rect = logo.getBoundingClientRect();
-          greeting.style.top = `${Math.max(8, rect.top - greeting.offsetHeight - 8)}px`;
-        };
-        requestAnimationFrame(placeGreeting);
-        window.addEventListener('resize', placeGreeting);
-        const stop = () => window.removeEventListener('resize', placeGreeting);
-        (host as HTMLDivElement & { __aquaDisposeGreeting?: () => void }).__aquaDisposeGreeting = stop;
+      const logo = document.querySelector('img[alt="Aqua"]');
+      const anchor = logo?.parentElement;
+      if (anchor) {
+        // Keep the pill in the logo's layout tree so it scrolls with the page
+        // instead of being positioned against the viewport.
+        const previousPosition = anchor.style.position;
+        if (getComputedStyle(anchor).position === 'static') anchor.style.position = 'relative';
+        anchor.appendChild(greeting);
+        greeting.classList.add('christmas-greeting-anchored');
+        const seasonalHost = host as HTMLDivElement & { __aquaGreeting?: HTMLElement; __aquaGreetingAnchor?: HTMLElement; __aquaGreetingPosition?: string };
+        seasonalHost.__aquaGreeting = greeting;
+        seasonalHost.__aquaGreetingAnchor = anchor;
+        seasonalHost.__aquaGreetingPosition = previousPosition;
+      } else {
+        host.appendChild(greeting);
       }
     }
 
@@ -65,7 +69,11 @@ export default function WinterEffects({
 
     const dispose = renderer(host, canvas, variant, activeTheme);
     return () => {
-      (host as HTMLDivElement & { __aquaDisposeGreeting?: () => void }).__aquaDisposeGreeting?.();
+      const seasonalHost = host as HTMLDivElement & { __aquaGreeting?: HTMLElement; __aquaGreetingAnchor?: HTMLElement; __aquaGreetingPosition?: string };
+      if (seasonalHost.__aquaGreetingAnchor && seasonalHost.__aquaGreetingPosition !== undefined) {
+        seasonalHost.__aquaGreetingAnchor.style.position = seasonalHost.__aquaGreetingPosition;
+      }
+      seasonalHost.__aquaGreeting?.remove();
       dispose();
       host.remove();
     };

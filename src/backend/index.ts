@@ -272,12 +272,12 @@ chrome.runtime.onInstalled.addListener(async details => {
   void updateVisibleTabIcons().catch(() => {});
   try { await chrome.runtime.setUninstallURL('https://chimataraghuram.github.io/Aqua/uninstall.html'); } catch {}
   if (details.reason === 'install') {
-    await chrome.storage.local.set({ aquaReleaseFresh: chrome.runtime.getManifest().version }).catch(() => {});
+    await chrome.storage.local.set({
+      aquaReleaseFresh: chrome.runtime.getManifest().version,
+      aquaOnboardingPending: true,
+    }).catch(() => {});
     try {
       await chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
-      setTimeout(() => {
-        if (chrome.action?.openPopup) void chrome.action.openPopup().catch(() => {});
-      }, 2000);
     } catch {}
   }
 
@@ -285,10 +285,32 @@ chrome.runtime.onInstalled.addListener(async details => {
   await ensureProgressAlarm().catch(() => {});
 });
 
-chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
   if (!isMessage(message) || message.type !== 'OPEN_WELCOME_POPUP') return undefined;
-  if (!chrome.action?.openPopup) { sendResponse({ ok: false }); return false; }
-  void chrome.action.openPopup().then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
+  void (async () => {
+    const pending = await chrome.storage.local.get('aquaOnboardingPending');
+    if (pending.aquaOnboardingPending !== true || !chrome.action?.openPopup) {
+      sendResponse({ ok: false });
+      return;
+    }
+    // Consume the install-only marker before attempting the browser-controlled
+    // popup. A normal revisit must never replay onboarding automatically.
+    await chrome.storage.local.set({ aquaOnboardingPending: false });
+    try {
+      const tab = sender.tab;
+      if (tab?.id !== undefined && tab.windowId !== undefined) {
+        await chrome.windows.update(tab.windowId, { focused: true });
+        await chrome.tabs.update(tab.id, { active: true });
+      }
+      await new Promise(resolve => setTimeout(resolve, 150));
+      await chrome.action.openPopup();
+      sendResponse({ ok: true });
+    } catch {
+      // Chrome/Edge can reject openPopup outside a user gesture. The welcome
+      // page displays its pinned-icon fallback when that happens.
+      sendResponse({ ok: false });
+    }
+  })();
   return true;
 });
 let updatePending = false;
