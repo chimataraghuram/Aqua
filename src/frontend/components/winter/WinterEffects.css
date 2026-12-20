@@ -26,51 +26,219 @@
   pointer-events: none;
 }
 
-.christmas-greeting {
+/* Shared festival greeting pill, anchored to the Aqua logo container by JS.
+   Placement is computed from the measured logo rect; these styles only handle
+   visual theming so the pill stays compact and never intercepts interaction. */
+.seasonal-greeting-pill {
   position: absolute;
-  top: 6px;
-  left: 50%;
-  transform: translateX(-50%);
+  z-index: 4;
   width: max-content;
-  max-width: calc(100% - 16px);
+  max-width: calc(100vw - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 3px 12px;
   border-radius: 9999px;
   pointer-events: none;
   user-select: none;
+  -webkit-user-select: none;
   white-space: nowrap;
   text-align: center;
   font-family: inherit;
-  font-size: clamp(11px, 1.4vw, 13px);
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-size: clamp(11px, 1.35vw, 13px);
+  font-weight: 750;
+  letter-spacing: 0.025em;
   line-height: 1.25;
-  color: #0c4a6e;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(147, 197, 253, 0.55);
-  box-shadow: 0 2px 10px rgba(30, 64, 138, 0.12);
-  backdrop-filter: blur(8px);
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.1);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
 }
 
-.christmas-greeting-anchored {
-  position: absolute;
-  top: auto;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-}
-
-.winter-effects-layer[data-aqua-winter-variant='popup'] .christmas-greeting {
-  top: 4px;
+.seasonal-greeting-pill[data-variant='popup'] {
   padding: 2px 9px;
   font-size: 11px;
+  letter-spacing: 0.02em;
 }
 
-body.dark .christmas-greeting {
+.seasonal-greeting-pill[data-festival='new-year'] {
+  color: #713f12;
+  background: linear-gradient(120deg, #fff7d6 0%, #fde68a 46%, #fbbf24 100%);
+  border-color: rgba(217, 119, 6, 0.42);
+  box-shadow: 0 3px 14px rgba(217, 119, 6, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.seasonal-greeting-pill[data-festival='sankranti'] {
+  color: #7c2d12;
+  background: linear-gradient(120deg, #fef3c7 0%, #fde68a 34%, #fdba74 66%, #bae6fd 100%);
+  border-color: rgba(234, 88, 12, 0.34);
+  box-shadow: 0 3px 13px rgba(234, 88, 12, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.seasonal-greeting-pill[data-festival='maha-shivaratri'] {
+  color: #312e81;
+  background: linear-gradient(120deg, #f5f3ff 0%, #ddd6fe 48%, #c7d2fe 100%);
+  border-color: rgba(99, 102, 241, 0.36);
+  box-shadow: 0 3px 14px rgba(79, 70, 229, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.seasonal-greeting-pill[data-festival='holi'] {
+  color: #4a044e;
+  background: linear-gradient(100deg, #fbcfe8 0%, #fed7aa 24%, #fef08a 44%, #bbf7d0 64%, #bfdbfe 82%, #ddd6fe 100%);
+  border-color: rgba(219, 39, 119, 0.28);
+  box-shadow: 0 3px 14px rgba(192, 38, 211, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.seasonal-greeting-pill[data-festival='ugadi'] {
+  color: #14532d;
+  background: linear-gradient(120deg, #dcfce7 0%, #fef9c3 48%, #fde68a 100%);
+  border-color: rgba(22, 163, 74, 0.32);
+  box-shadow: 0 3px 13px rgba(22, 163, 74, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.seasonal-greeting-pill[data-festival='rama-navami'] {
+  color: #7c2d12;
+  background: linear-gradient(120deg, #fff7ed 0%, #fed7aa 50%, #fde68a 100%);
+  border-color: rgba(234, 88, 12, 0.32);
+  box-shadow: 0 3px 14px rgba(249, 115, 22, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.seasonal-greeting-pill[data-festival='raksha-bandhan'] {
+  color: #7f1d1d;
+  background: linear-gradient(120deg, #ffe4e6 0%, #fda4af 46%, #fde68a 100%);
+  border-color: rgba(225, 29, 72, 0.3);
+  box-shadow: 0 3px 14px rgba(225, 29, 72, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.seasonal-greeting-pill[data-festival='janmashtami'] {
+  color: #164e63;
+  background: linear-gradient(120deg, #dbeafe 0%, #a7f3d0 52%, #fde68a 100%);
+  border-color: rgba(14, 116, 144, 0.3);
+  box-shadow: 0 3px 14px rgba(14, 116, 144, 0.17), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
+.seasonal-greeting-pill[data-festival='ganesh-chaturthi'] {
+  color: #7c2d12;
+  background: linear-gradient(120deg, #ffedd5 0%, #fdba74 50%, #fde68a 100%);
+  border-color: rgba(234, 88, 12, 0.34);
+  box-shadow: 0 3px 14px rgba(234, 88, 12, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
+.seasonal-greeting-pill[data-festival='navaratri'],
+.seasonal-greeting-pill[data-festival='dussehra'] {
+  color: #7f1d1d;
+  background: linear-gradient(120deg, #fee2e2 0%, #fdba74 50%, #fde68a 100%);
+  border-color: rgba(220, 38, 38, 0.28);
+  box-shadow: 0 3px 14px rgba(220, 38, 38, 0.17), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
+.seasonal-greeting-pill[data-festival='diwali'] {
+  color: #713f12;
+  background: linear-gradient(120deg, #fef3c7 0%, #fcd34d 55%, #fbbf24 100%);
+  border-color: rgba(217, 119, 6, 0.4);
+  box-shadow: 0 3px 16px rgba(245, 158, 11, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.seasonal-greeting-pill[data-festival='christmas'],
+.seasonal-greeting-pill.christmas-greeting {
+  color: #0c4a6e;
+  background: linear-gradient(110deg, rgba(254, 226, 226, 0.92) 0%, rgba(255, 255, 255, 0.9) 32%, rgba(255, 255, 255, 0.9) 68%, rgba(220, 252, 231, 0.92) 100%);
+  border-color: rgba(125, 211, 252, 0.55);
+  box-shadow: 0 2px 12px rgba(30, 64, 138, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+body.dark .seasonal-greeting-pill {
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.84);
+  border-color: rgba(148, 163, 184, 0.34);
+  box-shadow: 0 3px 14px rgba(2, 6, 23, 0.42);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='new-year'] {
+  color: #fff7d6;
+  background: linear-gradient(120deg, rgba(120, 53, 15, 0.88) 0%, rgba(180, 83, 9, 0.86) 52%, rgba(217, 119, 6, 0.84) 100%);
+  border-color: rgba(253, 230, 138, 0.44);
+  box-shadow: 0 3px 16px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='sankranti'] {
+  color: #fff7ed;
+  background: linear-gradient(120deg, rgba(124, 45, 18, 0.9) 0%, rgba(194, 65, 12, 0.86) 50%, rgba(14, 116, 144, 0.82) 100%);
+  border-color: rgba(253, 186, 116, 0.42);
+  box-shadow: 0 3px 16px rgba(234, 88, 12, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='maha-shivaratri'] {
+  color: #ede9fe;
+  background: linear-gradient(120deg, rgba(49, 46, 129, 0.92) 0%, rgba(76, 29, 149, 0.88) 55%, rgba(30, 27, 75, 0.92) 100%);
+  border-color: rgba(167, 139, 250, 0.42);
+  box-shadow: 0 3px 16px rgba(99, 102, 241, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='holi'] {
+  color: #2e1065;
+  background: linear-gradient(100deg, #f9a8d4 0%, #fdba74 24%, #fde047 44%, #86efac 64%, #93c5fd 82%, #c4b5fd 100%);
+  border-color: rgba(244, 114, 182, 0.48);
+  box-shadow: 0 3px 16px rgba(236, 72, 153, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='ugadi'] {
+  color: #ecfdf5;
+  background: linear-gradient(120deg, rgba(20, 83, 45, 0.9) 0%, rgba(22, 101, 52, 0.86) 52%, rgba(146, 64, 14, 0.82) 100%);
+  border-color: rgba(134, 239, 172, 0.4);
+  box-shadow: 0 3px 15px rgba(22, 163, 74, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='rama-navami'] {
+  color: #fff7ed;
+  background: linear-gradient(120deg, rgba(124, 45, 18, 0.9) 0%, rgba(154, 52, 18, 0.86) 50%, rgba(180, 83, 9, 0.82) 100%);
+  border-color: rgba(253, 186, 116, 0.42);
+  box-shadow: 0 3px 16px rgba(249, 115, 22, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='raksha-bandhan'] {
+  color: #fff1f2;
+  background: linear-gradient(120deg, rgba(136, 19, 55, 0.9) 0%, rgba(190, 18, 60, 0.86) 50%, rgba(146, 64, 14, 0.82) 100%);
+  border-color: rgba(253, 164, 175, 0.42);
+  box-shadow: 0 3px 16px rgba(225, 29, 72, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='janmashtami'] {
+  color: #ecfeff;
+  background: linear-gradient(120deg, rgba(30, 58, 138, 0.9) 0%, rgba(14, 116, 144, 0.86) 52%, rgba(6, 78, 59, 0.84) 100%);
+  border-color: rgba(125, 211, 252, 0.42);
+  box-shadow: 0 3px 16px rgba(14, 165, 233, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='ganesh-chaturthi'] {
+  color: #fff7ed;
+  background: linear-gradient(120deg, rgba(124, 45, 18, 0.9) 0%, rgba(194, 65, 12, 0.86) 50%, rgba(180, 83, 9, 0.84) 100%);
+  border-color: rgba(253, 186, 116, 0.42);
+  box-shadow: 0 3px 16px rgba(234, 88, 12, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='navaratri'],
+body.dark .seasonal-greeting-pill[data-festival='dussehra'] {
+  color: #fff1f2;
+  background: linear-gradient(120deg, rgba(127, 29, 29, 0.9) 0%, rgba(154, 52, 18, 0.86) 50%, rgba(180, 83, 9, 0.82) 100%);
+  border-color: rgba(253, 186, 116, 0.4);
+  box-shadow: 0 3px 16px rgba(220, 38, 38, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='diwali'] {
+  color: #fffbeb;
+  background: linear-gradient(120deg, rgba(120, 53, 15, 0.9) 0%, rgba(180, 83, 9, 0.86) 56%, rgba(217, 119, 6, 0.84) 100%);
+  border-color: rgba(253, 230, 138, 0.44);
+  box-shadow: 0 3px 18px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='christmas'],
+body.dark .seasonal-greeting-pill.christmas-greeting {
   color: #f0f9ff;
-  background: rgba(15, 23, 42, 0.78);
-  border-color: rgba(125, 211, 252, 0.35);
-  box-shadow: 0 2px 12px rgba(2, 6, 23, 0.45), 0 0 14px rgba(125, 211, 252, 0.18);
+  background: linear-gradient(110deg, rgba(127, 29, 29, 0.58) 0%, rgba(15, 23, 42, 0.84) 33%, rgba(15, 23, 42, 0.84) 67%, rgba(20, 83, 45, 0.58) 100%);
+  border-color: rgba(125, 211, 252, 0.36);
+  box-shadow: 0 2px 14px rgba(2, 6, 23, 0.45), 0 0 14px rgba(125, 211, 252, 0.18);
 }
 
 /* Placement (top / fitted font-size) is computed against the current layout

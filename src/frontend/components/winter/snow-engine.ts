@@ -234,6 +234,7 @@ export function createWinterScene(
   let fragments: SnowFragment[] = [];
   let fragmentCursor = 0;
   let activeCaps: CapTarget[] = [];
+  let holesVersion = 0;
   const capSpriteCache = new Map<string, HTMLCanvasElement>();
   const capStateMap = new WeakMap<Element, CapElementState>();
   let seedCounter = 1;
@@ -914,11 +915,13 @@ export function createWinterScene(
         existing.life = 1;
         existing.x = (existing.x + x) * 0.5;
         existing.y = (existing.y + y) * 0.5;
+        holesVersion++;
         return;
       }
     }
     if (holes.length >= 260) holes.shift();
     holes.push({ x, y, r, alpha, life: 1 });
+    holesVersion++;
   };
 
   const brushSegment = (
@@ -995,6 +998,7 @@ export function createWinterScene(
           cap.holes.pop();
         }
       }
+      holesVersion++;
     }
   };
 
@@ -1112,10 +1116,14 @@ export function createWinterScene(
     }
   };
 
-  const drawCapHoles = (cap: CapTarget) => {
+  /** Draw brushed-away holes in the overlay's local CSS coordinate space. */
+  const drawCapHoles = (
+    targetCtx: CanvasRenderingContext2D,
+    cap: CapTarget,
+  ) => {
     if (cap.holes.length === 0) return;
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
+    targetCtx.save();
+    targetCtx.globalCompositeOperation = 'destination-out';
     for (const hole of cap.holes) {
       const life = clamp(hole.life, 0, 1);
       if (life <= 0.001) continue;
@@ -1123,66 +1131,122 @@ export function createWinterScene(
       if (radius < 0.2) continue;
       const alpha = clamp(hole.alpha * Math.pow(life, 0.8), 0, 1);
       if (alpha <= 0.002) continue;
-      const cx = cap.rect.x + hole.x;
-      const cy = cap.rect.y + hole.y;
-      const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+      const cx = hole.x;
+      const cy = hole.y;
+      const gradient = targetCtx.createRadialGradient(cx, cy, 0, cx, cy, radius);
       gradient.addColorStop(0, `rgba(0,0,0,${alpha})`);
       gradient.addColorStop(0.58, `rgba(0,0,0,${alpha * 0.68})`);
       gradient.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = gradient;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, TWO_PI);
-      ctx.fill();
+      targetCtx.fillStyle = gradient;
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, radius, 0, TWO_PI);
+      targetCtx.fill();
     }
-    ctx.restore();
+    targetCtx.restore();
   };
 
-  const capOverlays = new Map<Element, HTMLCanvasElement>();
+  interface CapOverlayState {
+    canvas: HTMLCanvasElement;
+    key: string;
+    savedPosition: string | null;
+  }
+
+  const capOverlays = new Map<Element, CapOverlayState>();
+
+  const removeCapOverlay = (el: Element) => {
+    const state = capOverlays.get(el);
+    if (!state) return;
+    state.canvas.remove();
+    if (state.savedPosition !== null && el instanceof HTMLElement) {
+      el.style.position = state.savedPosition;
+    }
+    capOverlays.delete(el);
+  };
 
   const syncDomCap = (cap: CapTarget, amount: number) => {
-    if (!cap.sprite || !(cap.el instanceof HTMLElement)) return;
-    const stripHeight = Math.min(cap.rect.h, cap.maxHeight + 4.5);
-    const destHeight = stripHeight * amount;
-    let overlay = capOverlays.get(cap.el);
-    if (destHeight <= 0.2) {
-      if (overlay) {
-        overlay.remove();
-        capOverlays.delete(cap.el);
-      }
+    if (!cap.sprite || !(cap.el instanceof HTMLElement)) {
+      removeCapOverlay(cap.el);
       return;
     }
-    if (!overlay || !overlay.isConnected) {
-      const style = window.getComputedStyle(cap.el);
-      if (style.position === 'static') {
-        cap.el.style.position = 'relative';
-      }
-      overlay = document.createElement('canvas');
-      overlay.className = 'winter-snow-cap';
-      overlay.setAttribute('aria-hidden', 'true');
-      overlay.style.position = 'absolute';
-      overlay.style.top = '0';
-      overlay.style.left = '0';
-      overlay.style.width = '100%';
-      overlay.style.pointerEvents = 'none';
-      overlay.style.zIndex = '2';
-      overlay.style.borderTopLeftRadius = 'inherit';
-      overlay.style.borderTopRightRadius = 'inherit';
-      cap.el.appendChild(overlay);
-      capOverlays.set(cap.el, overlay);
+    const el = cap.el;
+    const stripHeight = Math.min(cap.rect.h, cap.maxHeight + 4.5);
+    const destHeight = stripHeight * amount;
+    if (destHeight <= 0.2) {
+      removeCapOverlay(el);
+      return;
     }
+    let state = capOverlays.get(el);
+    if (state && !state.canvas.isConnected) {
+      removeCapOverlay(el);
+      state = undefined;
+    }
+    if (!state) {
+      const staticPosition = window.getComputedStyle(el).position === 'static';
+      const savedPosition = staticPosition ? el.style.position : null;
+      if (staticPosition) el.style.position = 'relative';
+      const canvasOverlay = document.createElement('canvas');
+      canvasOverlay.className = 'winter-snow-cap';
+      canvasOverlay.setAttribute('aria-hidden', 'true');
+      canvasOverlay.style.position = 'absolute';
+      canvasOverlay.style.top = '0';
+      canvasOverlay.style.left = '0';
+      canvasOverlay.style.width = '100%';
+      canvasOverlay.style.pointerEvents = 'none';
+      canvasOverlay.style.zIndex = '2';
+      canvasOverlay.style.display = 'block';
+      canvasOverlay.style.borderTopLeftRadius = 'inherit';
+      canvasOverlay.style.borderTopRightRadius = 'inherit';
+      el.appendChild(canvasOverlay);
+      state = { canvas: canvasOverlay, key: '', savedPosition };
+      capOverlays.set(el, state);
+    }
+    const overlay = state.canvas;
     const nextHeight = `${destHeight.toFixed(1)}px`;
     if (overlay.style.height !== nextHeight) {
       overlay.style.height = nextHeight;
     }
-    if (overlay.width !== cap.sprite.width || overlay.height !== cap.sprite.height) {
-      overlay.width = cap.sprite.width;
-      overlay.height = cap.sprite.height;
+    const dpr = view.dpr;
+    const cssWidth = Math.max(1, cap.rect.w);
+    const pixelWidth = Math.max(1, Math.round(cap.rect.w * dpr));
+    const pixelHeight = Math.max(1, Math.round(destHeight * dpr));
+    const key = `${cap.spriteKey}|${pixelWidth}|${pixelHeight}|${holesVersion}`;
+    if (state.key === key && overlay.width === pixelWidth && overlay.height === pixelHeight) {
+      return;
     }
+    if (overlay.width !== pixelWidth) overlay.width = pixelWidth;
+    if (overlay.height !== pixelHeight) overlay.height = pixelHeight;
     const octx = overlay.getContext('2d');
     if (octx) {
-      octx.clearRect(0, 0, overlay.width, overlay.height);
-      octx.drawImage(cap.sprite, 0, 0);
+      octx.setTransform(1, 0, 0, 1, 0, 0);
+      octx.clearRect(0, 0, pixelWidth, pixelHeight);
+      // Crop the cached strip sprite to the currently accumulated height instead
+      // of squashing the whole strip into a shorter canvas.
+      const sourceHeight = Math.min(
+        cap.sprite.height,
+        Math.max(1, Math.ceil((destHeight / Math.max(0.1, stripHeight)) * cap.sprite.height)),
+      );
+      octx.drawImage(
+        cap.sprite,
+        0,
+        0,
+        cap.sprite.width,
+        sourceHeight,
+        0,
+        0,
+        pixelWidth,
+        pixelHeight,
+      );
+      octx.setTransform(
+        pixelWidth / cssWidth,
+        0,
+        0,
+        pixelHeight / Math.max(0.1, destHeight),
+        0,
+        0,
+      );
+      drawCapHoles(octx, cap);
     }
+    state.key = key;
   };
 
   const draw = (now: number) => {
@@ -1198,10 +1262,9 @@ export function createWinterScene(
         activeSet.add(cap.el);
         syncDomCap(cap, amount);
       }
-      for (const [el, overlay] of capOverlays) {
+      for (const el of Array.from(capOverlays.keys())) {
         if (!activeSet.has(el) || !el.isConnected) {
-          overlay.remove();
-          capOverlays.delete(el);
+          removeCapOverlay(el);
         }
       }
     }
@@ -1431,15 +1494,36 @@ export function createWinterScene(
     }
   };
 
+  const isCapOverlayNode = (node: Node): boolean =>
+    node instanceof HTMLElement && node.classList.contains('winter-snow-cap');
+
   const mutationObserver = new MutationObserver(records => {
     let relevant = false;
     for (const record of records) {
       if (record.target === host || host.contains(record.target)) continue;
+      // Local snow-cap overlays and their style/canvas attribute updates are
+      // owned by this engine; never treat them as layout changes.
+      if (isCapOverlayNode(record.target)) continue;
+      if (
+        record.target instanceof Element &&
+        record.target.closest('.winter-snow-cap')
+      ) {
+        continue;
+      }
       if (
         Array.from(record.addedNodes).includes(host) ||
         Array.from(record.removedNodes).includes(host)
       ) {
         continue;
+      }
+      if (record.type === 'childList') {
+        const nodes = [
+          ...Array.from(record.addedNodes),
+          ...Array.from(record.removedNodes),
+        ];
+        if (nodes.length > 0 && nodes.every((node) => isCapOverlayNode(node) || node === host)) {
+          continue;
+        }
       }
       relevant = true;
       break;
@@ -1501,8 +1585,8 @@ export function createWinterScene(
       cancelAnimationFrame(staticFrameId);
       staticFrameId = 0;
     }
-    for (const overlay of capOverlays.values()) {
-      overlay.remove();
+    for (const el of Array.from(capOverlays.keys())) {
+      removeCapOverlay(el);
     }
     capOverlays.clear();
     fragments = [];

@@ -7,7 +7,11 @@
  * existing UI.
  */
 
-export type SeasonalThemeType = 'winter' | 'new-year' | (string & {});
+import type { LunarFestivalId } from './festival-calendar';
+
+export type SeasonalThemeType = 'winter' | 'new-year' | 'festival' | (string & {});
+
+export type FestivalId = LunarFestivalId | 'new-year' | 'christmas';
 
 export interface LocalDateTimeParts {
   year: number;
@@ -37,10 +41,10 @@ export interface SeasonalRecurrenceRule {
 export interface SeasonalSchedule {
   /** Dates and times are always interpreted in the user's local time zone. */
   timeZone: 'local';
-  /** Inclusive start timestamp. */
-  start: LocalDateTimeParts;
+  /** Inclusive start timestamp. Required unless `festival` is configured. */
+  start?: LocalDateTimeParts;
   /** Exclusive end timestamp. The theme is inactive at this exact instant. */
-  end: LocalDateTimeParts;
+  end?: LocalDateTimeParts;
   /** Whether the engine activates this event automatically at `start`. Defaults to true. */
   autoActivate?: boolean;
   /** Whether the engine expires this event automatically at `end`. Defaults to true. */
@@ -50,6 +54,11 @@ export interface SeasonalSchedule {
    * repeat unless a recurrence is deliberately configured.
    */
   recurrence?: SeasonalRecurrenceRule;
+  /**
+   * Locally calculated festival calendar rule. When present, activation windows
+   * come from the bundled festival calendar instead of fixed `start`/`end`.
+   */
+  festival?: LunarFestivalId;
 }
 
 export interface SeasonalEffectConfig {
@@ -146,6 +155,10 @@ export interface SeasonalEvent {
   priority: number;
   schedule: SeasonalSchedule;
   effect: SeasonalEffectConfig;
+  /** Festival family used by the shared festival renderer / styling. */
+  festival?: FestivalId;
+  /** Short greeting shown in the logo-anchored pill while active. */
+  greeting?: string;
   particles: SeasonalParticleConfig;
   interaction: SeasonalInteractionConfig;
   accumulation: SeasonalAccumulationConfig;

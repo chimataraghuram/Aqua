@@ -452,6 +452,10 @@ describe('release privacy boundaries', () => {
       .toMatchObject({ settings: { repository, branch: 'practice' } });
     await send({ type: 'SAVE_APPEARANCE', darkMode: true });
     expect(local.settings).toMatchObject({ repository, branch: 'practice', darkMode: true });
+    await send({ type: 'SAVE_APPEARANCE', seasonalThemes: false });
+    expect(local.settings).toMatchObject({ darkMode: true, seasonalThemes: false });
+    await send({ type: 'SAVE_APPEARANCE', darkMode: false });
+    expect(local.settings).toMatchObject({ darkMode: false, seasonalThemes: false });
     expect(local.pending).toEqual(pending);
     expect(solutionWrites).toHaveLength(1);
   });

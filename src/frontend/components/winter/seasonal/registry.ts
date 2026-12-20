@@ -1,21 +1,95 @@
-import type { SeasonalEvent } from './types';
+import type { LunarFestivalId } from './festival-calendar';
+import type { FestivalId, SeasonalEvent } from './types';
 
 /**
  * Built-in seasonal theme registry.
  *
- * To add a future seasonal theme, append a complete SeasonalEvent entry here
- * (and add its renderer preset if it introduces new visual effects). Events are
- * resolved automatically by local date/time; only one event is active at once.
- *
- * Christmas Winter 2026 is a fixed-year event: it starts at 00:00 local time on
- * December 19, 2026 and expires at 00:00 local time on December 31, 2026. The
- * end timestamp is exclusive, so December 30 is fully covered and December 31
- * is not. No recurrence is configured, so it will not repeat in later years.
- *
- * New Year 2027 takes over at that exact boundary: it starts at 00:00 local
- * time on December 31, 2026 and expires at 00:00 local time on January 4, 2027
- * (exclusive). It is also fixed-year with no automatic annual recurrence.
+ * Fixed-year legacy events (Christmas Winter 2026, New Year 2027 and Sankranti
+ * 2027) keep their exact original windows and priorities. Annual festival
+ * events then recur every year using fixed Gregorian rules (New Year and
+ * Christmas) or Aqua's locally bundled Indian panchang calendar table (moving
+ * lunar festivals). Only one event is ever active at once; higher priority
+ * wins and equal priorities resolve by ascending id.
  */
+
+const FESTIVAL_PARTICLES = {
+  densityScale: 1,
+  budgets: {
+    popup: { min: 8, max: 18, areaPerParticle: 9000 },
+    page: { min: 14, max: 42, areaPerParticle: 7000 },
+  },
+  sizeScale: 1,
+  speedScale: 1,
+  driftScale: 1,
+  opacityScale: 1,
+  windStrength: 1,
+} as const;
+
+const FESTIVAL_INTERACTION = {
+  airborneWind: true,
+  pointerRadiusScale: 1,
+  scatterStrength: 1,
+  windStrength: 1,
+  damping: 2.2,
+  brushing: false,
+  brushRadius: 10,
+  brushStrength: 1,
+  fragmentGravity: 180,
+  fragmentDrift: 1,
+  maxFragments: 60,
+} as const;
+
+const NO_ACCUMULATION = {
+  enabled: false,
+  initialAmount: 0,
+  rampSeconds: 1,
+  regrowPerSecond: 0,
+  maxHeightScale: 0,
+} as const;
+
+const FESTIVAL_ACCESSIBILITY = {
+  respectsReducedMotion: true,
+  reducedMotionMode: 'static',
+  disablePointerInteraction: true,
+} as const;
+
+function festivalEvent(
+  id: string,
+  name: string,
+  festival: FestivalId,
+  greeting: string,
+  priority: number,
+  schedule: SeasonalEvent['schedule'],
+  preset = 'festival',
+): SeasonalEvent {
+  return {
+    id,
+    name,
+    type: festival === 'new-year' ? 'new-year' : festival === 'christmas' ? 'winter' : 'festival',
+    enabled: true,
+    priority,
+    schedule,
+    effect: { preset, enabled: true },
+    festival,
+    greeting,
+    particles: FESTIVAL_PARTICLES,
+    interaction: FESTIVAL_INTERACTION,
+    accumulation: NO_ACCUMULATION,
+    accessibility: FESTIVAL_ACCESSIBILITY,
+  };
+}
+
+function lunarEvent(
+  id: string,
+  name: string,
+  festival: LunarFestivalId,
+  greeting: string,
+  priority: number,
+  preset = 'festival',
+): SeasonalEvent {
+  return festivalEvent(id, name, festival, greeting, priority, { timeZone: 'local', festival }, preset);
+}
+
 export const CHRISTMAS_WINTER_2026: SeasonalEvent = {
   id: 'christmas-winter-2026',
   name: 'Christmas Winter Edition',
@@ -33,6 +107,8 @@ export const CHRISTMAS_WINTER_2026: SeasonalEvent = {
     preset: 'winter-snow',
     enabled: true,
   },
+  festival: 'christmas',
+  greeting: 'Merry Christmas',
   particles: {
     densityScale: 1.75,
     budgets: {
@@ -89,6 +165,8 @@ export const NEW_YEAR_2027: SeasonalEvent = {
     preset: 'new-year-celebration',
     enabled: true,
   },
+  festival: 'new-year',
+  greeting: 'Happy New Year',
   particles: {
     densityScale: 1,
     budgets: {
@@ -139,7 +217,7 @@ export const NEW_YEAR_2027: SeasonalEvent = {
 
 export const SANKRANTI_2027: SeasonalEvent = {
   id: 'sankranti-2027',
-  name: 'Happy Pongal',
+  name: 'Happy Sankranti & Pongal',
   type: 'harvest-festival',
   enabled: true,
   priority: 120,
@@ -154,47 +232,154 @@ export const SANKRANTI_2027: SeasonalEvent = {
     preset: 'sankranti-harvest',
     enabled: true,
   },
-  particles: {
-    densityScale: 1,
-    budgets: {
-      popup: { min: 8, max: 14, areaPerParticle: 9000 },
-      page: { min: 14, max: 28, areaPerParticle: 6500 },
-    },
-    sizeScale: 1,
-    speedScale: 1,
-    driftScale: 1,
-    opacityScale: 1,
-    windStrength: 1,
-  },
-  interaction: {
-    airborneWind: true,
-    pointerRadiusScale: 1,
-    scatterStrength: 1,
-    windStrength: 1,
-    damping: 2.2,
-    brushing: false,
-    brushRadius: 10,
-    brushStrength: 1,
-    fragmentGravity: 180,
-    fragmentDrift: 1,
-    maxFragments: 60,
-  },
-  accumulation: {
-    enabled: false,
-    initialAmount: 0,
-    rampSeconds: 1,
-    regrowPerSecond: 0,
-    maxHeightScale: 0,
-  },
-  accessibility: {
-    respectsReducedMotion: true,
-    reducedMotionMode: 'static',
-    disablePointerInteraction: true,
-  },
+  festival: 'sankranti',
+  greeting: 'Happy Sankranti & Pongal',
+  particles: FESTIVAL_PARTICLES,
+  interaction: FESTIVAL_INTERACTION,
+  accumulation: NO_ACCUMULATION,
+  accessibility: FESTIVAL_ACCESSIBILITY,
 };
 
+/* Annual fixed-date themes (Gregorian recurrence, no year-specific updates). */
+export const ANNUAL_NEW_YEAR: SeasonalEvent = festivalEvent(
+  'annual-new-year',
+  'Happy New Year',
+  'new-year',
+  'Happy New Year',
+  90,
+  {
+    timeZone: 'local',
+    start: { year: 2027, month: 12, day: 31, hour: 0 },
+    end: { year: 2027, month: 1, day: 3, hour: 0 },
+    recurrence: { frequency: 'yearly', fromYear: 2027 },
+  },
+  'new-year-annual',
+);
+
+export const ANNUAL_CHRISTMAS: SeasonalEvent = festivalEvent(
+  'annual-christmas',
+  'Merry Christmas',
+  'christmas',
+  'Merry Christmas',
+  80,
+  {
+    timeZone: 'local',
+    start: { year: 2027, month: 12, day: 20, hour: 0 },
+    end: { year: 2027, month: 12, day: 27, hour: 0 },
+    recurrence: { frequency: 'yearly', fromYear: 2027 },
+  },
+  'winter-snow',
+);
+
+/* Annual lunar festival themes (verified local calendar table, 2026–2031). */
+export const ANNUAL_SANKRANTI: SeasonalEvent = lunarEvent(
+  'annual-sankranti',
+  'Happy Sankranti & Pongal',
+  'sankranti',
+  'Happy Sankranti & Pongal',
+  70,
+  'sankranti-harvest',
+);
+
+export const ANNUAL_MAHA_SHIVARATRI = lunarEvent(
+  'annual-maha-shivaratri',
+  'Happy Maha Shivaratri',
+  'maha-shivaratri',
+  'Happy Maha Shivaratri',
+  64,
+);
+
+export const ANNUAL_HOLI = lunarEvent(
+  'annual-holi',
+  'Happy Holi',
+  'holi',
+  'Happy Holi',
+  68,
+);
+
+export const ANNUAL_UGADI = lunarEvent(
+  'annual-ugadi',
+  'Happy Ugadi',
+  'ugadi',
+  'Happy Ugadi',
+  63,
+);
+
+export const ANNUAL_RAMA_NAVAMI = lunarEvent(
+  'annual-rama-navami',
+  'Happy Sri Rama Navami',
+  'rama-navami',
+  'Happy Sri Rama Navami',
+  62,
+);
+
+export const ANNUAL_RAKSHA_BANDHAN = lunarEvent(
+  'annual-raksha-bandhan',
+  'Happy Raksha Bandhan',
+  'raksha-bandhan',
+  'Happy Raksha Bandhan',
+  61,
+);
+
+export const ANNUAL_JANMASHTAMI = lunarEvent(
+  'annual-janmashtami',
+  'Happy Janmashtami',
+  'janmashtami',
+  'Happy Janmashtami',
+  60,
+);
+
+export const ANNUAL_GANESH_CHATURTHI = lunarEvent(
+  'annual-ganesh-chaturthi',
+  'Happy Ganesh Chaturthi',
+  'ganesh-chaturthi',
+  'Happy Ganesh Chaturthi',
+  65,
+);
+
+export const ANNUAL_NAVARATRI = lunarEvent(
+  'annual-navaratri',
+  'Happy Navaratri',
+  'navaratri',
+  'Happy Navaratri',
+  67,
+);
+
+export const ANNUAL_DUSSEHRA = lunarEvent(
+  'annual-dussehra',
+  'Happy Dussehra',
+  'dussehra',
+  'Happy Dussehra',
+  66,
+);
+
+export const ANNUAL_DIWALI = lunarEvent(
+  'annual-diwali',
+  'Happy Diwali',
+  'diwali',
+  'Happy Diwali',
+  69,
+);
+
+/**
+ * Registry order is stable; selection is priority-based and never depends on
+ * this order. Legacy fixed events remain first for backwards compatibility.
+ */
 export const BUILT_IN_SEASONAL_EVENTS: readonly SeasonalEvent[] = Object.freeze([
   CHRISTMAS_WINTER_2026,
   NEW_YEAR_2027,
   SANKRANTI_2027,
+  ANNUAL_NEW_YEAR,
+  ANNUAL_CHRISTMAS,
+  ANNUAL_SANKRANTI,
+  ANNUAL_MAHA_SHIVARATRI,
+  ANNUAL_HOLI,
+  ANNUAL_UGADI,
+  ANNUAL_RAMA_NAVAMI,
+  ANNUAL_RAKSHA_BANDHAN,
+  ANNUAL_JANMASHTAMI,
+  ANNUAL_GANESH_CHATURTHI,
+  ANNUAL_NAVARATRI,
+  ANNUAL_DUSSEHRA,
+  ANNUAL_DIWALI,
 ]);

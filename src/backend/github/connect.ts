@@ -101,7 +101,7 @@ async function openVerification(connection: PendingConnection) {
 }
 
 function verificationMessage(code: string) {
-  return `Your GitHub verification code is: ${code}\nEnter this code on GitHub to connect Aqua. No need to wait for an SMS or email containing this code.`;
+  return `Your GitHub verification code is: ${code}\nPaste this code on GitHub to connect Aqua. This device code is not sent by SMS or email.`;
 }
 
 async function showVerificationNotification(connection: PendingConnection) {
@@ -115,7 +115,7 @@ async function showVerificationNotification(connection: PendingConnection) {
   const create = (notification: chrome.notifications.NotificationOptions<true>) => new Promise<boolean>(resolve => {
     chrome.notifications.create(verificationNotificationId, notification, () => resolve(!chrome.runtime.lastError));
   }).catch(() => false);
-  const buttons = [{ title: 'Open Aqua Verification' }, { title: 'Open GitHub' }];
+  const buttons = [{ title: 'View & Copy Code' }, { title: 'Open GitHub' }];
   if (await create({ ...baseOptions, requireInteraction: true, priority: 2, buttons })) return;
   if (await create({ ...baseOptions, buttons })) return;
   await create(baseOptions);
@@ -130,19 +130,20 @@ async function continueVerification(connection: PendingConnection) {
   if (current?.status !== 'pending' || current.deviceCode !== connection.deviceCode ||
       Date.now() >= current.expiresAt) return;
   schedule(connection);
+  await openAquaVerification();
   // Show the verification notification without blocking polling or touching the clipboard.
   void showVerificationNotification(connection).catch(() => {});
 }
 
 async function openAquaVerification() {
   const url = chrome.runtime.getURL('aqua.html');
-  const existing = await chrome.tabs.query({ url }).catch(() => []);
+  const existing = chrome.tabs?.query ? await chrome.tabs.query({ url }).catch(() => []) : [];
   const first = existing.find(t => t.id != null);
   if (first?.id != null) {
     await focusTab(first.id);
     return;
   }
-  await chrome.tabs.create({ url });
+  await chrome.tabs?.create?.({ url });
 }
 
 async function handleVerificationNotification(openGitHub: boolean) {
