@@ -83,7 +83,6 @@ export function elementRadius(el: Element, rect: Rect): number {
 export const EFFECT_SURFACE_SELECTOR = [
   // Cards and panels.
   '.card',
-  '.glass-panel',
   '.pz-hero-card',
   '.pz-site-card',
   '.gh-profile-card',

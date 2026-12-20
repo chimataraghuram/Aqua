@@ -139,7 +139,7 @@ export const NEW_YEAR_2027: SeasonalEvent = {
 
 export const SANKRANTI_2027: SeasonalEvent = {
   id: 'sankranti-2027',
-  name: 'Happy Sankranti',
+  name: 'Happy Pongal',
   type: 'harvest-festival',
   enabled: true,
   priority: 120,

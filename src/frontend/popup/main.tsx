@@ -627,7 +627,7 @@ function App() {
       <AquaBackground dark={Boolean(data?.settings?.darkMode)} compact />
       {!data.auth ? (
         <main className="popup-shell" style={{ paddingTop: '62px', paddingBottom: '14px' }}>
-          <div className="whats-new-onboarding"><WhatsNew surface="popup" /></div>
+
           <div className="glass-panel" style={{ padding: '62px 16px 20px', textAlign: 'center', position: 'relative' }}>
             <svg aria-hidden="true" width="220" height="70" viewBox="0 0 220 70" style={{ position: 'absolute', top: '-18px', left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none', zIndex: 1 }}>
               <line x1="46" y1="18" x2="78" y2="28" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
@@ -695,8 +695,8 @@ function App() {
             </div>
             <button
               type="button"
-              className="cta-sync-btn motion-busy"
-              style={{ width: '100%', padding: '11px 18px', borderRadius: '9999px', justifyContent: 'center', gap: '8px', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', boxShadow: '0 8px 20px rgba(37, 99, 235, 0.3)' }}
+              className="cta-sync-btn gh-connect-btn motion-busy"
+              style={{ width: '100%', padding: '11px 18px', borderRadius: '9999px', justifyContent: 'center', gap: '8px' }}
               onClick={connectToGitHub}
               disabled={connecting || githubConnection?.status === 'finishing'}
               aria-busy={connecting || githubConnection?.status === 'finishing'}

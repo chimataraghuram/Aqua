@@ -75,9 +75,7 @@ export function createSankrantiScene(
   const greeting = document.createElement('div');
   greeting.className = 'sankranti-greeting';
   greeting.setAttribute('aria-hidden', 'true');
-  greeting.textContent = variant === 'popup'
-    ? '🪁 Happy Sankranti'
-    : '🪁 Happy Sankranti · సంక్రాంతి శుభాకాంక్షలు';
+  greeting.textContent = '🪁 Happy Pongal';
   greeting.style.position = 'absolute';
   greeting.style.top = variant === 'popup' ? '4px' : '6px';
   greeting.style.left = '50%';

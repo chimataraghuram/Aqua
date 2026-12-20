@@ -46,9 +46,9 @@ export default defineConfig(({ mode }) => {
           extension_pages: "script-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' https://api.github.com https://github.com",
         };
         manifest.action.default_icon = {
-          16: 'assets/icons/icon16-privacy.png',
-          32: 'assets/icons/icon32-privacy.png',
-          48: 'assets/icons/icon48-privacy.png',
+          16: 'assets/icons/icon16.png',
+          32: 'assets/icons/icon32.png',
+          48: 'assets/icons/icon48.png',
         };
         if (usesOffscreenClipboard) manifest.permissions.push('offscreen');
         if (usesPageEditor) {

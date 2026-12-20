@@ -92,9 +92,19 @@ const formatLastSynced = (ts: number | null, now: number): string => {
   const mins = Math.floor(diffMs / 60_000);
   if (mins < 1) return 'Last synced: Just now';
   if (mins < 60) return `Last synced: ${mins} minute${mins === 1 ? '' : 's'} ago`;
+  const date = new Date(ts);
+  const today = new Date(now);
+  if (date.toDateString() === today.toDateString()) {
+    const time = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(date);
+    return `Last synced: Today, ${time}`;
+  }
   const yesterday = new Date(now);
   yesterday.setDate(yesterday.getDate() - 1);
-  return 'Last synced: ' + (new Date(ts).toDateString() === yesterday.toDateString() ? 'Yesterday' : fullSyncDate(ts));
+  if (date.toDateString() === yesterday.toDateString()) {
+    const time = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(date);
+    return `Last synced: Yesterday, ${time}`;
+  }
+  return 'Last synced: ' + fullSyncDate(ts);
 };
 
 const GitBranchIcon = ({ size = 15 }: { size?: number }) => (
@@ -210,6 +220,14 @@ function App() {
   const [repositoryListStatus, setRepositoryListStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [setupGuideExpanded, setSetupGuideExpanded] = useState(false);
   const setupGuideInteracting = useRef(false);
+  const [onboardingDone, setOnboardingDone] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('aqua_setup_complete_v1_4_1') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [stepperCollapsing, setStepperCollapsing] = useState(false);
 
   const loadRepositoryChoices = useCallback(async () => {
     const request = ++repositoryListRequest.current;
@@ -301,6 +319,12 @@ function App() {
       clearTimeout(timer);
       const d = await msg({ type: 'GET_SETUP_STATE' });
       if (!active || current !== request) return;
+      if (!d || d.error || !d.settings) {
+        setS(defaults);
+        document.body.classList.toggle('dark', defaults.darkMode !== false);
+        if (d?.error) setError(String(d.error));
+        return;
+      }
       setS(d.settings);
       setGitHubConnection(d.auth && d.githubConnection?.status === 'finishing' ? { status: 'idle' } : d.githubConnection);
       setLastSyncedAt(d.lastSyncedAt ?? null);
@@ -409,29 +433,46 @@ function App() {
     }
   };
   const finishing = githubConnection?.status === 'finishing';
-  if (!s) return <main role="status">{connectedFromGitHub ? 'Finishing sign-in…' : 'Loading Aqua…'}</main>;
+  const syncReady = Boolean(s && authLogin && s.repository && s.branch && !destinationIssue && !validatingDestination);
+  const connectLoading = Boolean(finishing || githubConnection?.status === 'pending');
+  const step1Done = Boolean(authLogin);
+  const step2Done = Boolean(authLogin && s?.repository && s?.branch && !destinationIssue);
+  const step2Loading = Boolean(step1Done && (checkingDestination || creatingRepo));
+  const step3Done = syncReady;
+  const step3Loading = Boolean(step2Done && validatingDestination);
+  const step4Done = syncReady;
+  const showOnboardingStepper = !onboardingDone || stepperCollapsing;
+  const showSuccessBanner = Boolean(onboardingDone && !stepperCollapsing && syncReady);
+  const highlightGitHub = Boolean(!onboardingDone && !authLogin);
+  const highlightRepo = Boolean(!onboardingDone && authLogin && (!s?.repository || !s?.branch || destinationIssue) && !validatingDestination);
+  const highlightSyncOrg = Boolean(!onboardingDone && authLogin && s?.repository && s?.branch && !destinationIssue && validatingDestination);
 
-  const avatarUrl = authAvatar || `https://github.com/${encodeURIComponent(authLogin)}.png?size=160`;
-  const syncReady = Boolean(authLogin && s.repository && s.branch && !destinationIssue && !validatingDestination);
   useEffect(() => {
     if (!syncReady) {
       setSetupGuideExpanded(false);
-      return;
+      return undefined;
     }
-    try {
-      if (window.localStorage.getItem('aqua_setup_complete_v1_4_1') !== '1') {
-        setSetupGuideExpanded(true);
-        window.localStorage.setItem('aqua_setup_complete_v1_4_1', '1');
-      }
-    } catch {
+    if (onboardingDone) return undefined;
+    setStepperCollapsing(true);
+    const timer = window.setTimeout(() => {
+      setOnboardingDone(true);
+      setStepperCollapsing(false);
       setSetupGuideExpanded(true);
-    }
-  }, [syncReady]);
+      try {
+        window.localStorage.setItem('aqua_setup_complete_v1_4_1', '1');
+      } catch {}
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [syncReady, onboardingDone]);
+
   useEffect(() => {
     if (!setupGuideExpanded || setupGuideInteracting.current) return undefined;
     const timer = window.setTimeout(() => setSetupGuideExpanded(false), 15_000);
     return () => window.clearTimeout(timer);
   }, [setupGuideExpanded]);
+  if (!s) return <main role="status">{connectedFromGitHub ? 'Finishing sign-in…' : 'Loading Aqua…'}</main>;
+
+  const avatarUrl = authAvatar || `https://github.com/${encodeURIComponent(authLogin)}.png?size=160`;
   const canLinkRepository = Boolean(authLogin && candidateRepository && !githubRecovery &&
     (repositoryRecovery ? recoveryBranch : candidateRepository.toLowerCase() !== s.repository?.toLowerCase()));
 
@@ -658,45 +699,49 @@ function App() {
         </div>
       </header>
 
-      <div className="stepper" style={{ marginBottom: '22px' }}>
-        <div className="step">
-          <span className="step-num">1</span>
-          <div>
-            <strong>Connect</strong>
-            <small>Link your account</small>
+      {showOnboardingStepper && (
+        <div className={`stepper${stepperCollapsing ? ' is-collapsing' : ''}`} style={{ marginBottom: '22px' }}>
+          <div className={`step${step1Done ? ' is-done' : connectLoading ? ' is-current is-loading' : ' is-current'}`}>
+            <span className="step-num" aria-hidden="true">{step1Done ? '✓' : '1'}</span>
+            <div>
+              <strong>Connect</strong>
+              <small>Link your account</small>
+            </div>
+          </div>
+          <div className={`step-line${step1Done ? ' is-done' : ''}`} />
+          <div className={`step${step2Done ? ' is-done' : step1Done ? (step2Loading ? ' is-current is-loading' : ' is-current') : ' is-upcoming'}`}>
+            <span className="step-num" aria-hidden="true">{step2Done ? '✓' : '2'}</span>
+            <div>
+              <strong>Configure</strong>
+              <small>Set your preferences</small>
+            </div>
+          </div>
+          <div className={`step-line${step2Done ? ' is-done' : ''}`} />
+          <div className={`step${step3Done ? ' is-done' : step2Done ? (step3Loading ? ' is-current is-loading' : ' is-current') : ' is-upcoming'}`}>
+            <span className="step-num" aria-hidden="true">{step3Done ? '✓' : '3'}</span>
+            <div>
+              <strong>Organize</strong>
+              <small>Manage files</small>
+            </div>
+          </div>
+          <div className={`step-line${step3Done ? ' is-done' : ''}`} />
+          <div className={`step${step4Done ? ' is-done' : ' is-upcoming'}`}>
+            <span className="step-num" aria-hidden="true">{step4Done ? '✓' : '4'}</span>
+            <div>
+              <strong>Done</strong>
+              <small>You&apos;re all set!</small>
+            </div>
           </div>
         </div>
-        <div className="step-line" />
-        <div className="step">
-          <span className="step-num">2</span>
-          <div>
-            <strong>Configure</strong>
-            <small>Set your preferences</small>
-          </div>
-        </div>
-        <div className="step-line" />
-        <div className="step">
-          <span className="step-num">3</span>
-          <div>
-            <strong>Organize</strong>
-            <small>Manage files</small>
-          </div>
-        </div>
-        <div className="step-line" />
-        <div className="step">
-          <span className="step-num">4</span>
-          <div>
-            <strong>Done</strong>
-            <small>You&apos;re all set!</small>
-          </div>
-        </div>
-      </div>
+      )}
 
-      {syncReady && <section
+      {showSuccessBanner && <section
         className={`setup-success-guide${setupGuideExpanded ? ' is-expanded' : ''}`}
         aria-live="polite"
         onMouseEnter={() => { setupGuideInteracting.current = true; }}
         onMouseLeave={() => { setupGuideInteracting.current = false; }}
+        onFocus={() => { setupGuideInteracting.current = true; }}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setupGuideInteracting.current = false; }}
       >
         <button type="button" className="setup-success-toggle" onClick={() => setSetupGuideExpanded(value => !value)}
           aria-expanded={setupGuideExpanded} aria-controls="setup-success-content">
@@ -708,17 +753,17 @@ function App() {
           <p className="setup-success-title">You&apos;re all set! 🎉</p>
           <p>No further setup required. Aqua handles everything from here.</p>
           <ul>
-            <li>💻 <strong>Solve a problem</strong> — Visit LeetCode, GeeksforGeeks, CodeChef or HackerRank.</li>
-            <li>⚡ <strong>Submit your solution</strong> — Aqua syncs accepted solutions. Click the Aqua pill to check status.</li>
-            <li>📂 <strong>Watch your portfolio grow</strong> — Your connected GitHub repository receives organised solutions and README updates.</li>
-            <li>📈 <strong>Build coding consistency</strong> — Eligible commits can contribute to your GitHub contribution graph.</li>
+            <li>💻 <strong>Solve a problem</strong> — Visit any supported coding platform.</li>
+            <li>⚡ <strong>Submit your solution</strong> — Aqua automatically syncs accepted solutions. Click the Aqua pill to check the sync status.</li>
+            <li>📂 <strong>Watch your portfolio grow</strong> — Visit your connected GitHub repository to see automatically organised solutions and updated README statistics.</li>
+            <li>📈 <strong>Build your coding consistency</strong> — Eligible commits can contribute to your GitHub contribution graph.</li>
           </ul>
           <p className="setup-success-love">Happy coding! ❤️</p>
         </div>}
       </section>}
 
       <div className="options-grid">
-        <section className="card gh-conn-card" ref={githubCardRef} tabIndex={-1}>
+        <section className={`card gh-conn-card${highlightGitHub ? ' onboarding-highlight' : ''}`} ref={githubCardRef} tabIndex={-1}>
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge card-icon-badge-github" aria-hidden="true">
@@ -989,7 +1034,7 @@ function App() {
         <section
           id="repository"
           ref={repoCardRef}
-          className={`card${repositoryRecovery ? ' repository-recovery' : ''}${recoverySuccess || repositorySwitched ? ' repository-restored' : ''}`}
+          className={`card${repositoryRecovery ? ' repository-recovery' : ''}${recoverySuccess || repositorySwitched ? ' repository-restored' : ''}${highlightRepo ? ' onboarding-highlight' : ''}`}
           tabIndex={-1}
           style={openMenu ? { zIndex: 25 } : undefined}
         >
@@ -1517,7 +1562,7 @@ function App() {
           )}
         </section>
 
-        <section className="card sync-org-card" style={{ gridColumn: '1 / -1' }}>
+        <section className={`card sync-org-card${highlightSyncOrg ? ' onboarding-highlight' : ''}`} style={{ gridColumn: '1 / -1' }}>
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge" aria-hidden="true">
