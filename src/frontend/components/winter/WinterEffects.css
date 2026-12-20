@@ -51,6 +51,15 @@
   backdrop-filter: blur(8px);
 }
 
+.christmas-greeting-anchored {
+  position: absolute;
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
 .winter-effects-layer[data-aqua-winter-variant='popup'] .christmas-greeting {
   top: 4px;
   padding: 2px 9px;
