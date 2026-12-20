@@ -53,7 +53,7 @@ export default function WhatsNew({ surface, forceCompact = false }: { surface: '
   }
 
   return (
-    <div className={'whats-new whats-new-' + surface} data-compact={compact} data-open={open}
+    <div className={'whats-new whats-new-' + surface} data-compact={compact} data-open={open} data-fresh={autoOpened}
       onKeyDown={event => { if (event.key === 'Escape' && open) { event.stopPropagation(); close(); } }}>
       <button ref={trigger} type="button" className="secondary whats-new-trigger" aria-label="What’s New"
         aria-expanded={open} aria-controls={id}
@@ -79,7 +79,7 @@ export default function WhatsNew({ surface, forceCompact = false }: { surface: '
           <div className="whats-new-date">
             {aquaRelease.publishedOn ? <time dateTime={aquaRelease.publishedOn}>{aquaRelease.publishedOn}</time> : 'Release date pending'}
           </div>
-          <ul>{aquaRelease.highlights.map(({ icon, title, detail }) => (
+          <ul>{aquaRelease.highlights.slice(0, 3).map(({ icon, title, detail }) => (
             <li key={title}>
               <span className="whats-new-feature-icon" aria-hidden="true">{icon}</span>
               <div><strong>{title}</strong><p>{detail}</p></div>

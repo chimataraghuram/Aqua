@@ -154,6 +154,7 @@ const STEPS = [
 function WelcomeApp() {
   const [dark, setDark] = useState(true);
   const [popupFallback, setPopupFallback] = useState(false);
+  const [alertOpen, setAlertOpen] = useState(false);
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -217,6 +218,15 @@ function WelcomeApp() {
 
       <main className="options" style={{ maxWidth: '760px', padding: '28px 18px 42px' }}>
         <section className="card" style={{ position: 'relative', textAlign: 'center', padding: '32px 26px 26px' }}>
+          <button
+            type="button"
+            className={`welcome-notification-help${alertOpen ? ' open' : ''}`}
+            aria-label="Notifications are enabled automatically for sync and device-code alerts"
+            aria-expanded={alertOpen}
+            onClick={() => setAlertOpen((v) => !v)}
+          >
+            🚨<span>Notifications are enabled automatically for sync &amp; device-code alerts.</span>
+          </button>
           <div style={{ position: 'absolute', top: '20px', right: '20px' }}>
             <div className="theme-segmented" role="group" aria-label="Theme">
               <button
@@ -306,9 +316,6 @@ function WelcomeApp() {
             👨‍💻 Built by an <span aria-label="Indian" role="img">🇮🇳</span> Indian student developer — A student never wants your data🔒
           </div>
 
-          <div className="welcome-notification-help" tabIndex={0} aria-label="Notifications are enabled automatically for sync and device-code alerts">
-            🚨<span>Notifications are enabled automatically for sync &amp; device-code alerts.</span>
-          </div>
           {popupFallback && <p className="subtitle welcome-popup-fallback" role="status">Click the pinned Aqua icon to open the welcome popup and connect GitHub.</p>}
 
           <div style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.05em', color: 'var(--accent-danger, #b91c1c)' }}>

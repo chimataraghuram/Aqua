@@ -2,9 +2,8 @@ export const aquaRelease = {
   version: '1.4.1',
   publishedOn: null as string | null,
   highlights: [
-    { icon: '✨', title: 'A smoother first setup', detail: 'Aqua now opens the welcome page and attempts to show the welcome popup after a fresh install.' },
-    { icon: '🌈', title: 'Aurora Connect button', detail: 'The Connect with GitHub button now has a flowing cyan, blue and violet glow with reduced-motion support.' },
-    { icon: '🛠️', title: 'Clearer repository recovery', detail: 'Unavailable repositories use a focused recovery flow with an interactive replacement picker and one confirmation.' },
-    { icon: '✅', title: 'Setup completion guide', detail: 'After a valid setup, Aqua shows a one-time collapsible guide for syncing your first solution.' },
+    { icon: '✨', title: 'Adaptive onboarding & setup guide', detail: 'The 4-step progress tracker now reflects live setup status, highlights your next action, and reveals a collapsible completion banner once ready.' },
+    { icon: '🌈', title: 'Gemini Live aurora Connect button', detail: 'Upgraded the Connect with GitHub button with a smooth flowing aurora glow across light and dark modes.' },
+    { icon: '🛠️', title: 'Privacy icon & seasonal theme polish', detail: 'Toolbar icon now stays colored outside the privacy zone, snow caps no longer overlap the popup logo, and Sankranti is now Happy Pongal.' },
   ],
 };
