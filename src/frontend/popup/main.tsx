@@ -1,5 +1,4 @@
 import PlatformMark from '../components/PlatformMark';
-import GitHubVerificationCode from '../components/GitHubVerificationCode';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 import { matchesSyncDestination, type GitHubConnectionState, type SyncRecord, type SyncRecovery } from '../../shared/types';
@@ -7,6 +6,11 @@ import { aquaChromeWebStoreUrl, slugify } from '../../shared/utils';
 import { useEffect, useRef, useState } from 'react';
 import AquaBackground from '../components/AquaBackground';
 import WinterEffects from '../components/winter/WinterEffects';
+import {
+  readSeasonalThemesLocal,
+  subscribeSeasonalThemesPreference,
+  writeSeasonalThemesLocal,
+} from '../components/winter/seasonal/preference';
 import WhatsNew from '../components/WhatsNew';
 import StreakFlame from './StreakFlame';
 import { resolvePopupContext, type PopupContext } from '../../shared/popup-context';
@@ -175,6 +179,7 @@ const StarLinksRow = ({ margin = '8px 0 0' }: { margin?: string }) => (
 function App() {
   const [data, setData] = useState<any>();
   const [context, setContext] = useState<PopupContext | null>(hasRuntime ? null : 'dashboard');
+  const [seasonalThemes, setSeasonalThemes] = useState<boolean>(() => readSeasonalThemesLocal());
   const canRefreshProgress = context === 'coding' || context === 'dashboard';
   const [error, setError] = useState('');
   const [pendingAction, setPendingAction] = useState<'retry' | 'clear' | null>(null);
@@ -193,6 +198,7 @@ function App() {
         status: 'error', error: reply?.error || 'Could not open GitHub. Try again.',
       };
       setData((current: typeof data) => ({ ...current, githubConnection: result }));
+      if (result.status === 'pending') window.close();
     } finally {
       setConnecting(false);
     }
@@ -209,6 +215,9 @@ function App() {
     }
     document.body.classList.toggle('dark', state.settings?.darkMode !== false);
     document.body.classList.toggle('no-glass', state.settings?.liquidGlass === false);
+    const seasonalEnabled = state.settings?.seasonalThemes !== false;
+    setSeasonalThemes(seasonalEnabled);
+    writeSeasonalThemesLocal(seasonalEnabled, false);
     setData(state);
     if (!canRefreshProgress || !state.progressKey) {
       setProgressStatus('ready');
@@ -324,6 +333,8 @@ function App() {
     };
   }, [context]);
 
+  useEffect(() => subscribeSeasonalThemesPreference(setSeasonalThemes), []);
+
   const linkedProgressKey = data?.progressKey;
   useEffect(() => {
     if (!hasRuntime || !canRefreshProgress || !linkedProgressKey) return;
@@ -368,6 +379,12 @@ function App() {
     setPlayedHere(true);
     startStreakAnimation(streak - 1, streak);
   }, [shouldCelebrate, celebratedDay, progressStatus, todayDate, streak]);
+
+  // Never render festival decorations inside the Privacy Zone, on supported
+  // coding platform tabs, or before the context has been resolved.
+  const seasonalLayer = (
+    <WinterEffects variant="popup" enabled={seasonalThemes && context === 'dashboard'} />
+  );
 
   if (context === 'privacy') {
     const SITES = [
@@ -495,31 +512,37 @@ function App() {
 
   if (context === null || !data)
     return (
-      <main>
-        <div className="glass-loader">
-          {progressStatus !== 'failed' && <div className="loader-ring" />}
-          <p className="subtitle" style={{ marginTop: '12px' }}>
-            {progressStatus === 'failed' ? 'Could not load Aqua.' : 'Loading Aqua…'}
-          </p>
-          {progressStatus === 'failed' && <>
-            <button className="secondary" onClick={load}>Retry</button>
-            <StarLinksRow />
-          </>}
-        </div>
-      </main>
+      <>
+        <main>
+          <div className="glass-loader">
+            {progressStatus !== 'failed' && <div className="loader-ring" />}
+            <p className="subtitle" style={{ marginTop: '12px' }}>
+              {progressStatus === 'failed' ? 'Could not load Aqua.' : 'Loading Aqua…'}
+            </p>
+            {progressStatus === 'failed' && <>
+              <button className="secondary" onClick={load}>Retry</button>
+              <StarLinksRow />
+            </>}
+          </div>
+        </main>
+        {seasonalLayer}
+      </>
     );
 
   if (data.auth && !data.settings?.repository) {
     return (
-      <main>
-        <div className="whats-new-setup"><WhatsNew surface="popup" /></div>
-        <div className="glass-panel" style={{ margin: '12px', padding: '20px', textAlign: 'center' }}>
-          <h2 className="welcome-title">GitHub connected</h2>
-          <p className="subtitle">Choose a repository and branch in the Aqua page to start syncing solutions.</p>
-          <button type="button" className="secondary" onClick={() => chrome.runtime.openOptionsPage()}>Open the Aqua page</button>
-          <StarLinksRow />
-        </div>
-      </main>
+      <>
+        <main>
+          <div className="whats-new-setup"><WhatsNew surface="popup" /></div>
+          <div className="glass-panel" style={{ margin: '12px', padding: '20px', textAlign: 'center' }}>
+            <h2 className="welcome-title">GitHub connected</h2>
+            <p className="subtitle">Choose a repository and branch in the Aqua page to start syncing solutions.</p>
+            <button type="button" className="secondary" onClick={() => chrome.runtime.openOptionsPage()}>Open the Aqua page</button>
+            <StarLinksRow />
+          </div>
+        </main>
+        {seasonalLayer}
+      </>
     );
   }
 
@@ -569,19 +592,27 @@ function App() {
     </section>
   );
   if (data.progressKey && !history.length && !pending.length && progressStatus !== 'ready') {
-    if (progressStatus === 'failed') return <main className="popup-shell">
-      <div className="whats-new-setup"><WhatsNew surface="popup" /></div>
-      {repositoryAlert}{recoveryCard}<StarLinksRow />
-    </main>;
+    if (progressStatus === 'failed') return (
+      <>
+        <main className="popup-shell">
+          <div className="whats-new-setup"><WhatsNew surface="popup" /></div>
+          {repositoryAlert}{recoveryCard}<StarLinksRow />
+        </main>
+        {seasonalLayer}
+      </>
+    );
     return (
-      <main aria-live="polite">
-        <div className="glass-loader">
-          {progressStatus === 'checking' && <div className="loader-ring" />}
-          <p className="subtitle" style={{ marginTop: '12px' }}>
-            Checking GitHub…
-          </p>
-        </div>
-      </main>
+      <>
+        <main aria-live="polite">
+          <div className="glass-loader">
+            {progressStatus === 'checking' && <div className="loader-ring" />}
+            <p className="subtitle" style={{ marginTop: '12px' }}>
+              Checking GitHub…
+            </p>
+          </div>
+        </main>
+        {seasonalLayer}
+      </>
     );
   }
   const matchedPending = pending.filter(record => matchesSyncDestination(record.destination, data.auth?.login, data.settings));
@@ -707,7 +738,6 @@ function App() {
               <span>{githubConnection?.status === 'finishing' ? 'Finishing sign-in…' : connecting ? 'Opening GitHub…' : githubConnection?.status === 'pending' ? 'Return to GitHub' : 'Connect with GitHub'}</span>
               <span aria-hidden="true">→</span>
             </button>
-            <GitHubVerificationCode connection={githubConnection} />
             {githubConnection?.status === 'error' && <p role="status" className="bad">{githubConnection.error}</p>}
             <p className="popup-credit" style={{ margin: '12px 0 0', fontSize: '10px', fontWeight: 500 }}>
               👩‍💻 • Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer — A student never wants your data{' '}
@@ -1089,13 +1119,9 @@ function App() {
       {error && <p className="bad" style={{ marginTop: '8px', textAlign: 'center' }}>{error}</p>}
     </main>
       )}
+      {seasonalLayer}
     </>
   );
 }
 
-createRoot(document.getElementById('root')!).render(
-  <>
-    <App />
-    <WinterEffects variant="popup" />
-  </>,
-);
+createRoot(document.getElementById('root')!).render(<App />);

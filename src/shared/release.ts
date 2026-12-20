@@ -1,19 +1,9 @@
 export const aquaRelease = {
-  version: '1.4.2',
+  version: '1.4.3',
   publishedOn: null as string | null,
   highlights: [
-    {
-      icon: '🧭',
-      title: 'Smoother first launch',
-      description: 'Welcome onboarding now waits for the page and offers a clear fallback when browsers block automatic popups.',
-    },
-    {
-      icon: '🎄',
-      title: 'Seasonal layout fix',
-      description: 'The Merry Christmas pill stays anchored above the Aqua logo across welcome, uninstall and dashboard pages.',
-    },
-    { icon: '✨', title: 'Adaptive onboarding & setup guide', detail: 'The 4-step progress tracker now reflects live setup status, highlights your next action, and reveals a collapsible completion banner once ready.' },
-    { icon: '🌈', title: 'Gemini Live aurora Connect button', detail: 'Upgraded the Connect with GitHub button with a smooth flowing aurora glow across light and dark modes.' },
-    { icon: '🛠️', title: 'Privacy icon & seasonal theme polish', detail: 'Toolbar icon now turns grey on unrelated and browser-internal pages, snow caps no longer overlap the popup logo, and Sankranti is now Happy Pongal.' },
+    { icon: '🔐', title: 'Dedicated GitHub verification page', detail: 'Verification now opens in a clean full-page Aqua screen with a clear code card, countdown, and Copy Code & Continue to GitHub button.' },
+    { icon: '🛡️', title: 'Reduced permissions & no auto-copy', detail: 'Permanently removed offscreen and clipboardWrite permissions. Codes are copied only when you click copy.' },
+    { icon: '🎉', title: 'Improved alerts & seasonal calendar', detail: 'Clearer GitHub verification notifications with View & Copy Code and Open GitHub actions, plus completed 2026–2031 Telugu Panchang dates.' },
   ],
 };

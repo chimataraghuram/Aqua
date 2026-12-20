@@ -5,6 +5,11 @@ import { aquaChromeWebStoreUrl } from '../../shared/utils';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import AquaBackground from '../components/AquaBackground';
 import WinterEffects from '../components/winter/WinterEffects';
+import {
+  readSeasonalThemesLocal,
+  subscribeSeasonalThemesPreference,
+  writeSeasonalThemesLocal,
+} from '../components/winter/seasonal/preference';
 import WhatsNew from '../components/WhatsNew';
 import PlatformMark from '../components/PlatformMark';
 import GitHubVerificationCode from '../components/GitHubVerificationCode';
@@ -178,6 +183,7 @@ function RepoMetadataChoice({ checked, disabled, onChange, children }: {
 
 function App() {
   const [s, setS] = useState<Settings>();
+  const [seasonalThemes, setSeasonalThemes] = useState<boolean>(() => readSeasonalThemesLocal());
   const [authLogin, setAuthLogin] = useState<string>('');
   const [authAvatar, setAuthAvatar] = useState<string>();
   const [githubConnection, setGitHubConnection] = useState<GitHubConnectionState>();
@@ -296,6 +302,8 @@ function App() {
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => subscribeSeasonalThemesPreference(setSeasonalThemes), []);
+
   useEffect(() => {
     if (!hasRuntime) return;
     const onStorage = (changes: Record<string, chrome.storage.StorageChange>, areaName: string) => {
@@ -326,6 +334,9 @@ function App() {
         return;
       }
       setS(d.settings);
+      const seasonalEnabled = d.settings.seasonalThemes !== false;
+      setSeasonalThemes(seasonalEnabled);
+      writeSeasonalThemesLocal(seasonalEnabled, false);
       setGitHubConnection(d.auth && d.githubConnection?.status === 'finishing' ? { status: 'idle' } : d.githubConnection);
       setLastSyncedAt(d.lastSyncedAt ?? null);
       document.body.classList.toggle('dark', d.settings?.darkMode !== false);
@@ -471,6 +482,29 @@ function App() {
     return () => window.clearTimeout(timer);
   }, [setupGuideExpanded]);
   if (!s) return <main role="status">{connectedFromGitHub ? 'Finishing sign-in…' : 'Loading Aqua…'}</main>;
+
+  if (!authLogin && githubConnection?.status === 'pending') {
+    return (
+      <>
+        <AquaBackground dark={s.darkMode !== false} />
+        <main
+          className="options"
+          style={{
+            minHeight: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '24px 16px',
+          }}
+        >
+          <div style={{ width: '100%', maxWidth: '460px' }}>
+            <GitHubVerificationCode connection={githubConnection} />
+          </div>
+        </main>
+        <WinterEffects variant="page" />
+      </>
+    );
+  }
 
   const avatarUrl = authAvatar || `https://github.com/${encodeURIComponent(authLogin)}.png?size=160`;
   const canLinkRepository = Boolean(authLogin && candidateRepository && !githubRecovery &&
@@ -647,6 +681,22 @@ function App() {
           <h1><img src="/images/brand/aqua-logo.png" alt="Aqua" width={168} height={64} style={{ width: '168px', height: '64px', objectFit: 'contain', display: 'block' }} /></h1>
         </div>
         <div className="topbar-actions">
+          <button
+            type="button"
+            className={`seasonal-themes-toggle${seasonalThemes ? ' is-on' : ''}`}
+            aria-pressed={seasonalThemes}
+            title={seasonalThemes ? 'Seasonal Themes: on — click to hide festival decorations' : 'Seasonal Themes: off — click to show festival decorations'}
+            onClick={async () => {
+              const next = !seasonalThemes;
+              setSeasonalThemes(next);
+              writeSeasonalThemesLocal(next);
+              setS(previous => previous ? { ...previous, seasonalThemes: next } : previous);
+              await msg({ type: 'SAVE_APPEARANCE', seasonalThemes: next });
+            }}
+          >
+            <span className="seasonal-themes-toggle-dot" aria-hidden="true" />
+            <span>Seasonal Themes</span>
+          </button>
           <div className="theme-segmented" role="group" aria-label="Theme">
             <button
               type="button"
@@ -2070,13 +2120,9 @@ function App() {
         </div>
       </div>
     )}
+      <WinterEffects variant="page" enabled={seasonalThemes} />
     </>
   );
 }
 
-createRoot(document.getElementById('root')!).render(
-  <>
-    <App />
-    <WinterEffects variant="page" />
-  </>,
-);
+createRoot(document.getElementById('root')!).render(<App />);

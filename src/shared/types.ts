@@ -18,6 +18,8 @@ export interface Settings {
   debug: boolean;
   darkMode?: boolean;
   liquidGlass?: boolean;
+  /** Show automatic seasonal festival decorations (defaults to true). */
+  seasonalThemes: boolean;
 }
 
 export interface Submission {
@@ -104,6 +106,7 @@ export const defaults: Settings = {
   difficultyFolders: false,
   autoSync: true,
   darkMode: true,
+  seasonalThemes: true,
   commitTemplate: 'feat({platform}): add {problem} solution',
   notifySuccess: true,
   notifyFailure: true,
@@ -122,7 +125,7 @@ export type Message =
   | { type: 'GET_CAPTURE_STATE' }
   | { type: 'CHECK_PROBLEM'; url: string }
   | { type: 'SAVE_SETTINGS'; settings: Settings }
-  | { type: 'SAVE_APPEARANCE'; darkMode: boolean }
+  | { type: 'SAVE_APPEARANCE'; darkMode?: boolean; seasonalThemes?: boolean }
   | { type: 'CONNECT_GITHUB' }
   | { type: 'DISCONNECT_GITHUB' }
   | { type: 'GET_REPOS' }
@@ -152,7 +155,7 @@ function isSettings(value: unknown): value is Settings {
     platformKeys.every(key => typeof enabled[key] === 'boolean') &&
     (value.repository === undefined || value.repository === '' || repositoryName(value.repository)) &&
     ['branch', 'rootFolder'].every(key => optionalString(value[key])) &&
-    ['darkMode', 'liquidGlass'].every(key => value[key] === undefined || typeof value[key] === 'boolean');
+    ['darkMode', 'liquidGlass', 'seasonalThemes'].every(key => value[key] === undefined || typeof value[key] === 'boolean');
 }
 
 function isSubmission(value: unknown): value is Submission {
@@ -191,7 +194,9 @@ export function isMessage(value: unknown): value is Message {
     case 'SAVE_SETTINGS':
       return isSettings(value.settings);
     case 'SAVE_APPEARANCE':
-      return typeof value.darkMode === 'boolean';
+      return (value.darkMode === undefined || typeof value.darkMode === 'boolean') &&
+        (value.seasonalThemes === undefined || typeof value.seasonalThemes === 'boolean') &&
+        (value.darkMode !== undefined || value.seasonalThemes !== undefined);
     case 'CREATE_REPO':
       return typeof value.name === 'string' && value.name.length <= 512 &&
         typeof value.isPrivate === 'boolean' && (value.updateMetadata === undefined || typeof value.updateMetadata === 'boolean');

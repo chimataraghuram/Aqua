@@ -1,3 +1,4 @@
+import { getFestivalWindowsForYear } from './festival-calendar';
 import { BUILT_IN_SEASONAL_EVENTS } from './registry';
 import type {
   LocalDateTimeParts,
@@ -47,6 +48,7 @@ function localTimeKey(parts: LocalDateTimeParts): number {
 
 function recurringWindow(event: SeasonalEvent, startYear: number, rule: SeasonalRecurrenceRule): SeasonalWindow | null {
   const { start, end } = event.schedule;
+  if (!start || !end) return null;
   const startDate = localDateFromParts(partsForYear(start, startYear));
   const endsAfterStart = localTimeKey(end) > localTimeKey(start);
   const endYear = endsAfterStart ? startYear : startYear + 1;
@@ -58,7 +60,7 @@ function recurringWindow(event: SeasonalEvent, startYear: number, rule: Seasonal
 function recurrenceStartYears(event: SeasonalEvent, atYear: number): number[] {
   const rule = event.schedule.recurrence;
   if (!rule || rule.frequency !== 'yearly') return [];
-  const fromYear = rule.fromYear ?? event.schedule.start.year;
+  const fromYear = rule.fromYear ?? event.schedule.start?.year ?? atYear;
   const throughYear = rule.throughYear ?? Number.POSITIVE_INFINITY;
   if (Number.isFinite(throughYear) && atYear > throughYear + 1) return [];
   if (atYear < fromYear - 1) {
@@ -82,6 +84,10 @@ function recurrenceStartYears(event: SeasonalEvent, atYear: number): number[] {
  */
 export function getSeasonalWindows(event: SeasonalEvent, atYear: number): SeasonalWindow[] {
   const { schedule } = event;
+  if (schedule.festival) {
+    return getFestivalWindowsForYear(schedule.festival, atYear);
+  }
+  if (!schedule.start || !schedule.end) return [];
   if (!schedule.recurrence) {
     const start = localDateFromParts(schedule.start);
     const end = localDateFromParts(schedule.end);
@@ -147,7 +153,12 @@ export function getNextSeasonalTransitionForEvent(event: SeasonalEvent, at: Date
 
   const autoActivate = event.schedule.autoActivate !== false;
   const autoExpire = event.schedule.autoExpire !== false;
-  if (!event.schedule.recurrence) {
+  if (event.schedule.festival) {
+    for (const window of getSeasonalWindows(event, at.getFullYear())) {
+      if (autoActivate) consider(window.start);
+      if (autoExpire) consider(window.end);
+    }
+  } else if (event.schedule.start && event.schedule.end && !event.schedule.recurrence) {
     if (autoActivate) consider(localDateFromParts(event.schedule.start));
     if (autoExpire) consider(localDateFromParts(event.schedule.end));
   } else {

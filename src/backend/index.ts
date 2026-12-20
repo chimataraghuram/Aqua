@@ -672,8 +672,12 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       });
     case 'SAVE_APPEARANCE':
       return serialize(async () => {
-        await storage.saveSettings({ ...await storage.settings(), darkMode: message.darkMode });
-        return { ok: true };
+        const current = await storage.settings();
+        const next: Settings = { ...current };
+        if (typeof message.darkMode === 'boolean') next.darkMode = message.darkMode;
+        if (typeof message.seasonalThemes === 'boolean') next.seasonalThemes = message.seasonalThemes;
+        await storage.saveSettings(next);
+        return { ok: true, settings: { darkMode: next.darkMode, seasonalThemes: next.seasonalThemes } };
       });
     case 'CONNECT_GITHUB': {
       const settings = await storage.settings();

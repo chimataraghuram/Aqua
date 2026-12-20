@@ -1,0 +1,224 @@
+/**
+ * Locally bundled festival calendar for Aqua's annual seasonal themes.
+ *
+ * Fixed-date festivals (New Year and Christmas) are scheduled by the yearly
+ * recurrence engine. Moving lunar festivals use a verified, locally bundled
+ * table of Indian panchang convention dates (New Delhi) for 2026–2031. No
+ * network request or external calendar API is ever used.
+ *
+ * The table intentionally stores `null` where a reliable date is unavailable
+ * for a future year. In that case the festival theme is skipped rather than
+ * shown on an uncertain date.
+ */
+
+export type LunarFestivalId =
+  | 'ugadi'
+  | 'maha-shivaratri'
+  | 'holi'
+  | 'rama-navami'
+  | 'raksha-bandhan'
+  | 'janmashtami'
+  | 'ganesh-chaturthi'
+  | 'navaratri'
+  | 'dussehra'
+  | 'diwali'
+  | 'sankranti';
+
+export type FestivalDate = readonly [month: number, day: number] | null;
+
+/**
+ * Festival day (month 1-12, day 1-31) in Indian panchang convention.
+ * Navaratri stores Ghatasthapana / first day; Dussehra stores Vijayadashami.
+ */
+export const LUNAR_FESTIVAL_DATES: Readonly<Record<LunarFestivalId, Readonly<Record<number, FestivalDate>>>> = {
+  sankranti: {
+    2026: [1, 14],
+    2027: [1, 15],
+    2028: [1, 15],
+    2029: [1, 14],
+    2030: [1, 14],
+    2031: [1, 15],
+  },
+  'maha-shivaratri': {
+    2026: [2, 15],
+    2027: [3, 6],
+    2028: [2, 23],
+    2029: [2, 11],
+    2030: [3, 2],
+    // Verified against Drik Panchang (Phalguna Krishna Chaturdashi).
+    2031: [2, 20],
+  },
+  holi: {
+    2026: [3, 4],
+    2027: [3, 23],
+    2028: [3, 11],
+    2029: [3, 1],
+    2030: [3, 20],
+    2031: [3, 9],
+  },
+  ugadi: {
+    2026: [3, 19],
+    2027: [4, 7],
+    // Verified against Drik Panchang / published panchang calendars (samvat.in, mypanchang.com).
+    2028: [3, 27],
+    // Drik Panchang Telugu calendar (Andhra Pradesh): April 14, 2029.
+    // Alternative Nirnaya-sindhu tradition places an observance on March 16, 2029.
+    2029: [4, 14],
+    2030: [4, 3],
+    2031: [3, 24],
+  },
+  'rama-navami': {
+    2026: [3, 26],
+    2027: [4, 15],
+    2028: [4, 3],
+    2029: [4, 22],
+    2030: [4, 12],
+    2031: [4, 1],
+  },
+  'raksha-bandhan': {
+    2026: [8, 28],
+    2027: [8, 17],
+    2028: [8, 5],
+    2029: [8, 23],
+    2030: [8, 13],
+    2031: [8, 2],
+  },
+  janmashtami: {
+    2026: [9, 4],
+    2027: [8, 25],
+    2028: [8, 13],
+    2029: [9, 1],
+    2030: [8, 21],
+    2031: [8, 9],
+  },
+  'ganesh-chaturthi': {
+    2026: [9, 14],
+    2027: [9, 4],
+    2028: [8, 23],
+    2029: [9, 11],
+    2030: [9, 1],
+    2031: [9, 20],
+  },
+  navaratri: {
+    2026: [10, 11],
+    2027: [9, 30],
+    2028: [9, 19],
+    2029: [10, 8],
+    2030: [9, 28],
+    2031: [10, 17],
+  },
+  dussehra: {
+    2026: [10, 20],
+    2027: [10, 9],
+    2028: [9, 27],
+    2029: [10, 16],
+    2030: [10, 6],
+    2031: [10, 25],
+  },
+  diwali: {
+    2026: [11, 8],
+    2027: [10, 29],
+    2028: [10, 17],
+    2029: [11, 5],
+    2030: [10, 26],
+    2031: [11, 14],
+  },
+};
+
+export const FESTIVAL_CALENDAR_FIRST_YEAR = 2026;
+export const FESTIVAL_CALENDAR_LAST_YEAR = 2031;
+
+export interface FestivalWindow {
+  start: Date;
+  end: Date;
+}
+
+function localDate(year: number, month: number, day: number): Date {
+  return new Date(year, month - 1, day, 0, 0, 0, 0);
+}
+
+function addLocalDays(year: number, month: number, day: number, offset: number): Date {
+  return new Date(year, month - 1, day + offset, 0, 0, 0, 0);
+}
+
+function dateFor(festival: LunarFestivalId, year: number): readonly [number, number] | null {
+  const table = LUNAR_FESTIVAL_DATES[festival];
+  const entry = table?.[year] ?? null;
+  if (!entry) return null;
+  const [month, day] = entry;
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  return entry;
+}
+
+/**
+ * Build the activation window for a festival occurrence starting in `year`.
+ * Windows are half-open [start, end) in the user's local time zone.
+ */
+export function getFestivalOccurrenceWindow(
+  festival: LunarFestivalId,
+  year: number,
+): FestivalWindow | null {
+  const date = dateFor(festival, year);
+  if (!date) return null;
+  const [month, day] = date;
+  const make = (offset: number) => addLocalDays(year, month, day, offset);
+
+  switch (festival) {
+    case 'sankranti':
+      // Bhogi, Makar Sankranti / Pongal, Kanuma, Kaanum (4 days).
+      return { start: make(-1), end: make(3) };
+    case 'maha-shivaratri':
+    case 'ugadi':
+    case 'rama-navami':
+    case 'raksha-bandhan':
+    case 'janmashtami':
+      // Day before + festival day.
+      return { start: make(-1), end: make(1) };
+    case 'holi':
+      // Day before through day after (Holika Dahan, Holi, Rangwali).
+      return { start: make(-1), end: make(2) };
+    case 'ganesh-chaturthi':
+      // Festival day + following two days.
+      return { start: make(0), end: make(3) };
+    case 'navaratri': {
+      const dussehra = dateFor('dussehra', year);
+      if (!dussehra) return null;
+      const end = localDate(year, dussehra[0], dussehra[1]);
+      const start = localDate(year, month, day);
+      return end.getTime() > start.getTime() ? { start, end } : null;
+    }
+    case 'dussehra':
+      return { start: make(0), end: make(1) };
+    case 'diwali':
+      // Two days before through two days after.
+      return { start: make(-2), end: make(3) };
+    default:
+      return null;
+  }
+}
+
+/**
+ * All locally calculated windows for a lunar festival that can affect `atYear`.
+ * Neighbouring years are included so cross-year windows and exact transition
+ * timers stay correct around New Year.
+ */
+export function getFestivalWindowsForYear(
+  festival: LunarFestivalId,
+  atYear: number,
+): FestivalWindow[] {
+  const windows: FestivalWindow[] = [];
+  for (let year = atYear - 1; year <= atYear + 2; year++) {
+    if (year < FESTIVAL_CALENDAR_FIRST_YEAR || year > FESTIVAL_CALENDAR_LAST_YEAR) continue;
+    const window = getFestivalOccurrenceWindow(festival, year);
+    if (window) windows.push(window);
+  }
+  return windows;
+}
+
+/** Whether a lunar festival has a verified date for at least one year in range. */
+export function isFestivalSupported(festival: LunarFestivalId): boolean {
+  for (let year = FESTIVAL_CALENDAR_FIRST_YEAR; year <= FESTIVAL_CALENDAR_LAST_YEAR; year++) {
+    if (dateFor(festival, year)) return true;
+  }
+  return false;
+}

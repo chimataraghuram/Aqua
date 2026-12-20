@@ -63,12 +63,12 @@ it.each(['normal', 'basic', 'stalled', 'existing Aqua tab', 'temporary account f
   const { disconnectGitHub, startGitHubConnection, githubConnectionState, verificationNotificationId } = await import('../src/backend/github/connect');
   const pending = { status: 'pending', userCode: 'ABCD-1234', expiresAt: expect.any(Number) };
   expect(await startGitHubConnection('fixture-client', 7)).toEqual(pending);
-  expect(order).toEqual(basicOnly ? ['notify', 'notify', 'notify'] : ['notify']);
+  expect(order).toEqual(['open', ...(basicOnly ? ['notify', 'notify', 'notify'] : ['notify'])]);
   expect(notify).toHaveBeenCalledWith(verificationNotificationId, expect.objectContaining({
     message: expect.stringContaining('ABCD-1234'),
     title: 'Action Required: GitHub Verification',
     requireInteraction: true,
-    buttons: [{ title: 'Open Aqua Verification' }, { title: 'Open GitHub' }],
+    buttons: [{ title: 'View & Copy Code' }, { title: 'Open GitHub' }],
   }), expect.any(Function));
   if (basicOnly) expect(notify.mock.lastCall?.[1]).not.toHaveProperty('buttons');
   expect(await githubConnectionState()).toEqual(pending);

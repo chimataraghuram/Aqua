@@ -3,6 +3,12 @@ import { useEffect, useState } from 'react';
 import '../popup/style.css';
 import AquaBackground from '../components/AquaBackground';
 import WinterEffects from '../components/winter/WinterEffects';
+import {
+  readSeasonalThemesLocal,
+  readSeasonalThemesPreference,
+  subscribeSeasonalThemesPreference,
+  writeSeasonalThemesLocal,
+} from '../components/winter/seasonal/preference';
 import { aquaChromeWebStoreUrl } from '../../shared/utils';
 
 const CELEBRATION_EMOJIS = ['👋', '🎉', '✨', '🚀'];
@@ -153,8 +159,23 @@ const STEPS = [
 
 function WelcomeApp() {
   const [dark, setDark] = useState(true);
+  const [seasonalThemes, setSeasonalThemes] = useState<boolean>(() => readSeasonalThemesLocal());
   const [popupFallback, setPopupFallback] = useState(false);
   const [alertOpen, setAlertOpen] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    void readSeasonalThemesPreference().then(enabled => {
+      if (!mounted) return;
+      setSeasonalThemes(enabled);
+      writeSeasonalThemesLocal(enabled, false);
+    });
+    const unsubscribe = subscribeSeasonalThemesPreference(setSeasonalThemes);
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -327,13 +348,9 @@ function WelcomeApp() {
           </a>
         </section>
       </main>
+      <WinterEffects variant="page" enabled={seasonalThemes} />
     </>
   );
 }
 
-createRoot(document.getElementById('root')!).render(
-  <>
-    <WelcomeApp />
-    <WinterEffects variant="page" />
-  </>,
-);
+createRoot(document.getElementById('root')!).render(<WelcomeApp />);
