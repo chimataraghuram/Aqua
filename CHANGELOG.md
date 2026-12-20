@@ -2,6 +2,12 @@
 
 All notable changes to **Aqua by TechBoy** are documented in this file.
 
+## [1.4.3] — Verification and Seasonal Reliability
+
+- Added a dedicated full-page GitHub device-verification experience with a clear code card, countdown, and explicit copy/continue actions.
+- Removed offscreen and `clipboardWrite` permissions; copying a verification code now happens only after the user clicks the copy control.
+- Improved verification notifications and expanded the local festival calendar through 2031.
+
 ## [1.4.1] — Onboarding and Recovery Refinements
 
 - Repository recovery keeps the existing Aqua-blue focus, uses a red reconnect action, and leaves the replacement repository and branch controls interactive until confirmation.
