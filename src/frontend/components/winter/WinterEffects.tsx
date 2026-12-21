@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { WINTER_EFFECTS_ENABLED, type WinterVariant } from './config';
+import { mountFestivalCorners } from './seasonal/corners';
 import { mountSeasonalGreeting } from './seasonal/greeting';
 import { SEASONAL_RENDERERS } from './seasonal/renderers';
 import { useActiveSeasonalTheme } from './seasonal/useSeasonalTheme';
@@ -47,9 +48,11 @@ export default function WinterEffects({
     const greeting = activeTheme.greeting
       ? mountSeasonalGreeting(host, activeTheme, variant)
       : null;
+    const corners = mountFestivalCorners(host, activeTheme, variant);
     const dispose = renderer(host, canvas, variant, activeTheme);
     return () => {
       greeting?.dispose();
+      corners.dispose();
       dispose();
       host.remove();
     };

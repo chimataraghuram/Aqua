@@ -22,9 +22,8 @@ export default function WhatsNew({ surface, forceCompact = false }: { surface: '
   const compact = popup && (forceCompact || !showLabel);
 
   useEffect(() => {
-    if (!popup) return;
     let active = true;
-    announcement.current ??= claim('popup');
+    announcement.current ??= claim(surface);
     void announcement.current.then(show => {
       if (!active || !show || interacted.current) return;
       setAutoOpened(true);
@@ -32,7 +31,7 @@ export default function WhatsNew({ surface, forceCompact = false }: { surface: '
       setOpen(true);
     }).catch(() => {});
     return () => { active = false; };
-  }, [popup]);
+  }, [surface]);
 
   useEffect(() => {
     if (!popup || !showLabel) return;

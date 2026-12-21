@@ -368,12 +368,13 @@ describe('release privacy boundaries', () => {
   });
   it('claims the popup announcement once and keeps configuration notes manual', async () => {
     expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' }, codingSender)).toMatchObject({ error: expect.any(String) });
+    expect(await send({ type: 'CLAIM_RELEASE', surface: 'aqua' })).toEqual({ show: true });
     expect(await send({ type: 'CLAIM_RELEASE', surface: 'aqua' })).toEqual({ show: false });
     expect(await Promise.all([
       send({ type: 'CLAIM_RELEASE', surface: 'popup' }), send({ type: 'CLAIM_RELEASE', surface: 'popup' }),
     ])).toEqual([{ show: true }, { show: false }]);
     await chrome.storage.local.set({ aquaReleaseFresh: '1.4.0' });
-    await chrome.storage.local.remove('aquaReleaseSeen_popup');
+    await chrome.storage.local.remove('lastAutoShownPopupVersion');
     expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' })).toEqual({ show: false });
   });
 

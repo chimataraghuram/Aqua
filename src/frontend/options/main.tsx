@@ -681,22 +681,6 @@ function App() {
           <h1><img src="/images/brand/aqua-logo.png" alt="Aqua" width={168} height={64} style={{ width: '168px', height: '64px', objectFit: 'contain', display: 'block' }} /></h1>
         </div>
         <div className="topbar-actions">
-          <button
-            type="button"
-            className={`seasonal-themes-toggle${seasonalThemes ? ' is-on' : ''}`}
-            aria-pressed={seasonalThemes}
-            title={seasonalThemes ? 'Seasonal Themes: on — click to hide festival decorations' : 'Seasonal Themes: off — click to show festival decorations'}
-            onClick={async () => {
-              const next = !seasonalThemes;
-              setSeasonalThemes(next);
-              writeSeasonalThemesLocal(next);
-              setS(previous => previous ? { ...previous, seasonalThemes: next } : previous);
-              await msg({ type: 'SAVE_APPEARANCE', seasonalThemes: next });
-            }}
-          >
-            <span className="seasonal-themes-toggle-dot" aria-hidden="true" />
-            <span>Seasonal Themes</span>
-          </button>
           <div className="theme-segmented" role="group" aria-label="Theme">
             <button
               type="button"

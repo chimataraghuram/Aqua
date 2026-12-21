@@ -322,3 +322,95 @@ body.dark .midnight-greeting::after {
     transform: translate(-50%, 0) scale(1);
   }
 }
+
+/* ── Top-of-Page Hanging Festival Garland & Button Bursts ── */
+.festival-garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 25;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0 24px;
+  pointer-events: none;
+  border-top: 4px solid color-mix(in srgb, var(--festival-secondary, #15803d) 80%, transparent);
+  box-shadow: inset 0 8px 18px color-mix(in srgb, var(--festival-accent, #dc2626) 18%, transparent);
+}
+.festival-garland.is-popup {
+  padding: 0 10px;
+  border-top-width: 2px;
+}
+.festival-garland-cluster {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+.festival-garland.is-popup .festival-garland-cluster {
+  gap: 8px;
+}
+.festival-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: festivalDropSway 4.2s ease-in-out infinite;
+  animation-delay: var(--sway-delay, 0s);
+}
+.festival-drop.is-swinging {
+  animation: festivalDropSwing 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.festival-drop:hover .festival-drop-charm {
+  transform: scale(1.18);
+}
+.festival-drop-charm {
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+@keyframes festivalDropSwing {
+  0% { transform: rotate(0deg); }
+  20% { transform: rotate(-16deg) scale(1.06); }
+  45% { transform: rotate(14deg) scale(1.04); }
+  70% { transform: rotate(-8deg); }
+  100% { transform: rotate(0deg); }
+}
+.festival-drop-cord {
+  width: 1.5px;
+  height: var(--drop-len, 24px);
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.9), color-mix(in srgb, var(--festival-accent, #dc2626) 75%, transparent));
+}
+.festival-drop-charm {
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 800;
+  color: #f8fafc;
+  filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--festival-accent, #dc2626) 55%, transparent));
+}
+.festival-garland.is-popup .festival-drop-charm {
+  font-size: 12px;
+}
+@keyframes festivalDropSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.festival-burst-particle {
+  position: fixed;
+  z-index: 9999;
+  font-size: 14px;
+  line-height: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: festivalBurst 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes festivalBurst {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festival-drop,
+  .festival-burst-particle {
+    animation: none !important;
+  }
+}
