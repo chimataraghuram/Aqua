@@ -2,6 +2,13 @@
 
 All notable changes to **Aqua by TechBoy** are documented in this file.
 
+## [1.4.4] — Seasonal UI and Release Notes Reliability
+
+- Added interactive top-edge festival garlands with reduced-motion support, hover movement, and click particle effects.
+- Added expressive seasonal greetings while keeping seasonal themes enabled automatically.
+- Fixed What’s New announcements so the popup and Aqua dashboard track their own once-per-version display state.
+- Removed the obsolete Seasonal Themes toggle from settings.
+
 ## [1.4.3] — Verification and Seasonal Reliability
 
 - Added a dedicated full-page GitHub device-verification experience with a clear code card, countdown, and explicit copy/continue actions.

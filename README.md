@@ -104,7 +104,7 @@ your-repo/
 <details>
 <summary>More feature details</summary>
 
-- **GitHub sign-in:** Aqua shows the verification code in a notification, attempts to copy it, and opens its setup page after authorization.
+- **GitHub sign-in:** Aqua shows the verification code in a notification and dedicated verification page. The code is copied only when you explicitly choose a Copy action.
 - **File layout:** `<Platform>/<id>-<slug>/<id>-<slug>.<ext>` by default. Optional problem READMEs link to the original question and solution and include available metadata.
 - **Progress across browsers:** Link the same account, repository and branch on each installation. Aqua refreshes at startup, roughly every five minutes while running, and when the regular popup opens.
 - **Already solved:** Recognized existing solutions keep their paths. Re-solving a recognized problem does not replace the existing file or extend the streak, even in a different language.
@@ -293,9 +293,9 @@ For browser-specific steps:
 <summary>Permissions, data handling, clipboard and Privacy Zone implementation</summary>
 
 - **Popup routing:** Aqua uses the active tab’s committed address locally. Browser settings, new tabs, bookmarks, extension pages, Aqua pages, GitHub, LinkedIn, selected learning sites and supported coding platforms show the regular popup. Other pages show Privacy Zone. Unknown addresses show cached data without a popup-triggered refresh. Submission detection runs only on supported practice routes. [Popup routing](src/shared/popup-context.ts) · [Popup behavior](src/frontend/popup/main.tsx)
-- **Manifest:** The [source manifest](manifest/manifest.chrome.json) and [Vite configuration](vite.config.ts) generate the packaged manifest. Vite adds `clipboardWrite`, `offscreen` and the editor bridge where applicable.
+- **Manifest:** The [source manifest](manifest/manifest.chrome.json) and [Vite configuration](vite.config.ts) generate the packaged manifest. Aqua does not request dedicated clipboard or offscreen permissions; the editor bridge is bundled where applicable.
 - **Storage and alarms:** `storage` holds local credentials, settings, history, cached progress and retries. `alarms` resumes sign-in checks and refreshes shared progress.
-- **Notifications and clipboard:** `notifications` shows GitHub verification codes and sync notices. `clipboardWrite` and `offscreen` let Aqua copy the verification code from the background. Aqua never reads your clipboard. The notification clears when verification ends.
+- **Notifications and clipboard:** `notifications` shows GitHub verification codes and sync notices. Aqua never automatically accesses or modifies your clipboard. A verification code is copied only after you explicitly select **Copy code** on the verification page, using the browser’s normal page API. The notification clears when verification ends.
 - **Active tab and host access:** `activeTab` selects the popup view. Host permissions cover supported coding sites and GitHub sign-in and API access; page scripts run on supported practice routes.
 - **Authorization:** GitHub OAuth Device Flow requests `repo`. Revoke access in **GitHub Settings → Applications → Authorized OAuth Apps**. [Sign-in implementation](src/backend/github/connect.ts) · [GitHub setup](docs/github-setup.md)
 - **Data destination:** The token is used by the background worker for GitHub API requests. Progress and synced code follow the linked repository’s visibility; anyone with access to that repository can view them. Retry records can include code and retain their original destination. [Submission observer](src/content/observe-submission.ts) · [Local storage](src/backend/storage/index.ts) · [Sync worker](src/backend/index.ts)
