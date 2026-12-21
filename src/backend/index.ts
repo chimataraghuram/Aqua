@@ -555,9 +555,11 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
   switch (message.type) {
     case 'CLAIM_RELEASE':
       return serialize(async () => {
-        if (message.surface !== 'popup') return { show: false };
+        if (message.surface !== 'popup' && message.surface !== 'aqua') return { show: false };
         const version = chrome.runtime.getManifest().version;
-        const seenKey = 'aquaReleaseSeen_' + message.surface;
+        const seenKey = message.surface === 'popup'
+          ? 'lastAutoShownPopupVersion'
+          : 'lastAutoShownDashboardVersion';
         const fresh = (await chrome.storage.local.get('aquaReleaseFresh')).aquaReleaseFresh;
         const seen = (await chrome.storage.local.get(seenKey))[seenKey];
         if (fresh === version || seen === version) return { show: false };

@@ -108,7 +108,7 @@ export const CHRISTMAS_WINTER_2026: SeasonalEvent = {
     enabled: true,
   },
   festival: 'christmas',
-  greeting: 'Merry Christmas',
+  greeting: '🎄 Merry Christmas 🎅',
   particles: {
     densityScale: 1.75,
     budgets: {
@@ -260,7 +260,7 @@ export const ANNUAL_CHRISTMAS: SeasonalEvent = festivalEvent(
   'annual-christmas',
   'Merry Christmas',
   'christmas',
-  'Merry Christmas',
+  '🎄 Merry Christmas 🎅',
   80,
   {
     timeZone: 'local',
@@ -274,90 +274,90 @@ export const ANNUAL_CHRISTMAS: SeasonalEvent = festivalEvent(
 /* Annual lunar festival themes (verified local calendar table, 2026–2031). */
 export const ANNUAL_SANKRANTI: SeasonalEvent = lunarEvent(
   'annual-sankranti',
-  'Happy Sankranti & Pongal',
+  '🪁 Happy Sankranti & Pongal 🌾',
   'sankranti',
-  'Happy Sankranti & Pongal',
+  '🪁 Happy Sankranti & Pongal 🌾',
   70,
   'sankranti-harvest',
 );
 
 export const ANNUAL_MAHA_SHIVARATRI = lunarEvent(
   'annual-maha-shivaratri',
-  'Happy Maha Shivaratri',
+  '🔱 Happy Maha Shivaratri 🌙',
   'maha-shivaratri',
-  'Happy Maha Shivaratri',
+  '🔱 Happy Maha Shivaratri 🌙',
   64,
 );
 
 export const ANNUAL_HOLI = lunarEvent(
   'annual-holi',
-  'Happy Holi',
+  '🌈 Happy Holi 🎨',
   'holi',
-  'Happy Holi',
+  '🌈 Happy Holi 🎨',
   68,
 );
 
 export const ANNUAL_UGADI = lunarEvent(
   'annual-ugadi',
-  'Happy Ugadi',
+  '🌿 Happy Ugadi 🥭',
   'ugadi',
-  'Happy Ugadi',
+  '🌿 Happy Ugadi 🥭',
   63,
 );
 
 export const ANNUAL_RAMA_NAVAMI = lunarEvent(
   'annual-rama-navami',
-  'Happy Sri Rama Navami',
+  '🪔 Happy Sri Rama Navami 🏹',
   'rama-navami',
-  'Happy Sri Rama Navami',
+  '🪔 Happy Sri Rama Navami 🏹',
   62,
 );
 
 export const ANNUAL_RAKSHA_BANDHAN = lunarEvent(
   'annual-raksha-bandhan',
-  'Happy Raksha Bandhan',
+  '🧵 Happy Raksha Bandhan 💝',
   'raksha-bandhan',
-  'Happy Raksha Bandhan',
+  '🧵 Happy Raksha Bandhan 💝',
   61,
 );
 
 export const ANNUAL_JANMASHTAMI = lunarEvent(
   'annual-janmashtami',
-  'Happy Janmashtami',
+  '🦚 Happy Janmashtami 🪈',
   'janmashtami',
-  'Happy Janmashtami',
+  '🦚 Happy Janmashtami 🪈',
   60,
 );
 
 export const ANNUAL_GANESH_CHATURTHI = lunarEvent(
   'annual-ganesh-chaturthi',
-  'Happy Ganesh Chaturthi',
+  '🐘 Happy Ganesh Chaturthi 🪔',
   'ganesh-chaturthi',
-  'Happy Ganesh Chaturthi',
+  '🐘 Happy Ganesh Chaturthi 🪔',
   65,
 );
 
 export const ANNUAL_NAVARATRI = lunarEvent(
   'annual-navaratri',
-  'Happy Navaratri',
+  '🪔 Happy Navaratri 💃',
   'navaratri',
-  'Happy Navaratri',
+  '🪔 Happy Navaratri 💃',
   67,
 );
 
 export const ANNUAL_DUSSEHRA = lunarEvent(
   'annual-dussehra',
-  'Happy Dussehra',
+  '🏹 Happy Dussehra 🌼',
   'dussehra',
-  'Happy Dussehra',
+  '🏹 Happy Dussehra 🌼',
   66,
 );
 
 export const ANNUAL_DIWALI = lunarEvent(
   'annual-diwali',
-  'Happy Diwali',
+  '🪔 Happy Diwali ✨',
   'diwali',
-  'Happy Diwali',
+  '🪔 Happy Diwali ✨',
   69,
 );
 

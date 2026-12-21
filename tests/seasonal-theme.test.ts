@@ -524,7 +524,7 @@ describe('annual seasonal theme system', () => {
     expect(isSeasonalEventActive(christmas, local(2028, 2, 29, 12, 0))).toBe(false);
     expect(isSeasonalEventActive(christmas, local(2028, 12, 25, 12, 0))).toBe(true);
     expect(isSeasonalEventActive(christmas, local(2030, 12, 20, 0, 0))).toBe(true);
-    expect(christmas.greeting).toBe('Merry Christmas');
+    expect(christmas.greeting).toBe('🎄 Merry Christmas 🎅');
   });
 
   it('keeps legacy fixed events authoritative during their original windows', () => {
@@ -617,8 +617,8 @@ describe('annual seasonal theme system', () => {
     expect(resolveActiveSeasonalEvent(BUILT_IN_SEASONAL_EVENTS, local(2026, 10, 20, 0, 0))?.id).toBe(
       'annual-dussehra',
     );
-    expect(byId('annual-navaratri').greeting).toBe('Happy Navaratri');
-    expect(byId('annual-dussehra').greeting).toBe('Happy Dussehra');
+    expect(byId('annual-navaratri').greeting).toBe('🪔 Happy Navaratri 💃');
+    expect(byId('annual-dussehra').greeting).toBe('🏹 Happy Dussehra 🌼');
     expect(isSeasonalEventActive(byId('annual-dussehra'), local(2026, 10, 21, 0, 0))).toBe(false);
   });
 
@@ -659,17 +659,17 @@ describe('annual seasonal theme system', () => {
     const annualFestivals = BUILT_IN_SEASONAL_EVENTS.filter((event) => event.schedule.festival);
     expect(annualFestivals).toHaveLength(11);
     const expectedGreetings: Record<LunarFestivalId, string> = {
-      sankranti: 'Happy Sankranti & Pongal',
-      'maha-shivaratri': 'Happy Maha Shivaratri',
-      holi: 'Happy Holi',
-      ugadi: 'Happy Ugadi',
-      'rama-navami': 'Happy Sri Rama Navami',
-      'raksha-bandhan': 'Happy Raksha Bandhan',
-      janmashtami: 'Happy Janmashtami',
-      'ganesh-chaturthi': 'Happy Ganesh Chaturthi',
-      navaratri: 'Happy Navaratri',
-      dussehra: 'Happy Dussehra',
-      diwali: 'Happy Diwali',
+      sankranti: '🪁 Happy Sankranti & Pongal 🌾',
+      'maha-shivaratri': '🔱 Happy Maha Shivaratri 🌙',
+      holi: '🌈 Happy Holi 🎨',
+      ugadi: '🌿 Happy Ugadi 🥭',
+      'rama-navami': '🪔 Happy Sri Rama Navami 🏹',
+      'raksha-bandhan': '🧵 Happy Raksha Bandhan 💝',
+      janmashtami: '🦚 Happy Janmashtami 🪈',
+      'ganesh-chaturthi': '🐘 Happy Ganesh Chaturthi 🪔',
+      navaratri: '🪔 Happy Navaratri 💃',
+      dussehra: '🏹 Happy Dussehra 🌼',
+      diwali: '🪔 Happy Diwali ✨',
     };
     for (const event of annualFestivals) {
       const festival = event.schedule.festival as LunarFestivalId;
