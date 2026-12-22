@@ -2,6 +2,12 @@
 
 All notable changes to **Aqua by TechBoy** are documented in this file.
 
+## [1.4.5] — GitHub Authentication Reliability
+
+- Preserved legacy non-expiring GitHub tokens while storing optional expiry and refresh metadata for newly issued OAuth credentials.
+- Added serialized refresh and one-retry handling without embedding a client secret or exposing tokens to UI/content contexts.
+- Preserved repository destinations, pending solutions, and retry safety when authentication needs user reconnection.
+
 ## [1.4.4] — Seasonal UI and Release Notes Reliability
 
 - Added interactive top-edge festival garlands with reduced-motion support, hover movement, and click particle effects.

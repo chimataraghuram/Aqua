@@ -175,6 +175,7 @@ export const repoReadme = (
     })
     .filter(({ items }) => items.length > 0)
     .sort((a, b) => b.lastActive - a.lastActive || b.items.length - a.items.length);
+  const supportedPlatforms = ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'] as const;
   const pathLink = (path: string) => path.split('/').map(encodeURIComponent).join('/');
   const diffCount = (d: string) =>
     list.filter((r) =>
@@ -184,6 +185,7 @@ export const repoReadme = (
   const easy = diffCount('easy');
   const medium = diffCount('medium');
   const hard = diffCount('hard');
+  const unknown = Math.max(0, total - easy - medium - hard);
 
   const lastSyncTime = records.reduce((latest, record) => Math.max(latest, record.syncedAt ?? 0), 0);
   const lastSynced = lastSyncTime ? new Date(lastSyncTime).toISOString().slice(0, 10) : 'Unavailable';
@@ -293,19 +295,87 @@ export const repoReadme = (
     codechef: 'codechef.png',
     hackerrank: 'hackerrank.png',
   };
-  const platformRows = platforms.map(({ platform, items }) => {
+  const platformRows = supportedPlatforms.map(platform => {
+    const items = platforms.find(entry => entry.platform === platform)?.items ?? [];
     const directory = platformDirectory(platform);
-    const folder = items.every(record => record.path?.startsWith(`${directory}/`))
+    const folder = items.length > 0 && items.every(record => record.path?.startsWith(`${directory}/`))
       ? `[\`${platformLabel(platform)}/\`](${pathLink(directory)}/)`
-      : 'See problem links below';
+      : items.length > 0 ? 'See problem links below' : '—';
     const icon = `<img src="${assetBase}/images/platforms/${platformIcons[platform]}" width="16" height="16" align="absmiddle" alt="" />`;
-    return `| ${icon} **${platformLabel(platform)}** | ${folder} | ${items.length} | 🟢 Active |`;
-  }).join('\n') || '| No solutions yet | — | 0 | — |';
+    const status = items.length > 0 ? '🟢 Active' : '⚪ No recorded solutions';
+    return `| ${icon} **${platformLabel(platform)}** | ${folder} | ${items.length} | ${status} |`;
+  }).join('\n');
   const progressBar = (count: number) => {
     const filled = total ? Math.round(count / total * 6) : 0;
     return `\`${'█'.repeat(filled)}${'░'.repeat(6 - filled)}\``;
   };
+  const milestones = [1, 10, 25, 50, 100, 250, 500, 1000, 2000, 5000];
+  const nextMilestone = milestones.find(m => total < m);
+  const milestoneRows = milestones
+    .filter(m => m <= total || m === nextMilestone || m <= 100)
+    .slice(0, 8)
+    .map(m => (total >= m ? `<td><strong>✅ ${m}</strong><br /><sub>Achieved</sub></td>` : `<td>${m}<br /><sub>Upcoming</sub></td>`))
+    .join('');
+  const milestoneBar = nextMilestone
+    ? (() => {
+        const filled = Math.min(12, Math.round((total / nextMilestone) * 12));
+        return `\`${'█'.repeat(filled)}${'░'.repeat(12 - filled)}\` <strong>${((total / nextMilestone) * 100).toFixed(1)}%</strong>`;
+      })()
+    : '';
+  const milestoneSection = `---
+
+<h3 align="center">🏆 Coding Milestones</h3>
+
+<table align="center"><tr>${milestoneRows}</tr></table>
+${nextMilestone ? `<p align="center">Next milestone: <strong>${nextMilestone} problems</strong> — ${milestoneBar}<br /><sub>${nextMilestone - total} more problem(s) to reach your next milestone.</sub></p>` : '<p align="center">All milestones achieved! 🎉</p>'}
+
+`;
+  const languageRows = [...langCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([lang, count]) => `| **${lang}** | ${count} | ${pct(count)} | ${progressBar(count)} |`)
+    .join('\n') || '| — | 0 | 0.0% | — |';
+  const cleanProblemTitle = (title: string, id?: string) => {
+    if (!id) return title;
+    const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return title.replace(new RegExp(`^(?:\\s*${escaped}\\.\\s*)+`, 'i'), '');
+  };
+  const recentList = [...list]
+    .sort((a, b) => (b.syncedAt ?? b.timestamp ?? 0) - (a.syncedAt ?? a.timestamp ?? 0))
+    .slice(0, 5);
+  const recentSection = recentList.length ? `---
+
+<h3 align="center">⚡ Recently Solved</h3>
+
+<table align="center">
+<tr><th align="left">Problem</th><th>Platform</th><th>Language</th><th>Solution</th></tr>
+${recentList.map(record => {
+  const { title, url, platform, id } = record.submission;
+  const label = htmlText(id ? `${id}. ${cleanProblemTitle(title, id)}` : title);
+  const lang = languageLabel(record.submission.language, record.path);
+  const codeLink = record.path ? `<a href="${pathLink(record.path)}">View code</a>` : '—';
+  return `<tr><td><a href="${url}">${label}</a></td><td align="center">${platformLabel(platform)}</td><td align="center">${lang}</td><td align="center">${codeLink}</td></tr>`;
+}).join('\n')}
+</table>
+
+` : '';
+  const profileUrl = login ? `https://github.com/${encodeURIComponent(login)}` : '';
+  const profileLine = login
+    ? `<p><a href="${profileUrl}"><img src="${profileUrl}.png?size=96" width="64" height="64" alt="${htmlText(login)}" /></a></p>\n\n## <a href="${profileUrl}">${htmlText(login)}</a>&apos;s Coding Portfolio\n\n*My problem-solving journey, automatically maintained by Aqua.*\n\n`
+    : '';
+  const unknownNote = unknown
+    ? `\n<p align="center"><sub>${unknown} historical problem(s) do not have recorded difficulty information.</sub></p>\n`
+    : '';
   const activity = readmeOptions.activity;
+  const overviewSection = `---
+
+<h3 align="center">📊 Coding Overview</h3>
+
+<table align="center">
+<tr><th>Problems Solved</th><th>Primary Language</th><th>Current Streak</th><th>Longest Streak</th></tr>
+<tr><td align="center"><strong>${total}</strong></td><td align="center"><strong>${topLang || '—'}</strong></td><td align="center"><strong>${activity ? `${activity.current} days` : '—'}</strong></td><td align="center"><strong>${activity ? `${activity.longest} days` : '—'}</strong></td></tr>
+</table>
+
+`;
   const activitySection = activity ? `---
 
 <h3 align="center">📅 Coding Activity Heatmap</h3>
@@ -326,7 +396,7 @@ ${previous}<div align="center">
 
 # 💻 ${repoTitle}
 
-<a href="${aquaChromeWebStoreUrl}"><img src="${assetBase}/images/brand/aqua-logo.png" alt="Aqua" width="220" /></a>
+${profileLine}<a href="${aquaChromeWebStoreUrl}"><img src="${assetBase}/images/brand/aqua-logo.png" alt="Aqua" width="220" /></a>
 
 Maintained by the Aqua extension
 
@@ -345,7 +415,7 @@ Maintained by the Aqua extension
   <img src="https://img.shields.io/badge/Total%20Solved-${total}-0284c7?style=flat-square" alt="Total Solved" />
   <img src="https://img.shields.io/badge/Easy-${easy}-00b8a3?style=flat-square" alt="Easy" />
   <img src="https://img.shields.io/badge/Medium-${medium}-ffc01e?style=flat-square" alt="Medium" />
-  <img src="https://img.shields.io/badge/Hard-${hard}-ff375f?style=flat-square" alt="Hard" />${topLang ? `\n  <img src="https://img.shields.io/badge/${encodeURIComponent(topLang)}-${langCounts.get(topLang) || 0}-3776ab?style=flat-square&logo=${encodeURIComponent(topLang.toLowerCase().replace(/\d+$/, ''))}&logoColor=white" alt="${topLang}" />` : ''}
+  <img src="https://img.shields.io/badge/Hard-${hard}-ff375f?style=flat-square" alt="Hard" />${unknown ? `\n  <img src="https://img.shields.io/badge/Unknown-${unknown}-64748b?style=flat-square" alt="Unknown" />` : ''}${topLang ? `\n  <img src="https://img.shields.io/badge/${encodeURIComponent(topLang)}-${langCounts.get(topLang) || 0}-3776ab?style=flat-square&logo=${encodeURIComponent(topLang.toLowerCase().replace(/\d+$/, ''))}&logoColor=white" alt="${topLang}" />` : ''}
   <img src="https://img.shields.io/badge/Last%20Synced-${lastSynced.replace(/-/g, '--')}-65a30d?style=flat-square" alt="Last Synced" />
 </p>
 
@@ -353,33 +423,34 @@ Maintained by the Aqua extension
 
 </div>
 
----
+${overviewSection}---
 
-<h3 align="center">📊 Platforms & Progress</h3>
-
-<table align="center">
-<tr>
-<td align="center" valign="top">
+<h3 align="center">🌐 Platforms &amp; Progress</h3>
 
 | Platform | Directory | Solved | Status |
 | :--- | :--- | ---: | :--- |
 ${platformRows}
 
-</td>
-<td align="center" valign="top">
+---
+
+<h3 align="center">🎯 Difficulty Distribution</h3>
 
 | Difficulty | Solved | Ratio | Progress |
 | :--- | ---: | ---: | :--- |
 | 🟢 Easy | ${easy} | ${pct(easy)} | ${progressBar(easy)} |
 | 🟡 Medium | ${medium} | ${pct(medium)} | ${progressBar(medium)} |
-| 🔴 Hard | ${hard} | ${pct(hard)} | ${progressBar(hard)} |
-| 🏆 Total | ${total} | ${pct(total)} | ${topLang || '—'} |
+| 🔴 Hard | ${hard} | ${pct(hard)} | ${progressBar(hard)} |${unknown ? `\n| ⚪ Unknown | ${unknown} | ${pct(unknown)} | ${progressBar(unknown)} |` : ''}
+| 🏆 Total | ${total} | ${pct(total)} | — |${unknownNote}
 
-</td>
-</tr>
-</table>
+---
 
-${activitySection}---
+<h3 align="center">💻 Programming Languages</h3>
+
+| Language | Problems | Ratio | Progress |
+| :--- | ---: | ---: | :--- |
+${languageRows}
+
+${activitySection}${milestoneSection}${recentSection}---
 
 <h3 align="center">📚 Solved Problems Catalog</h3>
 
@@ -393,17 +464,7 @@ ${centeredCatalog('🏷️ Click to browse problems by Platform', catalogTable(p
 
 <div align="center">
 
-<a href="${aquaChromeWebStoreUrl}"><img src="${assetBase}/images/brand/aqua-logo.png" alt="Aqua" width="240" /></a>
-
-### Managed & Auto-Synced by [Aqua](https://github.com/chimataraghuram/Aqua) extension
-
-*⚡ Solve More. Code More. Manage Less ⚡*
-
-<p>
-  <a href="${aquaChromeWebStoreUrl}"><img src="https://img.shields.io/badge/Get_Aqua_Extension-Chrome_Web_Store-0ea5e9?style=for-the-badge&logo=googlechromewebstore&logoColor=white" alt="Get Aqua extension from Chrome Web Store" /></a>
-</p>
-
----
+<sub>Automatically maintained by <a href="https://github.com/chimataraghuram/Aqua">Aqua</a> · <em>⚡ Solve More. Code More. Manage Less ⚡</em> · <a href="${aquaChromeWebStoreUrl}">Get Aqua Extension</a></sub>
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&amp;weight=700&amp;size=14&amp;pause=10000&amp;color=EF4444&amp;center=true&amp;vCenter=true&amp;width=240&amp;height=28&amp;lines=COOKED+BY+AQUA+%E2%9D%A4%EF%B8%8F" alt="COOKED BY AQUA ❤️" />
 

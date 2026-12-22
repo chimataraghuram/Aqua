@@ -80,6 +80,10 @@ export interface Auth {
   token: string;
   login: string;
   avatarUrl?: string;
+  /** Optional OAuth metadata. Legacy installations omit these fields. */
+  expiresAt?: number;
+  refreshToken?: string;
+  refreshTokenExpiresAt?: number;
 }
 
 export type SyncRecovery = 'github' | 'repository';

@@ -1,4 +1,25 @@
+import type { Auth } from '../../shared/types';
+
 const api = 'https://api.github.com';
+const refreshEndpoint = 'https://github.com/login/oauth/access_token';
+const refreshLeadTime = 5 * 60_000;
+let refreshInFlight: Promise<Auth | null> | undefined;
+let refreshSuppressedUntil = 0;
+let refreshSuppressedToken: string | undefined;
+let recentlyRefreshedToken: string | undefined;
+let recentlyRefreshedAt = 0;
+
+async function storedAuth() {
+  return (await import('../storage')).storage.auth();
+}
+
+async function saveStoredAuth(auth: Auth) {
+  await (await import('../storage')).storage.saveAuth(auth);
+}
+
+async function storedClientId() {
+  return (await import('../storage')).storage.settings().then(settings => settings.githubClientId);
+}
 
 export class GitHubError extends Error {
   constructor(readonly status: number, message: string, readonly branchProtected = false, readonly retryAt?: number) {
@@ -10,12 +31,71 @@ type GitHubFile = { sha: string; content: string };
 export type GitTreeEntry = { path: string; sha: string; type: 'blob' | 'tree' | 'commit'; mode: string };
 type GitTree = { sha: string; tree: GitTreeEntry[]; truncated: boolean };
 
+async function refreshStoredAuth(expectedToken: string): Promise<Auth | null> {
+  const current = await storedAuth();
+  if (!current) return null;
+  // A concurrent request may already have rotated the pair.
+  if (current.token !== expectedToken) return current;
+  // Do not rotate a token again when several original requests receive the
+  // same 401 while the first refresh/retry is still settling.
+  if (recentlyRefreshedToken === expectedToken && recentlyRefreshedAt + 60_000 > Date.now()) return current;
+  if (!current.refreshToken || current.refreshTokenExpiresAt !== undefined && current.refreshTokenExpiresAt <= Date.now()) return null;
+  if (refreshSuppressedToken === expectedToken && refreshSuppressedUntil > Date.now()) return null;
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = (async () => {
+    try {
+      const response = await fetch(refreshEndpoint, {
+        method: 'POST',
+        redirect: 'error',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: await storedClientId(),
+          grant_type: 'refresh_token',
+          refresh_token: current.refreshToken!,
+        }),
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (!response.ok) throw new Error('GitHub token refresh failed.');
+      const result = await response.json() as {
+        access_token?: string;
+        refresh_token?: string;
+        expires_in?: number;
+        refresh_token_expires_in?: number;
+      };
+      if (!result.access_token) throw new Error('GitHub did not return a refreshed token.');
+      const latest = await storedAuth();
+      if (!latest || latest.token !== expectedToken) return latest;
+      const refreshed: Auth = {
+        ...latest,
+        token: result.access_token,
+        expiresAt: typeof result.expires_in === 'number' ? Date.now() + result.expires_in * 1000 : undefined,
+        refreshToken: result.refresh_token ?? latest.refreshToken,
+        refreshTokenExpiresAt: typeof result.refresh_token_expires_in === 'number'
+          ? Date.now() + result.refresh_token_expires_in * 1000
+          : latest.refreshTokenExpiresAt,
+      };
+      await saveStoredAuth(refreshed);
+      recentlyRefreshedToken = refreshed.token;
+      recentlyRefreshedAt = Date.now();
+      return refreshed;
+    } catch {
+      refreshSuppressedToken = expectedToken;
+      refreshSuppressedUntil = Date.now() + 60_000;
+      return null;
+    } finally {
+      refreshInFlight = undefined;
+    }
+  })();
+  return refreshInFlight;
+}
+
 function contentsPath(repo: string, path: string) {
   return "/repos/" + repo + "/contents/" + path.split('/').map(encodeURIComponent).join('/');
 }
 
 export class GitHubClient {
-  constructor(private token: string) {}
+  constructor(private credentials: string | Auth) {}
 
   private authCheck?: Promise<void>;
 
@@ -35,17 +115,34 @@ export class GitHubClient {
     }
   }
 
-  private fetch(path: string, init: RequestInit = {}) {
-    return fetch(api + path, {
+  private async currentToken() {
+    if (typeof this.credentials === 'string') return this.credentials;
+    const current = await storedAuth();
+    const auth = current ?? this.credentials;
+    if (auth.expiresAt !== undefined && auth.expiresAt <= Date.now() + refreshLeadTime && auth.refreshToken) {
+      const refreshed = await refreshStoredAuth(auth.token);
+      if (refreshed) return refreshed.token;
+    }
+    return auth.token;
+  }
+
+  private async fetch(path: string, init: RequestInit = {}, canRetryAuth = true): Promise<Response> {
+    const token = await this.currentToken();
+    const response = await fetch(api + path, {
       ...init,
       ...(init.method && init.method !== 'GET' ? { redirect: 'manual' as const } : {}),
       headers: {
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
-        Authorization: 'Bearer ' + this.token,
+        Authorization: 'Bearer ' + token,
         ...init.headers,
       },
     });
+    if (response.status === 401 && canRetryAuth && typeof this.credentials !== 'string') {
+      const refreshed = await refreshStoredAuth(token);
+      if (refreshed) return this.fetch(path, init, false);
+    }
+    return response;
   }
 
   private async check(response: Response, accountEndpoint = false) {

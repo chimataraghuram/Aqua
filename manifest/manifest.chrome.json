@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Aqua by TechBoy",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "minimum_chrome_version": "120",
   "description": "Auto-sync LeetCode, GeeksforGeeks, CodeChef & HackerRank solutions to GitHub.",
   "action": {

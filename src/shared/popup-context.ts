@@ -12,6 +12,16 @@ const matchesHost = (host: string, domains: string[]) =>
 
 export type PopupContext = 'coding' | 'dashboard' | 'privacy' | 'unavailable';
 
+/**
+ * Seasonal decorations are allowed on Aqua's operational/browser surfaces.
+ * A withheld tab URL is reported as `unavailable`; it is not evidence that
+ * the user is on a Privacy Zone page, so keep the popup's local calendar
+ * effects available in that state as well.
+ */
+export function isSeasonalPopupContext(context: PopupContext | null): boolean {
+  return context === 'dashboard' || context === 'unavailable';
+}
+
 export async function resolvePopupContext(tab?: Pick<chrome.tabs.Tab, 'id' | 'url'>): Promise<PopupContext> {
   const context = popupContext(tab?.url, chrome.runtime.getURL('/'));
   if (context !== 'unavailable' || tab?.id == null || !chrome.runtime.getContexts) return context;

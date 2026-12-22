@@ -103,7 +103,7 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
   }
   if (isAquaProject(repository)) throw new Error(protectedRepoError);
   const { submission } = record;
-  const client = new GitHubClient(auth.token);
+  const client = new GitHubClient(auth);
   const message = commitMessage(settings.commitTemplate, submission);
   const queuedPath = record.path;
   const hasPlatformFolder = queuedPath?.split('/').slice(0, -2).includes(platformLabel(submission.platform));
@@ -449,7 +449,7 @@ async function refreshProgress(publishLocal: boolean) {
   const destination = selectedDestination(auth, settings);
   if (!auth || !destination) throw new Error('Connect GitHub and select a repository first.');
   const key = progressKey(destination);
-  const client = new GitHubClient(auth.token);
+  const client = new GitHubClient(auth);
   const cached = await storage.progress(key);
   const [sharedResult, catalogResult] = await Promise.allSettled([
     fetchProgress(client, destination, cached),
@@ -523,7 +523,7 @@ function retryInBackground(restored = false, maintainReadme = false) {
     const destination = selectedDestination(auth, settings);
     if (maintainReadme && destination && Date.now() >= nextReadmeCheck) {
       nextReadmeCheck = Date.now() + 60 * 60_000;
-      await ensureRepoReady(new GitHubClient(auth.token), destination, settings);
+      await ensureRepoReady(new GitHubClient(auth), destination, settings);
     }
   });
 }
@@ -571,7 +571,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
         const destination = selectedDestination(auth, settings);
         if (!auth || !destination) return { ok: false };
-        const client = new GitHubClient(auth.token);
+        const client = new GitHubClient(auth);
         const repo = await client.repository(destination.repository);
         if (repo.full_name.toLowerCase() !== destination.repository.toLowerCase()) {
           throw new GitHubError(460, 'The repository moved to ' + repo.full_name + '. Select it before syncing again.');
@@ -645,7 +645,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       const destination = selectedDestination(auth, settings);
       const problem = problemFromUrl(message.url);
       if (!auth || !destination || !settings.autoSync || !problem || !settings.enabledPlatforms[problem.platform]) return {};
-      const client = new GitHubClient(auth.token);
+      const client = new GitHubClient(auth);
       const progress = await fetchProgress(client, destination).catch(() => undefined);
       const fromProgress = progress?.entries.find(entry => problemId(entry) === problemId(problem));
       if (fromProgress) return { commitUrl: solutionUrl(destination, fromProgress.path) };
@@ -665,7 +665,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         let warning: string | undefined;
         if (auth && destination) {
           if (changed || previous.rootFolder !== settings.rootFolder) {
-            warning = await ensureRepoReady(new GitHubClient(auth.token), destination, settings)
+            warning = await ensureRepoReady(new GitHubClient(auth), destination, settings)
               .then(() => undefined, error => error instanceof Error ? error.message : 'Repository setup failed.');
           }
           await retryAllPending(settings, auth, changed);
@@ -693,7 +693,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
     case 'GET_REPOS': {
       const auth = await storage.auth();
       if (!auth) throw new Error('Connect your GitHub account first.');
-      return new GitHubClient(auth.token).repos();
+      return new GitHubClient(auth).repos();
     }
     case 'CREATE_REPO':
       return serialize(async () => {
@@ -701,7 +701,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         if (!validRepositoryName(name)) throw new Error('Enter a valid repository name using up to 100 letters, numbers, dots, hyphens or underscores.');
         const auth = await storage.auth();
         if (!auth) throw new Error('Connect your GitHub account first.');
-        const client = new GitHubClient(auth.token);
+        const client = new GitHubClient(auth);
         const repo = await client.createRepo(name, message.isPrivate).catch(error => {
           if (syncFailure(error).transient && !(error instanceof GitHubError && error.status === 429)) {
             throw new Error('Could not confirm creation with GitHub. Check your repositories before trying again.');
@@ -727,14 +727,14 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
     case 'GET_BRANCHES': {
       const auth = await storage.auth();
       if (!auth) throw new Error('Connect your GitHub account first.');
-      return new GitHubClient(auth.token).branches(message.repository);
+      return new GitHubClient(auth).branches(message.repository);
     }
     case 'SELECT_REPOSITORY':
       return serialize(async () => {
         const auth = await storage.auth();
         if (auth?.login !== message.login) throw new Error('Your GitHub account changed. Reopen the Aqua page and try again.');
         if (isAquaProject(message.repository)) throw new Error(protectedRepoError);
-        const client = new GitHubClient(auth.token);
+        const client = new GitHubClient(auth);
         const repo = await client.repository(message.repository);
         const repository = repo.full_name;
         if (isAquaProject(repository)) throw new Error(protectedRepoError);
