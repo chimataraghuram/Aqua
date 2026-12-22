@@ -130,7 +130,7 @@ describe('multi-platform sync helpers', () => {
     expect(browse).toMatch(/<tr>[\s\S]*#### CodeChef[\s\S]*#### LeetCode[\s\S]*<\/tr>/);
     expect(browse).not.toContain('#### HackerRank');
     expect(browse).not.toContain('#### GeeksforGeeks');
-    expect(md).toContain('Managed & Auto-Synced by');
+    expect(md).toContain('Automatically maintained by');
     expect(md).toContain('Solve More. Code More. Manage Less');
   });
 
@@ -150,6 +150,18 @@ describe('multi-platform sync helpers', () => {
     expect(markdown.match(/>Easy \(1\)<\/summary>/g)).toHaveLength(1);
     expect(markdown).toContain('\n---\n\n<h3 align="center">📚 Solved Problems Catalog');
     expect(repoReadme('owner', 'owner/solutions')).not.toContain('Smart Problem Search');
+  });
+
+  it('keeps recently solved IDs readable and renders milestone percentages without Markdown artifacts', () => {
+    const markdown = repoReadme('owner', 'owner/solutions', [
+      { id: 'recent', timestamp: 2, status: 'success', submission: sample('leetcode', {
+        id: '2060', title: '2060. 2060. Check if an Original String Exists Given Two Encoded Strings',
+      }), path: 'LeetCode/2060-solution/solution.py' },
+    ]);
+    const recent = markdown.split('⚡ Recently Solved')[1].split('📚 Solved Problems Catalog')[0];
+    expect(recent).toContain('2060. Check if an Original String Exists Given Two Encoded Strings');
+    expect(recent).not.toContain('2060. 2060.');
+    expect(markdown).not.toContain('</code> **');
   });
 
   it('sanitizes problem IDs and gives distinct file types their own paths', () => {
@@ -176,14 +188,15 @@ describe('multi-platform sync helpers', () => {
     expect(browse).toContain('[fixture-35](https://leetcode.com/problems/fixture-35/)');
     const platformTable = overviewAndCatalog.split('| Platform | Directory | Solved | Status |')[1].split('</td>')[0];
     expect(platformTable).toContain('[`LeetCode/`](LeetCode/)');
-    expect(platformTable).not.toContain('HackerRank');
+    expect(platformTable).toContain('**HackerRank**');
+    expect(platformTable).toContain('⚪ No recorded solutions');
     expect(overviewAndCatalog).toContain('| Difficulty | Solved | Ratio | Progress |');
     expect(markdown).not.toContain('README before Aqua');
     expect(markdown).toContain(`<!-- aqua:previous-readme ${'a'.repeat(40)} -->`);
     const storeHref = 'href="https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi"';
-    expect(markdown.split(storeHref)).toHaveLength(5);
-    expect(markdown.match(/Get_Aqua_Extension-Chrome_Web_Store/g)).toHaveLength(2);
-    expect(markdown.split(storeHref).filter(part => /^><img [^\n]*alt="Aqua"/.test(part))).toHaveLength(2);
+    expect(markdown.split(storeHref)).toHaveLength(4);
+    expect(markdown.match(/Get_Aqua_Extension-Chrome_Web_Store/g)).toHaveLength(1);
+    expect(markdown.split(storeHref).filter(part => /^><img [^\n]*alt="Aqua"/.test(part))).toHaveLength(1);
     expect(markdown).toContain('color=EF4444');
     expect(markdown).toContain('alt="COOKED BY AQUA ❤️"');
     expect(markdown.match(/<table align="center">/g)?.length).toBeGreaterThan(3);

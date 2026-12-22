@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { popupContext, resolvePopupContext } from '../src/shared/popup-context';
+import { isSeasonalPopupContext, popupContext, resolvePopupContext } from '../src/shared/popup-context';
 
 describe('popup context', () => {
   const extension = 'chrome-extension://aqua/';
@@ -52,6 +52,14 @@ describe('popup context', () => {
 
   it.each([undefined, '', 'invalid URL'])('treats %s as an unavailable address', url => {
     expect(popupContext(url, extension)).toBe('unavailable');
+  });
+
+  it('keeps seasonal effects eligible when the browser withholds the active tab URL', () => {
+    expect(isSeasonalPopupContext('dashboard')).toBe(true);
+    expect(isSeasonalPopupContext('unavailable')).toBe(true);
+    expect(isSeasonalPopupContext('coding')).toBe(false);
+    expect(isSeasonalPopupContext('privacy')).toBe(false);
+    expect(isSeasonalPopupContext(null)).toBe(false);
   });
 
   it('recognizes Aqua tabs when the URL is withheld, without classifying unrelated unknown tabs', async () => {

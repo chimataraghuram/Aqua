@@ -13,7 +13,7 @@ import {
 } from '../components/winter/seasonal/preference';
 import WhatsNew from '../components/WhatsNew';
 import StreakFlame from './StreakFlame';
-import { resolvePopupContext, type PopupContext } from '../../shared/popup-context';
+import { isSeasonalPopupContext, resolvePopupContext, type PopupContext } from '../../shared/popup-context';
 
 const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
@@ -380,10 +380,12 @@ function App() {
     startStreakAnimation(streak - 1, streak);
   }, [shouldCelebrate, celebratedDay, progressStatus, todayDate, streak]);
 
-  // Never render festival decorations inside the Privacy Zone, on supported
-  // coding platform tabs, or before the context has been resolved.
+  // Browser-managed tabs can withhold their URL and resolve to `unavailable`.
+  // They are still eligible Aqua surfaces; treating that state like dashboard
+  // removes the cold-start dependency on first opening aqua.html. Privacy and
+  // supported coding pages remain explicitly excluded.
   const seasonalLayer = (
-    <WinterEffects variant="popup" enabled={seasonalThemes && context === 'dashboard'} />
+    <WinterEffects variant="popup" enabled={seasonalThemes && isSeasonalPopupContext(context)} />
   );
 
   if (context === 'privacy') {

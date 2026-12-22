@@ -785,14 +785,90 @@ function App() {
         </button>
         {setupGuideExpanded && <div id="setup-success-content" className="setup-success-content">
           <p className="setup-success-title">You&apos;re all set! 🎉</p>
-          <p>No further setup required. Aqua handles everything from here.</p>
-          <ul>
-            <li>💻 <strong>Solve a problem</strong> — Visit any supported coding platform.</li>
-            <li>⚡ <strong>Submit your solution</strong> — Aqua automatically syncs accepted solutions. Click the Aqua pill to check the sync status.</li>
-            <li>📂 <strong>Watch your portfolio grow</strong> — Visit your connected GitHub repository to see automatically organised solutions and updated README statistics.</li>
-            <li>📈 <strong>Build your coding consistency</strong> — Eligible commits can contribute to your GitHub contribution graph.</li>
-          </ul>
-          <p className="setup-success-love">Happy coding! ❤️</p>
+          <p className="setup-success-sub">No further setup required. Aqua handles everything from here.</p>
+          <div className="setup-guide-grid">
+            <div className="setup-guide-card">
+              <span className="setup-guide-icon" aria-hidden="true">
+                <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                  <rect x="6" y="8" width="28" height="19" rx="3" fill="#0ea5e9" fillOpacity="0.2" stroke="#38bdf8" strokeWidth="2.2" />
+                  <path d="M16 15l-3.5 2.5L16 20M24 15l3.5 2.5L24 20M21.5 14l-3 7" stroke="#7dd3fc" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M3 29h34l-2.5 3.5a2 2 0 0 1-1.6.8H7.1a2 2 0 0 1-1.6-.8L3 29Z" fill="#0284c7" fillOpacity="0.45" stroke="#38bdf8" strokeWidth="1.8" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <div className="setup-guide-body">
+                <strong>1. Solve a problem from Supported platforms</strong>
+                <span>Visit any supported coding platform to solve problems.</span>
+                <div className="setup-guide-platforms">
+                  <span><PlatformMark platform="leetcode" size={12} /> LeetCode</span>
+                  <span><PlatformMark platform="hackerrank" size={12} /> HackerRank</span>
+                  <span><PlatformMark platform="codechef" size={12} /> CodeChef</span>
+                  <span><PlatformMark platform="geeksforgeeks" size={12} /> GeeksforGeeks</span>
+                  <span>+ others</span>
+                </div>
+              </div>
+              <a className="setup-guide-pill" href="#sync-org">View platforms</a>
+            </div>
+            <div className="setup-guide-card">
+              <span className="setup-guide-icon" aria-hidden="true">
+                <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                  <path d="M31 15a12 12 0 0 0-20.5-4.5M9 25a12 12 0 0 0 20.5 4.5" stroke="#fb923c" strokeWidth="2.2" strokeLinecap="round" />
+                  <path d="M10.5 6.5v4.5H15M29.5 33.5V29H25" stroke="#fbbf24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M22.5 9.5 14 21.5h6l-2.5 9L26 18.5h-6l2.5-9Z" fill="#fbbf24" stroke="#f59e0b" strokeWidth="1.6" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <div className="setup-guide-body">
+                <strong>2. Submit your solution</strong>
+                <span>Aqua automatically syncs accepted solutions. Click the Aqua pill to check the sync status.</span>
+              </div>
+              <span className="setup-guide-pill is-static">Auto-sync</span>
+            </div>
+            <div className="setup-guide-card">
+              <span className="setup-guide-icon" aria-hidden="true">
+                <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                  <path d="M5 12a3 3 0 0 1 3-3h8l3 3.5h13a3 3 0 0 1 3 3V30a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V12Z" fill="#fbbf24" fillOpacity="0.22" stroke="#facc15" strokeWidth="2.2" strokeLinejoin="round" />
+                  <rect x="14" y="23" width="4" height="6" rx="1" fill="#38bdf8" />
+                  <rect x="20" y="19" width="4" height="10" rx="1" fill="#38bdf8" />
+                  <rect x="26" y="15" width="4" height="14" rx="1" fill="#22d3ee" />
+                  <path d="m14 20 5-3 4 1.5 6-5" stroke="#7dd3fc" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <div className="setup-guide-body">
+                <strong>3. Watch your portfolio grow</strong>
+                <span>Visit your connected GitHub repository to see automatically organised solutions and updated README statistics.</span>
+              </div>
+              {s.repository ? (
+                <a className="setup-guide-pill" href={`https://github.com/${s.repository}`} target="_blank" rel="noreferrer">View repository</a>
+              ) : (
+                <span className="setup-guide-pill is-static">Repository</span>
+              )}
+            </div>
+            <div className="setup-guide-card is-highlight">
+              <span className="setup-guide-icon" aria-hidden="true">
+                <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                  <rect x="6" y="24" width="5" height="5" rx="1" fill="#166534" />
+                  <rect x="13" y="24" width="5" height="5" rx="1" fill="#22c55e" />
+                  <rect x="20" y="24" width="5" height="5" rx="1" fill="#4ade80" />
+                  <rect x="27" y="24" width="5" height="5" rx="1" fill="#22c55e" />
+                  <rect x="6" y="17" width="5" height="5" rx="1" fill="#22c55e" fillOpacity="0.45" />
+                  <rect x="13" y="17" width="5" height="5" rx="1" fill="#4ade80" />
+                  <rect x="20" y="17" width="5" height="5" rx="1" fill="#16a34a" />
+                  <rect x="27" y="17" width="5" height="5" rx="1" fill="#4ade80" />
+                  <path d="M7 22 15 15l5 3 12-10" stroke="#86efac" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M26 8h6v6" stroke="#86efac" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <div className="setup-guide-body">
+                <strong>4. Increase GitHub contribution graph 📈</strong>
+                <span>Build coding consistency. Automatically commit and push solved problems to your repository to grow your green contribution graph and keep your streak alive.</span>
+              </div>
+              {authLogin ? (
+                <a className="setup-guide-pill is-green" href={`https://github.com/${encodeURIComponent(authLogin)}`} target="_blank" rel="noreferrer">GitHub contribution</a>
+              ) : (
+                <span className="setup-guide-pill is-static">GitHub contribution</span>
+              )}
+            </div>
+          </div>
+          <p className="setup-success-love">✨ Happy coding! ❤️ ✨</p>
         </div>}
       </section>}
 
@@ -1733,7 +1809,7 @@ function App() {
           <div className="dev-footer-logo-wrap">
             <img
               src="/images/brand/aqua-logo.png"
-              alt="CHIMATA RAGHURAM (TechBoy)"
+              alt="Aqua"
               width={116}
               height={44}
               className="dev-footer-logo"
@@ -1741,10 +1817,6 @@ function App() {
             />
           </div>
           <div className="dev-footer-info">
-            <div className="dev-footer-title-row">
-              <span className="dev-footer-name">CHIMATA RAGHURAM</span>
-              <span className="dev-footer-badge">TechBoy</span>
-            </div>
             <div className="dev-footer-sub dev-footer-sub-wrap">
               <span className="dev-footer-sub-icons" aria-hidden="true">
                 <span className="dev-footer-star">⭐</span>

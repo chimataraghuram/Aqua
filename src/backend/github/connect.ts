@@ -27,6 +27,9 @@ interface FinishingConnection {
   token: string;
   expiresAt: number;
   pollAt?: number;
+  accessTokenExpiresAt?: number;
+  refreshToken?: string;
+  refreshTokenExpiresAt?: number;
 }
 
 type Connection = PendingConnection | FinishingConnection | Extract<GitHubConnectionState, { status: 'error' }>;
@@ -268,7 +271,14 @@ async function finishConnection(connection: FinishingConnection) {
     if (!login) throw new Error('GitHub did not return an account');
     await writeConnection(async () => {
       if (!(await isCurrent())) return;
-      await storage.saveAuth({ token: connection.token, login, avatarUrl });
+      await storage.saveAuth({
+        token: connection.token,
+        login,
+        avatarUrl,
+        expiresAt: connection.accessTokenExpiresAt,
+        refreshToken: connection.refreshToken,
+        refreshTokenExpiresAt: connection.refreshTokenExpiresAt,
+      });
       await clearConnection();
     });
   } catch (error) {
@@ -318,7 +328,14 @@ async function poll() {
     if (!saved) return;
     let nextIntervalFrom = requestedAt;
     try {
-      const response = await request<{ access_token?: string; error?: string; interval?: number }>('oauth/access_token', {
+      const response = await request<{
+        access_token?: string;
+        refresh_token?: string;
+        expires_in?: number;
+        refresh_token_expires_in?: number;
+        error?: string;
+        interval?: number;
+      }>('oauth/access_token', {
         client_id: connection.clientId,
         device_code: connection.deviceCode,
         grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
@@ -327,6 +344,10 @@ async function poll() {
       if (response.access_token) {
         const finishing: FinishingConnection = {
           status: 'finishing', deviceCode: connection.deviceCode, token: response.access_token, expiresAt: Date.now() + 30000,
+          accessTokenExpiresAt: typeof response.expires_in === 'number' ? Date.now() + response.expires_in * 1000 : undefined,
+          refreshToken: response.refresh_token,
+          refreshTokenExpiresAt: typeof response.refresh_token_expires_in === 'number'
+            ? Date.now() + response.refresh_token_expires_in * 1000 : undefined,
         };
         const saved = await writeConnection(async () => {
           if (!(await stillPending())) return false;
