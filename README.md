@@ -17,9 +17,13 @@ Aqua is a free, privacy-first browser extension that automatically syncs accepte
 Free · Ad-free · Tracker-free · Source-available
 
 <p>
-  <a href="https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi"><img src="https://img.shields.io/badge/Chrome_Web_Store-Install_Aqua-4285F4?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIxIiByeD0iMyIgZmlsbD0iI2VlZSIvPjxyZWN0IHg9IjgiIHk9IjQiIHdpZHRoPSI4IiBoZWlnaHQ9IjIiIHJ4PSIxIiBmaWxsPSIjYWFhIi8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iOCIgZmlsbD0iIzM0YTg1MyIvPjxwYXRoIGQ9Ik01IDExYTggOCAwIDAgMSAxNC0xSDEybC00IDd6IiBmaWxsPSIjZWE0MzM1Ii8%2BPHBhdGggZD0iTTE5IDEwYTggOCAwIDAgMS03IDEzbDQtOC00LTV6IiBmaWxsPSIjZmJiYzA0Ii8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iNC41IiBmaWxsPSIjZmZmIi8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iMy42IiBmaWxsPSIjNDI4NWY0Ii8%2BPC9zdmc%2B" alt="Install Aqua from Chrome Web Store" /></a>
+  <a href="https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi"><img src="https://img.shields.io/badge/Chrome_Web_Store-Install_Aqua-4285F4?style=for-the-badge&logo=chromewebstore&logoColor=white" alt="Install Aqua from Chrome Web Store" /></a>
 </p>
-<p><a href="https://techboy.bbroot.com/aqua">Website</a> · <a href="https://techboy.bbroot.com/aqua/docs">Documentation</a> · <a href="https://github.com/chimataraghuram/Aqua/releases/latest">Manual installation</a></p>
+<p>
+  <a href="https://techboy.bbroot.com/aqua"><img src="https://img.shields.io/badge/Website-techboy.bbroot.com-0ea5e9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Aqua Website" /></a>
+  <a href="https://techboy.bbroot.com/aqua/docs"><img src="https://img.shields.io/badge/Documentation-Read_Docs-2563eb?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Aqua Documentation" /></a>
+  <a href="https://github.com/chimataraghuram/Aqua/releases/latest"><img src="https://img.shields.io/badge/Manual_Install-Latest_Release-334155?style=for-the-badge&logo=github&logoColor=white" alt="Manual Installation" /></a>
+</p>
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Source_Available-7c3aed?style=for-the-badge" alt="Aqua source-available license" /></a>
   <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy-Policy-059669?style=for-the-badge&logo=letsencrypt&logoColor=white" alt="Privacy Policy" /></a>
@@ -28,7 +32,7 @@ Free · Ad-free · Tracker-free · Source-available
 
 </div>
 
-**Release status:** v1.5.0 is in development. The [Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi) and [GitHub releases](https://github.com/chimataraghuram/Aqua/releases) list published builds separately.
+> ⭐ **Release status:** `v1.5.0` is in active development. Published builds are listed separately on the [Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi) and [GitHub Releases](https://github.com/chimataraghuram/Aqua/releases).
 
 ---
 
