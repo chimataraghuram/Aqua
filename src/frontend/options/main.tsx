@@ -876,11 +876,9 @@ function App() {
               </button>
             </div>
             <div className="setup-guide-card">
-              <span className="setup-guide-icon" aria-hidden="true">
-                <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
-                  <path d="M31 15a12 12 0 0 0-20.5-4.5M9 25a12 12 0 0 0 20.5 4.5" stroke="#fb923c" strokeWidth="2.2" strokeLinecap="round" />
-                  <path d="M10.5 6.5v4.5H15M29.5 33.5V29H25" stroke="#fbbf24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M22.5 9.5 14 21.5h6l-2.5 9L26 18.5h-6l2.5-9Z" fill="#fbbf24" stroke="#f59e0b" strokeWidth="1.6" strokeLinejoin="round" />
+              <span className="setup-guide-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(245, 158, 11, 0.14)', border: '1px solid rgba(251, 191, 36, 0.3)', boxShadow: '0 4px 14px rgba(245, 158, 11, 0.18)' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" fill="rgba(251, 191, 36, 0.22)" />
                 </svg>
               </span>
               <div className="setup-guide-body">
@@ -916,18 +914,12 @@ function App() {
               )}
             </div>
             <div className="setup-guide-card is-highlight">
-              <span className="setup-guide-icon" aria-hidden="true">
-                <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
-                  <rect x="6" y="24" width="5" height="5" rx="1" fill="#166534" />
-                  <rect x="13" y="24" width="5" height="5" rx="1" fill="#22c55e" />
-                  <rect x="20" y="24" width="5" height="5" rx="1" fill="#4ade80" />
-                  <rect x="27" y="24" width="5" height="5" rx="1" fill="#22c55e" />
-                  <rect x="6" y="17" width="5" height="5" rx="1" fill="#22c55e" fillOpacity="0.45" />
-                  <rect x="13" y="17" width="5" height="5" rx="1" fill="#4ade80" />
-                  <rect x="20" y="17" width="5" height="5" rx="1" fill="#16a34a" />
-                  <rect x="27" y="17" width="5" height="5" rx="1" fill="#4ade80" />
-                  <path d="M7 22 15 15l5 3 12-10" stroke="#86efac" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M26 8h6v6" stroke="#86efac" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              <span className="setup-guide-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(34, 197, 94, 0.14)', border: '1px solid rgba(74, 222, 128, 0.34)', boxShadow: '0 4px 14px rgba(34, 197, 94, 0.2)' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="14" width="4" height="7" rx="1" fill="rgba(74, 222, 128, 0.28)" />
+                  <rect x="10" y="9" width="4" height="12" rx="1" fill="rgba(74, 222, 128, 0.45)" />
+                  <rect x="17" y="4" width="4" height="17" rx="1" fill="rgba(74, 222, 128, 0.65)" />
+                  <path d="m3 10 5-3 4 2 7-6" />
                 </svg>
               </span>
               <div className="setup-guide-body">
@@ -1146,19 +1138,19 @@ function App() {
                     <span className="gh-oauth-step-num">1</span>
                     <span>
                       Click <strong>Connect with GitHub</strong> above{' '}
-                      <span className="gh-oauth-muted">(Check the system notification for your code)</span>
+                      <span className="gh-oauth-muted">to open Aqua&apos;s verification page</span>
                     </span>
                   </div>
                   <div className="gh-oauth-step">
                     <span className="gh-oauth-step-num">2</span>
                     <span>
-                      Press <kbd className="gh-kbd">Ctrl+V</kbd> (or <kbd className="gh-kbd">⌘V</kbd>) to paste the auto-copied code
+                      Select <strong>Copy Code &amp; Continue to GitHub</strong>, then paste the displayed code if GitHub asks
                     </span>
                   </div>
                   <div className="gh-oauth-step">
                     <span className="gh-oauth-step-num">3</span>
                     <span>
-                      Click <strong>Authorize</strong> — solutions sync automatically
+                      Click <strong>Authorize</strong>, then choose your repository and branch in Aqua
                     </span>
                   </div>
                 </div>
