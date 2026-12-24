@@ -4,7 +4,8 @@
 
 | Version | Supported |
 | :--- | :---: |
-| `1.0.x` (current `main` / `chimataraghuram-dev`) | ✅ |
+| Latest publicly released version | Security reports accepted |
+| `1.5.0` development source | Under active development; not a Store release claim |
 
 ---
 
@@ -13,7 +14,7 @@
 If you discover a security vulnerability in **Aqua**, please **do not** disclose it publicly in GitHub Issues or Pull Requests.
 
 Instead, report it privately:
-- **Email:** `chimataraghuram02a@gmail.com`
+- **Email:** `techboy02a@gmail.com`
 - **Subject:** `[SECURITY] Aqua Extension Vulnerability Report`
 
 Please include:
@@ -28,7 +29,7 @@ We aim to acknowledge reports within **72 hours** and work with you on a coordin
 ## Security Architecture & Practices
 
 - **No Backend Server**: Aqua runs 100% client-side inside your browser. There is no intermediate server handling your GitHub tokens or source code.
-- **Browser permissions**: The packaged Chrome manifest requests `storage`, `alarms`, `notifications`, `activeTab`, `clipboardWrite`, and `offscreen`, plus host access for the supported coding sites and GitHub. [Permission and code references](docs/permissions-reference.md)
+- **Browser permissions**: The Chrome manifest requests `storage`, `alarms`, `notifications` and `activeTab`, plus host access for supported coding sites and GitHub. It does not request `clipboardWrite` or `offscreen`. Verification codes are copied only after an explicit user action; Aqua never reads the clipboard. [Permission and code references](docs/permissions-reference.md)
 - **No Secret Embedding**: Aqua ships a public GitHub OAuth client ID and supports a custom Client ID. No OAuth client secrets are embedded in the extension bundle.
 - **No `innerHTML` Sinks in Content Script**: DOM updates in the injected push pill use `createElement` and `textContent` / `replaceChildren`.
 - **Credential Handling**: Chrome restricts local storage to trusted extension contexts. The worker validates message senders and payloads. Tokens do not appear in UI responses or site scripts.

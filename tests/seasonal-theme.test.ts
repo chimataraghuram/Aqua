@@ -392,7 +392,7 @@ describe('New Year 2027 Midnight Celebration schedule', () => {
     expect(NEW_YEAR_2027.accumulation.enabled).toBe(true);
     expect(NEW_YEAR_2027.accessibility.respectsReducedMotion).toBe(true);
     expect(NEW_YEAR_2027.midnightCelebration).toMatchObject({
-      greeting: 'Happy New Year 2027',
+      greeting: '🎉 Happy New Year 2027 🎆',
       at: { year: 2027, month: 1, day: 1, hour: 0, minute: 0, second: 0, millisecond: 0 },
     });
   });
@@ -513,7 +513,7 @@ describe('annual seasonal theme system', () => {
     expect(resolveActiveSeasonalEvent(BUILT_IN_SEASONAL_EVENTS, local(2028, 1, 1))?.id).toBe(
       'annual-new-year',
     );
-    expect(newYear.greeting).toBe('Happy New Year');
+    expect(newYear.greeting).toBe('🎉 Happy New Year 🎆');
     expect(newYear.midnightCelebration).toBeUndefined();
 
     const christmas = byId('annual-christmas');

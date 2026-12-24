@@ -1,5 +1,5 @@
 export const aquaRelease = {
-  version: '1.4.5',
+  version: '1.5.0',
   publishedOn: null as string | null,
   highlights: [
     { icon: '🔄', title: 'Reliable GitHub sign-in', detail: 'Legacy tokens remain valid, while expiring OAuth tokens can refresh safely before upload and after one authentication failure.' },

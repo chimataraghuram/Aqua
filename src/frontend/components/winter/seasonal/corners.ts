@@ -25,79 +25,79 @@ const FESTIVAL_GARLAND: Record<FestivalId, FestivalGarland> = {
     secondary: '#fbbf24',
   },
   sankranti: {
-    left: ['🪁', '☀️', '🌾'],
-    right: ['🌾', '✨', '🪁'],
-    particles: ['🪁', '✨', '🌾', '☀️'],
+    left: ['🪁', '☀️', '🌾', '🍯'],
+    right: ['🌾', '✨', '🪁', '🌻'],
+    particles: ['🪁', '✨', '🌾', '☀️', '🌻'],
     accent: '#f59e0b',
     secondary: '#ea580c',
   },
   'maha-shivaratri': {
-    left: ['🔱', '🌙', '✨'],
-    right: ['✨', '🕉️', '🌙'],
-    particles: ['✨', '🌙', '💜'],
+    left: ['🔱', '🌙', '🔔', '✨'],
+    right: ['✨', '🕉️', '🪔', '🌙'],
+    particles: ['✨', '🌙', '💜', '🔱', '🪔'],
     accent: '#6366f1',
     secondary: '#38bdf8',
   },
   holi: {
-    left: ['🌈', '🩷', '💛'],
-    right: ['🩵', '💜', '🎨'],
-    particles: ['🩷', '💛', '🩵', '💜', '✨'],
+    left: ['🌈', '🩷', '💛', '🎨'],
+    right: ['🩵', '💜', '🧡', '✨'],
+    particles: ['🩷', '💛', '🩵', '💜', '🧡', '✨'],
     accent: '#ec4899',
     secondary: '#8b5cf6',
   },
   ugadi: {
-    left: ['🌿', '🥭', '🌼'],
-    right: ['🌸', '🌿', '🌼'],
-    particles: ['🌿', '🌼', '✨', '🌸'],
+    left: ['🌿', '🥭', '🌼', '✨'],
+    right: ['🌸', '🌿', '🌼', '🌺'],
+    particles: ['🌿', '🌼', '✨', '🌸', '🥭'],
     accent: '#16a34a',
     secondary: '#facc15',
   },
   'rama-navami': {
-    left: ['🪔', '🌸', '🏹'],
-    right: ['🌼', '🪔', '✨'],
-    particles: ['🌸', '✨', '🪔', '🌼'],
+    left: ['🪔', '🌸', '🏹', '✨'],
+    right: ['🌼', '🪔', '🌺', '🏹'],
+    particles: ['🌸', '✨', '🪔', '🌼', '🏹'],
     accent: '#f97316',
     secondary: '#facc15',
   },
   'raksha-bandhan': {
-    left: ['🧵', '🌸', '💝'],
-    right: ['🎀', '✨', '🧵'],
-    particles: ['✨', '💝', '🌸', '🎀'],
+    left: ['🧵', '🌸', '💝', '✨'],
+    right: ['🎀', '💖', '✨', '🧵'],
+    particles: ['✨', '💝', '🌸', '🎀', '💖'],
     accent: '#f43f5e',
     secondary: '#fbbf24',
   },
   janmashtami: {
-    left: ['🦚', '🪈', '✨'],
-    right: ['💙', '🌼', '🦚'],
-    particles: ['🦚', '✨', '💙', '🌼'],
+    left: ['🦚', '🪈', '✨', '💙'],
+    right: ['🌼', '🧈', '🦚', '✨'],
+    particles: ['🦚', '✨', '💙', '🌼', '🪈'],
     accent: '#0284c7',
     secondary: '#10b981',
   },
   'ganesh-chaturthi': {
-    left: ['🌺', '🐘', '🪔'],
-    right: ['🪔', '🌼', '🌺'],
-    particles: ['🌺', '✨', '🪔', '🌼'],
+    left: ['🌺', '🐘', '🪔', '✨'],
+    right: ['🪔', '🌼', '🍬', '🌺'],
+    particles: ['🌺', '✨', '🪔', '🌼', '🐘'],
     accent: '#ea580c',
     secondary: '#facc15',
   },
   navaratri: {
-    left: ['🪔', '🌺', '💃'],
-    right: ['✨', '🌺', '🪔'],
-    particles: ['✨', '🌺', '🪔', '💃'],
+    left: ['🪔', '🌺', '💃', '✨'],
+    right: ['✨', '🌺', '🥁', '🪔'],
+    particles: ['✨', '🌺', '🪔', '💃', '🥁'],
     accent: '#e11d48',
     secondary: '#f59e0b',
   },
   dussehra: {
-    left: ['🏹', '🌼', '🔥'],
-    right: ['✨', '🌼', '🏹'],
-    particles: ['🌼', '✨', '🏹', '🔥'],
+    left: ['🏹', '🌼', '🔥', '✨'],
+    right: ['✨', '🌼', '🪔', '🏹'],
+    particles: ['🌼', '✨', '🏹', '🔥', '🪔'],
     accent: '#f59e0b',
     secondary: '#dc2626',
   },
   diwali: {
-    left: ['🪔', '✨', '🎆'],
-    right: ['💫', '✨', '🪔'],
-    particles: ['🪔', '✨', '🎆', '💫'],
+    left: ['🪔', '✨', '🎆', '💫'],
+    right: ['💫', '🎇', '✨', '🪔'],
+    particles: ['🪔', '✨', '🎆', '🎇', '💫'],
     accent: '#fbbf24',
     secondary: '#f97316',
   },
@@ -134,6 +134,9 @@ export function mountFestivalCorners(
   garland.setAttribute('aria-hidden', 'true');
   garland.style.setProperty('--festival-accent', decor.accent);
   garland.style.setProperty('--festival-secondary', decor.secondary);
+  if (isPopup && festivalId === 'christmas') {
+    garland.classList.add('has-snow-patches');
+  }
 
   const buildCluster = (side: 'left' | 'right', items: readonly string[]) => {
     const cluster = document.createElement('div');
@@ -141,7 +144,8 @@ export function mountFestivalCorners(
     items.forEach((symbol, index) => {
       const drop = document.createElement('div');
       drop.className = 'festival-drop';
-      drop.style.setProperty('--drop-len', `${isPopup ? 10 + (index % 2) * 8 : 22 + (index % 3) * 18}px`);
+      const popupDropLengths = [20, 34, 24, 30];
+      drop.style.setProperty('--drop-len', `${isPopup ? popupDropLengths[index % popupDropLengths.length] : 22 + (index % 3) * 18}px`);
       drop.style.setProperty('--sway-delay', `${index * 0.35}s`);
 
       const cord = document.createElement('span');
@@ -159,6 +163,7 @@ export function mountFestivalCorners(
         drop.classList.add('is-swinging');
       };
       drop.addEventListener('pointerenter', triggerSwing);
+      drop.addEventListener('pointerdown', triggerSwing);
       drop.addEventListener('click', (e) => {
         e.stopPropagation();
         triggerSwing();
@@ -183,9 +188,37 @@ export function mountFestivalCorners(
   };
   document.addEventListener('click', onButtonClick, { passive: true });
 
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const proximityRadius = isPopup ? 44 : 64;
+  const lastProximitySwing = new WeakMap<HTMLElement, number>();
+  const onPointerMove = (e: PointerEvent) => {
+    if (reducedMotion) return;
+    const drops = garland.querySelectorAll<HTMLElement>('.festival-drop');
+    const now = performance.now();
+    drops.forEach((drop) => {
+      const charm = drop.querySelector<HTMLElement>('.festival-drop-charm');
+      if (!charm) return;
+      const rect = charm.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+      if (dist <= proximityRadius) {
+        const last = lastProximitySwing.get(drop) ?? 0;
+        if (now - last > 550) {
+          lastProximitySwing.set(drop, now);
+          drop.classList.remove('is-swinging');
+          void drop.offsetWidth;
+          drop.classList.add('is-swinging');
+        }
+      }
+    });
+  };
+  document.addEventListener('pointermove', onPointerMove, { passive: true });
+
   return {
     dispose() {
       document.removeEventListener('click', onButtonClick);
+      document.removeEventListener('pointermove', onPointerMove);
       garland.remove();
     },
   };

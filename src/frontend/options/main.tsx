@@ -13,6 +13,7 @@ import {
 import WhatsNew from '../components/WhatsNew';
 import PlatformMark from '../components/PlatformMark';
 import GitHubVerificationCode from '../components/GitHubVerificationCode';
+import { isDedicatedVerificationState } from '../../shared/verification';
 
 function RepositoryActivity({ label }: { label: string }) {
   return (
@@ -47,10 +48,11 @@ const msg = (x: unknown) =>
           : { ok: true }
       );
 
-const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: string; tileColor: string; svg: ReactNode }> = [
+const PLATFORMS: Array<{ id: Platform; label: string; url: string; color: string; tileBg: string; tileColor: string; svg: ReactNode }> = [
   {
     id: 'leetcode',
     label: 'LeetCode',
+    url: 'https://leetcode.com/problemset/',
     color: '#f59e0b',
     tileBg: '#ffffff',
     tileColor: '#1e293b',
@@ -61,6 +63,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
   {
     id: 'geeksforgeeks',
     label: 'GeeksforGeeks',
+    url: 'https://www.geeksforgeeks.org/explore',
     color: '#16a34a',
     tileBg: '#ffffff',
     tileColor: '#16a34a',
@@ -71,6 +74,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
   {
     id: 'codechef',
     label: 'CodeChef',
+    url: 'https://www.codechef.com/practice',
     color: '#92400e',
     tileBg: '#ffffff',
     tileColor: '#92400e',
@@ -81,6 +85,7 @@ const PLATFORMS: Array<{ id: Platform; label: string; color: string; tileBg: str
   {
     id: 'hackerrank',
     label: 'HackerRank',
+    url: 'https://www.hackerrank.com/dashboard',
     color: '#10b981',
     tileBg: '#0e141e',
     tileColor: '#ffffff',
@@ -142,10 +147,12 @@ const DocsBadgeArrow = () => (
   </span>
 );
 
-const CardStatusPill = ({ ok, label }: { ok: boolean; label: string }) => (
-  <span className={`card-status-pill ${ok ? 'is-ok' : 'is-action'}`}>
+const CardStatusPill = ({ ok, label, tone }: { ok: boolean; label: string; tone?: 'ok' | 'warning' | 'error' | 'muted' }) => {
+  const resolvedTone = tone ?? (ok ? 'ok' : 'error');
+  return (
+  <span className={`card-status-pill is-${resolvedTone}${resolvedTone === 'error' ? ' is-action' : ''}`}>
     <span className="card-status-icon" aria-hidden="true">
-      {ok ? (
+      {resolvedTone === 'ok' ? (
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="20 6 9 17 4 12" />
         </svg>
@@ -158,7 +165,8 @@ const CardStatusPill = ({ ok, label }: { ok: boolean; label: string }) => (
     </span>
     <span>{label}</span>
   </span>
-);
+  );
+};
 
 function RepoMetadataChoice({ checked, disabled, onChange, children }: {
   checked: boolean;
@@ -185,6 +193,7 @@ function App() {
   const [s, setS] = useState<Settings>();
   const [seasonalThemes, setSeasonalThemes] = useState<boolean>(() => readSeasonalThemesLocal());
   const [authLogin, setAuthLogin] = useState<string>('');
+  const [authDisplayName, setAuthDisplayName] = useState<string>('');
   const [authAvatar, setAuthAvatar] = useState<string>();
   const [githubConnection, setGitHubConnection] = useState<GitHubConnectionState>();
   const [openingGitHub, setOpeningGitHub] = useState(false);
@@ -266,6 +275,7 @@ function App() {
   const [confirmDisconnect, setConfirmDisconnect] = useState<'logout' | 'disconnect' | null>(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [shareCopied, setShareCopied] = useState(false);
   const repoCardRef = useRef<HTMLElement | null>(null);
   const repositoryTrigger = useRef<HTMLButtonElement | null>(null);
   const githubCardRef = useRef<HTMLElement | null>(null);
@@ -301,6 +311,12 @@ function App() {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!shareCopied) return undefined;
+    const timer = window.setTimeout(() => setShareCopied(false), 2200);
+    return () => window.clearTimeout(timer);
+  }, [shareCopied]);
 
   useEffect(() => subscribeSeasonalThemesPreference(setSeasonalThemes), []);
 
@@ -342,6 +358,7 @@ function App() {
       document.body.classList.toggle('dark', d.settings?.darkMode !== false);
       if (d.auth) {
         setAuthLogin(d.auth.login || '');
+        setAuthDisplayName(typeof d.auth.displayName === 'string' ? d.auth.displayName.trim() : '');
         setAuthAvatar(d.auth.avatarUrl);
         void loadRepositoryChoices();
         if (d.settings?.repository) {
@@ -355,6 +372,7 @@ function App() {
       } else {
         ++repositoryListRequest.current;
         setAuthLogin('');
+        setAuthDisplayName('');
         setAuthAvatar(undefined);
         setRepos([]);
         setBranches([]);
@@ -434,6 +452,43 @@ function App() {
     return () => { active = false; };
   }, [linkedRepo, linkedBranch, authLogin, authRevision, githubConnection?.status]);
 
+  const shareAqua = async () => {
+    const shareData = {
+      title: 'Aqua',
+      text: 'Aqua — sync accepted coding solutions to GitHub automatically.',
+      url: aquaChromeWebStoreUrl,
+    };
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (shareError) {
+        if (shareError instanceof DOMException && shareError.name === 'AbortError') return;
+      }
+    }
+
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(aquaChromeWebStoreUrl);
+      copied = true;
+    } catch {
+      try {
+        const field = document.createElement('textarea');
+        field.value = aquaChromeWebStoreUrl;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        copied = document.execCommand('copy');
+        field.remove();
+      } catch {
+        copied = false;
+      }
+    }
+    if (copied) setShareCopied(true);
+  };
+
   const recheckDestination = async () => {
     setCheckingDestination(true);
     try {
@@ -483,7 +538,11 @@ function App() {
   }, [setupGuideExpanded]);
   if (!s) return <main role="status">{connectedFromGitHub ? 'Finishing sign-in…' : 'Loading Aqua…'}</main>;
 
-  if (!authLogin && githubConnection?.status === 'pending') {
+  // A device-flow session is a dedicated verification surface. This must also
+  // apply during reconnection/account switching, when authLogin is still the
+  // previous account. Rendering it inside the dashboard actions squeezes the
+  // card between the reconnect/disconnect buttons and breaks the layout.
+  if (isDedicatedVerificationState(githubConnection)) {
     return (
       <>
         <AquaBackground dark={s.darkMode !== false} />
@@ -497,7 +556,7 @@ function App() {
             padding: '24px 16px',
           }}
         >
-          <div style={{ width: '100%', maxWidth: '460px' }}>
+          <div style={{ width: '100%', maxWidth: '760px' }}>
             <GitHubVerificationCode connection={githubConnection} />
           </div>
         </main>
@@ -781,7 +840,11 @@ function App() {
           aria-expanded={setupGuideExpanded} aria-controls="setup-success-content">
           <span className="setup-success-check" aria-hidden="true">✓</span>
           <span><strong>You&apos;re all set!</strong> Aqua is ready to sync.</span>
-          <span className="setup-success-chevron" aria-hidden="true">⌄</span>
+          <span className="setup-success-chevron" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </span>
         </button>
         {setupGuideExpanded && <div id="setup-success-content" className="setup-success-content">
           <p className="setup-success-title">You&apos;re all set! 🎉</p>
@@ -797,16 +860,20 @@ function App() {
               </span>
               <div className="setup-guide-body">
                 <strong>1. Solve a problem from Supported platforms</strong>
-                <span>Visit any supported coding platform to solve problems.</span>
                 <div className="setup-guide-platforms">
-                  <span><PlatformMark platform="leetcode" size={12} /> LeetCode</span>
-                  <span><PlatformMark platform="hackerrank" size={12} /> HackerRank</span>
-                  <span><PlatformMark platform="codechef" size={12} /> CodeChef</span>
-                  <span><PlatformMark platform="geeksforgeeks" size={12} /> GeeksforGeeks</span>
-                  <span>+ others</span>
+                  <a href="https://leetcode.com/problemset/" target="_blank" rel="noreferrer" title="LeetCode" aria-label="Open LeetCode"><PlatformMark platform="leetcode" size={24} /></a>
+                  <a href="https://www.hackerrank.com/dashboard" target="_blank" rel="noreferrer" title="HackerRank" aria-label="Open HackerRank"><PlatformMark platform="hackerrank" size={24} /></a>
+                  <a href="https://www.codechef.com/practice" target="_blank" rel="noreferrer" title="CodeChef" aria-label="Open CodeChef"><PlatformMark platform="codechef" size={24} /></a>
+                  <a href="https://www.geeksforgeeks.org/explore" target="_blank" rel="noreferrer" title="GeeksforGeeks" aria-label="Open GeeksforGeeks"><PlatformMark platform="geeksforgeeks" size={24} /></a>
                 </div>
               </div>
-              <a className="setup-guide-pill" href="#sync-org">View platforms</a>
+              <button
+                type="button"
+                className="setup-guide-pill"
+                onClick={() => document.querySelector('.sync-org-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              >
+                View platforms
+              </button>
             </div>
             <div className="setup-guide-card">
               <span className="setup-guide-icon" aria-hidden="true">
@@ -820,7 +887,13 @@ function App() {
                 <strong>2. Submit your solution</strong>
                 <span>Aqua automatically syncs accepted solutions. Click the Aqua pill to check the sync status.</span>
               </div>
-              <span className="setup-guide-pill is-static">Auto-sync</span>
+              <button
+                type="button"
+                className="setup-guide-pill"
+                onClick={() => document.querySelector('.sync-org-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              >
+                Auto-sync
+              </button>
             </div>
             <div className="setup-guide-card">
               <span className="setup-guide-icon" aria-hidden="true">
@@ -873,7 +946,7 @@ function App() {
       </section>}
 
       <div className="options-grid">
-        <section className={`card gh-conn-card${highlightGitHub ? ' onboarding-highlight' : ''}`} ref={githubCardRef} tabIndex={-1}>
+        <section className={`card gh-conn-card${githubRecovery ? ' auth-needs-attention' : ''}${highlightGitHub ? ' onboarding-highlight' : ''}`} ref={githubCardRef} tabIndex={-1}>
           <div className="card-head">
             <div className="card-head-left">
               <span className="card-icon-badge card-icon-badge-github" aria-hidden="true">
@@ -892,6 +965,7 @@ function App() {
             </div>
             <CardStatusPill
               ok={Boolean(authLogin && !githubRecovery)}
+              tone={authLogin && !githubRecovery ? 'ok' : 'error'}
               label={authLogin && !githubRecovery ? 'Connected' : 'Action Required'}
             />
           </div>
@@ -919,12 +993,12 @@ function App() {
                 </div>
                 <div className="gh-profile-info">
                   <div className="gh-profile-top">
-                    <span className="gh-profile-name">{authLogin}</span>
+                    <span className="gh-profile-name">{authDisplayName && authDisplayName.toLowerCase() !== authLogin.toLowerCase() ? authDisplayName : authLogin}</span>
                   </div>
                   <div className="gh-profile-sub">
-                    <span className="gh-profile-handle">@{authLogin}</span>
-                    <span className="gh-sync-pill">
-                      <span className="gh-sync-dot" aria-hidden="true" />
+                    {authDisplayName && authDisplayName.toLowerCase() !== authLogin.toLowerCase() && <span className="gh-profile-handle">@{authLogin}</span>}
+                    <span className={`gh-sync-pill${syncReady ? '' : ' is-paused'}`}>
+                      <span className={`gh-sync-dot${syncReady ? ' is-ready' : ''}`} aria-hidden="true" />
                       <span>{syncReady ? 'Sync on' : 'Sync paused'}</span>
                     </span>
                   </div>
@@ -960,7 +1034,7 @@ function App() {
                     <path d="m16.5 6.5 2.5 2.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
                     <path d="m14 9 2 2" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
                   </svg>
-                  <span>GitHub grants the <strong>repo</strong> scope. Aqua syncs to your selected repository.</span>
+                  <span>GitHub grants the <strong>repo</strong> scope. New authorisations may also receive refresh metadata so Aqua can renew expiring tokens without repeated sign-ins.</span>
                 </span>
                 <a
                   className="gh-oauth-docs"
@@ -992,7 +1066,7 @@ function App() {
             <button
               type="button"
               className={authLogin ? 'btn-full motion-busy' : 'btn-full gh-connect-btn motion-busy'}
-              style={authLogin ? { background: 'linear-gradient(135deg, #1e293b, #0f172a)', color: '#fff', borderRadius: '9999px' } : undefined}
+              style={authLogin ? { background: githubRecovery ? 'linear-gradient(135deg, #b91c1c, #dc2626)' : 'linear-gradient(135deg, #1e293b, #0f172a)', color: '#fff', borderRadius: '9999px' } : undefined}
               disabled={switchingRepo || creatingRepo || openingGitHub || finishing}
               aria-busy={openingGitHub || finishing}
               onClick={() => {
@@ -1019,7 +1093,6 @@ function App() {
                 </span>
               )}
             </button>
-            <GitHubVerificationCode connection={githubConnection} />
             {githubConnection?.status === 'error' && <p className="bad motion-reveal" role="alert">{githubConnection.error}</p>}
             {authLogin && (
               <button
@@ -1138,7 +1211,7 @@ function App() {
           )}
           {notice && <p className="ok" style={{ marginTop: '8px', fontSize: '12px' }}>{notice}</p>}
           {error && <p className="bad" style={{ marginTop: '8px', fontSize: '12px' }}>{error}</p>}
-          {githubRecovery && <p className="card-sub" role="status">{destinationIssue?.error}</p>}
+          {githubRecovery && <div className="auth-recovery-copy" role="status"><strong>GitHub connection interrupted</strong><p>Auto-sync is temporarily paused. Reconnect your GitHub account to resume syncing.</p></div>}
         </section>
 
         <section
@@ -1166,6 +1239,7 @@ function App() {
             </div>
             <CardStatusPill
               ok={syncReady}
+              tone={syncReady ? 'ok' : destinationIssue ? 'error' : 'warning'}
               label={validatingDestination ? 'Checking…' : destinationIssue ? 'Needs attention' : syncReady ? 'Active' : 'Select Repository'}
             />
           </div>
@@ -1687,12 +1761,20 @@ function App() {
                 <h2>Sync &amp; Organization</h2>
               </div>
             </div>
-            <CardStatusPill ok={syncReady} label={syncReady ? 'Connected' : 'Setup needed'} />
+            <CardStatusPill ok={syncReady} tone={syncReady ? 'ok' : 'warning'} label={syncReady ? 'Connected' : 'Setup needed'} />
           </div>
 
           <div className="sync-platforms-grid">
             {PLATFORMS.map((p) => (
-              <div key={p.id} className="sync-platform-card">
+              <a
+                key={p.id}
+                href={p.url}
+                target="_blank"
+                rel="noreferrer"
+                className="sync-platform-card"
+                title={`Open ${p.label}`}
+                style={{ textDecoration: 'none', color: 'inherit', cursor: 'pointer' }}
+              >
                 <div className="sync-platform-left">
                   <span
                     style={{
@@ -1720,7 +1802,7 @@ function App() {
                     )}
                   </div>
                 </div>
-              </div>
+              </a>
             ))}
           </div>
 
@@ -1850,7 +1932,7 @@ function App() {
         <div className="dev-footer-col">
           <div className="dev-footer-col-label">
             <span aria-hidden="true">⭐</span>
-            <span>Give us a star on</span>
+            <span>Support Aqua</span>
           </div>
           <div className="dev-footer-btn-row">
             <a
@@ -1879,6 +1961,28 @@ function App() {
               </svg>
               <span>GitHub</span>
             </a>
+            <button
+              type="button"
+              className={`dev-footer-pill dev-footer-pill-share${shareCopied ? ' is-copied' : ''}`}
+              onClick={() => void shareAqua()}
+              title={shareCopied ? 'Aqua link copied' : 'Share Aqua'}
+              aria-label={shareCopied ? 'Aqua link copied to clipboard' : 'Share Aqua'}
+            >
+              {shareCopied ? (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <path d="m8.6 10.7 6.8-4" />
+                  <path d="m8.6 13.3 6.8 4" />
+                </svg>
+              )}
+              <span aria-live="polite">{shareCopied ? 'Link copied' : 'Share Aqua'}</span>
+            </button>
           </div>
         </div>
 

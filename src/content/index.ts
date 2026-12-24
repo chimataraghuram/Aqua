@@ -8,7 +8,109 @@ import type { PlatformAdapter } from './types';
 import type { SyncRecord, SyncRecovery } from '../shared/types';
 
 let hackerRankPill: HTMLElement | undefined;
+let seasonalTimer: ReturnType<typeof setTimeout> | undefined;
+let seasonalGreetingTimer: ReturnType<typeof setTimeout> | undefined;
+let hoverExpandTimer: ReturnType<typeof setTimeout> | undefined;
+let hoverCollapseTimer: ReturnType<typeof setTimeout> | undefined;
+let greetedFestivalProblem = '';
 const activePill = () => hackerRankPill ?? document.getElementById('aqua-push-pill');
+
+const FESTIVAL_PILL_STYLES: Record<string, { accent: string; surface: string; accessory: string; filter: string }> = {
+  christmas: { accent: '#ff86b2', surface: 'rgba(115, 21, 70, .52)', accessory: '🎄', filter: 'hue-rotate(305deg) saturate(1.5)' },
+  'new-year': { accent: '#b889ff', surface: 'rgba(68, 28, 132, .52)', accessory: '🎆', filter: 'hue-rotate(245deg) saturate(1.35)' },
+  sankranti: { accent: '#ffb52e', surface: 'rgba(112, 55, 0, .52)', accessory: '🪁', filter: 'hue-rotate(25deg) saturate(1.45)' },
+  'maha-shivaratri': { accent: '#bf7bff', surface: 'rgba(70, 24, 112, .5)', accessory: '🌙', filter: 'hue-rotate(250deg) saturate(1.3)' },
+  holi: { accent: '#ff65dd', surface: 'rgba(111, 12, 91, .5)', accessory: '🎨', filter: 'hue-rotate(300deg) saturate(1.5)' },
+  ugadi: { accent: '#83ff50', surface: 'rgba(9, 103, 44, .5)', accessory: '🥭', filter: 'hue-rotate(65deg) saturate(1.35)' },
+  'rama-navami': { accent: '#ffb52e', surface: 'rgba(112, 55, 0, .5)', accessory: '🏹', filter: 'hue-rotate(20deg) saturate(1.4)' },
+  'raksha-bandhan': { accent: '#ff6d91', surface: 'rgba(111, 16, 47, .5)', accessory: '🧿', filter: 'hue-rotate(320deg) saturate(1.35)' },
+  janmashtami: { accent: '#44a8ff', surface: 'rgba(5, 63, 125, .52)', accessory: '🪶', filter: 'hue-rotate(190deg) saturate(1.3)' },
+  'ganesh-chaturthi': { accent: '#ff9b36', surface: 'rgba(123, 46, 0, .5)', accessory: '🪔', filter: 'hue-rotate(15deg) saturate(1.45)' },
+  navaratri: { accent: '#f05bff', surface: 'rgba(104, 13, 104, .5)', accessory: '🪄', filter: 'hue-rotate(280deg) saturate(1.4)' },
+  dussehra: { accent: '#ff6974', surface: 'rgba(115, 19, 31, .5)', accessory: '🏹', filter: 'hue-rotate(330deg) saturate(1.4)' },
+  diwali: { accent: '#ffd34d', surface: 'rgba(119, 68, 0, .52)', accessory: '🪔', filter: 'hue-rotate(35deg) saturate(1.45)' },
+};
+
+// Content scripts are classic scripts (MV3 does not load them as ES modules).
+// Keep this tiny, dependency-free calendar here so seasonal decoration can
+// never prevent the core pill from mounting. The dashboard uses the richer
+// shared registry; these windows mirror its public festival boundaries.
+function contentSeasonalEvent(now: Date) {
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  if ((month === 12 && day === 31) || (month === 1 && day <= 4)) {
+    return { festival: 'new-year', greeting: '🎉 Happy New Year 2027 🎆', boundary: new Date(month === 12 ? now.getFullYear() + 1 : now.getFullYear(), 0, 5) };
+  }
+  if (month === 12 && day >= 19) {
+    return { festival: 'christmas', greeting: '🎄 Merry Christmas 🎅', boundary: new Date(now.getFullYear() + 1, 0, 1) };
+  }
+  if (month === 1 && day >= 12 && day <= 18) {
+    return { festival: 'sankranti', greeting: '🪁 Happy Sankranti & Pongal 🌾', boundary: new Date(now.getFullYear(), 0, 19) };
+  }
+  return undefined;
+}
+
+function refreshFestivalPill(pill: HTMLElement, greet = false) {
+  // Seasonal decoration is optional. Never let a calendar/style failure block
+  // the core pill mount on a coding platform (especially during cold starts).
+  try {
+    const now = new Date();
+    const event = contentSeasonalEvent(now);
+    const festival = event?.festival;
+    const style = festival ? FESTIVAL_PILL_STYLES[festival] : undefined;
+    if (!style || !event) {
+      delete pill.dataset.festival;
+      delete pill.dataset.festivalAccessory;
+      pill.style.removeProperty('--aqua-festival-accent');
+      pill.style.removeProperty('--aqua-festival-surface');
+      pill.style.removeProperty('--aqua-festival-filter');
+      clearTimeout(seasonalTimer);
+      seasonalTimer = undefined;
+      return;
+    }
+    pill.dataset.festival = festival;
+    pill.dataset.festivalAccessory = style.accessory;
+    pill.style.setProperty('--aqua-festival-accent', style.accent);
+    pill.style.setProperty('--aqua-festival-surface', style.surface);
+    pill.style.setProperty('--aqua-festival-filter', style.filter);
+    if (greet && pill.dataset.state === 'idle' && currentProblem && greetedFestivalProblem !== `${festival}:${currentProblem}`) {
+      greetedFestivalProblem = `${festival}:${currentProblem}`;
+      const year = new Date().getFullYear() + 1;
+      const greeting = compactFestivalGreeting(festival || '', event.greeting.replace(/2027/g, String(year)));
+      setAquaPushState('festival', greeting);
+    }
+    clearTimeout(seasonalTimer);
+    const next = event.boundary.getTime() - Date.now();
+    seasonalTimer = setTimeout(() => refreshFestivalPill(pill), Math.max(1000, next));
+  } catch {
+    delete pill.dataset.festival;
+    delete pill.dataset.festivalAccessory;
+    pill.style.removeProperty('--aqua-festival-accent');
+    pill.style.removeProperty('--aqua-festival-surface');
+    pill.style.removeProperty('--aqua-festival-filter');
+    clearTimeout(seasonalTimer);
+    seasonalTimer = undefined;
+  }
+}
+
+function compactFestivalGreeting(festival: string, greeting: string) {
+  const compact: Record<string, string> = {
+    christmas: 'Merry Christmas!',
+    'new-year': 'Happy New Year!',
+    sankranti: 'Happy Sankranti!',
+    'maha-shivaratri': 'Happy Shivaratri!',
+    holi: 'Happy Holi!',
+    ugadi: 'Happy Ugadi!',
+    'rama-navami': 'Happy Rama Navami!',
+    'raksha-bandhan': 'Happy Raksha Bandhan!',
+    janmashtami: 'Happy Janmashtami!',
+    'ganesh-chaturthi': 'Happy Ganesh Chaturthi!',
+    navaratri: 'Happy Navaratri!',
+    dussehra: 'Happy Dussehra!',
+    diwali: 'Happy Diwali!',
+  };
+  return compact[festival] || greeting.replace(/[🎄🎅🎉🎆🪁🌾🌙🌈🎨🌿🥭🪔🏹🧵💝🦚🪈🐘💃✨]/gu, '').replace(/\s+/g, ' ').trim();
+}
 
 function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   if (!chrome?.runtime?.id || document.getElementById('aqua-push-pill')) return;
@@ -21,6 +123,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       from { opacity: .55; transform: scale(.75); }
       to { opacity: 1; transform: scale(1); }
     }
+    @keyframes aquaRetrySpin { to { transform: rotate(360deg); } }
     #aqua-push-pill {
       --aqua-pill-height: 36px;
       position: fixed;
@@ -31,7 +134,8 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       display: flex;
       align-items: center;
       box-sizing: border-box;
-      max-width: calc(68vw - 12px);
+      width: 38px;
+      max-width: min(38px, calc(100vw - 16px));
       height: var(--aqua-pill-height);
       overflow: hidden;
       padding: 3px 9px;
@@ -42,10 +146,9 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       font: 650 13px/1.2 system-ui, sans-serif;
       box-shadow: 0 3px 10px rgba(15, 23, 42, .28);
       cursor: pointer;
-      transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+      transition: width .4s cubic-bezier(.22,1,.36,1), max-width .4s ease, background-color .24s ease, border-color .24s ease, color .24s ease, box-shadow .24s ease;
     }
-    #aqua-push-pill[data-platform="codechef"] { max-width: calc(70vw - 12px); }
-    #aqua-push-pill[data-platform="geeksforgeeks"] { max-width: calc(50vw - 12px); }
+    #aqua-push-pill[data-expanded="true"] { width: var(--aqua-pill-expanded-width, max-content); max-width: min(320px, calc(100vw - 16px)); }
     #aqua-push-pill:is([data-placement="hackerrank-toolbar"], [data-placement="hackerrank-editor"]) {
       position: relative;
       inset: auto;
@@ -54,6 +157,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       align-self: center;
       flex: 0 1 auto;
       min-width: 34px;
+      width: 34px;
       max-width: min(180px, 23vw);
       --aqua-pill-height: 34px;
       margin-inline-end: 8px;
@@ -77,6 +181,9 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       --aqua-pill-height: 34px;
       max-width: min(180px, 30vw);
     }
+    #aqua-push-pill[data-placement="editor-toolbar"][data-expanded="true"],
+    #aqua-push-pill[data-placement="hackerrank-toolbar"][data-expanded="true"],
+    #aqua-push-pill[data-placement="hackerrank-editor"][data-expanded="true"] { max-width: min(240px, 30vw); }
     #aqua-push-pill[data-placement="editor-toolbar"] > img { width: 19px; height: 19px; }
     .flexlayout__tabset_tabbar_outer:has(> #aqua-push-pill[data-placement="code-header"]) { position: relative; }
     #aqua-push-pill[data-placement="code-header"] {
@@ -99,22 +206,35 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       margin: 6px auto 8px;
       transform: none;
     }
-    #aqua-push-pill[data-state="done"][data-expanded="true"] {
-      border-color: #4ade80;
-      background-color: #166534;
-      color: #f0fdf4;
+    #aqua-push-pill[data-kind="ready"] { border-color: #0ea5e9; background: rgba(14,165,233,.12); }
+    #aqua-push-pill[data-kind="syncing"] { border-color: #22c55e; background: rgba(22,163,74,.18); }
+    #aqua-push-pill[data-kind="synced"] { border-color: #16a34a; background: rgba(22,163,74,.24); color: #f0fdf4; }
+    #aqua-push-pill[data-kind="already-solved"] { border-color: #c084fc; background: rgba(126,34,206,.22); }
+    #aqua-push-pill[data-kind="pending"], #aqua-push-pill[data-kind="retrying"] { border-color: #f59e0b; background: rgba(180,83,9,.2); }
+    #aqua-push-pill[data-kind="auth-error"], #aqua-push-pill[data-kind="repo-error"], #aqua-push-pill[data-kind="error"] { border-color: #ef4444; background: rgba(185,28,28,.22); color: #fff1f2; box-shadow: 0 0 12px rgba(239,68,68,.24); }
+    #aqua-push-pill[data-festival] { box-shadow: 0 0 10px color-mix(in srgb, var(--aqua-festival-accent), transparent 68%); }
+    #aqua-push-pill[data-festival][data-kind="ready"], #aqua-push-pill[data-festival][data-kind="festival"] {
+      border-color: var(--aqua-festival-accent);
+      background: linear-gradient(135deg, var(--aqua-festival-surface), rgba(9, 20, 38, .9));
     }
+    #aqua-push-pill[data-festival] > img { filter: var(--aqua-festival-filter); }
+    #aqua-push-pill[data-festival]::after { content: attr(data-festival-accessory); position: absolute; right: 5px; top: 50%; transform: translateY(-55%); font-size: 12px; line-height: 1; pointer-events: none; filter: drop-shadow(0 0 3px rgba(255,255,255,.35)); }
+    #aqua-push-pill[data-festival][data-expanded="true"]::after { opacity: .92; right: 7px; }
+    #aqua-push-pill[data-festival][data-expanded="true"] #aqua-push-details { padding-inline-end: 20px; }
+    #aqua-push-pill[data-festival][data-expanded="true"] #aqua-push-label { padding-inline-end: 0; }
+    #aqua-push-pill[data-kind="syncing"] > img, #aqua-push-pill[data-kind="synced"] > img { filter: hue-rotate(82deg) saturate(1.35); }
+    #aqua-push-pill[data-kind="already-solved"] > img { filter: hue-rotate(250deg) saturate(1.4); }
+    #aqua-push-pill[data-kind="pending"] > img, #aqua-push-pill[data-kind="retrying"] > img { filter: hue-rotate(325deg) saturate(1.5); }
+    #aqua-push-pill[data-kind="auth-error"] > img, #aqua-push-pill[data-kind="repo-error"] > img, #aqua-push-pill[data-kind="error"] > img { filter: saturate(1.8) hue-rotate(305deg); }
     #aqua-push-pill:is([data-state="done"], [data-state="already-solved"]) #aqua-push-label {
       padding-inline-end: 8px;
     }
-    #aqua-push-pill[data-state="already-solved"] #aqua-push-status {
-      color: #86efac;
-    }
-    #aqua-push-pill[data-state="error"] { border-color: #fb7185; }
+    #aqua-push-pill[data-state="already-solved"] #aqua-push-status { color: #e9d5ff; }
     #aqua-push-pill > img { flex: none; width: 22px; height: 22px; object-fit: contain; }
     #aqua-push-pill[data-state="done"] #aqua-push-status > span {
       animation: aquaSyncCheck .2s ease-out backwards;
     }
+    #aqua-push-pill[data-kind="retrying"] #aqua-push-status > span { display: inline-block; animation: aquaRetrySpin .9s linear infinite; }
     #aqua-push-details {
       display: grid;
       min-width: 0;
@@ -123,13 +243,15 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       grid-template-columns: 0fr;
       grid-template-rows: 0fr;
       opacity: 0;
-      transition: grid-template-columns .2s cubic-bezier(.2,.8,.2,1), opacity .16s ease;
+      transition: grid-template-columns .4s cubic-bezier(.22,1,.36,1), opacity .24s ease, transform .4s ease;
+      transform: translateX(-5px);
     }
     #aqua-push-pill[data-expanded="true"] #aqua-push-details,
     #aqua-push-pill[data-state="already-solved"]:is(:hover, :focus-visible) #aqua-push-details {
       grid-template-columns: 1fr;
       grid-template-rows: 1fr;
       opacity: 1;
+      transform: translateX(0);
     }
     #aqua-push-details > span {
       display: flex;
@@ -175,6 +297,10 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   pill.type = 'button';
   pill.dataset.platform = platform;
   pill.dataset.state = 'idle';
+  pill.dataset.kind = 'ready';
+  pill.dataset.expanded = 'false';
+  pill.title = 'Ready';
+  pill.setAttribute('aria-label', 'Aqua sync status: Ready');
   if (platform === 'codechef') pill.style.left = '35%';
   if (platform === 'geeksforgeeks') pill.style.left = '75%';
 
@@ -199,6 +325,49 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   details.append(detailsContent);
   pill.append(img, details);
   if (onManualPush) pill.addEventListener('click', onManualPush);
+  let hoverActive = false;
+  let hoverZone: DOMRect | undefined;
+  const expandForHover = () => {
+    if (hoverActive && pill.dataset.expanded === 'true') return;
+    hoverActive = true;
+    hoverZone = pill.getBoundingClientRect();
+    clearTimeout(hoverExpandTimer);
+    clearTimeout(hoverCollapseTimer);
+    hoverExpandTimer = setTimeout(() => {
+      if (pill.isConnected) setPillExpanded(pill, true);
+    }, 150);
+  };
+  const collapseAfterHover = () => {
+    clearTimeout(hoverExpandTimer);
+    clearTimeout(hoverCollapseTimer);
+    hoverCollapseTimer = setTimeout(() => {
+      if (pill.dataset.state !== 'syncing' && pill.dataset.recovery === undefined) {
+        hoverActive = false;
+        hoverZone = undefined;
+        setPillExpanded(pill, false);
+      }
+    }, 500);
+  };
+  pill.addEventListener('mouseenter', expandForHover);
+  pill.addEventListener('mouseleave', collapseAfterHover);
+  pill.addEventListener('focus', expandForHover);
+  pill.addEventListener('blur', collapseAfterHover);
+  const hoverMove = (event: MouseEvent) => {
+    if (!pill.isConnected || document.activeElement === pill) return;
+    const rect = hoverZone || pill.getBoundingClientRect();
+    const near = event.clientX >= rect.left - 8 && event.clientX <= rect.right + 8 &&
+      event.clientY >= rect.top - 8 && event.clientY <= rect.bottom + 8;
+    if (near) {
+      clearTimeout(hoverCollapseTimer);
+      if (!hoverActive) expandForHover();
+    } else if (hoverActive && !pill.matches(':hover')) {
+      collapseAfterHover();
+    }
+  };
+  document.addEventListener('mousemove', hoverMove, { passive: true });
+  (pill as HTMLElement & { __aquaHoverCleanup?: () => void }).__aquaHoverCleanup = () => {
+    document.removeEventListener('mousemove', hoverMove);
+  };
   if (platform === 'hackerrank') {
     hackerRankPill = pill;
     placeHackerRankPill(pill);
@@ -206,6 +375,33 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
     document.body.appendChild(pill);
     if (platform === 'leetcode') placeLeetCodePill(pill);
   }
+  refreshFestivalPill(pill, true);
+}
+
+function setPillExpanded(pill: HTMLElement, expanded: boolean) {
+  if (!pill.isConnected) return;
+  if (!expanded) {
+    pill.dataset.expanded = 'false';
+    pill.style.removeProperty('--aqua-pill-expanded-width');
+    return;
+  }
+  const label = pill.querySelector<HTMLElement>('#aqua-push-label');
+  const status = pill.querySelector<HTMLElement>('#aqua-push-status');
+  const logo = pill.querySelector<HTMLImageElement>('img');
+  // Measure the rendered message before opening the grid. This gives hover a
+  // single complete target width instead of stepping through partial widths.
+  const measure = document.createElement('canvas').getContext('2d');
+  if (measure && label) measure.font = window.getComputedStyle(label).font;
+  const messageWidth = Math.ceil(measure?.measureText(label?.textContent || '').width || label?.scrollWidth || 0);
+  const accessoryWidth = pill.dataset.festival ? 20 : 0;
+  const style = window.getComputedStyle(pill);
+  const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+  const statusWidth = status?.textContent || status?.childElementCount ? (status?.scrollWidth || 0) + 11 : 6;
+  const desired = messageWidth + statusWidth + (logo?.offsetWidth || 22) + padding + 2 + accessoryWidth;
+  const toolbar = pill.dataset.placement === 'editor-toolbar' || pill.dataset.placement?.startsWith('hackerrank');
+  const max = Math.max(96, Math.min(toolbar ? 240 : 320, window.innerWidth - 16, toolbar ? window.innerWidth * .3 : window.innerWidth * .68));
+  pill.style.setProperty('--aqua-pill-expanded-width', `${Math.min(max, Math.max(72, desired))}px`);
+  pill.dataset.expanded = 'true';
 }
 
 function placeLeetCodePill(pill: HTMLElement) {
@@ -263,10 +459,11 @@ function floatLeetCodePill(pill: HTMLElement) {
 
 let lastCommitUrl = '';
 let resetTimer: ReturnType<typeof setTimeout> | undefined;
-const solveHint = 'Focus on solving. Aqua handles sync.';
+let reminderTimer: ReturnType<typeof setTimeout> | undefined;
+const solveHint = 'Focus on solving · Aqua syncs.';
 
 function setAquaPushState(
-  state: 'syncing' | 'done' | 'already-solved' | 'error' | 'notice' | 'idle' | 'hint',
+  state: 'syncing' | 'done' | 'already-solved' | 'error' | 'notice' | 'idle' | 'hint' | 'festival',
   message?: string,
   recovery?: SyncRecovery,
 ) {
@@ -276,17 +473,41 @@ function setAquaPushState(
   if (!pill || !status || !label) return;
 
   clearTimeout(resetTimer);
+  clearTimeout(reminderTimer);
   pill.dataset.state = state;
   if (recovery) pill.dataset.recovery = recovery;
   else delete pill.dataset.recovery;
-  pill.dataset.expanded = String(state !== 'idle');
-  if (state !== 'idle' && state !== 'syncing') {
+  const messageText = shortPillMessage(message);
+  const kind = recovery === 'github' ? 'auth-error' : recovery === 'repository' ? 'repo-error' :
+    state === 'syncing' ? 'syncing' : state === 'done' ? 'synced' : state === 'already-solved' ? 'already-solved' :
+    state === 'festival' ? 'festival' :
+    /pending/i.test(messageText) ? 'pending' : /retry/i.test(messageText) ? 'retrying' : state === 'error' ? 'error' : 'ready';
+  pill.dataset.kind = kind;
+  pill.dataset.expanded = 'false';
+  if (state === 'festival') {
+    resetTimer = setTimeout(() => {
+      if (pill.isConnected && pill.dataset.state === 'festival') setAquaPushState('idle');
+    }, 5000);
+  }
+  if (state !== 'idle' && state !== 'syncing' && state !== 'done' && state !== 'already-solved' && state !== 'festival') {
     resetTimer = setTimeout(() => {
       if (state === 'hint' && pill.isConnected) setAquaPushState('idle');
-      else pill.dataset.expanded = 'false';
-    }, 3800);
+      else setPillExpanded(pill, false);
+    }, 5000);
+  }
+  if (state === 'done' || state === 'already-solved') {
+    resetTimer = setTimeout(() => {
+      if (!pill.isConnected || pill.dataset.state !== state) return;
+      setPillExpanded(pill, false);
+      reminderTimer = setTimeout(() => {
+        if (document.hidden || !pill.isConnected || pill.dataset.state !== state) return;
+        setPillExpanded(pill, true);
+        resetTimer = setTimeout(() => { if (pill.isConnected && pill.dataset.state === state) setPillExpanded(pill, false); }, 5000);
+      }, 20_000);
+    }, 5000);
   }
   pill.title = recovery ? `${message || ''} Click to open the Aqua page.` : message || '';
+  pill.setAttribute('aria-label', `Aqua sync status: ${messageText || (state === 'idle' ? 'Ready' : state)}`);
 
   if (state === 'syncing') {
     lastCommitUrl = '';
@@ -305,25 +526,35 @@ function setAquaPushState(
     if (lastCommitUrl) pill.title = `${label.textContent} · Open on GitHub`;
   } else if (state === 'notice' || state === 'hint') {
     lastCommitUrl = '';
+    const indicator = document.createElement('span');
+    indicator.textContent = /pending/i.test(messageText) ? '🕒' : /retry/i.test(messageText) ? '↻' : /detect/i.test(messageText) ? '🔍' : '';
+    indicator.setAttribute('aria-hidden', 'true');
+    status.replaceChildren(indicator);
+    label.textContent = messageText;
+  } else if (state === 'festival') {
+    lastCommitUrl = '';
     status.replaceChildren();
-    label.textContent = shortPillMessage(message);
+    label.textContent = messageText;
   } else if (state === 'error') {
     lastCommitUrl = '';
     const cross = document.createElement('span');
-    cross.style.cssText = 'color:#ef4444;font-weight:800;font-size:15px';
-    cross.textContent = '✕';
+    cross.style.cssText = 'font-weight:800;font-size:15px';
+    cross.textContent = recovery ? '⚠️' : '✕';
     status.replaceChildren(cross);
     label.textContent = shortPillMessage(message) || 'Sync failed';
   } else {
     lastCommitUrl = '';
     status.replaceChildren();
-    label.textContent = '';
+    label.textContent = state === 'idle' ? solveHint : '';
   }
+  setPillExpanded(pill, state !== 'idle');
 }
 
 function shortPillMessage(message?: string) {
-  if (message?.startsWith('Repository or branch unavailable')) return 'Repo or branch unavailable';
-  if (message?.startsWith('GitHub sign-in expired')) return 'Reconnect GitHub';
+  if (message?.startsWith('Repository or branch unavailable')) return 'Fix repository';
+  if (message?.startsWith('GitHub sign-in expired') || message?.includes('GitHub connection interrupted') || message?.includes('rejected the saved sign-in')) return 'Reconnect GitHub';
+  if (message?.includes('Auto-sync off')) return 'Pending sync';
+  if (message?.includes('retry')) return 'Retrying…';
   return message || '';
 }
 
@@ -383,8 +614,18 @@ function updateMount(force = false) {
   currentProblem = problem;
   currentRequest++;
   lastCommitUrl = '';
-  activePill()?.remove();
+  const oldPill = activePill();
+  (oldPill as (HTMLElement & { __aquaHoverCleanup?: () => void }) | undefined)?.__aquaHoverCleanup?.();
+  oldPill?.remove();
   hackerRankPill = undefined;
+  clearTimeout(seasonalTimer);
+  clearTimeout(seasonalGreetingTimer);
+  clearTimeout(hoverExpandTimer);
+  clearTimeout(hoverCollapseTimer);
+  seasonalTimer = undefined;
+  seasonalGreetingTimer = undefined;
+  hoverExpandTimer = undefined;
+  hoverCollapseTimer = undefined;
   document.getElementById('aqua-push-style')?.remove();
   const request = ++captureRequest;
   if (!active || !chrome.runtime?.id) return;
@@ -450,6 +691,7 @@ let lastPath = location.pathname;
 function updateOnNavigation() {
   const pill = activePill();
   const platform = currentAdapter?.platform;
+  if (pill) refreshFestivalPill(pill, true);
   if (pill && platform === 'leetcode') placeLeetCodePill(pill);
   const replacedHeader = platform === 'leetcode' && cleanup && !pill;
   if (lastPath === location.pathname && !replacedHeader) return;

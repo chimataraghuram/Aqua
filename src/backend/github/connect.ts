@@ -233,7 +233,10 @@ async function start(clientId: string, hubTabId?: number): Promise<GitHubConnect
   }
   const response = await request<{
     device_code?: string; user_code?: string; verification_uri?: string; interval?: number; expires_in?: number;
-  }>('device/code', { client_id: clientId, scope: 'repo' });
+  // Request refresh capability for newly authorised users when the OAuth app
+  // is configured for expiring user tokens. Existing stored credentials are
+  // never migrated or re-authorised automatically.
+  }>('device/code', { client_id: clientId, scope: 'repo offline_access' });
   if (!response.device_code || !response.user_code || response.verification_uri !== verification) {
     throw new Error('GitHub could not start device authorization.');
   }
@@ -267,13 +270,14 @@ async function finishConnection(connection: FinishingConnection) {
   try {
     const remaining = connection.expiresAt - Date.now();
     if (remaining <= 0) throw new Error('Sign-in timed out');
-    const { login, avatar_url: avatarUrl } = await new GitHubClient(connection.token).user(AbortSignal.timeout(Math.min(remaining, 12000)));
+    const { login, name: displayName, avatar_url: avatarUrl } = await new GitHubClient(connection.token).user(AbortSignal.timeout(Math.min(remaining, 12000)));
     if (!login) throw new Error('GitHub did not return an account');
     await writeConnection(async () => {
       if (!(await isCurrent())) return;
       await storage.saveAuth({
         token: connection.token,
         login,
+        displayName: displayName?.trim() || undefined,
         avatarUrl,
         expiresAt: connection.accessTokenExpiresAt,
         refreshToken: connection.refreshToken,

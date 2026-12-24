@@ -8,7 +8,7 @@ import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecor
 import { findCatalogProblem, problemFromUrl, problemId, progressWithCatalog, readSolutionCatalog } from './catalog';
 import { organizationPlan } from './organize';
 import { retrySchedule, syncFailure } from './retry';
-import { aquaChromeWebStoreUrl, commitMessage, languageLabel, platformLabel, readme, repoReadme, safePath, solutionPath } from '../shared/utils';
+import { aquaChromeWebStoreUrl, commitMessage, languageLabel, platformLabel, portfolioAssets, portfolioAssetPaths, portfolioMetadata, portfolioMetadataPath, readme, repoReadme, safePath, solutionPath } from '../shared/utils';
 import { activityPath, activitySvg, codingActivity } from '../shared/activity';
 
 const isAquaProject = (repository?: string) => repository?.toLowerCase() === 'chimataraghuram/aqua';
@@ -373,9 +373,11 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
   const { login, repository } = destination;
   for (let attempt = 0; ; attempt++) {
     const file = await client.conditionalFile(repository, 'README.md', branch);
-    const [shared, catalog] = await Promise.all([
+    const [shared, catalog, metadataFile, assetFiles] = await Promise.all([
       fetchProgress(client, destination, undefined, branch),
       readSolutionCatalog(client, { ...destination, branch }),
+      client.conditionalFile(repository, portfolioMetadataPath, branch),
+      Promise.all(Object.values(portfolioAssetPaths).map(path => client.conditionalFile(repository, path, branch))),
     ]);
     const known = mergeProgress(shared.entries, localProgress(await storage.history(), destination));
     const storedPaths = new Set(known.map(entry => entry.path));
@@ -409,7 +411,23 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
         return moved && languageLabel(entry.language, entry.path) === languageLabel(moved.language, moved.path)
           ? [{ ...entry, path: moved.path }] : [];
       });
-      const markdown = repoReadme(login, repository, progressRecords(linked, destination), { previousReadme, rootFolder, activity });
+      const savedAuth = await storage.auth();
+      const profile = savedAuth && savedAuth.login.toLowerCase() === login.toLowerCase()
+        ? { displayName: savedAuth.displayName, avatarUrl: savedAuth.avatarUrl }
+        : undefined;
+      const markdown = repoReadme(login, repository, progressRecords(linked, destination), { previousReadme, rootFolder, activity, profile });
+      const metadata = portfolioMetadata(login, repository, progressRecords(linked, destination));
+      const assets = portfolioAssets(login, repository, progressRecords(linked, destination), activity, profile);
+      for (const [path, content] of Object.entries(assets)) {
+        const index = Object.values(portfolioAssetPaths).indexOf(path as typeof portfolioAssetPaths[keyof typeof portfolioAssetPaths]);
+        const existing = assetFiles[index];
+        if (existing?.status !== 'found' || existing.text !== content) {
+          await client.putOnce(repository, path, branch, content, 'docs(aqua): update portfolio visual', existing?.status === 'found' ? existing.sha : undefined);
+        }
+      }
+      if (metadataFile.status !== 'found' || metadataFile.text !== metadata) {
+        await client.putOnce(repository, portfolioMetadataPath, branch, metadata, 'docs(aqua): update portfolio metadata', metadataFile.status === 'found' ? metadataFile.sha : undefined);
+      }
       if (file.status === 'found' && file.text === markdown) return;
       await client.putOnce(repository, 'README.md', branch, markdown, 'docs: update Aqua progress README', file.status === 'found' ? file.sha : undefined);
       return;
@@ -469,7 +487,7 @@ async function refreshProgress(publishLocal: boolean) {
     const currentAuth = await storage.auth();
     const current = selectedDestination(currentAuth, await storage.settings());
     if (currentAuth?.token !== auth.token || !current || progressKey(current) !== key) return;
-    await storage.saveProgress(key, { entries, etag, catalog, timeZone: snapshot.timeZone });
+    await storage.saveProgress(key, { entries, etag, catalog, timeZone: snapshot.timeZone, verifiedAt: Date.now() });
   }).catch(() => {});
   if (publishLocal && settings.autoSync && local.some(entry => !remoteIds.has(entry.id))) {
     // Publish prior successful local solves during the first refresh after an upgrade.
@@ -603,7 +621,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         !!destination && matchesSyncDestination(record.destination, destination.login, destination))
         .map(record => record.syncedAt ?? 0);
       const lastSyncedAt = Math.max(0, ...localDates, ...(cached?.entries ?? []).map(entry => entry.syncedAt ?? 0)) || null;
-      return { settings, auth: auth ? { login: auth.login, avatarUrl: auth.avatarUrl } : null, lastSyncedAt, githubConnection };
+      return { settings, auth: auth ? { login: auth.login, displayName: auth.displayName, avatarUrl: auth.avatarUrl } : null, lastSyncedAt, githubConnection };
     }
     case 'GET_STATE': {
       const [settings, auth, history, pending, githubConnection] = await Promise.all([
@@ -620,9 +638,9 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         return { ...record, submission };
       };
       return {
-        settings, auth: auth ? { login: auth.login, avatarUrl: auth.avatarUrl } : null,
+        settings, auth: auth ? { login: auth.login, displayName: auth.displayName, avatarUrl: auth.avatarUrl } : null,
         history: history.map(withoutCode), pending: pending.map(withoutCode),
-        progress, progressKey: key, githubConnection,
+        progress, progressKey: key, progressVerifiedAt: cached?.verifiedAt, githubConnection,
       };
     }
     case 'REFRESH_PROGRESS':
@@ -637,7 +655,12 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
       const problem = problemFromUrl(sender.url!);
       const destination = selectedDestination(auth, settings);
-      return { enabled: Boolean(destination && settings.autoSync && problem && settings.enabledPlatforms[problem.platform]),
+      // Keep the pill mounted while a supported platform is active even when
+      // authentication or repository configuration needs attention.  The pill
+      // is the user's recovery affordance; gating it on a valid destination
+      // made it disappear precisely when reconnect/repository guidance was
+      // needed.  Submission handlers still enforce auth/destination safety.
+      return { enabled: Boolean(!isAquaProject(settings.repository) && settings.repository && settings.branch && settings.autoSync && problem && settings.enabledPlatforms[problem.platform]),
         destinationKey: destination && progressKey(destination) };
     }
     case 'CHECK_PROBLEM': {
@@ -828,6 +851,9 @@ function canSend(message: Message, sender: chrome.runtime.MessageSender) {
     const url = chrome.runtime.getURL(page);
     return sender.url === url || sender.url!.startsWith(url + '?') || sender.url!.startsWith(url + '#');
   });
+  const welcomeUrl = chrome.runtime.getURL('welcome.html');
+  const welcomePage = sender.url === welcomeUrl || sender.url.startsWith(welcomeUrl + '?') || sender.url.startsWith(welcomeUrl + '#');
+  if (welcomePage) return message.type === 'CONNECT_GITHUB';
   if (message.type === 'OPEN_SYNC_RECOVERY') {
     return extensionPage || (sender.frameId === 0 && Boolean(problemFromUrl(sender.url)));
   }
@@ -851,7 +877,7 @@ function canSend(message: Message, sender: chrome.runtime.MessageSender) {
 }
 
 chrome.runtime.onMessage.addListener((raw, sender, respond) => {
-  if (raw?.type === 'AQUA_COPY_GITHUB_CODE') return;
+  if (raw?.type === 'AQUA_COPY_GITHUB_CODE' || raw?.type === 'OPEN_WELCOME_POPUP') return;
   if (!isMessage(raw) || !canSend(raw, sender)) {
     respond({ error: 'Invalid or unauthorized message' });
     return;

@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import '../popup/style.css';
+import './welcome.css';
 import AquaBackground from '../components/AquaBackground';
 import WinterEffects from '../components/winter/WinterEffects';
 import {
@@ -9,7 +10,7 @@ import {
   subscribeSeasonalThemesPreference,
   writeSeasonalThemesLocal,
 } from '../components/winter/seasonal/preference';
-import { aquaChromeWebStoreUrl } from '../../shared/utils';
+import type { GitHubConnectionState } from '../../shared/types';
 
 const CELEBRATION_EMOJIS = ['👋', '🎉', '✨', '🚀'];
 
@@ -31,12 +32,15 @@ const CELEBRATION_ITEMS = Array.from({ length: 18 }, (_, i) => {
 });
 
 function EmojiCelebration() {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(
+    () => typeof window !== 'undefined' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  );
 
   useEffect(() => {
+    if (!visible) return undefined;
     const timer = window.setTimeout(() => setVisible(false), 2800);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [visible]);
 
   if (!visible) return null;
 
@@ -97,63 +101,80 @@ function EmojiCelebration() {
 
 const STEPS = [
   {
-    badge: 'STEP 1',
-    badgeBg: 'rgba(251, 191, 36, 0.16)',
-    badgeColor: '#b45309',
-    gradient: 'linear-gradient(135deg, #fbbf24, #d97706)',
-    shadow: '0 6px 14px rgba(217, 119, 6, 0.24)',
+    badge: 'STEP 01',
+    accent: 'amber',
     icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 17v5" />
         <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
       </svg>
     ),
     title: 'Pin Aqua to Your Toolbar',
-    desc: 'Click the 🧩 Extensions puzzle icon in the top-right of Chrome, then click the Pin icon next to Aqua so it stays visible.',
+    desc: 'Click the Extensions puzzle icon in your browser toolbar, then pin Aqua so it stays easily accessible.',
   },
   {
-    badge: 'STEP 2',
-    badgeBg: 'rgba(168, 85, 247, 0.14)',
-    badgeColor: '#7e22ce',
-    gradient: 'linear-gradient(135deg, #c084fc, #7c3aed)',
-    shadow: '0 6px 14px rgba(124, 58, 237, 0.24)',
+    badge: 'STEP 02',
+    accent: 'purple',
     icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true">
+        <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.04.78 2.1v3.12c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
       </svg>
     ),
-    title: 'Click Aqua — Connect GitHub',
-    desc: 'Click the pinned Aqua icon and select Connect with GitHub. The Aqua page opens after you approve the connection, so you can choose a repository.',
+    title: 'Connect & Configure',
+    desc: 'Click the Aqua icon in your browser toolbar and select Connect with GitHub. Complete verification, then choose your repository and branch on the Aqua dashboard.',
   },
   {
-    badge: 'STEP 3',
-    badgeBg: 'rgba(59, 130, 246, 0.14)',
-    badgeColor: '#1d4ed8',
-    gradient: 'linear-gradient(135deg, #60a5fa, #2563eb)',
-    shadow: '0 6px 14px rgba(37, 99, 235, 0.24)',
+    badge: 'STEP 03',
+    accent: 'blue',
     icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true">
+        <path d="M13 2 3 14h7l-1 8 12-14h-7l1-6z" />
       </svg>
     ),
-    title: 'Solve & Submit — Auto-Sync!',
-    desc: 'Submit accepted solutions on LeetCode, GeeksforGeeks, CodeChef, or HackerRank — Aqua syncs them directly to your chosen GitHub repository.',
+    title: 'Solve & Auto-Sync',
+    desc: 'Solve problems on LeetCode, GeeksforGeeks, CodeChef or HackerRank. Aqua automatically saves accepted solutions to your selected GitHub repository.',
   },
   {
-    badge: 'PRIVACY FIRST',
-    badgeBg: 'rgba(20, 184, 166, 0.15)',
-    badgeColor: '#0f766e',
-    gradient: 'linear-gradient(135deg, #2dd4bf, #0284c7)',
-    shadow: '0 6px 14px rgba(2, 132, 199, 0.24)',
+    badge: 'OUR PROMISE',
+    accent: 'teal',
     icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
         <path d="m9 12 2 2 4-4" />
       </svg>
     ),
-    title: 'Privacy Zone Only',
-    desc: 'Aqua detects submissions on supported practice pages and does not track activity on unrelated sites.',
+    title: 'Privacy First',
+    desc: 'Aqua detects submissions on supported coding pages and does not track your activity on unrelated websites.',
+  },
+];
+
+const TRUST_ITEMS = [
+  {
+    label: 'Free Forever',
+    tone: 'blue',
+    icon: null,
+  },
+  {
+    label: 'Ad-free',
+    tone: 'amber',
+    icon: (
+      <svg className="welcome-trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m5.7 5.7 12.6 12.6" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Tracker-free',
+    tone: 'teal',
+    icon: (
+      <svg className="welcome-trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-2.33 3.39" />
+        <path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+        <path d="m2 2 20 20" />
+      </svg>
+    ),
   },
 ];
 
@@ -162,6 +183,43 @@ function WelcomeApp() {
   const [seasonalThemes, setSeasonalThemes] = useState<boolean>(() => readSeasonalThemesLocal());
   const [popupFallback, setPopupFallback] = useState(false);
   const [alertOpen, setAlertOpen] = useState(false);
+  const [githubConnection, setGithubConnection] = useState<GitHubConnectionState>({ status: 'idle' });
+  const [connecting, setConnecting] = useState(false);
+
+  const connectToGitHub = async () => {
+    if (connecting || githubConnection.status === 'finishing') return;
+    if (typeof chrome === 'undefined' || !chrome.runtime?.sendMessage) {
+      setGithubConnection({ status: 'error', error: 'Open Aqua from your browser toolbar to connect GitHub.' });
+      return;
+    }
+    setConnecting(true);
+    setGithubConnection({ status: 'idle' });
+    try {
+      const reply = await new Promise<unknown>((resolve) => {
+        chrome.runtime.sendMessage({ type: 'CONNECT_GITHUB' }, (response: unknown) => {
+          if (chrome.runtime.lastError) {
+            resolve({ error: chrome.runtime.lastError.message || 'Could not open GitHub. Try again.' });
+            return;
+          }
+          resolve(response);
+        });
+      });
+      if (reply && typeof reply === 'object' && 'status' in reply &&
+          typeof (reply as { status?: unknown }).status === 'string') {
+        setGithubConnection(reply as GitHubConnectionState);
+      } else {
+        const message = reply && typeof reply === 'object' && 'error' in reply &&
+          typeof (reply as { error?: unknown }).error === 'string'
+          ? (reply as { error: string }).error
+          : 'Could not open GitHub. Try again.';
+        setGithubConnection({ status: 'error', error: message });
+      }
+    } catch {
+      setGithubConnection({ status: 'error', error: 'Could not open GitHub. Try again.' });
+    } finally {
+      setConnecting(false);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -203,56 +261,40 @@ function WelcomeApp() {
       <AquaBackground dark={dark} />
 
       <EmojiCelebration />
-      <div
-        className="motion-reveal"
-        style={{
-          position: 'fixed',
-          top: '14px',
-          right: '24px',
-          zIndex: 20,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-end',
-          gap: '4px',
-          pointerEvents: 'none',
-        }}
-      >
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true" style={{ filter: 'drop-shadow(0 4px 10px rgba(2,132,199,0.35))' }}>
-          <path d="M12 40 C22 34, 30 24, 34 8" stroke="#0284c7" strokeWidth="3" strokeLinecap="round" strokeDasharray="4 4" />
-          <path d="M26 14 L34 6 L40 16" stroke="#0284c7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <span
-          style={{
-            padding: '5px 12px',
-            borderRadius: '9999px',
-            background: dark ? 'rgba(15,23,42,0.88)' : 'rgba(255,255,255,0.92)',
-            border: '1px solid rgba(14,165,233,0.45)',
-            color: dark ? '#7dd3fc' : '#0369a1',
-            fontSize: '11.5px',
-            fontWeight: 700,
-            boxShadow: '0 6px 16px rgba(2,132,199,0.16)',
-          }}
-        >
-          1. Click 🧩 above → 2. Pin Aqua → 3. Click Aqua!
-        </span>
-      </div>
 
-      <main className="options" style={{ maxWidth: '760px', padding: '28px 18px 42px' }}>
-        <section className="card" style={{ position: 'relative', textAlign: 'center', padding: '32px 26px 26px' }}>
-          <button
-            type="button"
-            className={`welcome-notification-help${alertOpen ? ' open' : ''}`}
-            aria-label="Notifications are enabled automatically for sync and device-code alerts"
-            aria-expanded={alertOpen}
-            onClick={() => setAlertOpen((v) => !v)}
-          >
-            🚨<span>Notifications are enabled automatically for sync &amp; device-code alerts.</span>
-          </button>
-          <div style={{ position: 'absolute', top: '20px', right: '20px' }}>
-            <div className="theme-segmented" role="group" aria-label="Theme">
+      <main className="options welcome-main">
+        <section className="card welcome-card">
+          <header className="welcome-header">
+            <button
+              type="button"
+              className={`welcome-notification-help${alertOpen ? ' open' : ''}`}
+              aria-label="Notifications are enabled automatically for sync and device-code alerts"
+              aria-expanded={alertOpen}
+              onClick={() => setAlertOpen((v) => !v)}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+              <span>Notifications are enabled automatically for sync &amp; device-code alerts.</span>
+            </button>
+
+            <div className="welcome-brand">
+              <div className="welcome-logo-plate">
+                <img
+                  src="/images/brand/aqua-logo.png"
+                  alt="Aqua"
+                  width={136}
+                  height={52}
+                />
+              </div>
+            </div>
+
+            <div className="welcome-theme theme-segmented" role="group" aria-label="Theme">
               <button
                 type="button"
                 className={`theme-seg-btn${!dark ? ' active' : ''}`}
+                aria-pressed={!dark}
                 onClick={() => setDark(false)}
               >
                 ☀️ Light
@@ -260,94 +302,105 @@ function WelcomeApp() {
               <button
                 type="button"
                 className={`theme-seg-btn${dark ? ' active' : ''}`}
+                aria-pressed={dark}
                 onClick={() => setDark(true)}
               >
                 🌙 Dark
               </button>
             </div>
-          </div>
-          <div style={{ display: 'inline-flex', padding: '8px 16px', borderRadius: '18px', background: dark ? 'rgba(15,23,42,0.7)' : 'rgba(255,255,255,0.85)', boxShadow: '0 10px 26px rgba(2,132,199,0.18)', border: '1px solid rgba(56,189,248,0.28)', marginBottom: '14px' }}>
-            <img
-              src="/images/brand/aqua-logo.png"
-              alt="Aqua"
-              width={136}
-              height={52}
-              style={{ objectFit: 'contain', display: 'block' }}
-            />
+          </header>
+
+          <div className="welcome-intro">
+            <h1 className="welcome-title">Welcome to Aqua! 🎉</h1>
+            <p className="welcome-tagline">⚡ Solve More. Code More. Manage Less. ⚡</p>
+            <p className="subtitle welcome-lede">Your coding journey, automatically organised on GitHub.</p>
+            <button
+              type="button"
+              className="welcome-connect-btn"
+              onClick={connectToGitHub}
+              disabled={connecting || githubConnection.status === 'finishing'}
+              aria-busy={connecting || githubConnection.status === 'finishing'}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+              </svg>
+              <span>
+                {githubConnection.status === 'finishing'
+                  ? 'Finishing sign-in…'
+                  : connecting
+                    ? 'Opening GitHub…'
+                    : githubConnection.status === 'pending'
+                      ? 'Return to GitHub'
+                      : 'Connect with GitHub'}
+              </span>
+              <svg className="welcome-connect-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </button>
+            {githubConnection.status === 'error' && (
+              <p className="welcome-connect-error" role="status">{githubConnection.error}</p>
+            )}
+            <ul className="welcome-trust" aria-label="Aqua highlights">
+              {TRUST_ITEMS.map((item) => (
+                <li key={item.label} className={`welcome-trust-item trust-${item.tone}`}>
+                  {item.icon ? (
+                    <>
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </>
+                  ) : (
+                    <span className="welcome-trust-inline">
+                      <span className="welcome-trust-infinity" aria-hidden="true">∞</span>{' '}{item.label}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <h1 style={{ margin: '0 0 6px', fontSize: '26px', fontWeight: 800, letterSpacing: '-0.02em' }}>
-            Welcome to Aqua! 🎉
-          </h1>
-          <p style={{ margin: '0 auto 4px', fontSize: '13.5px', fontWeight: 700 }}>
-            ⚡ Solve More. Code More. Manage Less ⚡
-          </p>
-          <p className="subtitle" style={{ margin: '0 auto 20px', maxWidth: '520px', fontSize: '13px', lineHeight: 1.5 }}>
-            You&apos;re 30 seconds away from automatic GitHub syncing.
-          </p>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px', marginBottom: '18px', textAlign: 'left' }}>
-            {STEPS.map((s) => (
-              <div
-                key={s.badge}
-                style={{
-                  padding: '14px 15px',
-                  borderRadius: '14px',
-                  border: '1px solid rgba(148,163,184,0.25)',
-                  background: dark ? 'rgba(15,23,42,0.55)' : 'rgba(255,255,255,0.75)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '9px' }}>
-                  <div
-                    style={{
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '9px',
-                      background: s.gradient,
-                      boxShadow: s.shadow,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {s.icon}
-                  </div>
-                  <span
-                    style={{
-                      padding: '3px 9px',
-                      borderRadius: '9999px',
-                      fontSize: '10.5px',
-                      fontWeight: 800,
-                      letterSpacing: '0.04em',
-                      background: s.badgeBg,
-                      color: s.badgeColor,
-                    }}
-                  >
-                    {s.badge}
-                  </span>
+          <div className="welcome-steps">
+            {STEPS.map((step) => (
+              <article key={step.title} className={`welcome-step-card accent-${step.accent}`}>
+                <div className="welcome-step-head">
+                  <span className="welcome-step-icon" aria-hidden="true">{step.icon}</span>
+                  <span className="welcome-step-badge">{step.badge}</span>
                 </div>
-                <div style={{ fontSize: '13.5px', fontWeight: 700, marginBottom: '4px' }}>{s.title}</div>
-                <div className="subtitle" style={{ fontSize: '11.5px', lineHeight: 1.45, margin: 0 }}>{s.desc}</div>
-              </div>
+                <h2 className="welcome-step-title">{step.title}</h2>
+                <p className="welcome-step-desc">{step.desc}</p>
+              </article>
             ))}
           </div>
 
           <div className="welcome-developer-banner">
-            👨‍💻 Built by an <span aria-label="Indian" role="img">🇮🇳</span> Indian student developer — A student never wants your data🔒
+            <span className="welcome-dev-icon" role="img" aria-label="Developer">👨‍💻</span>
+            <span>
+              Built by an <span role="img" aria-label="Indian flag">🇮🇳</span> Indian student developer — A student never wants your data. <span role="img" aria-label="Privacy lock">🔒</span>
+            </span>
           </div>
 
-          {popupFallback && <p className="subtitle welcome-popup-fallback" role="status">Click the pinned Aqua icon to open the welcome popup and connect GitHub.</p>}
+          {popupFallback && (
+            <p className="subtitle welcome-popup-fallback" role="status">
+              Automatic popup didn&apos;t open — click the pinned Aqua icon in your browser toolbar, then choose Connect with GitHub.
+            </p>
+          )}
 
-          <div style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.05em', color: 'var(--accent-danger, #b91c1c)' }}>
-            COOKED BY RAGHU ❤️
-          </div>
-          <a className="dev-footer-pill" href={aquaChromeWebStoreUrl} target="_blank" rel="noreferrer" style={{ marginTop: '12px' }}>
-            <img src="/images/ui/chrome-web-store.png" alt="" width="16" height="16" />
-            Aqua on the Chrome Web Store
-          </a>
+          <p className="welcome-credit">COOKED BY RAGHU ❤️</p>
         </section>
+
+        <aside className="welcome-pin-guide" aria-label="Pin Aqua to your toolbar">
+          <svg className="welcome-pin-arrow" width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M12 40 C22 34, 30 24, 34 8" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="4 4" />
+            <path d="M26 14 L34 6 L40 16" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <ol className="welcome-pin-steps">
+            <li>Click the Extensions icon.</li>
+            <li>Pin Aqua.</li>
+            <li>Click Aqua to get started.</li>
+          </ol>
+        </aside>
       </main>
+
       <WinterEffects variant="page" enabled={seasonalThemes} />
     </>
   );

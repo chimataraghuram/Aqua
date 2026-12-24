@@ -2,6 +2,14 @@
 
 All notable changes to **Aqua by TechBoy** are documented in this file.
 
+## [1.5.0] — Unreleased: Portfolio and Repository Presentation
+
+- Added deterministic, versioned `.aqua/portfolio-metadata.json` for managed user-repository README state.
+- Improved the self-maintaining portfolio README with unique-problem accounting, platform/language/difficulty summaries, rolling activity, searchable catalogs, and the 10,000-problem milestone.
+- Removed third-party badge and typing-image dependencies from generated READMEs; platform labels and branding now render without external chart services.
+- Metadata and README updates are content-addressed and skipped when unchanged, preserving idempotent synchronization.
+- Reorganised the source repository README around installation, features, privacy, portfolios and contribution guides; corrected verification-copy instructions and removed obsolete permission claims from current documentation.
+
 ## [1.4.5] — GitHub Authentication Reliability
 
 - Preserved legacy non-expiring GitHub tokens while storing optional expiry and refresh metadata for newly issued OAuth credentials.

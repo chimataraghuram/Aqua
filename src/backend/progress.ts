@@ -17,6 +17,7 @@ export interface ProgressEntry {
 }
 
 export interface ProgressSnapshot {
+  verifiedAt?: number;
   entries: ProgressEntry[];
   etag?: string;
   catalog?: ProgressEntry[];

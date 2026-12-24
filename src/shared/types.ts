@@ -80,6 +80,7 @@ export interface Auth {
   token: string;
   login: string;
   avatarUrl?: string;
+  displayName?: string;
   /** Optional OAuth metadata. Legacy installations omit these fields. */
   expiresAt?: number;
   refreshToken?: string;

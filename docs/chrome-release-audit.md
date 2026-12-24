@@ -1,5 +1,7 @@
 # Aqua by TechBoy Chrome Web Store release audit
 
+This file records historical candidate audits, not the v1.5.0 release status. References below to `clipboardWrite` and `offscreen` describe earlier builds; both permissions are absent from the current source. See the [current permission reference](permissions-reference.md) and [documentation review](v1.5.0-repository-presentation.md) for current findings.
+
 ## v1.4.0 candidate audit
 
 | Area | Review result |
