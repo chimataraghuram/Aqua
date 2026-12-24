@@ -1,3 +1,5 @@
+## Brand Header
+
 <div align="center">
 
 <img src="public/images/brand/aqua-logo.png" alt="Aqua by TechBoy Logo" width="320" />
@@ -10,12 +12,16 @@ Aqua is a free, privacy-first browser extension that automatically syncs accepte
 
 **Focus on solving problems. Let Aqua handle the organization.**
 
-**Turn your GitHub into a recruiter-readable coding portfolio, automatically.**
+**Build a structured GitHub coding portfolio, automatically.**
+
+🇮🇳 Built by an Indian student developer.
 
 Free · Ad-free · Tracker-free · Source-available
 
 <p>
   <a href="https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi"><img src="https://img.shields.io/badge/Chrome_Web_Store-Install_Aqua-4285F4?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIxIiByeD0iMyIgZmlsbD0iI2VlZSIvPjxyZWN0IHg9IjgiIHk9IjQiIHdpZHRoPSI4IiBoZWlnaHQ9IjIiIHJ4PSIxIiBmaWxsPSIjYWFhIi8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iOCIgZmlsbD0iIzM0YTg1MyIvPjxwYXRoIGQ9Ik01IDExYTggOCAwIDAgMSAxNC0xSDEybC00IDd6IiBmaWxsPSIjZWE0MzM1Ii8%2BPHBhdGggZD0iTTE5IDEwYTggOCAwIDAgMS03IDEzbDQtOC00LTV6IiBmaWxsPSIjZmJiYzA0Ii8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iNC41IiBmaWxsPSIjZmZmIi8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxNSIgcj0iMy42IiBmaWxsPSIjNDI4NWY0Ii8%2BPC9zdmc%2B" alt="Install Aqua from Chrome Web Store" /></a>
+  <a href="https://techboy.bbroot.com/aqua"><img src="https://img.shields.io/badge/Official_Website-TechBoy-0284c7?style=for-the-badge" alt="Official Aqua website" /></a>
+  <a href="https://techboy.bbroot.com/aqua/docs"><img src="https://img.shields.io/badge/Documentation-Read_Guide-334155?style=for-the-badge" alt="Aqua documentation" /></a>
 </p>
 <p>
   <a href="https://github.com/chimataraghuram/Aqua/releases/latest"><img src="https://img.shields.io/badge/GitHub_Releases-Manual_Install-0284c7?style=for-the-badge&logo=github&logoColor=white" alt="GitHub releases — manual installation" /></a>
@@ -29,99 +35,27 @@ Free · Ad-free · Tracker-free · Source-available
 
 </div>
 
-> **Chrome Web Store status:** Approved and published on 18 December 2026 (maintainer-reported). [Install Aqua from Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi). GitHub releases are separate manual-install builds. Check each release’s notes and checksum; an earlier GitHub ZIP may differ from the Store build.
+**Source: v1.5.0 in development.** Aqua is available on the Chrome Web Store. The published Store version and GitHub releases have separate histories; this source version does not imply Store publication.
 
-**Source build version:** 1.4
-
-[![Quick Start](https://img.shields.io/badge/Quick_Start-334155?style=flat-square&logo=rocket&logoColor=white)](#quick-start) [![Features](https://img.shields.io/badge/Features-334155?style=flat-square&logo=lightning&logoColor=white)](#features) [![Screenshots](https://img.shields.io/badge/Screenshots-334155?style=flat-square&logo=image&logoColor=white)](#aqua-in-action) [![Platforms](https://img.shields.io/badge/Platforms-334155?style=flat-square&logo=stackblitz&logoColor=white)](#supported-platforms) [![Privacy](https://img.shields.io/badge/Privacy-334155?style=flat-square&logo=letsencrypt&logoColor=white)](#privacy--security) [![Development](https://img.shields.io/badge/Development-334155?style=flat-square&logo=github&logoColor=white)](#architecture--development) [![Support](https://img.shields.io/badge/Support-334155?style=flat-square&logo=github&logoColor=white)](#documentation--support)
+[What is Aqua?](#what-is-aqua) · [Aqua in Action](#aqua-in-action) · [Features](#features) · [Supported Platforms](#supported-platforms) · [Quick Start](#quick-start) · [Your Coding Portfolio](#your-coding-portfolio) · [Privacy & Security](#privacy--security) · [Why Aqua?](#why-aqua) · [Browser Compatibility](#browser-compatibility) · [Documentation & Support](#documentation--support) · [Architecture & Development](#architecture--development) · [Reliability & Testing](#reliability--testing) · [Future Roadmap](#future-roadmap) · [Contributing](#contributing) · [License & Legal](#license--legal) · [Meet the Developer](#meet-the-developer) · [Footer](#footer)
 
 ---
 
-## Why Aqua?
+## What is Aqua?
 
-> ⭐ **Built by a student, inspired by real student challenges.** <br />
-> ⭐ **Completely free, ad-free, and tracker-free — focus on coding, not managing code.**
+Aqua by TechBoy is a browser extension for students and developers practising on LeetCode, GeeksforGeeks, CodeChef and HackerRank. It saves accepted solutions to a chosen GitHub repository and branch, organises files, and maintains a coding portfolio with recorded statistics and solution links.
 
-As an Indian student, I know how challenging it is to balance college life, assignments, projects, and daily responsibilities. Solving problems on coding platforms takes time and focus — understanding the problem, exploring different approaches, choosing the right algorithm, writing the code, and finally submitting it. On busy days, I would sometimes find myself solving a problem late at night just to keep my coding streak alive.
-
-Even after getting an accepted result, my work wasn't finished. I still had to manually copy the code, organize files, record problem details, and push everything to GitHub. I wanted to keep a consistent record of my practice and build a coding portfolio, but those repetitive tasks took time away from learning and solving the next problem.
-
-Having personally used similar extensions, I appreciated their convenience, but wanted an alternative without advertisements, paid features, or usage tracking. My intention was never to compete with other extensions. It was to solve a problem I personally faced and help other students facing similar challenges. That's what inspired me to build Aqua — **completely free, ad-free, tracker-free, privacy-focused, and simple enough for beginners.**
-
-I named this extension **Aqua**, derived from the Latin word for water. Just as water adapts to the shape of any container, Aqua is designed to adapt across supported coding platforms, allowing verified, accepted solutions to flow directly into GitHub. That philosophy extends to its intuitive interface, one-time setup, and dedicated **Privacy Zone**. Simply install Aqua, connect GitHub, and choose your repository and branch. Aqua handles the repetitive work so you can focus on learning, coding, and solving problems.
-
-**Aqua — Solve more. Code more. Manage less.**
-
----
-
-## Quick Start
-
-1. **Install Aqua.** [Get Aqua from Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi). For manual installation and local builds, see the [installation guide](docs/installation.md).
-2. **Connect GitHub.** Pin Aqua and click **Connect with GitHub** in the popup. GitHub opens directly. If it asks for the one-time code, press **Ctrl+V** if Aqua copied it or use the code from the system notification. Aqua opens the **Aqua** page when GitHub confirms authorization.
-3. **Choose where solutions go.** Select an existing repository and branch, or create one from the Aqua page. Aqua automatically selects the new repo and switches to **Use existing**. New repositories default to **Public** so people can see the work you choose to share.
-4. **Start solving.** All four supported platforms sync automatically after you link a repository and branch. Aqua saves the answer code after an accepted result, organizes the files, and maintains the linked branch’s root README. Click the status pill to open the saved file on GitHub.
-
-> [!IMPORTANT]
-> GitHub authorization requests the `repo` scope, which can cover multiple public and private repositories. Sync targets the selected repository and branch. Linking replaces and maintains that branch’s root README; the About metadata option is on by default. New repositories default to Public, where anyone can see synced code. Choose Private if needed and disable About updates to keep existing metadata. Use a dedicated practice repository if you want to preserve an existing README.
-
-### What linking a repository authorizes
-
-**Why Aqua manages your README:** Aqua intentionally maintains a structured root README so students can turn accepted solutions into a recruiter-readable coding portfolio. Platform and problem organization, solve totals, difficulty and progress help visitors understand coding practice without visiting each coding platform. Linking replaces the existing root README on the selected branch; earlier committed versions remain in Git history. Use a dedicated practice repository if you want to preserve an existing README.
-
-**Why Public is the default:** New repositories default to Public to make a portfolio shareable with recruiters and peers. Anyone can view public solutions and progress; choose Private before creation if you prefer restricted access. Existing repository visibility is unchanged. Automatic commits can contribute to the GitHub contribution graph when they meet GitHub's eligibility rules; public visibility is not required and contributions are not guaranteed. Private contribution counts can also be displayed through GitHub profile settings.
-
-
-The optional About setting can replace the repository-wide description, website and topics; turn it off before confirming to preserve them. The linked branch’s managed README is a separate feature, and earlier committed versions stay in Git history. GitHub determines which commits qualify for your contribution graph. [GitHub setup](docs/github-setup.md) · [Contribution rules](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions)
-
-<details>
-<summary>Example repository structure</summary>
-
-```text
-your-repo/
-├── README.md
-├── LeetCode/
-│   └── 0009-palindrome-number/
-│       ├── 0009-palindrome-number.py
-│       └── README.md
-├── GeeksforGeeks/
-├── CodeChef/
-└── HackerRank/
-```
-
-</details>
-
----
-
-## Features
-
-- **Accepted-only sync** — Syncs after a fresh accepted verdict on four supported platforms.
-- **Repository organization** — Creates platform and problem folders, maintains the root README, and skips recognized duplicates.
-- **One-time GitHub setup** — Link an existing repository and branch or create a new one.
-- **Coding progress** — Track solves, difficulty, streaks and reminders; shared progress is stored in your linked GitHub repository.
-- **Live status pill** — Follow syncing, success and retry states inside supported coding workspaces.
-- **Privacy Zone** — No submission tracking on unrelated websites; no developer-operated backend or analytics.
-
-<details>
-<summary>More feature details</summary>
-
-- **GitHub sign-in:** Aqua shows the verification code in a notification and dedicated verification page. The code is copied only when you explicitly choose a Copy action.
-- **File layout:** `<Platform>/<id>-<slug>/<id>-<slug>.<ext>` by default. Optional problem READMEs link to the original question and solution and include available metadata.
-- **Progress across browsers:** Link the same account, repository and branch on each installation. Aqua refreshes at startup, roughly every five minutes while running, and when the regular popup opens.
-- **Already solved:** Recognized existing solutions keep their paths. Re-solving a recognized problem does not replace the existing file or extend the streak, even in a different language.
-- **Protected branches:** When GitHub requires and permits it, Aqua can create a separate branch and open a pull request; other failed writes can be retried.
-- **Store updates:** Chrome distributes published updates automatically. Aqua waits for a quiet moment before requesting an early reload, avoiding active coding tabs, Aqua pages and in-flight syncs. Permission increases may require approval. Manual GitHub builds must be updated separately.
-
-</details>
+Connect GitHub, confirm a destination and solve problems. Aqua handles supported accepted submissions directly from your browser, reducing manual copying, file organisation and progress updates. Your solution code remains yours.
 
 ---
 
 ## Aqua in Action
 
-This walkthrough combines interface captures and promotional illustrations. Accounts, repositories, and progress shown in the illustrations are examples. Open an image at full size to read the details on a small screen.
+These retained captures and promotional illustrations show earlier Aqua interfaces, not final v1.5.0 screenshots. Illustrated accounts, repositories and counts are demonstration data. Open images at full size for details.
 
 ### Getting Started
 
-1. Pin Aqua and select **Connect with GitHub**. After GitHub verifies your sign-in, Aqua opens its setup page.
+1. Pin Aqua and select **Connect with GitHub**. Aqua opens its dedicated verification page; explicitly copy the code and continue to GitHub.
 
 ![Aqua welcome popup with the Connect with GitHub button](assets/screenshots/01-welcome-connect.png)
 
@@ -146,6 +80,9 @@ GitHub authorizes Aqua with the OAuth `repo` scope. Your selected repository and
 ![Illustrative connected GitHub account with an active demo repository and branch](assets/screenshots/04-github-connected.png)
 
 </details>
+
+<details>
+<summary>Sync states, progress and Privacy Zone walkthrough</summary>
 
 ### Sync & Organization
 
@@ -176,11 +113,97 @@ The illustration places the status pill in the toolbar. In Aqua, the pill appear
 
 </details>
 
-### Automated Repository Organization
+### Coding Streaks & Progress
+
+Track your daily coding streak, difficulty breakdown (Easy, Medium, Hard), total problems solved, and end-of-day reminders. The illustrated 99-day streak and solve counts are demo data.
+
+![Build your coding streak — Aqua popup showing daily streak, difficulty breakdown, total problems solved, and daily reminders](assets/screenshots/14-coding-streak.png)
+
+### Privacy Zone
+
+On identified unrelated pages, the Privacy Zone popup shows a lock and says **“Aqua does not track activity on this page.”** These pages use the grey toolbar icon. Identifiable browser pages and extension stores use the blue icon. If the browser hides a tab’s address, Aqua uses the grey icon and cached popup progress unless it can identify its own extension page. Scheduled progress checks against the linked GitHub repository can still run independently of the open website. [Privacy policy](PRIVACY.md)
+
+![Privacy Zone popup illustration showing the lock, four supported platforms, and the magnified grey Aqua toolbar icon](assets/screenshots/15-privacy-zone.png)
+
+</details>
+
+---
+
+## Features
+
+| Area | Available in the v1.5.0 source |
+| --- | --- |
+| **Automatic Solution Syncing** | Submitted source is captured on supported routes and uploaded only after a fresh accepted verdict. Recognised existing problems are skipped. |
+| **Repository Organisation** | Platform/problem folders, configurable paths, branch selection, optional problem documentation and optional About updates. |
+| **Coding Portfolio** | Managed README, SVG statistics, difficulty/language summaries, heatmap, milestones, recently solved problems and expandable catalogues. |
+| **Progress & Streaks** | Unique recorded problems, difficulty totals, current/longest streaks and reminders. Undated files do not create streak days. |
+| **Reliability & Recovery** | Persistent destination-bound retry queue, bounded retries, repository validation and authentication recovery. Refresh-capable tokens can rotate; genuine revocation may require reconnection. |
+| **Privacy & Security** | Direct GitHub communication, local credentials, Privacy Zone, no advertising, developer-operated tracking or automatic clipboard access. |
+| **User Experience** | Compact status pills, already-solved navigation, light/dark themes, reduced motion, calendar-based seasonal effects and bundled What's New announcements. |
+
+These are source capabilities. Build success does not establish live acceptance on every browser/platform combination.
+
+---
+
+## Supported Platforms
+
+| Platform | Auto-Sync | Aqua Pill (Syncing & Synced) | Problem `README.md` | Already Solved Detection |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="public/images/platforms/leetcode.png" width="22" height="22" alt="LeetCode" /><br />[**LeetCode**](https://leetcode.com/) | ✅ | ✅ | ✅ | ✅ |
+| <img src="public/images/platforms/gfg.png" width="22" height="22" alt="GeeksforGeeks" /><br />[**GeeksforGeeks**](https://www.geeksforgeeks.org/) | ✅ | ✅ | ✅ | ✅ |
+| <img src="public/images/platforms/codechef.png" width="22" height="22" alt="CodeChef" /><br />[**CodeChef**](https://www.codechef.com/) | ✅ | ✅ | ✅ | ✅ |
+| <img src="public/images/platforms/hackerrank.png" width="22" height="22" alt="HackerRank" /><br />[**HackerRank**](https://www.hackerrank.com/) | ✅ | ✅ | ✅ | ✅ |
+
+The Aqua sync pill scales down in narrow browser windows. On LeetCode it stays in the Code header when there’s room and moves to the upper right if the header is too narrow or offscreen.
+
+The popup shows connection and repository setup, the streak and progress dashboard, or Privacy Zone as appropriate. GitHub verification and sync results can appear in browser notifications. The Aqua, welcome, and goodbye pages offer Light and Dark controls. The UI uses labelled controls, live status announcements for changing state, and reduced-motion handling for some animations. The maintainer reports manual accessibility and dark-mode checks. [Popup](src/frontend/popup/main.tsx) · [Aqua page](src/frontend/options/main.tsx) · [UI styles](src/frontend/popup/style.css)
+
+---
+
+## Quick Start
+
+1. **Install Aqua.** [Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi), or follow the [manual installation guide](docs/installation.md).
+2. **Open the extension** and select **Connect with GitHub**.
+3. **Open Aqua's dedicated verification page.** The code appears there; it is **not delivered by SMS or email**.
+4. **Select Copy Code & Continue to GitHub.** Copying happens only after this explicit action. If unavailable, select and copy the displayed code manually.
+5. **Complete GitHub authorisation**, then return to Aqua.
+6. **Select or create a repository, choose a branch and confirm.** Review visibility and About metadata before confirming.
+7. **Solve and submit a problem.** Aqua uploads after a fresh accepted verdict. Click **Synced** to open the saved destination.
+
+### What linking a repository authorizes
+
+> [!IMPORTANT]
+> GitHub OAuth requests the broad `repo` scope, which may cover multiple public and private repositories. Your selected destination controls automatic sync, not the token's scope. New repositories default to **Public**; choose **Private** before creation when needed. Existing visibility stays unchanged. Linking replaces and maintains the selected branch's root README; earlier committed versions remain in Git history. About metadata updates are optional and on by default, and can replace the description, website and topics. Disable that option to preserve them. Use a dedicated practice repository to avoid replacing an existing README.
+
+Read [GitHub setup](docs/github-setup.md) and [Privacy & Security](#privacy--security) before linking.
+
+<details>
+<summary>Example repository structure</summary>
+
+```text
+your-repo/
+├── README.md
+├── .aqua/                 # Progress, metadata and generated visuals
+├── LeetCode/
+│   └── 0009-palindrome-number/
+│       ├── 0009-palindrome-number.py
+│       └── README.md       # Optional problem documentation
+├── GeeksforGeeks/
+├── CodeChef/
+└── HackerRank/
+```
+
+</details>
+
+---
+
+## Your Coding Portfolio
+
+The v1.5.0 source generates a personalised header, coding overview cards, platform statistics, difficulty distribution, language statistics, activity heatmap, current and longest streaks, milestones, recently solved problems and expandable problem catalogues. Advanced graphics use locally generated SVG files under `.aqua/`; native links and expandable navigation remain functional.
 
 Aqua puts accepted code in platform folders, updates the repository’s About description, website, and topics if enabled, and automatically generates and maintains the root README with total solves, platform progress, and links to your saved code.
 
-Aqua creates the four supported platform folders in new repositories it creates. When linking an existing repository, and on later syncs, Aqua automatically organizes identifiable legacy solutions and clears empty placeholders from older builds. Other files stay in place. The generated README lists platforms with saved solutions, most recently active first, and shows up to 12 months of recorded coding activity.
+Aqua creates the four supported platform folders in new repositories it creates. When linking an existing repository, and on later syncs, Aqua automatically organizes identifiable legacy solutions and clears empty placeholders from older builds. Other files stay in place. The generated README lists all four supported platforms and shows up to 12 months of recorded coding activity.
 
 **Duplicate detection** preserves the existing solution and solve date when Aqua recognizes a problem in the linked branch. **Smart Problem Search** in the generated repository README lets you browse synced problems by platform, difficulty, topic, or language and find names in the full catalog with your browser’s Find command.
 
@@ -203,76 +226,9 @@ The Aqua page shows the last recorded successful sync. The popup’s **Open Aqua
 
 </details>
 
-### Coding Streaks & Progress
+**Visual validation pending:** these images are legacy examples. Final v1.5.0 GitHub-rendered light/dark captures are still needed. Catalogues use native expandable groups and browser Find; interactive search, dropdown filters and static pagination for very large histories are not implemented.
 
-Track your daily coding streak, difficulty breakdown (Easy, Medium, Hard), total problems solved, and end-of-day reminders. The illustrated 99-day streak and solve counts are demo data.
-
-![Build your coding streak — Aqua popup showing daily streak, difficulty breakdown, total problems solved, and daily reminders](assets/screenshots/14-coding-streak.png)
-
-### Privacy Zone
-
-On identified unrelated pages, the Privacy Zone popup shows a lock and says **“Aqua does not track activity on this page.”** These pages use the grey toolbar icon. Identifiable browser pages and extension stores use the blue icon. If the browser hides a tab’s address, Aqua uses the grey icon and cached popup progress unless it can identify its own extension page. Scheduled progress checks against the linked GitHub repository can still run independently of the open website. [Privacy policy](PRIVACY.md)
-
-![Privacy Zone popup illustration showing the lock, four supported platforms, and the magnified grey Aqua toolbar icon](assets/screenshots/15-privacy-zone.png)
-
----
-
-## Supported Platforms
-
-| Platform | Auto-Sync | Aqua Pill (Syncing & Synced) | Problem `README.md` | Already Solved Detection |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="public/images/platforms/leetcode.png" width="22" height="22" alt="LeetCode" /><br />[**LeetCode**](https://leetcode.com/) | ✅ | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/gfg.png" width="22" height="22" alt="GeeksforGeeks" /><br />[**GeeksforGeeks**](https://www.geeksforgeeks.org/) | ✅ | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/codechef.png" width="22" height="22" alt="CodeChef" /><br />[**CodeChef**](https://www.codechef.com/) | ✅ | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/hackerrank.png" width="22" height="22" alt="HackerRank" /><br />[**HackerRank**](https://www.hackerrank.com/) | ✅ | ✅ | ✅ | ✅ |
-
-The Aqua sync pill scales down in narrow browser windows. On LeetCode it stays in the Code header when there’s room and moves to the upper right if the header is too narrow or offscreen.
-
-The popup shows connection and repository setup, the streak and progress dashboard, or Privacy Zone as appropriate. GitHub verification and sync results can appear in browser notifications. The Aqua, welcome, and goodbye pages offer Light and Dark controls. The UI uses labelled controls, live status announcements for changing state, and reduced-motion handling for some animations. The maintainer reports manual accessibility and dark-mode checks. [Popup](src/frontend/popup/main.tsx) · [Aqua page](src/frontend/options/main.tsx) · [UI styles](src/frontend/popup/style.css)
-
----
-
-## Browser & OS Compatibility
-
-Aqua is designed for desktop browsers. Chrome 120+ is the primary release target. The maintainer reports live sync testing in a Chromium-based browser; other builds and operating systems are not all independently live-tested. Firefox desktop 140+ has a native build, and Safari is source packaging for Xcode, not an App Store release.
-
-<details>
-<summary>Browser build and availability matrix</summary>
-
-| Browser | Status | Notes |
-| :---: | :---: | :--- |
-| <img src="https://cdn.simpleicons.org/googlechrome/4285F4" width="22" height="22" alt="Google Chrome" /><br />[**Google Chrome**](https://www.google.com/chrome/) | Build Available | Native MV3 build (`build:chrome`) |
-| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/safari/safari.svg" width="22" height="22" alt="Apple Safari" /><br />[**Apple Safari**](https://www.apple.com/safari/) | Source Packaging | Safari WebExtension source (`build:safari-source` + Xcode) |
-| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/edge/edge.svg" width="22" height="22" alt="Microsoft Edge" /><br />[**Microsoft Edge**](https://www.microsoft.com/edge) | Build Available | Native MV3 build (`build:edge`) |
-| <img src="https://cdn.simpleicons.org/firefoxbrowser/FF7139" width="22" height="22" alt="Mozilla Firefox" /><br />[**Mozilla Firefox**](https://www.mozilla.org/firefox/) | Native build for desktop 140+ | [Firefox build and installation](docs/installation.md#firefox-desktop) |
-| <img src="https://cdn.simpleicons.org/opera/FF1B2D" width="22" height="22" alt="Opera" /><br />[**Opera**](https://www.opera.com/) | Build Available | Native MV3 build (`build:opera`) |
-| <img src="https://cdn.simpleicons.org/brave/FB542B" width="22" height="22" alt="Brave" /><br />[**Brave**](https://brave.com/) | Build Available | Native MV3 build (`build:brave`) |
-| <img src="https://cdn.simpleicons.org/vivaldi/EF3939" width="22" height="22" alt="Vivaldi" /><br />[**Vivaldi**](https://vivaldi.com/) | Build Available | Native MV3 build (`build:vivaldi`) |
-| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/chromium/chromium.svg" width="22" height="22" alt="Chromium" /><br />[**Chromium**](https://www.chromium.org/) | Build Available | Native MV3 build (`build:chromium`) |
-| <img src="https://cdn.simpleicons.org/arc/FCBFBD" width="22" height="22" alt="Arc" /><br />[**Arc**](https://arc.net/) | Build Available | Native MV3 build (`build:arc`) |
-| <img src="https://cdn.simpleicons.org/perplexity/1FB8CD" width="22" height="22" alt="Perplexity Comet" /><br />[**Perplexity Comet**](https://www.perplexity.ai/comet) | Build Available | Native MV3 build (`build:comet`) |
-| 🌐<br />[**UC Browser (Desktop)**](https://www.ucweb.com/) | Build Available | Native MV3 build (`build:uc`) |
-| <img src="https://cdn.simpleicons.org/samsung/597DDE" width="22" height="22" alt="Samsung Internet" /> <img src="https://cdn.simpleicons.org/duckduckgo/DE5833" width="22" height="22" alt="DuckDuckGo" /><br />[**Samsung Internet**](https://www.samsung.com/global/galaxy/apps/samsung-internet/) / [**DuckDuckGo**](https://duckduckgo.com/) | Unavailable | DuckDuckGo limits extension installation to [selected password managers](https://duckduckgo.com/duckduckgo-help-pages/passwords-autofill/adding-third-party-extensions). |
-
-</details>
-
-<details>
-<summary>Desktop operating system verification</summary>
-
-| Operating System | Browser targets | Verification |
-| :---: | :--- | :--- |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/windows11/windows11-original.svg" width="22" height="22" alt="Windows" /><br />**Windows** (10 / 11) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Firefox | Live sync was exercised in a Chromium-based browser. The remaining browser entries are build targets. |
-| <img src="https://cdn.simpleicons.org/apple/808080" width="22" height="22" alt="macOS" /><br />**macOS** (Intel & Apple Silicon) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Arc, Firefox, Safari | Browser build targets. Safari provides source packaging for Xcode. Live macOS verification is pending. |
-| <img src="https://cdn.simpleicons.org/linux/FCC624" width="22" height="22" alt="Linux" /><br />**Linux** (Ubuntu, Fedora, Arch, etc.) | Chrome 120+, Chromium, Brave, Vivaldi, Firefox | Browser build targets. Live X11 and Wayland verification is pending. |
-| <img src="https://cdn.simpleicons.org/googlechrome/4285F4" width="22" height="22" alt="ChromeOS" /><br />**ChromeOS** | Chrome 120+ | Chrome build target. Live Chromebook and Chromebox verification is pending. |
-
-> **Note:** Aqua is designed for desktop browsers (`120+` on Chromium). Mobile browsers without desktop extension support are not supported.
-
-</details>
-
-For browser-specific steps:
-
-[![Installation Guide](https://img.shields.io/badge/Installation_Guide-334155?style=for-the-badge&logo=googlechrome&logoColor=white)](docs/installation.md)
+Platform indexes and optional problem documentation link to saved code. Normal maintenance regenerates managed README, metadata and visual assets, skipping unchanged content. Repairs only match files Aqua can identify; missing historical dates and difficulty remain unknown. Eligible commits can contribute under [GitHub's rules](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions), with no guarantee of contributions or employment.
 
 ---
 
@@ -308,6 +264,83 @@ For browser-specific steps:
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security-Policy-7c3aed?style=for-the-badge&logo=shield&logoColor=white" alt="Security Policy" /></a>
   <a href="docs/privacy-and-data.md"><img src="https://img.shields.io/badge/Privacy_%26_Data-Guide-0ea5e9?style=for-the-badge&logo=gitbook&logoColor=white" alt="Privacy & Data Guide" /></a>
 </p>
+
+---
+
+## Why Aqua?
+
+> ⭐ **Built by a student, inspired by real student challenges.** <br />
+> ⭐ **Completely free, ad-free, and tracker-free — focus on coding, not managing code.**
+
+As an Indian student, I know how challenging it is to balance college life, assignments, projects, and daily responsibilities. Solving problems on coding platforms takes time and focus — understanding the problem, exploring different approaches, choosing the right algorithm, writing the code, and finally submitting it. On busy days, I would sometimes find myself solving a problem late at night just to keep my coding streak alive.
+
+Even after getting an accepted result, my work wasn't finished. I still had to manually copy the code, organize files, record problem details, and push everything to GitHub. I wanted to keep a consistent record of my practice and build a coding portfolio, but those repetitive tasks took time away from learning and solving the next problem.
+
+Having personally used similar extensions, I appreciated their convenience, but wanted an alternative without advertisements, paid features, or usage tracking. My intention was never to compete with other extensions. It was to solve a problem I personally faced and help other students facing similar challenges. That's what inspired me to build Aqua — **completely free, ad-free, tracker-free, privacy-focused, and simple enough for beginners.**
+
+I named this extension **Aqua**, derived from the Latin word for water. Just as water adapts to the shape of any container, Aqua is designed to adapt across supported coding platforms, allowing verified, accepted solutions to flow directly into GitHub. That philosophy extends to its intuitive interface, one-time setup, and dedicated **Privacy Zone**. Simply install Aqua, connect GitHub, and choose your repository and branch. Aqua handles the repetitive work so you can focus on learning, coding, and solving problems.
+
+**Aqua — Solve more. Code more. Manage less.**
+
+---
+
+## Browser Compatibility
+
+Aqua is for desktop browsers. The Chrome Web Store is the confirmed public distribution channel (maintainer-reported); v1.5.0 remains a source development version. Chrome 120+ is the primary target. Edge popup rendering has been checked live on Windows in this development session; complete sync certification is separate. Firefox 140+ has a desktop build. Safari provides source for Xcode, not an App Store release. Other outputs are build targets awaiting live acceptance.
+
+<details>
+<summary>Browser build and availability matrix</summary>
+
+| Browser | Status | Notes |
+| :---: | :---: | :--- |
+| <img src="https://cdn.simpleicons.org/googlechrome/4285F4" width="22" height="22" alt="Google Chrome" /><br />[**Google Chrome**](https://www.google.com/chrome/) | Manual build; live coverage incomplete | MV3 build target (`build:chrome`) |
+| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/safari/safari.svg" width="22" height="22" alt="Apple Safari" /><br />[**Apple Safari**](https://www.apple.com/safari/) | Source Packaging | Safari WebExtension source (`build:safari-source` + Xcode) |
+| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/edge/edge.svg" width="22" height="22" alt="Microsoft Edge" /><br />[**Microsoft Edge**](https://www.microsoft.com/edge) | Manual build; live coverage incomplete | MV3 build target (`build:edge`) |
+| <img src="https://cdn.simpleicons.org/firefoxbrowser/FF7139" width="22" height="22" alt="Mozilla Firefox" /><br />[**Mozilla Firefox**](https://www.mozilla.org/firefox/) | Native build for desktop 140+ | [Firefox build and installation](docs/installation.md#firefox-desktop) |
+| <img src="https://cdn.simpleicons.org/opera/FF1B2D" width="22" height="22" alt="Opera" /><br />[**Opera**](https://www.opera.com/) | Manual build; live coverage incomplete | MV3 build target (`build:opera`) |
+| <img src="https://cdn.simpleicons.org/brave/FB542B" width="22" height="22" alt="Brave" /><br />[**Brave**](https://brave.com/) | Manual build; live coverage incomplete | MV3 build target (`build:brave`) |
+| <img src="https://cdn.simpleicons.org/vivaldi/EF3939" width="22" height="22" alt="Vivaldi" /><br />[**Vivaldi**](https://vivaldi.com/) | Manual build; live coverage incomplete | MV3 build target (`build:vivaldi`) |
+| <img src="https://cdn.jsdelivr.net/gh/alrra/browser-logos@main/src/chromium/chromium.svg" width="22" height="22" alt="Chromium" /><br />[**Chromium**](https://www.chromium.org/) | Manual build; live coverage incomplete | MV3 build target (`build:chromium`) |
+| <img src="https://cdn.simpleicons.org/arc/FCBFBD" width="22" height="22" alt="Arc" /><br />[**Arc**](https://arc.net/) | Manual build; live coverage incomplete | MV3 build target (`build:arc`) |
+| <img src="https://cdn.simpleicons.org/perplexity/1FB8CD" width="22" height="22" alt="Perplexity Comet" /><br />[**Perplexity Comet**](https://www.perplexity.ai/comet) | Manual build; live coverage incomplete | MV3 build target (`build:comet`) |
+| 🌐<br />[**UC Browser (Desktop)**](https://www.ucweb.com/) | Manual build; live coverage incomplete | MV3 build target (`build:uc`) |
+| <img src="https://cdn.simpleicons.org/samsung/597DDE" width="22" height="22" alt="Samsung Internet" /> <img src="https://cdn.simpleicons.org/duckduckgo/DE5833" width="22" height="22" alt="DuckDuckGo" /><br />[**Samsung Internet**](https://www.samsung.com/global/galaxy/apps/samsung-internet/) / [**DuckDuckGo**](https://duckduckgo.com/) | Unavailable | DuckDuckGo limits extension installation to [selected password managers](https://duckduckgo.com/duckduckgo-help-pages/passwords-autofill/adding-third-party-extensions). |
+
+</details>
+
+<details>
+<summary>Desktop operating system verification</summary>
+
+| Operating System | Browser targets | Verification |
+| :---: | :--- | :--- |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/windows11/windows11-original.svg" width="22" height="22" alt="Windows" /><br />**Windows** (10 / 11) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Firefox | Live sync was exercised in a Chromium-based browser. The remaining browser entries are build targets. |
+| <img src="https://cdn.simpleicons.org/apple/808080" width="22" height="22" alt="macOS" /><br />**macOS** (Intel & Apple Silicon) | Chrome 120+, Edge, Brave, Opera, Vivaldi, Arc, Firefox, Safari | Browser build targets. Safari provides source packaging for Xcode. Live macOS verification is pending. |
+| <img src="https://cdn.simpleicons.org/linux/FCC624" width="22" height="22" alt="Linux" /><br />**Linux** (Ubuntu, Fedora, Arch, etc.) | Chrome 120+, Chromium, Brave, Vivaldi, Firefox | Browser build targets. Live X11 and Wayland verification is pending. |
+| <img src="https://cdn.simpleicons.org/googlechrome/4285F4" width="22" height="22" alt="ChromeOS" /><br />**ChromeOS** | Chrome 120+ | Chrome build target. Live Chromebook and Chromebox verification is pending. |
+
+> **Note:** Aqua is designed for desktop browsers (`120+` on Chromium). Mobile browsers without desktop extension support are not supported.
+
+</details>
+
+For browser-specific steps:
+
+[![Installation Guide](https://img.shields.io/badge/Installation_Guide-334155?style=for-the-badge&logo=googlechrome&logoColor=white)](docs/installation.md)
+
+---
+
+## Documentation & Support
+
+[TechBoy website](https://techboy.bbroot.com/) · [Aqua product page](https://techboy.bbroot.com/aqua) · [Online documentation](https://techboy.bbroot.com/aqua/docs) · [Website privacy overview](https://techboy.bbroot.com/aqua/privacy) · [Online support](https://techboy.bbroot.com/aqua/support)
+
+Product email: [techboy02a@gmail.com](mailto:techboy02a@gmail.com). Keep credentials, verification codes and private code out of public reports.
+
+- **Install and connect:** [Installation](docs/installation.md), [Getting started](docs/getting-started.md), [GitHub setup](docs/github-setup.md).
+- **Understand integration:** [Supported platforms](docs/supported-platforms.md), [Permissions](docs/permissions-reference.md), [Privacy & data](docs/privacy-and-data.md).
+- **Find answers:** [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md), [Support guide](docs/support.md).
+- **Report issues:** [GitHub Issues](https://github.com/chimataraghuram/Aqua/issues); report vulnerabilities privately through [SECURITY.md](SECURITY.md).
+- **Follow changes:** [Changelog](CHANGELOG.md), [Releases](https://github.com/chimataraghuram/Aqua/releases), [Chrome review guide](docs/chrome-store-review.md).
+
+The website privacy page is an overview; [PRIVACY.md](PRIVACY.md) contains detailed scope, retention and deletion disclosures.
 
 ---
 
@@ -374,55 +407,19 @@ Load `dist/chrome/` using **Load unpacked** at `chrome://extensions` with Develo
 
 </details>
 
----
+During this documentation review, the local suite passed **167 tests across 16 files**. TypeScript, lint and browser builds are separate checks, not live compatibility certification. The latest live Edge check covers popup layout and startup messaging. Full v1.5.0 submission testing, GitHub-rendered portfolio approval and very large historical imports remain acceptance tasks.
 
-## Documentation & Support
-
-- [![Installation Guide](https://img.shields.io/badge/Installation_Guide-334155?style=for-the-badge&logo=googlechrome&logoColor=white)](docs/installation.md) — Build from source and load in Chrome/Edge/Brave
-- [![Privacy Policy](https://img.shields.io/badge/Privacy_Policy-334155?style=for-the-badge&logo=letsencrypt&logoColor=white)](PRIVACY.md) — What Aqua reads, sends to GitHub, and keeps locally
-- [![Permissions Reference](https://img.shields.io/badge/Permissions_Reference-334155?style=for-the-badge&logo=keycdn&logoColor=white)](docs/permissions-reference.md) — Each Chrome grant, its purpose, and the code that uses it
-- [![Getting Started](https://img.shields.io/badge/Getting_Started-334155?style=for-the-badge&logo=gitbook&logoColor=white)](docs/getting-started.md) — Connect GitHub and sync your first solution
-- [![Chrome Release & Review](https://img.shields.io/badge/Chrome_Release_%26_Review-334155?style=for-the-badge&logo=googlechrome&logoColor=white)](docs/chrome-store-review.md) — Build the upload ZIP and test the review flow
-- [![GitHub Setup](https://img.shields.io/badge/GitHub_Setup-334155?style=for-the-badge&logo=github&logoColor=white)](docs/github-setup.md) — OAuth Device Flow and Auto-PR
-- [![Supported Platforms](https://img.shields.io/badge/Supported_Platforms-334155?style=for-the-badge&logo=leetcode&logoColor=white)](docs/supported-platforms.md) — URL patterns and detection details
-- [![Troubleshooting](https://img.shields.io/badge/Troubleshooting-334155?style=for-the-badge&logo=github&logoColor=white)](docs/troubleshooting.md) & [![FAQ](https://img.shields.io/badge/FAQ-334155?style=for-the-badge&logo=github&logoColor=white)](docs/faq.md) — Common fixes and answers
-- [![Support](https://img.shields.io/badge/Support-334155?style=for-the-badge&logo=github&logoColor=white)](docs/support.md) · [![Changelog](https://img.shields.io/badge/Changelog-334155?style=for-the-badge&logo=github&logoColor=white)](CHANGELOG.md)
-
-<details>
-<summary>Release verification and distribution checklist</summary>
-
-- **Package.** Aqua uses Manifest V3 with browser-specific build targets. Keep the package version and the target manifest version aligned. Run `npm run package:chrome` to bundle executable code locally and produce the Chrome ZIP and SHA-256 checksum. The packager checks required files and manifest placement and rejects remote script tags, dynamic JavaScript evaluation, and files such as private keys or environment files. [Build scripts](package.json) · [Chrome packager](scripts/package-chrome.ps1)
-- **Automated checks.** GitHub Actions runs TypeScript, ESLint, Vitest, browser builds, and Chrome and Firefox packaging. The tests cover supported problem routes and platform adapters, repository access, progress, and retry behavior. [CI workflow](.github/workflows/ci.yml) · [Tests](tests/)
-- **Manual checks.** The maintainer reports testing LeetCode, GeeksforGeeks, CodeChef, and HackerRank with real accepted submissions and checking the release ZIP. Those checks complement CI and cover the tested browser sessions and flows. [Test repository](https://github.com/chimataraghuram/testing)
-- **Store submission.** The privacy policy, permission justifications, support links, and reviewer walkthrough are documented above. The README walkthrough is complete. The maintainer reports Chrome Web Store approval and publication on 18 December 2026. [Official Store listing](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi). Platform permission and artwork authorization are recorded as pending in the review notes unless separately resolved. [Chrome release and review](docs/chrome-store-review.md)
-- **Platform permissions and the final ZIP.** The supported-platform list describes technical integration. Before distributing any build, verify that each included integration is permitted and build the upload ZIP from the approved commit. Check the commit and checksum even if an older release uses the same version number. [Release checklist](docs/chrome-store-review.md#before-submitting)
-
-</details>
+Legacy credentials remain supported and optional expiring tokens have serialized refresh handling. GitHub revocation, expired refresh credentials, account restrictions or lost repository access can still require manual reconnection. Aqua cannot guarantee permanent credential validity or recovery from every write failure.
 
 ---
 
 ## Future Roadmap
 
-Aqua v1.0.0 marks the beginning of its journey. Future improvements will focus on making coding practice simpler, more accessible, and more productive for students and developers.
+Future work will be prioritised from verified issues and user feedback. Directions under consideration include broader browser distribution, additional coding platforms, accessibility, large-repository catalogues, sync conflict handling and clearer repository management. These are evaluation areas, not dated release commitments.
 
-### Upcoming Releases
-- Official **Chrome Web Store** launch — published 18 December 2026 (maintainer-reported). [Install Aqua](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi).
-- Additional browser releases, subject to compatibility testing and store requirements.
+Accepted-only syncing, recorded topic browsing, seasonal experiences and generated portfolios are documented above as source features rather than future launches.
 
-### Planned Features
-- **Target for v1.1:** DSA topic breakdown (arrays, strings, dynamic programming, trees, graphs and more), where reliable topic metadata is available. Not yet implemented.
-- Consider an explicit confirmation when linking a repository that already contains a README; not yet implemented.
-- Explore additional coding platforms, including **Codeforces**, **AtCoder**, and **InterviewBit**, subject to compatibility and platform permissions.
-- Improved conflict resolution for duplicate submissions.
-- Multi-repository routing for individual coding platforms.
-
-### Long-Term Improvements
-- Simpler onboarding and setup.
-- Improved accessibility and user experience.
-- Continued performance and reliability improvements.
-- More thoughtful animations and interactions.
-
-> **Our Commitment:** Aqua will remain free, ad-free, and tracker-free.
+> **Our commitment:** Aqua remains free, ad-free and tracker-free.
 
 ---
 
@@ -446,6 +443,8 @@ If Aqua makes your coding journey easier, consider giving this repository a **�
 <sub>**[@chimataraghuram](https://github.com/chimataraghuram)**</sub>
 
 <p align="center"><strong>Learn. Build. Contribute. Grow.</strong></p>
+
+Read the source-available license before redistributing builds or modified editions. Contributions to the official project are welcome within its terms.
 
 ---
 
@@ -472,15 +471,15 @@ See [Disclaimer](docs/disclaimer.md) and [Third-Party Notices](docs/third-party-
 
 ---
 
-## Developer
+## Meet the Developer
 
 <div align="center">
 
-<img src="public/images/brand/developer.jpg" alt="CHIMATA RAGHURAM (TechBoy)" width="120" height="120" style="border-radius: 12px;" />
+<img src="public/images/brand/developer.jpg" alt="CHIMATA RAGHURAM (TechBoy)" width="120" height="120" />
 
 ### CHIMATA RAGHURAM (TechBoy)
 
-*👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data*
+*🇮🇳 Built by an Indian student developer — A student never wants your data.*
 
 <table>
   <tr>
@@ -503,25 +502,23 @@ See [Disclaimer](docs/disclaimer.md) and [Third-Party Notices](docs/third-party-
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="mailto:chimataraghuram02a@gmail.com">
+      <a href="mailto:techboy02a@gmail.com">
         <img src="https://img.shields.io/badge/EMAIL-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" />
       </a>
       <br /><br />
       <strong>📧 Direct Inquiries</strong><br />
-      <sub>Contact me about Aqua, collaborations &amp; opportunities</sub>
+      <sub>Contact TechBoy about Aqua and collaborations</sub>
     </td>
     <td align="center" width="50%">
-      <a href="https://github.com/sponsors/chimataraghuram">
-        <img src="https://img.shields.io/badge/SPONSOR-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor" />
+      <a href="https://techboy.bbroot.com/">
+        <img src="https://img.shields.io/badge/TECHBOY-0284c7?style=for-the-badge" alt="Official TechBoy website" />
       </a>
       <br /><br />
-      <strong>💖 Support &amp; Fuel</strong><br />
-      <sub>Support Aqua’s maintenance and future improvements</sub>
+      <strong>TechBoy</strong><br />
+      <sub>Software, documentation and product support</sub>
     </td>
   </tr>
 </table>
-
-<br />
 
 *💡 For Aqua support, please use the GitHub issue tracker. For collaborations, reach out using the links above.*
 
@@ -531,8 +528,12 @@ See [Disclaimer](docs/disclaimer.md) and [Third-Party Notices](docs/third-party-
 
 ---
 
+## Footer
+
 <div align="center">
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=14&pause=10000&color=EF4444&center=true&vCenter=true&width=240&height=28&lines=COOKED+BY+RAGHU+%E2%9D%A4%EF%B8%8F" alt="COOKED BY RAGHU ❤️" />
 
 </div>
+
+<p align="center">Aqua by TechBoy · <a href="https://techboy.bbroot.com/">Official website</a></p>

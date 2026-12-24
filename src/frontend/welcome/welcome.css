@@ -1,0 +1,837 @@
+/* Welcome page — scoped presentation only. Shared extension styles remain in popup/style.css. */
+
+html:has(main.welcome-main) {
+  min-height: 100%;
+  background: #dbeafe;
+}
+
+html:has(body.dark main.welcome-main) {
+  background: #030712;
+}
+
+body:has(main.welcome-main) {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+main.welcome-main.options {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 920px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: clamp(16px, 3.5vh, 30px) 18px 34px;
+  text-align: center;
+  animation: none;
+}
+
+/* ── Main glass card ─────────────────────────────────────────────────────── */
+
+.welcome-card.card {
+  width: 100%;
+  max-width: 840px;
+  padding: 18px 24px 20px;
+  border-radius: 26px;
+  text-align: center;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.68) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  box-shadow:
+    0 18px 46px rgba(37, 99, 235, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2);
+  transition: none;
+}
+
+.welcome-card.card:hover {
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 18px 46px rgba(37, 99, 235, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2);
+}
+
+body.dark .welcome-card.card {
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.76) 0%, rgba(10, 15, 28, 0.64) 100%);
+  border-color: rgba(148, 163, 184, 0.2);
+  box-shadow:
+    0 22px 52px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+}
+
+body.dark .welcome-card.card:hover {
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+/* ── Compact header: notification, centered brand, theme control ─────────── */
+
+.welcome-header {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.welcome-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.welcome-logo-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow:
+    0 8px 20px rgba(2, 132, 199, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  line-height: 0;
+}
+
+.welcome-logo-plate img {
+  display: block;
+  width: 128px;
+  height: auto;
+  object-fit: contain;
+}
+
+body.dark .welcome-logo-plate {
+  background: #172438;
+  border-color: rgba(56, 189, 248, 0.24);
+  box-shadow:
+    0 10px 22px rgba(2, 6, 23, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.welcome-main .welcome-notification-help {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #b45309;
+  border: 1px solid rgba(217, 119, 6, 0.32);
+  background: rgba(255, 251, 235, 0.78);
+  box-shadow: 0 2px 8px rgba(180, 83, 9, 0.08);
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.welcome-main .welcome-notification-help svg {
+  width: 16px;
+  height: 16px;
+}
+
+.welcome-main .welcome-notification-help:hover {
+  background: rgba(254, 243, 199, 0.95);
+  border-color: rgba(217, 119, 6, 0.48);
+}
+
+.welcome-main .welcome-notification-help:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
+}
+
+body.dark .welcome-main .welcome-notification-help {
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.34);
+  background: rgba(245, 158, 11, 0.13);
+  box-shadow: 0 2px 8px rgba(2, 6, 23, 0.24);
+}
+
+body.dark .welcome-main .welcome-notification-help:hover {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+body.dark .welcome-main .welcome-notification-help:focus-visible {
+  outline-color: #7dd3fc;
+}
+
+.welcome-main .welcome-notification-help span {
+  left: calc(100% + 8px);
+  width: max-content;
+  max-width: min(300px, calc(100vw - 88px));
+  padding: 8px 11px;
+  border-radius: 10px;
+  white-space: normal;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #0f172a;
+  background: #ffffff;
+  border-color: rgba(148, 163, 184, 0.35);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+}
+
+body.dark .welcome-main .welcome-notification-help span {
+  color: #e2e8f0;
+  background: #172438;
+  border-color: rgba(56, 189, 248, 0.28);
+  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.5);
+}
+
+.welcome-theme {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  z-index: 4;
+  white-space: nowrap;
+}
+
+.welcome-theme .theme-seg-btn {
+  padding: 6px 10px !important;
+  font-size: 11.5px !important;
+  white-space: nowrap;
+}
+
+.welcome-theme .theme-seg-btn.active,
+.welcome-theme .theme-seg-btn.active:hover {
+  background: #0284c7 !important;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.26) !important;
+}
+
+body.dark .welcome-theme .theme-seg-btn.active,
+body.dark .welcome-theme .theme-seg-btn.active:hover {
+  background: #0369a1 !important;
+  box-shadow: 0 2px 8px rgba(2, 6, 23, 0.32) !important;
+}
+
+.welcome-theme .theme-seg-btn:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
+}
+
+body.dark .welcome-theme .theme-seg-btn:focus-visible {
+  outline-color: #7dd3fc;
+}
+
+/* ── Intro + trust indicators ────────────────────────────────────────────── */
+
+.welcome-intro {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto 16px;
+}
+
+.welcome-title {
+  margin: 0 0 6px;
+  font-size: clamp(24px, 3.2vw, 31px);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #0f172a;
+}
+
+body.dark .welcome-title {
+  color: #f8fafc;
+}
+
+.welcome-tagline {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 750;
+  line-height: 1.4;
+  letter-spacing: 0.005em;
+  color: #0c4a6e;
+}
+
+body.dark .welcome-tagline {
+  color: #bae6fd;
+}
+
+.welcome-lede {
+  margin: 0 auto;
+  max-width: 520px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+body.dark .welcome-lede {
+  color: #a9bad0;
+}
+
+.welcome-connect-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: min(100%, 430px);
+  min-height: 50px;
+  margin: 14px auto 0;
+  padding: 11px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 52%, #0369a1 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: clamp(13.5px, 3.4vw, 15px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  cursor: pointer;
+  box-shadow:
+    0 10px 24px rgba(37, 99, 235, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -8px 16px rgba(2, 132, 199, 0.24);
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.welcome-connect-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow:
+    0 13px 28px rgba(37, 99, 235, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -8px 16px rgba(2, 132, 199, 0.28);
+}
+
+.welcome-connect-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.988);
+}
+
+.welcome-connect-btn:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 3px;
+}
+
+.welcome-connect-btn:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.welcome-connect-btn svg {
+  flex: 0 0 auto;
+}
+
+.welcome-connect-arrow {
+  transition: transform 160ms ease;
+}
+
+.welcome-connect-btn:hover:not(:disabled) .welcome-connect-arrow {
+  transform: translateX(2px);
+}
+
+body.dark .welcome-connect-btn {
+  border-color: rgba(186, 230, 253, 0.3);
+  background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 55%, #075985 100%);
+  box-shadow:
+    0 12px 28px rgba(2, 132, 199, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -8px 16px rgba(2, 132, 199, 0.28);
+}
+
+body.dark .welcome-connect-btn:focus-visible {
+  outline-color: #7dd3fc;
+}
+
+.welcome-connect-error {
+  max-width: 430px;
+  margin: 8px auto 0;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.4;
+  color: #b91c1c;
+}
+
+body.dark .welcome-connect-error {
+  color: #fca5a5;
+}
+
+.welcome-trust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 11px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgba(248, 250, 252, 0.6);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.welcome-trust-icon {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+}
+
+.welcome-trust-inline {
+  display: inline;
+  white-space: nowrap;
+}
+
+.welcome-trust-infinity {
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: -1.5px;
+}
+
+.welcome-trust-item.trust-blue {
+  color: #0369a1;
+  background: rgba(14, 165, 233, 0.09);
+  border-color: rgba(14, 165, 233, 0.22);
+}
+
+.welcome-trust-item.trust-amber {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.24);
+}
+
+.welcome-trust-item.trust-teal {
+  color: #0f766e;
+  background: rgba(20, 184, 166, 0.1);
+  border-color: rgba(20, 184, 166, 0.24);
+}
+
+body.dark .welcome-trust-item.trust-blue {
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.12);
+  border-color: rgba(56, 189, 248, 0.24);
+}
+
+body.dark .welcome-trust-item.trust-amber {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.24);
+}
+
+body.dark .welcome-trust-item.trust-teal {
+  color: #5eead4;
+  background: rgba(20, 184, 166, 0.12);
+  border-color: rgba(45, 212, 191, 0.24);
+}
+
+/* ── Four onboarding cards ───────────────────────────────────────────────── */
+
+.welcome-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 16px;
+  text-align: left;
+}
+
+.welcome-step-card {
+  --step-accent: #2563eb;
+  --step-accent-shadow: rgba(37, 99, 235, 0.24);
+  --step-badge-color: #1d4ed8;
+  --step-badge-bg: rgba(59, 130, 246, 0.12);
+  position: relative;
+  min-width: 0;
+  padding: 13px 15px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(248, 250, 252, 0.66);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 3px 10px rgba(15, 23, 42, 0.03);
+}
+
+.welcome-step-card.accent-amber {
+  --step-accent: #d97706;
+  --step-accent-shadow: rgba(217, 119, 6, 0.24);
+  --step-badge-color: #92400e;
+  --step-badge-bg: rgba(245, 158, 11, 0.14);
+}
+
+.welcome-step-card.accent-purple {
+  --step-accent: #7c3aed;
+  --step-accent-shadow: rgba(124, 58, 237, 0.24);
+  --step-badge-color: #6d28d9;
+  --step-badge-bg: rgba(139, 92, 246, 0.13);
+}
+
+.welcome-step-card.accent-blue {
+  --step-accent: #2563eb;
+  --step-accent-shadow: rgba(37, 99, 235, 0.24);
+  --step-badge-color: #1d4ed8;
+  --step-badge-bg: rgba(59, 130, 246, 0.13);
+}
+
+.welcome-step-card.accent-teal {
+  --step-accent: #0f766e;
+  --step-accent-shadow: rgba(15, 118, 110, 0.24);
+  --step-badge-color: #0f766e;
+  --step-badge-bg: rgba(20, 184, 166, 0.14);
+}
+
+body.dark .welcome-step-card {
+  border-color: rgba(148, 163, 184, 0.16);
+  background: rgba(15, 23, 42, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 4px 12px rgba(2, 6, 23, 0.18);
+}
+
+body.dark .welcome-step-card.accent-amber {
+  --step-badge-color: #fcd34d;
+  --step-badge-bg: rgba(245, 158, 11, 0.14);
+}
+
+body.dark .welcome-step-card.accent-purple {
+  --step-badge-color: #c4b5fd;
+  --step-badge-bg: rgba(139, 92, 246, 0.16);
+}
+
+body.dark .welcome-step-card.accent-blue {
+  --step-badge-color: #93c5fd;
+  --step-badge-bg: rgba(59, 130, 246, 0.16);
+}
+
+body.dark .welcome-step-card.accent-teal {
+  --step-badge-color: #5eead4;
+  --step-badge-bg: rgba(20, 184, 166, 0.15);
+}
+
+.welcome-step-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 8px;
+}
+
+.welcome-step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: #ffffff;
+  background: var(--step-accent);
+  box-shadow: 0 4px 10px var(--step-accent-shadow);
+}
+
+.welcome-step-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--step-badge-bg);
+  color: var(--step-badge-color);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.055em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.welcome-step-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.3;
+  color: #0f172a;
+}
+
+body.dark .welcome-step-title {
+  color: #f1f5f9;
+}
+
+.welcome-step-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+body.dark .welcome-step-desc {
+  color: #a6b6c9;
+}
+
+/* ── Floating toolbar tip (in-flow notice on narrower screens) ───────────── */
+
+.welcome-pin-guide {
+  order: -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 840px;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(14, 165, 233, 0.22);
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow:
+    0 4px 14px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  color: #075985;
+  text-align: left;
+}
+
+body.dark .welcome-pin-guide {
+  border-color: rgba(56, 189, 248, 0.22);
+  background: rgba(15, 23, 42, 0.72);
+  box-shadow:
+    0 6px 16px rgba(2, 6, 23, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #bae6fd;
+}
+
+.welcome-pin-arrow {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  color: #0284c7;
+  filter: drop-shadow(0 2px 5px rgba(2, 132, 199, 0.22));
+}
+
+body.dark .welcome-pin-arrow {
+  color: #38bdf8;
+  filter: drop-shadow(0 2px 6px rgba(2, 132, 199, 0.32));
+}
+
+.welcome-pin-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 16px;
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.welcome-pin-steps li::marker {
+  font-weight: 800;
+  color: #0284c7;
+}
+
+body.dark .welcome-pin-steps li::marker {
+  color: #7dd3fc;
+}
+
+/* ── Developer identity + footer ─────────────────────────────────────────── */
+
+.welcome-main .welcome-developer-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  margin: 0 auto 10px;
+  padding: 9px 14px;
+  border-radius: 13px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(248, 250, 252, 0.68);
+  color: #334155;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.welcome-dev-icon {
+  flex: 0 0 auto;
+  font-size: 14px;
+  line-height: 1;
+}
+
+body.dark .welcome-main .welcome-developer-banner {
+  color: #dbeafe;
+  border-color: rgba(148, 163, 184, 0.18);
+  background: rgba(30, 41, 59, 0.58);
+}
+
+.welcome-popup-fallback {
+  width: 100%;
+  margin: 0 auto 10px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  background: rgba(255, 251, 235, 0.72);
+  color: #92400e;
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+body.dark .welcome-popup-fallback {
+  border-color: rgba(245, 158, 11, 0.26);
+  background: rgba(120, 53, 15, 0.24);
+  color: #fcd34d;
+}
+
+.welcome-credit {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  color: #b91c1c;
+}
+
+body.dark .welcome-credit {
+  color: #fca5a5;
+}
+
+/* ── Wide desktop: keep the pin tip floating out of the card ─────────────── */
+
+@media (min-width: 1280px) {
+  .welcome-pin-guide {
+    position: fixed;
+    top: 92px;
+    right: 20px;
+    z-index: 30;
+    order: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    width: 198px;
+    max-width: 198px;
+    padding: 5px 12px 11px;
+    border-radius: 16px;
+    pointer-events: none;
+  }
+
+  .welcome-pin-arrow {
+    align-self: flex-end;
+    width: 38px;
+    height: 38px;
+    margin: -1px 4px -6px 0;
+  }
+
+  .welcome-pin-steps {
+    display: block;
+    padding-left: 17px;
+    font-size: 11.5px;
+  }
+}
+
+/* ── Responsive refinements ──────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  main.welcome-main.options {
+    padding: 12px 12px 26px;
+  }
+
+  .welcome-card.card {
+    padding: 16px 14px 18px;
+    border-radius: 22px;
+  }
+
+  .welcome-header {
+    padding-top: 40px;
+  }
+
+  .welcome-main .welcome-notification-help {
+    top: 0;
+  }
+
+  .welcome-theme {
+    top: 0;
+  }
+
+  .welcome-steps {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .welcome-step-card {
+    padding: 12px 14px 13px;
+  }
+
+  .welcome-pin-guide {
+    align-items: flex-start;
+    padding: 9px 11px;
+  }
+
+  .welcome-pin-arrow {
+    width: 30px;
+    height: 30px;
+  }
+
+  .welcome-pin-steps {
+    flex-direction: column;
+    gap: 0;
+    padding-left: 15px;
+  }
+}
+
+@media (max-width: 360px) {
+  .welcome-main .welcome-notification-help span {
+    max-width: calc(100vw - 72px);
+  }
+
+  .welcome-connect-btn {
+    gap: 7px;
+    padding: 10px 14px;
+  }
+
+  .welcome-trust {
+    gap: 5px;
+  }
+
+  .welcome-trust-item {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  .welcome-main .welcome-developer-banner {
+    padding: 8px 10px;
+    font-size: 11.5px;
+  }
+}
+
+/* Keep the in-flow guide and card clear of the hanging seasonal garland. */
+@media (max-width: 1279px) {
+  body:has([data-aqua-winter-theme]) main.welcome-main.options {
+    padding-top: 88px;
+  }
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-card.card,
+  .welcome-step-card,
+  .welcome-pin-guide,
+  .welcome-connect-btn,
+  .welcome-connect-btn *,
+  .welcome-main .welcome-notification-help,
+  .welcome-main .welcome-notification-help span,
+  .welcome-theme .theme-seg-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -620,6 +620,10 @@ describe('release privacy boundaries', () => {
     });
     expect(await send({ type: 'GET_SETUP_STATE' }, codingSender)).toEqual(denied);
     expect(await send({ type: 'GET_STATE' }, codingSender)).toEqual(denied);
+    const welcomeSender = { id: 'aqua-test', url: extensionBase + 'welcome.html' };
+    expect(await send({ type: 'GET_STATE' }, welcomeSender)).toEqual(denied);
+    expect(await send({ type: 'SAVE_SETTINGS', settings }, welcomeSender)).toEqual(denied);
+    expect(await send({ type: 'CONNECT_GITHUB' }, { ...welcomeSender, id: 'another-extension' })).toEqual(denied);
     expect(await send({ type: 'GET_STATE' }, { ...hubSender, id: 'another-extension' })).toEqual(denied);
     expect(await send({ type: 'CHECK_PROBLEM', url: submission.url }, { ...codingSender, url: 'https://leetcode.com/problems/different/' })).toEqual(denied);
     const navigated = { ...codingSender, url: 'https://leetcode.com/problems/different/', tab: { url: submission.url } };
@@ -627,6 +631,28 @@ describe('release privacy boundaries', () => {
     expect(await send({ type: 'CHECK_PROBLEM', url: navigated.url }, navigated)).toEqual(denied);
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission }, { ...codingSender, frameId: 2 })).toEqual(denied);
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission: { ...submission, code: '' } })).toEqual(denied);
+  });
+
+  it('allows the welcome page to start GitHub connection without exposing other extension actions', async () => {
+    const original = globalThis.fetch;
+    vi.stubGlobal('fetch', (input: string, init?: RequestInit) => {
+      if (input === 'https://github.com/login/device/code') {
+        return Promise.resolve(Response.json({
+          device_code: 'fixture-device', user_code: 'ABCD-1234',
+          verification_uri: 'https://github.com/login/device', interval: 5,
+        }));
+      }
+      return original(input, init);
+    });
+    try {
+      const welcomeSender = { id: 'aqua-test', url: extensionBase + 'welcome.html' };
+      expect(await send({ type: 'CONNECT_GITHUB' }, welcomeSender)).toEqual({
+        status: 'pending', userCode: 'ABCD-1234', expiresAt: expect.any(Number),
+      });
+      expect(await send({ type: 'GET_SETUP_STATE' }, welcomeSender)).toEqual({ error: 'Invalid or unauthorized message' });
+    } finally {
+      await send({ type: 'DISCONNECT_GITHUB' });
+    }
   });
 });
 
@@ -640,9 +666,9 @@ describe('pre-existing solutions', () => {
     for (let attempt = 0; attempt < 2; attempt++) {
       expect(savedReadme).toContain(`<!-- aqua:previous-readme ${originalCommit} -->`);
       expect(savedReadme).not.toContain('README before Aqua');
-      const catalog = savedReadme!.split('Click to browse problems by Platform')[1];
+      const catalog = savedReadme!.split('Browse by Platform')[1];
       expect(catalog).toContain('[Python](custom/answer.py)');
-      expect(catalog).not.toContain('#### CodeChef');
+      expect(catalog).toMatch(/#### 🟤 \[CodeChef\]\([^\n]*CodeChef\/\)/);
       await send({ type: 'SAVE_SETTINGS', settings: { ...settings, rootFolder: `solutions-${attempt}` } });
     }
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'skipped', reason: 'already-solved' });

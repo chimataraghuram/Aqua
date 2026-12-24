@@ -7,7 +7,7 @@ Aqua connects directly from your browser to GitHub's official REST API—no thir
 ## GitHub OAuth Device Flow
 
 1. Click **Connect with GitHub** from the popup or the Aqua page. Aqua provides the public client ID for its OAuth app.
-2. Complete GitHub authorization. If GitHub asks for a device code, paste the code Aqua attempted to copy or use the code displayed in the system notification.
+2. Aqua opens its dedicated verification page. Select **Copy Code & Continue to GitHub**, then complete GitHub authorisation. Copying happens only after you explicitly select that action. If copying is unavailable, select and copy the displayed code manually. The code is not sent by SMS or email.
 3. Aqua opens the Aqua page. Review your account and choose a repository and branch. Linking that destination starts auto-sync and lets Aqua replace and maintain that branch’s root README. Anyone can see synced files in a public repository.
 
 If the system notification is hidden, reopen the Aqua popup or return to the Aqua page while sign-in is pending. Both show the active verification code with a **Copy code** button. The notification also offers **Copy code** on browsers that support notification actions.

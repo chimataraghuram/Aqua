@@ -517,6 +517,10 @@ export function createWinterScene(
   };
 
   const isTargetEligible = (el: Element, rect: Rect): boolean => {
+    // These are layout wrappers, not physical surfaces. Capping both the
+    // shell and its nested header creates overlapping snow strips above the
+    // logo and garland, including a clipped strip at the viewport boundary.
+    if (variant === 'popup' && el.matches('.popup-shell, .popup-header-wrap')) return false;
     if (rect.w < 36 || rect.h < 16) return false;
     if (rect.x + rect.w <= 1 || rect.x >= view.width - 1) return false;
     if (rect.y + rect.h <= 1 || rect.y >= view.height - 1) return false;

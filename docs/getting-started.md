@@ -7,7 +7,7 @@ Once you have installed Aqua ([Installation Guide](installation.md)), follow the
 ## Step 1: Open Aqua
 
 1. Pin **Aqua** from your browser’s extensions menu, then click its toolbar icon.
-2. Click **Connect with GitHub**. Approve Aqua in the GitHub tab. If GitHub asks for a code, paste it from your clipboard or use the code in Aqua’s system notification.
+2. Click **Connect with GitHub**. On Aqua's dedicated verification page, select **Copy Code & Continue to GitHub**, then approve Aqua on GitHub. Copying requires this explicit action. The code is displayed in Aqua, not sent by SMS or email; copy it manually if the copy control is unavailable.
 3. Aqua opens the **Aqua** page after GitHub confirms the connection. Choose a repository and branch, then review the upload details.
 
 ---

@@ -2,7 +2,7 @@ import PlatformMark from '../components/PlatformMark';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 import { matchesSyncDestination, type GitHubConnectionState, type SyncRecord, type SyncRecovery } from '../../shared/types';
-import { aquaChromeWebStoreUrl, slugify } from '../../shared/utils';
+import { slugify } from '../../shared/utils';
 import { useEffect, useRef, useState } from 'react';
 import AquaBackground from '../components/AquaBackground';
 import WinterEffects from '../components/winter/WinterEffects';
@@ -14,6 +14,7 @@ import {
 import WhatsNew from '../components/WhatsNew';
 import StreakFlame from './StreakFlame';
 import { isSeasonalPopupContext, resolvePopupContext, type PopupContext } from '../../shared/popup-context';
+import { isEndOfDayUrgency } from '../../shared/reminder';
 
 const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
@@ -144,37 +145,6 @@ function DifficultyMark({ level }: { level: 1 | 2 | 3 }) {
   </svg>;
 }
 
-const StarLinksRow = ({ margin = '8px 0 0' }: { margin?: string }) => (
-  <div style={{ margin, display: 'flex', justifyContent: 'center' }}>
-    <div className="star-links-row">
-      <span aria-hidden="true">⭐</span>
-      <span>Give us a star on</span>
-      <a
-        href={aquaChromeWebStoreUrl}
-        target="_blank"
-        rel="noreferrer"
-        className="star-link-item"
-        aria-label="Aqua on the Chrome Web Store"
-        style={{ display: 'inline-flex', alignItems: 'center' }}
-      >
-        <img src="/images/ui/chrome-web-store.png" alt="" width="15" height="15" style={{ objectFit: 'contain' }} />
-      </a>
-      <span className="star-link-divider" aria-hidden="true">|</span>
-      <a
-        href="https://github.com/chimataraghuram/Aqua"
-        aria-label="Star Aqua on GitHub"
-        target="_blank"
-        rel="noreferrer"
-        className="star-link-item"
-        style={{ display: 'inline-flex', alignItems: 'center' }}
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-        </svg>
-      </a>
-    </div>
-  </div>
-);
 
 function App() {
   const [data, setData] = useState<any>();
@@ -187,6 +157,9 @@ function App() {
   const [progressStatus, setProgressStatus] = useState<'checking' | 'ready' | 'failed'>('checking');
   const [progressRecovery, setProgressRecovery] = useState<SyncRecovery>();
   const [progressError, setProgressError] = useState('');
+  const [recoveryRestored, setRecoveryRestored] = useState(false);
+  const recoveryWasActive = useRef(false);
+  const recoveryRestoreTimer = useRef<number | undefined>(undefined);
   const loadId = useRef(0);
 
   const githubConnection: GitHubConnectionState | undefined = data?.githubConnection;
@@ -223,7 +196,11 @@ function App() {
       setProgressStatus('ready');
       return;
     }
-    setProgressStatus('checking');
+    const verifiedAt = Number(state.progressVerifiedAt);
+    const recentProgress = Number.isFinite(verifiedAt) && verifiedAt <= Date.now()
+      && Date.now() - verifiedAt < 5 * 60_000
+      && dayKey(verifiedAt) === dayKey(Date.now());
+    setProgressStatus(recentProgress ? 'ready' : 'checking');
     setProgressRecovery(undefined);
     const result = await msg({ type: 'REFRESH_PROGRESS' });
     if (loadId.current !== request) return;
@@ -241,7 +218,7 @@ function App() {
   const datedSolves = firstAcceptedDates(history);
   const todayKey = dayKey(Date.now());
   const todayDate = localDateStr(Date.now());
-  const hasTodaySolved = datedSolves.some(record => dayKey(record.timestamp) === todayKey);
+  const hasTodaySolved = progressStatus === 'ready' && datedSolves.some(record => dayKey(record.timestamp) === todayKey);
   const showSolveReminder = !hasTodaySolved && progressStatus === 'ready';
   const streak = computeStreak(datedSolves);
   const [celebration, setCelebration] = useState<StreakCelebration | null>(null);
@@ -372,6 +349,20 @@ function App() {
   }, [canRefreshProgress, linkedProgressKey]);
 
   useEffect(() => {
+    if (progressStatus === 'failed' || progressRecovery) {
+      recoveryWasActive.current = true;
+      setRecoveryRestored(false);
+      return;
+    }
+    if (progressStatus !== 'ready' || !recoveryWasActive.current) return;
+    recoveryWasActive.current = false;
+    setRecoveryRestored(true);
+    window.clearTimeout(recoveryRestoreTimer.current);
+    recoveryRestoreTimer.current = window.setTimeout(() => setRecoveryRestored(false), 2600);
+    return () => window.clearTimeout(recoveryRestoreTimer.current);
+  }, [progressStatus, progressRecovery]);
+
+  useEffect(() => {
     if (!shouldCelebrate || celebrationChecked.current || celebratedDay === undefined || progressStatus === 'checking') return;
     celebrationChecked.current = true;
     setCelebratedDate(todayDate);
@@ -447,8 +438,8 @@ function App() {
             </svg>
           </button>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '6px' }}>
-          <div className="pz-shield-wrap" style={{ margin: '0 auto', width: '124px', height: '116px', borderRadius: '20px', overflow: 'hidden' }}>
-            <svg width="124" height="116" viewBox="0 0 124 116" aria-hidden="true">
+          <div className="pz-shield-wrap" style={{ margin: '0 auto', width: '102px', height: '96px', borderRadius: '18px', overflow: 'hidden' }}>
+            <svg width="102" height="96" viewBox="0 0 124 116" aria-hidden="true">
               <rect className="pz-shield-tile" x="5" y="4" width="114" height="108" rx="24" fill="#e7f5ff" />
               <path className="pz-shield-outline" d="M62 16c15 10 28 13 36 14v24c0 21-12 37-36 47-24-10-36-26-36-47V30c8-1 21-4 36-14Z" fill="#d0eaff" stroke="#77b9df" strokeWidth="2" />
               <path d="M50 55V45a12 12 0 0 1 24 0v10" fill="none" stroke="#1472a3" strokeWidth="4" strokeLinecap="round" />
@@ -479,7 +470,7 @@ function App() {
             </svg>
           </div>
 
-          <hr style={{ margin: '14px 0 12px' }} />
+          <hr style={{ margin: '12px 0 10px' }} />
 
           <p className="pz-section-label">Supported Platforms</p>
           <div className="pz-grid">
@@ -498,16 +489,20 @@ function App() {
               </a>
             ))}
           </div>
-          <p className="popup-credit" style={{ margin: '12px 0 0', fontSize: '9px', fontWeight: 500, letterSpacing: '-0.01em' }}>
-            👩‍💻 • Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer — A student never wants your data{' '}
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-1px' }}>
-              <rect x="4" y="11" width="16" height="10" rx="2" />
-              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-            </svg>
+          <p className="popup-credit pz-credit">
+            <span className="pz-credit-line">
+              👩‍💻 • Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer —
+            </span>{' '}
+            <span className="pz-credit-line">
+              A student never wants your data.{' '}
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-1px' }}>
+                <rect x="4" y="11" width="16" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              </svg>
+            </span>
           </p>
         </div>
 
-        <StarLinksRow />
       </main>
     );
   }
@@ -523,8 +518,7 @@ function App() {
             </p>
             {progressStatus === 'failed' && <>
               <button className="secondary" onClick={load}>Retry</button>
-              <StarLinksRow />
-            </>}
+                  </>}
           </div>
         </main>
         {seasonalLayer}
@@ -540,8 +534,7 @@ function App() {
             <h2 className="welcome-title">GitHub connected</h2>
             <p className="subtitle">Choose a repository and branch in the Aqua page to start syncing solutions.</p>
             <button type="button" className="secondary" onClick={() => chrome.runtime.openOptionsPage()}>Open the Aqua page</button>
-            <StarLinksRow />
-          </div>
+              </div>
         </main>
         {seasonalLayer}
       </>
@@ -574,23 +567,52 @@ function App() {
       </section>
     </div>
   </div>;
-  const recoveryTitle = activeRecovery === 'github' ? 'Reconnect GitHub'
-    : 'GitHub connection interrupted';
-  const recoveryDescription = (progressStatus === 'failed' ? progressError : blockedSync?.error) || (activeRecovery === 'github' ? 'Your GitHub sign-in expired. Reconnect in the Aqua page.'
-    : 'Aqua couldn’t refresh progress. Try again.');
-  const recoveryCard = activeRecovery !== 'repository' && (progressStatus === 'failed' || activeRecovery) && (
+  const recoveryMode = recoveryRestored
+    ? 'restored'
+    : progressStatus === 'checking' && data.auth && activeRecovery === 'github'
+      ? (pending.length > 0 ? 'syncing' : 'restoring')
+      : activeRecovery === 'github'
+        ? 'interrupted'
+        : progressStatus === 'failed'
+          ? 'failed'
+          : null;
+  const recoveryTitle = recoveryMode === 'restored'
+    ? 'Connection restored'
+    : recoveryMode === 'syncing'
+      ? 'Syncing pending solutions…'
+      : recoveryMode === 'restoring'
+        ? 'Restoring GitHub connection…'
+        : recoveryMode === 'interrupted'
+          ? 'GitHub connection interrupted'
+          : 'Connection temporarily unavailable';
+  const recoveryDescription = recoveryMode === 'restored'
+    ? 'Auto-sync is active again.'
+    : recoveryMode === 'syncing'
+      ? 'Aqua is processing your saved solutions.'
+      : recoveryMode === 'restoring'
+        ? 'Auto-sync is checking your saved connection.'
+        : recoveryMode === 'interrupted'
+          ? 'Auto-sync is temporarily paused.'
+          : 'Aqua couldn’t refresh progress. Try again.';
+  const showRecoveryAction = recoveryMode === 'interrupted' && activeRecovery === 'github';
+  const recoveryCard = recoveryMode && recoveryMode !== 'failed' && activeRecovery !== 'repository' && (
     <section className="popup-recovery-card" aria-label={recoveryTitle}>
       <span className="popup-recovery-icon" aria-hidden="true">
-        <img src="/assets/icons/icon32.png" alt="" width="20" height="20" />
+        <svg className="recovery-github-mark" width="36" height="36" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.6-1.3-1.6-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6A11.5 11.5 0 0 0 12 .7Z" /></svg>
+        {recoveryMode === 'interrupted' && <span className="recovery-warning-mark">!</span>}
       </span>
       <div className="popup-recovery-copy" role="status">
         <strong>{recoveryTitle}</strong>
         <p>{recoveryDescription}</p>
+        {pending.length > 0 && recoveryMode !== 'syncing' && <p className="recovery-saved">✓ Your pending solutions are saved.</p>}
       </div>
-      <button type="button" className="secondary popup-recovery-action" onClick={() => {
-        if (activeRecovery === 'github') void msg({ type: 'OPEN_SYNC_RECOVERY', target: 'github' });
-        else void load();
-      }}>{activeRecovery === 'github' ? 'Reconnect GitHub' : 'Retry'}</button>
+      <div className="popup-recovery-actions">
+        {showRecoveryAction && <button type="button" className="popup-recovery-action" onClick={() => void msg({ type: 'OPEN_SYNC_RECOVERY', target: 'github' })}><span aria-hidden="true">⌁</span> Reconnect GitHub <span aria-hidden="true">→</span></button>}
+        {recoveryMode === 'interrupted' && <details className="popup-recovery-details">
+          <summary>Details <span aria-hidden="true">⌄</span></summary>
+          <p>Technical details are available locally. Aqua will retry recoverable failures without exposing credentials.</p>
+        </details>}
+      </div>
     </section>
   );
   if (data.progressKey && !history.length && !pending.length && progressStatus !== 'ready') {
@@ -598,7 +620,16 @@ function App() {
       <>
         <main className="popup-shell">
           <div className="whats-new-setup"><WhatsNew surface="popup" /></div>
-          {repositoryAlert}{recoveryCard}<StarLinksRow />
+          {repositoryAlert}{recoveryCard}
+        </main>
+        {seasonalLayer}
+      </>
+    );
+    if (data.auth) return (
+      <>
+        <main className="popup-shell" aria-live="polite">
+          <div className="whats-new-setup"><WhatsNew surface="popup" /></div>
+          {recoveryCard}
         </main>
         {seasonalLayer}
       </>
@@ -645,6 +676,9 @@ function App() {
     const isPast = idx < mondayOffset;
     return { lbl, done, isToday, isPast };
   });
+  const showUrgencyWarning = showSolveReminder && !celebration && isEndOfDayUrgency(now);
+  const showStreakSub = Boolean(celebration) || playedHere || hasTodaySolved
+    || progressStatus === 'checking' || progressStatus === 'failed';
   const countDiff = (d: string) =>
     solvedList.filter((r) => (r.submission.difficulty || '').toLowerCase().includes(d)).length;
   const easyCount = countDiff('easy');
@@ -659,7 +693,7 @@ function App() {
     <>
       <AquaBackground dark={Boolean(data?.settings?.darkMode)} compact />
       {!data.auth ? (
-        <main className="popup-shell" style={{ paddingTop: '62px', paddingBottom: '14px' }}>
+        <main className="popup-shell" style={{ paddingTop: '62px', paddingBottom: '10px' }}>
 
           <div className="glass-panel" style={{ padding: '62px 16px 20px', textAlign: 'center', position: 'relative' }}>
             <svg aria-hidden="true" width="220" height="70" viewBox="0 0 220 70" style={{ position: 'absolute', top: '-18px', left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none', zIndex: 1 }}>
@@ -748,12 +782,10 @@ function App() {
               <path d="M8 11V7a4 4 0 0 1 8 0v4" />
             </svg>
             </p>
-            <StarLinksRow margin="6px 0 0" />
           </div>
         </main>
       ) : (
       <main className="popup-shell" style={{ padding: '12px 16px 10px' }}>
-      {repositoryAlert}{recoveryCard}
       {/* ── Top Utility Bar + Centered Brand Header ── */}
       <div className="popup-header-wrap">
         <div className="popup-header-actions">
@@ -779,44 +811,57 @@ function App() {
             <circle cx="12" cy="12" r="3" />
           </svg>
         </button>
-        <img src="/images/brand/aqua-logo.png" alt="Aqua" width={124} height={47} className="popup-logo" style={{ width: '124px', height: '47px', objectFit: 'contain', margin: '0 auto 6px', display: 'block', filter: 'drop-shadow(0 4px 12px rgba(2,132,199,0.22))' }} />
-        <p className="subtitle popup-brand-tagline">
-          ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
-        </p>
+        <div className="popup-header-brand">
+          <img src="/images/brand/aqua-logo.png" alt="Aqua" width={124} height={47} className="popup-logo" style={{ width: '124px', height: '47px', objectFit: 'contain', margin: '0 auto 6px', display: 'block', filter: 'drop-shadow(0 4px 12px rgba(2,132,199,0.22))' }} />
+          <p className="subtitle popup-brand-tagline">
+            ⚡ SOLVE MORE • CODE MORE • MANAGE LESS ⚡
+          </p>
+        </div>
       </div>
 
+      {repositoryAlert}{recoveryCard}
       {/* ── Centered Hero Streak + Weekly Tracker + Stats Card ── */}
       <div
         className="glass-panel"
         onClick={skipStreakAnimation}
-        style={{ padding: showSolveReminder ? '0 14px 22px' : '14px 14px 22px', marginBottom: '10px', overflow: 'hidden', border: showSolveReminder ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}
+        style={{ padding: showSolveReminder ? '0 14px 12px' : '14px 14px 12px', marginBottom: 0, overflow: 'hidden', border: showSolveReminder ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}
       >
         {showSolveReminder && (
           <div
+            className="streak-reminder-banner"
             style={{
-              margin: '0 -14px 8px',
-              padding: '6px 10px',
+              margin: '0 -14px 6px',
+              padding: '5px 10px',
               background: 'linear-gradient(90deg, #f97316, #f59e0b)',
               color: '#fff',
-              fontSize: '10.5px',
+              fontSize: '11px',
               fontWeight: 800,
               letterSpacing: '0.02em',
+              lineHeight: 1.25,
               textAlign: 'center',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '6px',
+              gap: '5px',
+              whiteSpace: 'nowrap',
             }}
           >
             <span aria-hidden="true">🔔</span>
-            <span>REMINDER: ACTION REQUIRED • Solve Today&apos;s Problem!</span>
+            <span>Daily Streak Reminder</span>
           </div>
         )}
         <div className="hero-streak" style={{ padding: '0 0 8px' }} data-celebrating={Boolean(celebration)}>
+          {progressStatus === 'checking' ? (
+            <div className="streak-checking" role="status" aria-live="polite">
+              <span className="loader-ring" aria-hidden="true" />
+              <p>Checking today’s progress…</p>
+            </div>
+          ) : <>
           <StreakFlame live={streak > 0 && !waitingToCelebrate} />
 
-          {showSolveReminder && !celebration && (
+          {showUrgencyWarning && (
             <div
+              className="streak-urgency-warning"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -841,7 +886,7 @@ function App() {
             <span className="hero-streak-num streak-num-window">
               {celebration ? (
                 <>
-                  <span className="streak-count-announcement" role="status">{formatCount(celebration.to)} day streak</span>
+                  <span className="streak-count-announcement" role="status">{formatCount(celebration.to)}-Day Streak</span>
                   <span className="streak-num-ticker" aria-hidden="true">
                     <span>{formatCount(celebration.from)}</span>
                     <span>{formatCount(celebration.to)}</span>
@@ -851,7 +896,7 @@ function App() {
                 <span>{formatCount(waitingToCelebrate ? Math.max(0, streak - 1) : streak)}</span>
               )}
             </span>
-            <span className="hero-streak-title" style={{ fontSize: '19px', fontWeight: 800 }}>Day Streak</span>
+            <span className="hero-streak-title" style={{ fontSize: '19px', fontWeight: 800 }}>-Day Streak</span>
           </div>
 
           {/* 7-Day Weekly Streak Tracker */}
@@ -903,22 +948,23 @@ function App() {
             })}
           </div>
 
-          <p
-            className="hero-streak-sub"
-            style={{
-              margin: 0,
-              color: !hasTodaySolved && !celebration ? 'var(--progress-note, #475569)' : undefined,
-              fontWeight: !hasTodaySolved && !celebration ? 600 : undefined,
-            }}
-          >
-            {celebration ? (
-              <span className="streak-message-reveal">Streak extended!</span>
-            ) : playedHere ? 'Streak extended! Keep coding, keep growing! 🚀'
-              : hasTodaySolved ? 'Keep coding, keep growing! 🚀'
-                : progressStatus === 'checking' ? 'Checking today’s progress…'
-                  : progressStatus === 'failed' ? 'Could not verify today’s progress.'
-                    : "⏰ Solve today's problem to maintain your streak!"}
-          </p>
+          {showStreakSub && (
+            <p
+              className="hero-streak-sub"
+              style={{
+                margin: 0,
+                color: !hasTodaySolved && !celebration ? 'var(--progress-note, #475569)' : undefined,
+                fontWeight: !hasTodaySolved && !celebration ? 600 : undefined,
+              }}
+            >
+              {celebration ? (
+                <span className="streak-message-reveal">Streak extended!</span>
+              ) : playedHere ? 'Streak extended! Keep coding, keep growing! 🚀'
+                : hasTodaySolved ? 'Keep coding, keep growing! 🚀'
+                  : 'Could not verify today’s progress.'}
+            </p>
+          )}
+          </>}
         </div>
 
         {/* ── Unified 3-column Glass Stats Bar + Total Row ── */}
@@ -963,10 +1009,12 @@ function App() {
       </div>
 
       {data.auth && (hasTodaySolved || progressStatus === 'ready') && (
-        <div className="actions" style={{ marginTop: '-20px', marginBottom: 0, display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 2 }}>
+        <div className="actions" style={{ marginTop: '8px', marginBottom: 0, display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 2 }}>
           <button
             type="button"
             className="cta-sync-btn"
+            title={hasTodaySolved ? "Today's Goal Completed — open LeetCode Problems" : "Solve Today's Problem — open LeetCode Problems"}
+            aria-label={hasTodaySolved ? "Today's Goal Completed — open LeetCode Problems" : "Solve Today's Problem — open LeetCode Problems"}
             style={{
               width: 'auto',
               padding: '10px 22px',
@@ -978,7 +1026,7 @@ function App() {
                 : 'linear-gradient(135deg, #f43f5e, #f97316)',
               boxShadow: hasTodaySolved
                 ? '0 8px 20px rgba(37, 99, 235, 0.35)'
-                : '0 8px 20px rgba(249, 115, 22, 0.38)',
+                : '0 6px 16px rgba(249, 115, 22, 0.28)',
             }}
             onClick={() => {
               if (celebration) {
@@ -995,12 +1043,12 @@ function App() {
                     <circle cx="12" cy="12" r="9.5" />
                     <path d="m8.5 12.5 2.5 2.5 4.5-5" />
                   </svg>
-                  Solved Today&apos;s Problem
+                  Today&apos;s Goal Completed
                 </span>
               ) : (
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
                   <span className="bell-ring-always" aria-hidden="true">🔔</span>
-                  Solve Today&apos;s Problem Now!
+                  Solve Today&apos;s Problem
                 </span>
               )}
             </span>
@@ -1021,15 +1069,20 @@ function App() {
         </div>
       )}
 
-      <p className="popup-credit" style={{ margin: '8px 0 0', textAlign: 'center', fontSize: '9px', fontWeight: 500 }}>
-        👩‍💻 • Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer — A student never wants your data{' '}
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-1px' }}>
-              <rect x="4" y="11" width="16" height="10" rx="2" />
-              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-            </svg>
+      <p className="popup-credit popup-credit-balanced">
+        <span className="popup-credit-line">
+          👩‍💻 • Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer —
+        </span>{' '}
+        <span className="popup-credit-line">
+          A student never wants your data.{' '}
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-1px' }}>
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+        </span>
       </p>
 
-      <StarLinksRow margin="4px 0 0" />
+
 
       {!hasRuntime && (
         <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'center' }}>

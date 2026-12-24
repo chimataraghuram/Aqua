@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Aqua by TechBoy",
-  "version": "1.4.5",
+  "name": "Aqua by TechBoy - Auto Sync Code to GitHub",
+  "short_name": "Aqua",
+  "version": "1.5.0",
   "minimum_chrome_version": "120",
-  "description": "Auto-sync LeetCode, GeeksforGeeks, CodeChef & HackerRank solutions to GitHub.",
+  "description": "Auto-sync accepted solutions from LeetCode, GeeksforGeeks, CodeChef and HackerRank to GitHub. Free, ad-free and private.",
   "action": {
     "default_popup": "popup.html",
     "default_icon": {

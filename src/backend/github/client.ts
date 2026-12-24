@@ -6,6 +6,7 @@ const refreshLeadTime = 5 * 60_000;
 let refreshInFlight: Promise<Auth | null> | undefined;
 let refreshSuppressedUntil = 0;
 let refreshSuppressedToken: string | undefined;
+let refreshTemporaryFailure = false;
 let recentlyRefreshedToken: string | undefined;
 let recentlyRefreshedAt = 0;
 
@@ -40,7 +41,10 @@ async function refreshStoredAuth(expectedToken: string): Promise<Auth | null> {
   // same 401 while the first refresh/retry is still settling.
   if (recentlyRefreshedToken === expectedToken && recentlyRefreshedAt + 60_000 > Date.now()) return current;
   if (!current.refreshToken || current.refreshTokenExpiresAt !== undefined && current.refreshTokenExpiresAt <= Date.now()) return null;
-  if (refreshSuppressedToken === expectedToken && refreshSuppressedUntil > Date.now()) return null;
+  if (refreshSuppressedToken === expectedToken && refreshSuppressedUntil > Date.now()) {
+    if (refreshTemporaryFailure) throw new GitHubError(503, 'GitHub connection recovery is temporarily unavailable. Aqua will retry.');
+    return null;
+  }
   if (refreshInFlight) return refreshInFlight;
 
   refreshInFlight = (async () => {
@@ -56,20 +60,25 @@ async function refreshStoredAuth(expectedToken: string): Promise<Auth | null> {
         }),
         signal: AbortSignal.timeout(12_000),
       });
-      if (!response.ok) throw new Error('GitHub token refresh failed.');
       const result = await response.json() as {
+        error?: string;
         access_token?: string;
         refresh_token?: string;
         expires_in?: number;
         refresh_token_expires_in?: number;
       };
-      if (!result.access_token) throw new Error('GitHub did not return a refreshed token.');
+      if (result.error === 'bad_refresh_token' || result.error === 'expired_token') {
+        throw new GitHubError(401, 'GitHub connection interrupted. Reconnect GitHub to resume syncing.');
+      }
+      if (!response.ok || !result.access_token) throw new GitHubError(503, 'GitHub connection recovery is temporarily unavailable. Aqua will retry.');
       const latest = await storedAuth();
       if (!latest || latest.token !== expectedToken) return latest;
       const refreshed: Auth = {
         ...latest,
         token: result.access_token,
-        expiresAt: typeof result.expires_in === 'number' ? Date.now() + result.expires_in * 1000 : undefined,
+        // Keep known expiry metadata if GitHub omits it in a rotated response;
+        // clearing it would silently disable the next proactive refresh.
+        expiresAt: typeof result.expires_in === 'number' ? Date.now() + result.expires_in * 1000 : latest.expiresAt,
         refreshToken: result.refresh_token ?? latest.refreshToken,
         refreshTokenExpiresAt: typeof result.refresh_token_expires_in === 'number'
           ? Date.now() + result.refresh_token_expires_in * 1000
@@ -78,10 +87,13 @@ async function refreshStoredAuth(expectedToken: string): Promise<Auth | null> {
       await saveStoredAuth(refreshed);
       recentlyRefreshedToken = refreshed.token;
       recentlyRefreshedAt = Date.now();
+      refreshTemporaryFailure = false;
       return refreshed;
-    } catch {
+    } catch (error) {
       refreshSuppressedToken = expectedToken;
       refreshSuppressedUntil = Date.now() + 60_000;
+      refreshTemporaryFailure = !(error instanceof GitHubError && error.status === 401);
+      if (refreshTemporaryFailure) throw new GitHubError(503, 'GitHub connection recovery is temporarily unavailable. Aqua will retry.');
       return null;
     } finally {
       refreshInFlight = undefined;
@@ -118,7 +130,9 @@ export class GitHubClient {
   private async currentToken() {
     if (typeof this.credentials === 'string') return this.credentials;
     const current = await storedAuth();
-    const auth = current ?? this.credentials;
+    // A client retained by an older task must not resurrect signed-out credentials.
+    if (!current) throw new GitHubError(401, 'GitHub connection interrupted. Reconnect GitHub to resume syncing.');
+    const auth = current;
     if (auth.expiresAt !== undefined && auth.expiresAt <= Date.now() + refreshLeadTime && auth.refreshToken) {
       const refreshed = await refreshStoredAuth(auth.token);
       if (refreshed) return refreshed.token;
@@ -268,7 +282,7 @@ export class GitHubClient {
     }
   }
 
-  user(signal?: AbortSignal) { return this.request<{ login: string; avatar_url?: string }>('/user', { signal }); }
+  user(signal?: AbortSignal) { return this.request<{ login: string; name?: string | null; avatar_url?: string }>('/user', { signal }); }
 
   repos() {
     return this.listPages<{ full_name: string; private: boolean; default_branch: string }>('/user/repos?sort=updated');

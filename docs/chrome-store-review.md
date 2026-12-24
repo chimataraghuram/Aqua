@@ -16,7 +16,7 @@ Run `npm ci` and `npm run package:chrome` with Node 22.12+ and PowerShell 7. The
 
 Show this before install alongside the privacy policy and complete the dashboard declarations using the actual behavior of the final ZIP:
 
-> Aqua connects to GitHub to save accepted coding solutions to the repository and branch you choose. After you link a destination, Aqua reads editor code when you submit on supported practice pages and sends accepted code and problem details to GitHub. It replaces and maintains the linked branch’s root README. The option to set or replace the repository’s About description, website link, and topics is on by default and can be turned off before you confirm. New repositories default to Public, where anyone can see the synced files. Aqua uses a notification and can write the one-time sign-in code to your clipboard. Aqua has no developer-operated backend, advertising, or telemetry.
+> Aqua connects to GitHub to save accepted coding solutions to the repository and branch you choose. After linking, Aqua reads submitted editor code on supported practice pages and sends accepted code and metadata directly to GitHub. It replaces and maintains the linked branch's root README. Optional About updates are on by default and can be disabled before confirmation. New repositories default to Public; choose Private to restrict access. Aqua displays a verification code on its dedicated page and in a notification. It copies that code only after an explicit user copy action, never reads the clipboard, and needs no dedicated clipboard or offscreen permissions. Aqua has no developer-operated backend, advertising or telemetry.
 
 The listing and onboarding should make these uses clear before the user authorizes GitHub or links a repository. A privacy policy alone does not replace prominent disclosure and informed consent. [Chrome Web Store disclosure requirements](https://developer.chrome.com/docs/webstore/program-policies/disclosure-requirements)
 
@@ -34,8 +34,6 @@ The listing and onboarding should make these uses clear before the user authoriz
 | `alarms` | Resumes GitHub verification polling if the worker suspends and periodically refreshes progress from the linked repository. |
 | `notifications` | Shows the GitHub verification code and sync results. |
 | `activeTab` | Reads the active tab's committed URL when Aqua opens to select the regular popup or Privacy Zone. |
-| `clipboardWrite` | Copies the GitHub verification code to the clipboard. |
-| `offscreen` | Runs the bundled clipboard document used by the background worker to copy the verification code. |
 | Supported coding-site hosts | LeetCode, both GeeksforGeeks hosts, CodeChef, and HackerRank allow the scripts to read submitted code and problem details and observe verdicts on supported routes. |
 | `github.com` | Starts GitHub Device Flow and polls GitHub for authorization. |
 | `api.github.com` | Loads the profile and repository choices, saves solutions and repository documentation, refreshes progress, and supports pull requests on protected branches. |
@@ -56,7 +54,7 @@ At source commit [`5c18b47`](https://github.com/chimataraghuram/Aqua/commit/5c18
 
 ## Reviewer walkthrough
 
-1. Pin Aqua and click **Connect with GitHub**. If GitHub requests the device code, paste it from the clipboard or use the code from Aqua's system notification. Complete authorization. The Aqua page opens while your GitHub profile loads. Repository selection becomes available when sign-in finishes.
+1. Pin Aqua and select **Connect with GitHub**. Aqua opens its dedicated verification page. Explicitly select **Copy Code & Continue to GitHub**, or copy the displayed code manually, then authorise on GitHub. The code is not sent by SMS or email. Return to Aqua to choose a destination after sign-in finishes.
 2. Open **Create new** and check that the visibility dropdown defaults to **Public (recommended)** and offers **Private**. Under **Use existing**, choose a disposable repository. Aqua discloses accepted-code uploads, root README replacement, and public visibility beside **Link repository**. The About option starts selected. Turn it off to keep the repository’s existing About details. Selecting a repository leaves capture inactive until you click **Link repository**. Verify that capture then becomes available and that switching destinations requires confirmation.
 3. Submit a rejected answer on a supported practice page and confirm GitHub receives no source file. Submit a fresh accepted answer and open the result from Aqua's status pill. Compare the file with the editor source, then re-submit the same question to check the existing-solution message.
 4. Test an unlinked session and an unrelated website. On a second browser, connect to the same repo and branch and verify the original solve dates are visible. Log out and verify that the local GitHub connection, history, pending code, and cached progress clear. Uninstalling also clears preferences. GitHub files stay in the repository.

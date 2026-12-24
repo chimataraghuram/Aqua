@@ -119,6 +119,161 @@ export const languageLabel = (lang?: string, path?: string): string => {
 };
 
 export const aquaChromeWebStoreUrl = 'https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi';
+/** Machine-readable, versioned companion state for the managed README. */
+export const portfolioMetadataPath = '.aqua/portfolio-metadata.json';
+export const portfolioAssetPaths = {
+  header: '.aqua/portfolio-header.svg',
+  overview: '.aqua/coding-overview.svg',
+  difficulty: '.aqua/difficulty-distribution.svg',
+  languages: '.aqua/language-progress.svg',
+  milestones: '.aqua/coding-milestones.svg',
+} as const;
+export const aquaBranding = Object.freeze({
+  productName: 'Aqua',
+  logoAsset: portfolioAssetPaths.header,
+  tagline: 'Solve More. Code More. Manage Less.',
+  description: 'Automated coding portfolio for students & developers.',
+  chromeWebStoreUrl: aquaChromeWebStoreUrl,
+  githubUrl: 'https://github.com/chimataraghuram/Aqua',
+  attribution: 'COOKED BY AQUA ❤️',
+  templateVersion: 1,
+});
+export const CODING_MILESTONES = Object.freeze([1, 10, 25, 50, 100, 250, 500, 1000, 2000, 5000, 10000]);
+export type PortfolioProfile = { displayName?: string; avatarUrl?: string; repositoryPrivate?: boolean };
+
+const svgText = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
+const svgShell = (width: number, height: number, title: string, body: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc"><title id="title">${svgText(title)}</title><desc id="desc">Aqua generated portfolio visual</desc><style>text{font-family:Inter,Segoe UI,Arial,sans-serif}.muted{fill:#9fb0c8}.panel{fill:#0b1728;stroke:#2d4a68}.accent{fill:#29a9ff}.value{fill:#f6fbff;font-weight:700}.label{fill:#d9e6f4}</style>${body}</svg>\n`;
+const portfolioUnique = (records: SyncRecord[]) => {
+  const unique = new Map<string, SyncRecord>();
+  for (const record of records) {
+    if (record.status !== 'success') continue;
+    const key = `${record.submission.platform || 'leetcode'}:${slugify(record.submission.slug)}`;
+    if (!unique.has(key)) unique.set(key, record);
+  }
+  return [...unique.values()];
+};
+export const portfolioAssets = (login: string, repo: string, records: SyncRecord[], activity?: ReturnType<typeof codingActivity>, profile?: PortfolioProfile) => {
+  const list = portfolioUnique(records);
+  const total = list.length;
+  const counts = { easy: 0, medium: 0, hard: 0, unknown: 0 };
+  const languages = new Map<string, number>();
+  for (const item of list) {
+    const d = (item.submission.difficulty || '').toLowerCase();
+    counts[d === 'easy' || d === 'medium' || d === 'hard' ? d : 'unknown']++;
+    const language = languageLabel(item.submission.language, item.path);
+    languages.set(language, (languages.get(language) || 0) + 1);
+  }
+  const primaryLanguage = [...languages.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'))[0]?.[0] || '—';
+  const languageIcon = (language: string) => {
+    const key = language.toLowerCase();
+    if (key.includes('python')) return '🐍';
+    if (key === 'java') return '☕';
+    if (key.includes('javascript')) return 'JS';
+    if (key.includes('typescript')) return 'TS';
+    if (key.includes('c++')) return 'C++';
+    if (key === 'c#' || key.includes('csharp')) return 'C#';
+    if (key === 'go' || key.includes('golang')) return 'Go';
+    if (key.includes('rust')) return '🦀';
+    if (key.includes('ruby')) return '💎';
+    if (key.includes('kotlin')) return 'K';
+    if (key.includes('php')) return 'php';
+    return '</>';
+  };
+  const cards = [
+    ['</>', 'Problems Solved', `${total}`, '#25e58a'],
+    [languageIcon(primaryLanguage), 'Primary Language', primaryLanguage, '#36b9ff'],
+    ['🔥', 'Current Streak', activity ? `${Math.max(0, activity.current)} Days` : '0 Days', '#ff9a3d'],
+    ['🏆', 'Longest Streak', activity ? `${Math.max(0, activity.longest)} Days` : '0 Days', '#d48cff'],
+  ];
+  const repoTitle = repo.split('/')[1] || 'Coding Portfolio';
+  const displayName = profile?.displayName && profile.displayName.trim().toLowerCase() !== login.trim().toLowerCase() ? profile.displayName.trim() : '';
+  const avatarUrl = profile?.avatarUrl?.trim();
+  const badges = [['⚡', 'LeetCode', '#f8bd35'], ['∞', 'GeeksforGeeks', '#28d66f'], ['♟', 'CodeChef', '#ffab7a'], ['H', 'HackerRank', '#28b8ff']].map(([icon, label, color], i) => `<rect x="${198 + i * 145}" y="173" width="132" height="30" rx="15" fill="${color}"/><text x="${211 + i * 145}" y="193" font-size="13" fill="#07111e" font-weight="800">${icon}</text><text x="${267 + i * 145}" y="193" text-anchor="middle" font-size="12" fill="#07111e" font-weight="700">${label}</text>`).join('');
+  const avatar = avatarUrl
+    ? `<image href="${svgText(avatarUrl)}" x="35" y="35" width="116" height="116" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)"/>`
+    : `<text x="93" y="112" text-anchor="middle" font-size="42" fill="#d9e6f4">${svgText((login || '?').slice(0, 1).toUpperCase())}</text>`;
+  const identity = displayName ? `<text x="198" y="111" font-size="22" class="accent">${svgText(displayName)} · Coding Portfolio</text><text x="198" y="137" font-size="15" class="muted">@${svgText(login)}</text>` : `<text x="198" y="118" font-size="22" class="accent">${svgText(login)} · Coding Portfolio</text>`;
+  const privacyTag = profile?.repositoryPrivate ? `<rect x="${Math.min(600, 198 + repoTitle.length * 18)}" y="42" width="82" height="26" rx="13" fill="#5b2cbf" stroke="#b78cff"/><text x="${Math.min(641, 239 + repoTitle.length * 18)}" y="60" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">Private</text>` : '';
+  const header = svgShell(1200, 240, `${repoTitle} coding portfolio`, `<defs><clipPath id="avatarClip"><circle cx="93" cy="93" r="58"/></clipPath><linearGradient id="headerSurface" x1="0" x2="1"><stop stop-color="#07172a"/><stop offset=".7" stop-color="#0b2440"/><stop offset="1" stop-color="#102d55"/></linearGradient></defs><rect x="4" y="4" width="1192" height="232" rx="24" fill="url(#headerSurface)" stroke="#20bfff" stroke-width="2"/><path d="M760 236c145-72 206-40 436-178v178z" fill="#1465d8" opacity=".34"/><circle cx="93" cy="93" r="59" fill="#152942" stroke="#7fd9ff" stroke-width="3"/>${avatar}<line x1="178" y1="38" x2="178" y2="154" stroke="#9fb0c8" stroke-width="2" opacity=".7"/><text x="198" y="66" font-size="30" class="value">${svgText(repoTitle)}</text>${privacyTag}${identity}<text x="198" y="158" font-size="16" class="muted">My problem-solving journey, automatically maintained by Aqua.</text>${badges}<line x1="820" y1="38" x2="820" y2="184" stroke="#9fb0c8" stroke-width="2" opacity=".7"/><text x="1000" y="78" text-anchor="middle" font-size="42" fill="#19c7ff" font-weight="700">Aqua</text><text x="1000" y="111" text-anchor="middle" font-size="15" class="label">Maintained by Aqua</text><text x="1000" y="139" text-anchor="middle" font-size="14" class="muted">● Auto-syncs accepted solutions</text>`);
+  const overviewDefs = `<defs><linearGradient id="overviewGreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#073c34"/><stop offset="1" stop-color="#06251f"/></linearGradient><linearGradient id="overviewBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#073d68"/><stop offset="1" stop-color="#071f3c"/></linearGradient><linearGradient id="overviewOrange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#66340d"/><stop offset="1" stop-color="#351b0b"/></linearGradient><linearGradient id="overviewPurple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4c1e68"/><stop offset="1" stop-color="#271434"/></linearGradient></defs>`;
+  const overview = svgShell(1200, 190, 'Coding overview', `${overviewDefs}<text x="28" y="34" font-size="20" class="label" font-weight="700">📊 Coding Overview</text>${cards.map(([icon, label, value, accent], i) => { const x = 20 + i * 295; const gradient = ['overviewGreen', 'overviewBlue', 'overviewOrange', 'overviewPurple'][i]; const valueSize = value.length > 16 ? 20 : 26; return `<rect x="${x}" y="52" width="275" height="116" rx="18" fill="url(#${gradient})" stroke="${accent}" stroke-width="2"/><text x="${x + 22}" y="88" font-size="28" fill="${accent}" font-weight="800">${svgText(icon)}</text><text x="${x + 22}" y="114" font-size="14" class="label" font-weight="700">${svgText(label)}</text><text x="${x + 22}" y="149" font-size="${valueSize}" class="value">${svgText(value)}</text>`; }).join('')}`);
+  const colors = ['#36d66b', '#ffd12b', '#ff5364', '#aebdce'];
+  const labels = [['Easy', counts.easy], ['Medium', counts.medium], ['Hard', counts.hard], ['Unknown', counts.unknown]] as const;
+  const circumference = 2 * Math.PI * 58;
+  let offset = 0;
+  const ringCenterX = 150;
+  const ringCenterY = 135;
+  const arcs = total ? labels.map(([label, count], index) => { const length = circumference * count / total; const arc = `<circle cx="${ringCenterX}" cy="${ringCenterY}" r="58" fill="none" stroke="${colors[index]}" stroke-width="24" stroke-linecap="butt" stroke-dasharray="${length} ${circumference - length}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${ringCenterX} ${ringCenterY})"/>`; offset += length; return arc; }).join('') : `<circle cx="${ringCenterX}" cy="${ringCenterY}" r="58" fill="none" stroke="#34495f" stroke-width="24"/>`;
+  const difficultyRows = labels.map(([label, count], i) => { const y = 76 + i * 38; return `<circle cx="360" cy="${y - 5}" r="7" fill="${colors[i]}"/><text x="380" y="${y}" font-size="16" class="label">${label}</text><text x="790" y="${y}" font-size="16" class="value">${count}</text><text x="900" y="${y}" font-size="16" class="muted">${total ? ((count / total) * 100).toFixed(1) : '0.0'}%</text>`; }).join('');
+  const difficulty = svgShell(1200, 250, 'Difficulty distribution', `<text x="28" y="34" font-size="20" class="label" font-weight="700">🎯 Difficulty Distribution</text><circle cx="${ringCenterX}" cy="${ringCenterY}" r="58" fill="none" stroke="#24384e" stroke-width="24"/>${arcs}<text x="${ringCenterX}" y="${ringCenterY - 2}" text-anchor="middle" font-size="25" class="value">${total}</text><text x="${ringCenterX}" y="${ringCenterY + 22}" text-anchor="middle" font-size="13" class="muted">Solved</text>${difficultyRows}`);
+  const languagePalette: Record<string, string> = { python: '#3776ab', java: '#f89820', javascript: '#f7df1e', typescript: '#3178c6', 'c++': '#659ad2', c: '#5c8dbc', rust: '#dea584', go: '#00add8', ruby: '#cc342d', kotlin: '#a97bff', php: '#777bb4' };
+  const languageGlyph = (language: string) => {
+    const key = language.toLowerCase();
+    if (key.includes('python')) return '🐍';
+    if (key === 'java') return '☕';
+    if (key.includes('javascript')) return 'JS';
+    if (key.includes('typescript')) return 'TS';
+    if (key.includes('c++')) return 'C++';
+    if (key === 'c#' || key.includes('csharp')) return 'C#';
+    if (key.includes('rust')) return '🦀';
+    return '</>';
+  };
+  const languageBars = [...languages.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en')).map(([language, count], i) => { const y = 70 + i * 42; const width = total ? Math.round(430 * count / total) : 0; const key = language.toLowerCase(); const color = languagePalette[key] || ['#2da8ff', '#39d98a', '#a78bfa', '#ffb84d'][i % 4]; return `<text x="32" y="${y}" font-size="22" class="label">${svgText(languageGlyph(language))}</text><text x="72" y="${y}" font-size="16" class="label">${svgText(language)}</text><rect x="260" y="${y - 15}" width="430" height="15" rx="7" fill="#1b2d43"/><rect x="260" y="${y - 15}" width="${width}" height="15" rx="7" fill="${color}"/><text x="720" y="${y}" font-size="15" class="value">${count} (${total ? ((count / total) * 100).toFixed(1) : '0.0'}%)</text>`; }).join('') || '<text x="32" y="70" class="muted">No recorded languages</text>';
+  const languageSvg = svgShell(1000, Math.max(130, 90 + languages.size * 42), 'Programming languages', `<text x="28" y="34" font-size="20" class="label" font-weight="700">💻 Programming Languages</text>${languageBars}`);
+  const next = CODING_MILESTONES.find(m => total < m);
+  const milestoneCards = CODING_MILESTONES.map((milestone, i) => {
+    const row = i < 6 ? 0 : 1;
+    const col = i < 6 ? i : i - 6;
+    const x = 18 + col * 193;
+    const y = 58 + row * 72;
+    const achieved = total >= milestone;
+    const isNext = !achieved && milestone === next;
+    const fill = achieved ? '#103c31' : isNext ? '#073b61' : '#152338';
+    const stroke = achieved ? '#36e27c' : isNext ? '#29c7ff' : '#48627f';
+    const icon = achieved ? '✓' : isNext ? '◉' : '🔒';
+    const label = achieved ? 'Solved' : isNext ? 'Next' : 'Upcoming';
+    return `<rect x="${x}" y="${y}" width="174" height="58" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="${isNext ? 2.5 : 1.5}"/><text x="${x + 18}" y="${y + 25}" font-size="18" fill="${stroke}" font-weight="800">${icon}</text><text x="${x + 98}" y="${y + 25}" text-anchor="middle" font-size="18" class="value">${milestone.toLocaleString()}</text><text x="${x + 98}" y="${y + 45}" text-anchor="middle" font-size="11" fill="${isNext ? '#9ee8ff' : achieved ? '#8df0af' : '#a7b7ca'}">${label}</text>`;
+  }).join('');
+  const progress = next ? Math.min(100, Math.max(0, total / next * 100)) : 100;
+  const progressText = next ? `Next milestone: ${next.toLocaleString()} · ${total.toLocaleString()} / ${next.toLocaleString()} (${progress.toFixed(1)}%) · ${Math.max(0, next - total).toLocaleString()} remaining` : 'All configured milestones achieved 🎉';
+  const milestoneSvg = svgShell(1200, 270, 'Coding milestones', `<text x="28" y="34" font-size="20" class="label" font-weight="700">🏆 Coding Milestones</text><text x="1165" y="34" text-anchor="end" font-size="15" class="accent">${total.toLocaleString()} Problems Solved</text>${milestoneCards}<text x="28" y="239" font-size="14" class="label" font-weight="700">${svgText(progressText)}</text><rect x="28" y="248" width="1140" height="10" rx="5" fill="#1b2d43"/><rect x="28" y="248" width="${Math.round(1140 * progress / 100)}" height="10" rx="5" fill="#22d875"/>`);
+  return { [portfolioAssetPaths.header]: header, [portfolioAssetPaths.overview]: overview, [portfolioAssetPaths.difficulty]: difficulty, [portfolioAssetPaths.languages]: languageSvg, [portfolioAssetPaths.milestones]: milestoneSvg } as Record<string, string>;
+};
+export const portfolioMetadata = (login: string, repo: string, records: SyncRecord[]) => {
+  const unique = new Map<string, SyncRecord>();
+  for (const record of records) {
+    if (record.status !== 'success') continue;
+    const key = `${record.submission.platform || 'leetcode'}:${slugify(record.submission.slug)}`;
+    if (!unique.has(key)) unique.set(key, record);
+  }
+  const entries = [...unique.values()];
+  const difficulty: Record<string, number> = { easy: 0, medium: 0, hard: 0, unknown: 0 };
+  const languages: Record<string, number> = {};
+  const platforms: Record<string, number> = {};
+  for (const entry of entries) {
+    const d = (entry.submission.difficulty || '').toLowerCase();
+    difficulty[d === 'easy' || d === 'medium' || d === 'hard' ? d : 'unknown']++;
+    const language = languageLabel(entry.submission.language, entry.path);
+    languages[language] = (languages[language] || 0) + 1;
+    const platform = entry.submission.platform || 'leetcode';
+    platforms[platform] = (platforms[platform] || 0) + 1;
+  }
+  const sortCounts = (value: Record<string, number>) => Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)));
+  return JSON.stringify({
+    schemaVersion: 1,
+    generator: 'Aqua',
+    generatorVersion: '1.5.0',
+    brandingTemplateVersion: aquaBranding.templateVersion,
+    repository: repo,
+    account: login,
+    uniqueProblems: entries.length,
+    difficulty: sortCounts(difficulty),
+    languages: sortCounts(languages),
+    platforms: sortCounts(platforms),
+  }, null, 2) + '\n';
+};
 
 const problemsPerColumn = 10;
 
@@ -150,7 +305,7 @@ export const repoReadme = (
   login: string,
   repo: string,
   records: SyncRecord[] = [],
-  readmeOptions: { previousReadme?: string; rootFolder?: string; activity?: ReturnType<typeof codingActivity> } = {},
+  readmeOptions: { previousReadme?: string; rootFolder?: string; activity?: ReturnType<typeof codingActivity>; profile?: PortfolioProfile } = {},
 ) => {
   const unique = new Map<string, SyncRecord>();
   const alternatives = new Map<string, SyncRecord[]>();
@@ -187,15 +342,14 @@ export const repoReadme = (
   const hard = diffCount('hard');
   const unknown = Math.max(0, total - easy - medium - hard);
 
-  const lastSyncTime = records.reduce((latest, record) => Math.max(latest, record.syncedAt ?? 0), 0);
-  const lastSynced = lastSyncTime ? new Date(lastSyncTime).toISOString().slice(0, 10) : 'Unavailable';
 
   const langCounts = new Map<string, number>();
   for (const r of list) {
     const lang = languageLabel(r.submission.language, r.path);
     langCounts.set(lang, (langCounts.get(lang) || 0) + 1);
   }
-  const topLang = [...langCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const topLang = [...langCounts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'))[0]?.[0];
 
   const diffBadge = (d?: string) => {
     const k = (d || '').toLowerCase();
@@ -215,6 +369,25 @@ export const repoReadme = (
 
   const markdownText = (text: string) => text.replace(/[\r\n]+/g, ' ').replace(/[\\<>[\]*_`]/g, '\\$&');
   const htmlText = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const formatAcceptedDate = (timestamp: number) => {
+    if (!Number.isFinite(timestamp) || timestamp <= 0) return '—';
+    try {
+      return new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: readmeOptions.activity?.timeZone || 'UTC' }).format(timestamp);
+    } catch {
+      return new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(timestamp);
+    }
+  };
+  const catalogLanguageGlyph = (language: string) => {
+    const key = language.toLowerCase();
+    if (key.includes('python')) return '🐍';
+    if (key === 'java') return '☕';
+    if (key.includes('javascript')) return 'JS';
+    if (key.includes('typescript')) return 'TS';
+    if (key.includes('rust')) return '🦀';
+    if (key.includes('ruby')) return '💎';
+    if (key.includes('c++')) return 'C++';
+    return '</>';
+  };
   const browseGroups = (label: string, values: (record: SyncRecord) => string[]) => {
     const groups = new Map<string, { label: string; records: SyncRecord[] }>();
     for (const record of list) {
@@ -235,14 +408,17 @@ export const repoReadme = (
         const link = record.path ? `[${title}](${pathLink(record.path)})` : title;
         return `| ${link.replaceAll('|', '\\|')} | ${platformLabel(record.submission.platform)} |`;
       });
+      const groupLabel = label === 'Browse by difficulty'
+        ? `${group.label.toLowerCase() === 'easy' ? '🟢' : group.label.toLowerCase() === 'medium' ? '🟡' : group.label.toLowerCase() === 'hard' ? '🔴' : '⚪'} ${htmlText(group.label)}`
+        : label === 'Browse by language' ? `${catalogLanguageGlyph(group.label)} ${htmlText(group.label)}` : htmlText(group.label);
       const table = ['| Solution | Platform |', '| :--- | :---: |', ...rows].join('\n');
-      return centeredCatalog(`${htmlText(group.label)} (${rows.length})`, table);
+      return centeredCatalog(`${groupLabel} (${rows.length})`, table);
     });
     return centeredCatalog(label, sections.join('\n\n'));
   };
   const searchSection = list.length ? [
     '<h4 align="center">Smart Problem Search</h4>',
-    '<p align="center">Open the full catalog and use your browser’s Find command to look up a problem by name.</p>',
+    '<p align="center">Expand the complete catalog and use <kbd>Ctrl + F</kbd> (Windows/Linux) or <kbd>Cmd + F</kbd> (Mac) to find a problem by name or number.</p>',
     browseGroups('Browse by difficulty', record => record.submission.difficulty ? [record.submission.difficulty] : []),
     browseGroups('Browse by topic', record => record.submission.tags ?? []),
     browseGroups('Browse by language', record => [languageLabel(record.submission.language, record.path)]),
@@ -254,15 +430,23 @@ export const repoReadme = (
     const rows = list.slice(start, end).map((record, index) => {
       const { title, url, platform, difficulty, tags } = record.submission;
       const tagList = tags?.length ? tags.map(tag => `\`${tag.replaceAll('|', '\\|')}\``).join(', ') : '—';
-      return `| ${start + index + 1} | [${title.replaceAll('|', '\\|')}](${url}) | ${platformLabel(platform)} | ${diffBadge(difficulty)} | ${solutionLink(record)} | ${tagList} |`;
+      return `| ${start + index + 1} | [${title.replaceAll('|', '\\|')}](${url}) | ${platformLabel(platform)} | ${diffBadge(difficulty)} | ${languageLabel(record.submission.language, record.path)} | ${formatAcceptedDate(record.submission.timestamp)} | ${solutionLink(record)} | ${tagList} |`;
     });
     allColumns.push({
-      table: ['| # | Problem | Platform | Difficulty | Solution | Tags |', '| ---: | --- | --- | --- | --- | --- |', ...rows].join('\n'),
+      table: ['| # | Problem | Platform | Difficulty | Language | Solved on | Solution | Tags |', '| ---: | --- | --- | --- | --- | --- | --- | --- |', ...rows].join('\n'),
     });
   }
 
   const platformColumns: { heading: string; table: string }[] = [];
-  for (const { platform, items } of platforms) {
+  const platformDirectory = (platform: Platform) => {
+    const label = platformLabel(platform);
+    return [readmeOptions.rootFolder?.replace(/\/+$/, ''), label].filter(Boolean).join('/');
+  };
+  const catalogPlatformGlyph = (platform: Platform) => ({
+    leetcode: '🟠', geeksforgeeks: '🟢', codechef: '🟤', hackerrank: '🟩',
+  } as Record<Platform, string>)[platform];
+  for (const platform of supportedPlatforms) {
+    const items = platforms.find(entry => entry.platform === platform)?.items ?? [];
     for (let start = 0; start < items.length; start += problemsPerColumn) {
       const rows = items.slice(start, start + problemsPerColumn).map(record => {
         const { title, url, id } = record.submission;
@@ -270,10 +454,14 @@ export const repoReadme = (
         return `| [${label.replaceAll('|', '\\|')}](${url}) | ${solutionLink(record)} |`;
       });
       platformColumns.push({
-        heading: `${platformLabel(platform)}${start ? ' (cont.)' : ''}`,
+        heading: `${catalogPlatformGlyph(platform)} [${platformLabel(platform)}](${pathLink(platformDirectory(platform))}/)${start ? ' (cont.)' : ''}`,
         table: ['| Problem | Solution |', '| --- | --- |', ...rows].join('\n'),
       });
     }
+    if (!items.length) platformColumns.push({
+      heading: `${catalogPlatformGlyph(platform)} [${platformLabel(platform)}](${pathLink(platformDirectory(platform))}/)`,
+      table: `No solved problems recorded for this platform yet. Browse the [${platformLabel(platform)} directory](${pathLink(platformDirectory(platform))}/) when solutions are added.`,
+    });
   }
 
   const repoTitle = repo.split('/')[1] || 'Coding Solutions & Algorithms';
@@ -282,26 +470,13 @@ export const repoReadme = (
   const previous = previousReadme
     ? `<!-- aqua:previous-readme ${previousReadme} -->\n`
     : '';
-  const platformDirectory = (platform: Platform) => {
-    const label = platformLabel(platform);
-    return [readmeOptions.rootFolder?.replace(/\/+$/, ''), label].filter(Boolean).join('/');
-  };
-
-  const assetBase = 'https://raw.githubusercontent.com/chimataraghuram/Aqua/main/public';
-  const storeLink = `<p align="center">Get Aqua extension from <a href="${aquaChromeWebStoreUrl}">Chrome&nbsp;Web&nbsp;Store&nbsp;<img src="${assetBase}/images/ui/chrome-web-store.png" width="24" height="24" align="absmiddle" alt="" /></a></p>`;
-  const platformIcons: Record<Platform, string> = {
-    leetcode: 'leetcode.png',
-    geeksforgeeks: 'gfg.png',
-    codechef: 'codechef.png',
-    hackerrank: 'hackerrank.png',
-  };
   const platformRows = supportedPlatforms.map(platform => {
     const items = platforms.find(entry => entry.platform === platform)?.items ?? [];
     const directory = platformDirectory(platform);
     const folder = items.length > 0 && items.every(record => record.path?.startsWith(`${directory}/`))
       ? `[\`${platformLabel(platform)}/\`](${pathLink(directory)}/)`
       : items.length > 0 ? 'See problem links below' : '—';
-    const icon = `<img src="${assetBase}/images/platforms/${platformIcons[platform]}" width="16" height="16" align="absmiddle" alt="" />`;
+    const icon = ({ leetcode: '🟠', geeksforgeeks: '🟢', codechef: '🟤', hackerrank: '🟩' } as Record<Platform, string>)[platform];
     const status = items.length > 0 ? '🟢 Active' : '⚪ No recorded solutions';
     return `| ${icon} **${platformLabel(platform)}** | ${folder} | ${items.length} | ${status} |`;
   }).join('\n');
@@ -309,25 +484,23 @@ export const repoReadme = (
     const filled = total ? Math.round(count / total * 6) : 0;
     return `\`${'█'.repeat(filled)}${'░'.repeat(6 - filled)}\``;
   };
-  const milestones = [1, 10, 25, 50, 100, 250, 500, 1000, 2000, 5000];
-  const nextMilestone = milestones.find(m => total < m);
-  const milestoneRows = milestones
-    .filter(m => m <= total || m === nextMilestone || m <= 100)
-    .slice(0, 8)
-    .map(m => (total >= m ? `<td><strong>✅ ${m}</strong><br /><sub>Achieved</sub></td>` : `<td>${m}<br /><sub>Upcoming</sub></td>`))
-    .join('');
-  const milestoneBar = nextMilestone
-    ? (() => {
-        const filled = Math.min(12, Math.round((total / nextMilestone) * 12));
-        return `\`${'█'.repeat(filled)}${'░'.repeat(12 - filled)}\` <strong>${((total / nextMilestone) * 100).toFixed(1)}%</strong>`;
-      })()
-    : '';
+  const nextMilestone = CODING_MILESTONES.find(m => total < m);
+  const milestoneRows = CODING_MILESTONES.map(milestone => {
+    const status = total >= milestone ? '✅ Solved' : milestone === nextMilestone ? '🎯 Next' : '🔒 Upcoming';
+    return `| ${milestone.toLocaleString()} | ${status} |`;
+  }).join('\n');
   const milestoneSection = `---
 
-<h3 align="center">🏆 Coding Milestones</h3>
+<p align="center"><img src="${portfolioAssetPaths.milestones}" alt="Coding milestones from 1 through 10,000 with achieved states and next milestone progress" /></p>
+<details><summary>Accessible milestone data</summary>
 
-<table align="center"><tr>${milestoneRows}</tr></table>
-${nextMilestone ? `<p align="center">Next milestone: <strong>${nextMilestone} problems</strong> — ${milestoneBar}<br /><sub>${nextMilestone - total} more problem(s) to reach your next milestone.</sub></p>` : '<p align="center">All milestones achieved! 🎉</p>'}
+| Milestone | Status |
+| ---: | :--- |
+${milestoneRows}
+
+${nextMilestone ? `Next milestone: **${nextMilestone.toLocaleString()} problems** — ${Math.max(0, nextMilestone - total)} remaining.` : 'All milestones achieved! 🎉'}
+
+</details>
 
 `;
   const languageRows = [...langCounts.entries()]
@@ -340,40 +513,82 @@ ${nextMilestone ? `<p align="center">Next milestone: <strong>${nextMilestone} pr
     return title.replace(new RegExp(`^(?:\\s*${escaped}\\.\\s*)+`, 'i'), '');
   };
   const recentList = [...list]
-    .sort((a, b) => (b.syncedAt ?? b.timestamp ?? 0) - (a.syncedAt ?? a.timestamp ?? 0))
+    .filter(record => Number.isFinite(record.submission.timestamp) && record.submission.timestamp > 0)
+    .sort((a, b) => b.submission.timestamp - a.submission.timestamp || a.id.localeCompare(b.id))
     .slice(0, 5);
-  const recentSection = recentList.length ? `---
-
-<h3 align="center">⚡ Recently Solved</h3>
-
-<table align="center">
-<tr><th align="left">Problem</th><th>Platform</th><th>Language</th><th>Solution</th></tr>
-${recentList.map(record => {
-  const { title, url, platform, id } = record.submission;
-  const label = htmlText(id ? `${id}. ${cleanProblemTitle(title, id)}` : title);
-  const lang = languageLabel(record.submission.language, record.path);
-  const codeLink = record.path ? `<a href="${pathLink(record.path)}">View code</a>` : '—';
-  return `<tr><td><a href="${url}">${label}</a></td><td align="center">${platformLabel(platform)}</td><td align="center">${lang}</td><td align="center">${codeLink}</td></tr>`;
-}).join('\n')}
-</table>
-
-` : '';
   const profileUrl = login ? `https://github.com/${encodeURIComponent(login)}` : '';
-  const profileLine = login
-    ? `<p><a href="${profileUrl}"><img src="${profileUrl}.png?size=96" width="64" height="64" alt="${htmlText(login)}" /></a></p>\n\n## <a href="${profileUrl}">${htmlText(login)}</a>&apos;s Coding Portfolio\n\n*My problem-solving journey, automatically maintained by Aqua.*\n\n`
-    : '';
   const unknownNote = unknown
     ? `\n<p align="center"><sub>${unknown} historical problem(s) do not have recorded difficulty information.</sub></p>\n`
     : '';
   const activity = readmeOptions.activity;
+  const portfolioPlatforms = supportedPlatforms.map(platform => {
+    const items = platforms.find(entry => entry.platform === platform)?.items ?? [];
+    const directory = platformDirectory(platform);
+    const link = `<a href="${pathLink(directory)}/">${platformLabel(platform)}/ ↗</a>`;
+    const share = total ? (items.length / total) * 100 : 0;
+    const progress = total ? Math.max(0, Math.min(100, Math.round(share))) : 0;
+    const status = items.length ? '<strong>🟢 Active</strong>' : '<span>⚪ No solutions yet</span>';
+    return `<tr><td><strong>${platformLabel(platform)}</strong></td><td align="right">${items.length}</td><td><code>${'█'.repeat(Math.round(progress / 10))}${'░'.repeat(10 - Math.round(progress / 10))}</code> ${share.toFixed(1)}%</td><td>${status}</td><td>${link}</td></tr>`;
+  }).join('\n');
+  const difficultyRows = ([
+    ['🟢 Easy', easy], ['🟡 Medium', medium], ['🔴 Hard', hard], ['⚪ Unknown', unknown],
+  ] as Array<[string, number]>).map(([label, count]) => `<tr><td>${label}</td><td align="right"><strong>${count}</strong></td><td align="right">${pct(count)}</td></tr>`).join('\n');
+  const languageTableRows = [...langCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([lang, count]) => `<tr><td><strong>${htmlText(lang)}</strong></td><td align="right">${count}</td><td align="right">${pct(count)}</td><td>${progressBar(count)}</td></tr>`)
+    .join('\n') || '<tr><td>—</td><td align="right">0</td><td align="right">0.0%</td><td>—</td></tr>';
+  const platformBadge = (platform?: Platform) => ({
+    leetcode: '🟠 LeetCode', geeksforgeeks: '🟢 GeeksforGeeks', codechef: '🟤 CodeChef', hackerrank: '🟩 HackerRank',
+  } as Record<Platform, string>)[platform || 'leetcode'];
+  const languageBadge = (language: string) => {
+    const key = language.toLowerCase();
+    const icon = key.includes('python') ? '🐍' : key === 'java' ? '☕' : key.includes('javascript') ? 'JS' : key.includes('typescript') ? 'TS' : key.includes('rust') ? '🦀' : key.includes('ruby') ? '💎' : key.includes('c++') ? 'C++' : '</>';
+    return `${icon} ${language}`;
+  };
+  const recentRows = recentList.map((record, index) => {
+    const { title, url, platform, id } = record.submission;
+    const label = htmlText(id ? `${id}. ${cleanProblemTitle(title, id)}` : title);
+    const lang = languageLabel(record.submission.language, record.path);
+    const codeLink = record.path ? `<a href="${pathLink(record.path)}">View code ↗</a>` : '—';
+    return `<tr><td align="center">${index + 1}</td><td><a href="${url}">${label} ↗</a></td><td><kbd>${platformBadge(platform)}</kbd></td><td><kbd>${htmlText(languageBadge(lang))}</kbd></td><td>${formatAcceptedDate(record.submission.timestamp)}</td><td>${codeLink}</td></tr>`;
+  }).join('\n');
+  const recentSection = recentList.length ? `---
+
+<h3>⚡ Recently Solved</h3>
+
+<table width="100%">
+<tr><th>#</th><th align="left">Problem</th><th>Platform</th><th>Language</th><th>Solved on</th><th>Solution</th></tr>
+${recentRows}
+</table>
+
+` : list.length ? `---
+
+<h3>⚡ Recently Solved</h3>
+
+<p>No recorded acceptance dates are available for the saved solutions yet. They remain in the complete catalog.</p>
+
+` : `---
+
+<h3>⚡ Recently Solved</h3>
+
+<p>No accepted solutions synced yet.</p>
+
+`;
+  const assetImage = (path: string, alt: string) => `<p align="center"><img src="${path}" alt="${alt}" /></p>`;
   const overviewSection = `---
 
-<h3 align="center">📊 Coding Overview</h3>
+${assetImage(portfolioAssetPaths.overview, 'Coding overview with solved count, primary language and streak statistics')}
 
-<table align="center">
-<tr><th>Problems Solved</th><th>Primary Language</th><th>Current Streak</th><th>Longest Streak</th></tr>
-<tr><td align="center"><strong>${total}</strong></td><td align="center"><strong>${topLang || '—'}</strong></td><td align="center"><strong>${activity ? `${activity.current} days` : '—'}</strong></td><td align="center"><strong>${activity ? `${activity.longest} days` : '—'}</strong></td></tr>
-</table>
+<details><summary>Accessible coding overview data</summary>
+
+| Statistic | Value |
+| --- | ---: |
+| Problems solved | **${total}** |
+| Primary language | **${htmlText(topLang || '—')}** |
+| Current streak | **${activity ? `${Math.max(0, activity.current)} days` : '0 days'}** |
+| Longest streak | **${activity ? `${Math.max(0, activity.longest)} days` : '0 days'}** |
+
+</details>
 
 `;
   const activitySection = activity ? `---
@@ -382,92 +597,88 @@ ${recentList.map(record => {
 
 <p align="center"><img src="${activityPath}" alt="Daily accepted problems over the previous 12 months" /></p>
 
-<table align="center">
-<tr><th>Active Coding Days (last 12 months)</th><th>Current Coding Streak</th><th>Longest Coding Streak</th></tr>
-<tr><td align="center">${activity.active}</td><td align="center">${activity.current} days</td><td align="center">${activity.longest} days</td></tr>
-</table>
+<details><summary>Accessible activity statistics</summary>
+
+| Statistic | Value |
+| --- | ---: |
+| Active coding days (last 12 months) | **${activity.active}** |
+| Current coding streak | **${Math.max(0, activity.current)} days** |
+| Longest coding streak | **${Math.max(0, activity.longest)} days** |
+
+</details>
 
 <p align="center">Counts unique problems with recorded acceptance dates across supported platforms. Calendar time zone: ${activity.timeZone}. Streaks use all recorded dates.${activity.undated ? ` ${activity.undated} saved problem(s) have no recorded acceptance date.` : ''}</p>
 
 ` : '';
 
+  const platformBadges = [
+    ['https://leetcode.com/problemset/', '🟠 LeetCode'],
+    ['https://www.geeksforgeeks.org/explore', '🟢 GeeksforGeeks'],
+    ['https://www.codechef.com/practice', '🟤 CodeChef'],
+    ['https://www.hackerrank.com/dashboard', '🟩 HackerRank'],
+  ].map(([url, label]) => `<a href="${url}"><strong>${label}</strong></a>`).join(' · ');
+  const consolidatedCatalog = [
+    searchSection ? searchSection.trim() : '',
+    platformColumns.length ? centeredCatalog('Browse by Platform', catalogTable(platformColumns)).trim() : '',
+    centeredCatalog(`View All ${total} Solved Problems`, catalogTable(allColumns) || 'No problems synced yet.').trim(),
+  ].filter(Boolean).join('\n\n');
+  const footer = `<div align="center">\n\n<hr>\n\n<p><img src="${aquaBranding.logoAsset}" alt="${aquaBranding.productName} logo" width="96" height="32" /></p>\n\n<p><strong>Automatically maintained by ${aquaBranding.productName}</strong><br><sub>${aquaBranding.description}</sub></p>\n\n<p><a href="${aquaBranding.chromeWebStoreUrl}">🧩 Get Aqua Extension ↗</a> &nbsp;·&nbsp; <a href="${aquaBranding.githubUrl}">◉ Aqua on GitHub ↗</a></p>\n\n<p><em>⌘ ${aquaBranding.tagline}</em></p>\n\n<strong>${aquaBranding.attribution}</strong>\n\n</div>`;
+
   return `<!-- aqua:managed-readme -->
+<!-- aqua:metadata ${portfolioMetadataPath} schema=1 -->
 ${previous}<div align="center">
 
-# 💻 ${repoTitle}
-
-${profileLine}<a href="${aquaChromeWebStoreUrl}"><img src="${assetBase}/images/brand/aqua-logo.png" alt="Aqua" width="220" /></a>
-
-Maintained by the Aqua extension
-
-<p>
-  <a href="${aquaChromeWebStoreUrl}"><img src="https://img.shields.io/badge/Get_Aqua_Extension-Chrome_Web_Store-0ea5e9?style=for-the-badge&logo=googlechromewebstore&logoColor=white" alt="Get Aqua extension from Chrome Web Store" /></a>
-</p>
-
-<p>
-  <a href="https://leetcode.com/"><img src="https://img.shields.io/badge/LEETCODE-FFA116?style=for-the-badge&logo=leetcode&logoColor=white" alt="LeetCode" /></a>
-  <a href="https://www.geeksforgeeks.org/"><img src="https://img.shields.io/badge/GEEKSFORGEEKS-2F8D46?style=for-the-badge&logo=geeksforgeeks&logoColor=white" alt="GeeksforGeeks" /></a>
-  <a href="https://www.codechef.com/"><img src="https://img.shields.io/badge/CODECHEF-5B4638?style=for-the-badge&logo=codechef&logoColor=white" alt="CodeChef" /></a>
-  <a href="https://www.hackerrank.com/"><img src="https://img.shields.io/badge/HACKERRANK-00EA64?style=for-the-badge&logo=hackerrank&logoColor=black" alt="HackerRank" /></a>
-</p>
-
-<p>
-  <img src="https://img.shields.io/badge/Total%20Solved-${total}-0284c7?style=flat-square" alt="Total Solved" />
-  <img src="https://img.shields.io/badge/Easy-${easy}-00b8a3?style=flat-square" alt="Easy" />
-  <img src="https://img.shields.io/badge/Medium-${medium}-ffc01e?style=flat-square" alt="Medium" />
-  <img src="https://img.shields.io/badge/Hard-${hard}-ff375f?style=flat-square" alt="Hard" />${unknown ? `\n  <img src="https://img.shields.io/badge/Unknown-${unknown}-64748b?style=flat-square" alt="Unknown" />` : ''}${topLang ? `\n  <img src="https://img.shields.io/badge/${encodeURIComponent(topLang)}-${langCounts.get(topLang) || 0}-3776ab?style=flat-square&logo=${encodeURIComponent(topLang.toLowerCase().replace(/\d+$/, ''))}&logoColor=white" alt="${topLang}" />` : ''}
-  <img src="https://img.shields.io/badge/Last%20Synced-${lastSynced.replace(/-/g, '--')}-65a30d?style=flat-square" alt="Last Synced" />
-</p>
-
-> 🚀 A centralized, multi-platform repository for Coding solutions across **LeetCode**, **HackerRank**, **GeeksforGeeks**, and **CodeChef**.
+${assetImage(portfolioAssetPaths.header, 'Aqua-powered coding portfolio header')}
+<p>${platformBadges}</p>
+<p><a href="${aquaChromeWebStoreUrl}">Get Aqua Extension · Chrome Web Store ↗</a></p>
 
 </div>
 
 ${overviewSection}---
 
-<h3 align="center">🌐 Platforms &amp; Progress</h3>
+<h3>🌐 Platforms &amp; Progress</h3>
 
-| Platform | Directory | Solved | Status |
-| :--- | :--- | ---: | :--- |
-${platformRows}
-
----
-
-<h3 align="center">🎯 Difficulty Distribution</h3>
-
-| Difficulty | Solved | Ratio | Progress |
-| :--- | ---: | ---: | :--- |
-| 🟢 Easy | ${easy} | ${pct(easy)} | ${progressBar(easy)} |
-| 🟡 Medium | ${medium} | ${pct(medium)} | ${progressBar(medium)} |
-| 🔴 Hard | ${hard} | ${pct(hard)} | ${progressBar(hard)} |${unknown ? `\n| ⚪ Unknown | ${unknown} | ${pct(unknown)} | ${progressBar(unknown)} |` : ''}
-| 🏆 Total | ${total} | ${pct(total)} | — |${unknownNote}
+<table width="100%">
+<tr><th align="left">Platform</th><th align="right">Solved</th><th align="left">Share of solved</th><th align="left">Status</th><th align="left">Directory</th></tr>
+${portfolioPlatforms}
+</table>
 
 ---
 
-<h3 align="center">💻 Programming Languages</h3>
+${assetImage(portfolioAssetPaths.difficulty, 'Difficulty distribution donut chart with Easy, Medium, Hard and Unknown counts')}
 
-| Language | Problems | Ratio | Progress |
-| :--- | ---: | ---: | :--- |
-${languageRows}
+<details><summary>Accessible difficulty data</summary>
+
+<table width="100%">
+<tr><th align="left">Difficulty</th><th align="right">Solved</th><th align="right">Ratio</th></tr>
+${difficultyRows}
+<tr><td><strong>🏆 Total</strong></td><td align="right"><strong>${total}</strong></td><td align="right"><strong>${pct(total)}</strong></td></tr>
+</table>
+</details>
+${unknownNote}
+
+---
+
+${assetImage(portfolioAssetPaths.languages, 'Programming language counts and coloured progress bars')}
+
+<details><summary>Accessible language data</summary>
+
+<table width="100%">
+<tr><th align="left">Language</th><th align="right">Problems</th><th align="right">Ratio</th><th align="left">Progress</th></tr>
+${languageTableRows}
+</table>
+</details>
 
 ${activitySection}${milestoneSection}${recentSection}---
 
-<h3 align="center">📚 Solved Problems Catalog</h3>
+<h3>📚 Solved Problems Catalog <code>${total.toLocaleString()} Problems</code></h3>
 
-${searchSection}${searchSection ? '---\n\n' : ''}${centeredCatalog(`Click to view all ${total} solved problems`, catalogTable(allColumns) || 'No problems synced yet.')}
+<p>Explore my coding solutions across platforms, languages and difficulty levels.</p>
 
-${platformColumns.length ? `---
+${consolidatedCatalog}
 
-${centeredCatalog('🏷️ Click to browse problems by Platform', catalogTable(platformColumns))}
+---
 
-` : ''}---
-
-<div align="center">
-
-<sub>Automatically maintained by <a href="https://github.com/chimataraghuram/Aqua">Aqua</a> · <em>⚡ Solve More. Code More. Manage Less ⚡</em> · <a href="${aquaChromeWebStoreUrl}">Get Aqua Extension</a></sub>
-
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&amp;weight=700&amp;size=14&amp;pause=10000&amp;color=EF4444&amp;center=true&amp;vCenter=true&amp;width=240&amp;height=28&amp;lines=COOKED+BY+AQUA+%E2%9D%A4%EF%B8%8F" alt="COOKED BY AQUA ❤️" />
-
-</div>
+${footer}
 `;
 };

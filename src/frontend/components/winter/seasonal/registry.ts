@@ -166,7 +166,7 @@ export const NEW_YEAR_2027: SeasonalEvent = {
     enabled: true,
   },
   festival: 'new-year',
-  greeting: 'Happy New Year',
+  greeting: '🎉 Happy New Year 2027 🎆',
   particles: {
     densityScale: 1,
     budgets: {
@@ -206,7 +206,7 @@ export const NEW_YEAR_2027: SeasonalEvent = {
   },
   midnightCelebration: {
     at: { year: 2027, month: 1, day: 1, hour: 0, minute: 0, second: 0, millisecond: 0 },
-    greeting: 'Happy New Year 2027',
+    greeting: '🎉 Happy New Year 2027 🎆',
     durationSeconds: 5.5,
     startGraceSeconds: 10,
     bonusConfetti: { popup: 20, page: 52 },
@@ -233,7 +233,7 @@ export const SANKRANTI_2027: SeasonalEvent = {
     enabled: true,
   },
   festival: 'sankranti',
-  greeting: 'Happy Sankranti & Pongal',
+  greeting: '🪁 Happy Sankranti & Pongal 🌾',
   particles: FESTIVAL_PARTICLES,
   interaction: FESTIVAL_INTERACTION,
   accumulation: NO_ACCUMULATION,
@@ -245,7 +245,7 @@ export const ANNUAL_NEW_YEAR: SeasonalEvent = festivalEvent(
   'annual-new-year',
   'Happy New Year',
   'new-year',
-  'Happy New Year',
+  '🎉 Happy New Year 🎆',
   90,
   {
     timeZone: 'local',

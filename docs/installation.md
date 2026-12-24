@@ -1,6 +1,6 @@
 # Installation Guide
 
-For Chrome, [get Aqua from the Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi). To install manually, [download the published Chrome v1.0.0 ZIP](https://github.com/chimataraghuram/Aqua/releases/download/v1.0.0/Aqua-Chrome-1.0.0.zip), extract it, and load the extracted folder. To test the latest source, follow the build steps below.
+For Chrome, [get Aqua from the Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi). To install manually, [download the latest published Chrome ZIP](https://github.com/chimataraghuram/Aqua/releases/latest), extract it, and load the extracted folder. To test the latest source, follow the build steps below.
 
 ---
 

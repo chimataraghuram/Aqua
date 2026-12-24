@@ -6,19 +6,20 @@ Aqua narrows site scripts to supported problem and challenge routes. The permiss
 
 ## Packaged Chrome API permissions
 
-The [Chrome manifest](../manifest/manifest.chrome.json) and [build configuration](../vite.config.ts) together define the permissions in the ZIP. The build adds `offscreen`, `clipboardWrite`, and the editor bridge entry.
+The [Chrome manifest](../manifest/manifest.chrome.json) and [build configuration](../vite.config.ts) define the permissions in the ZIP. The build bundles the editor bridge; it does not add `offscreen` or `clipboardWrite` permissions.
 
 | Permission | Why It Is Needed | How Aqua Uses It |
 | :--- | :--- | :--- |
 | `storage` | Persist user preferences and sync state locally. | Stores Settings, GitHub auth (`login` & `token`), recent sync history (max 50), and pending retries in `chrome.storage.local`. |
 | `alarms` | Resume GitHub authorization and refresh shared progress. | Restarts polling if the browser suspends Aqua before authorization completes. The authorization alarm is cleared when authorization finishes or expires. A separate alarm refreshes selected-repository progress. |
 | `notifications` | Show the GitHub verification code and sync results. | The system notification shows the code while you connect, and Settings controls solution sync notifications. |
-| `clipboardWrite` and `offscreen` | Copy the GitHub verification code. | Chromium uses a hidden extension document to write the code. Aqua never reads your clipboard. |
 | `activeTab` | Read the active tab address when Aqua is opened. | Used by the Popup to choose between the regular popup and **Privacy Zone** using the committed address. |
 
 ---
 
 ## Host Permissions (`manifest/manifest.chrome.json`)
+
+Copying a verification code uses the browser's normal page API only when the user selects a copy action. Aqua never automatically accesses or modifies the clipboard and does not request dedicated clipboard access.
 
 | Host Pattern | Why It Is Needed |
 | :--- | :--- |
