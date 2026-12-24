@@ -63,62 +63,103 @@ I named this extension **Aqua**, derived from the Latin word for water. Just as 
 
 ## Aqua in Action
 
-These are genuine captures of the v1.5.0 development build in Microsoft Edge. The connected views show the maintainer's recorded account data; values will differ for each user. Seasonal decorations activate automatically by date.
+This walkthrough combines interface captures and promotional illustrations. Accounts, repositories, and progress shown in the illustrations are examples. Open an image at full size to read the details on a small screen.
 
-### Welcome & GitHub setup
+### Getting Started
 
-Install Aqua, open the extension and select **Connect with GitHub**. Aqua opens its dedicated verification page; explicitly select **Copy Code & Continue to GitHub**, then authorise on GitHub. The code is displayed in Aqua, not sent by SMS or email.
+1. Pin Aqua and select **Connect with GitHub**. After GitHub verifies your sign-in, Aqua opens its setup page.
 
-![Actual v1.5.0 welcome page with GitHub setup and four onboarding cards](assets/screenshots/v1.5.0/welcome.png)
+![Aqua welcome popup with the Connect with GitHub button](assets/screenshots/01-welcome-connect.png)
+
+2. Choose **Use existing** to select a repository, **or** choose **Create new** to make a repository and choose its visibility. You only need one of these options.
 
 <details>
-<summary>See the actual welcome popup</summary>
+<summary>Compare the two repository setup options</summary>
 
-<img src="assets/screenshots/v1.5.0/welcome-popup.png" alt="Actual Aqua v1.5.0 welcome popup with Connect with GitHub" width="356" />
+![Illustrated Aqua setup page with the existing repository selector](assets/screenshots/02-repository-selection.png)
+
+![Create repository form with a name field, visibility dropdown, and About metadata option](assets/screenshots/03-create-repository.png)
+
+GitHub authorizes Aqua with the OAuth `repo` scope. Your selected repository and branch determine where Aqua syncs. GitHub counts eligible commits. [Privacy policy](PRIVACY.md)
 
 </details>
 
-### Repository & Dashboard
-
-Select or create a repository, choose a branch and confirm the destination. Review visibility and optional About updates before confirming. The connected dashboard shows your account and active repository.
-
-![Actual Aqua v1.5.0 dashboard with a connected GitHub account and active repository](assets/screenshots/v1.5.0/dashboard.jpg)
+3. Confirm the repository and branch and review the About metadata option. Automatic sync starts once a destination is linked. See [what linking authorizes](#what-linking-a-repository-authorizes).
 
 <details>
-<summary>See the new setup-complete guide in light and dark modes</summary>
+<summary>Connected account and active repository illustration</summary>
 
-![Actual v1.5.0 setup-complete guide in dark mode](assets/screenshots/v1.5.0/setup-complete-dark.jpg)
-
-![Actual v1.5.0 setup-complete guide in light mode](assets/screenshots/v1.5.0/setup-complete-light.jpg)
+![Illustrative connected GitHub account with an active demo repository and branch](assets/screenshots/04-github-connected.png)
 
 </details>
+
+### Sync & Organization
+
+Aqua syncs accepted submissions from LeetCode, GeeksforGeeks, CodeChef, and HackerRank. It sorts solutions into platform and problem folders, skips recognized duplicates, and maintains the linked branch’s root README.
+
+![Sync & Organization panel with four supported platforms and an example folder tree](assets/screenshots/05-sync-organization.png)
+
+The folder preview uses a sample filename. By default, Aqua names the source file after the problem ID and slug.
 
 ### Solve, Submit & Sync
 
-**Solve → Submit → Accepted → Syncing → Synced**
+**Solve → Submit → Accepted → Syncing → Synced to GitHub**
 
-The Aqua pill appears inside the coding workspace. It expands to show status and collapses back to its compact icon. Recognised existing solutions show **Already solved** and link to their saved destination.
+The Aqua pill sits in the coding workspace and shows when an accepted submission is syncing. When the upload succeeds, the pill shows **Synced** and Aqua can display a system notification.
 
-![Actual v1.5.0 coding workspace with Aqua's collapsed purple already-solved pill in the Code header](assets/screenshots/v1.5.0/coding-workspace.jpg)
+![LeetCode Code header with the idle Aqua pill and a magnified view of the blue Waterwave A](assets/screenshots/06-coding-workspace.png)
+
+![Accepted submission with Aqua’s Syncing status pill](assets/screenshots/07-syncing.png)
+
+![Aqua’s green Synced pill and an example success notification](assets/screenshots/08-synced.png)
+
+<details>
+<summary>See the automatic sync overview illustration</summary>
+
+![Promotional overview showing an accepted verdict, sync progress, and a GitHub upload](assets/screenshots/09-automatic-sync.png)
+
+The illustration places the status pill in the toolbar. In Aqua, the pill appears inside the coding page.
+
+</details>
+
+### Automated Repository Organization
+
+Aqua puts accepted code in platform folders, updates the repository’s About description, website, and topics if enabled, and automatically generates and maintains the root README with total solves, platform progress, and links to your saved code.
+
+Aqua creates the four supported platform folders in new repositories it creates. When linking an existing repository, and on later syncs, Aqua automatically organizes identifiable legacy solutions and clears empty placeholders from older builds. Other files stay in place. The generated README lists platforms with saved solutions, most recently active first, and shows up to 12 months of recorded coding activity.
+
+**Duplicate detection** preserves the existing solution and solve date when Aqua recognizes a problem in the linked branch. **Smart Problem Search** in the generated repository README lets you browse synced problems by platform, difficulty, topic, or language and find names in the full catalog with your browser’s Find command.
+
+Aqua records submission time separately from the time a GitHub sync succeeds. The popup uses your browser’s local dates. For a new progress file, the README heatmap uses the browser’s time zone at the first sync so browsers in different zones share one calendar. Existing progress files without a saved zone use UTC. Distinct solution file types can coexist without counting the problem twice.
+
+The Aqua page shows the last recorded successful sync. The popup’s **Open Aqua Page** action highlights the Repository section when a repository or branch becomes unavailable. The picker lets you confirm a reachable destination and shows one confirmation when you switch. New repository names preview how spaces become hyphens. If GitHub rejects your credentials, Aqua offers GitHub reauthorization. Updates preserve local GitHub and sync data. Temporary failures use bounded background retries, and pending solutions stay tied to their original account, repository, and branch. Aqua regenerates its managed README and repairs links it can match to existing solutions.
+
+**What’s New** opens bundled release notes from the Aqua page and regular popups. The popup can show one announcement per update, and the sparkle keeps the notes available afterward. Privacy Zone excludes release notes.
+
+![Your GitHub repository, automatically organised with platform folders and an auto-generated README](assets/screenshots/10-repository-organization.png)
+
+<details>
+<summary>See the generated README, solved problems and platform catalogs</summary>
+
+![Example automatically generated GitHub README showing progress and solution organization](assets/screenshots/11-generated-readme.png)
+
+![Solved Problems Catalog with problem names, platforms, difficulty, and solution links](assets/screenshots/12-problem-catalog.png)
+
+![Platform catalog showing LeetCode solutions in horizontally arranged tables](assets/screenshots/13-platform-catalog.png)
+
+</details>
 
 ### Coding Streaks & Progress
 
-The regular popup shows recorded solves, difficulty totals and daily reminders. Streaks use recorded acceptance dates; undated historical files do not add streak days.
+Track your daily coding streak, difficulty breakdown (Easy, Medium, Hard), total problems solved, and end-of-day reminders. The illustrated 99-day streak and solve counts are demo data.
 
-<img src="assets/screenshots/v1.5.0/connected-popup.jpg" alt="Actual v1.5.0 daily streak reminder popup with recorded progress" width="356" />
+![Build your coding streak — Aqua popup showing daily streak, difficulty breakdown, total problems solved, and daily reminders](assets/screenshots/14-coding-streak.png)
 
 ### Privacy Zone
 
-On unrelated websites Aqua uses its minimal Privacy Zone popup and does not track page activity. Scheduled GitHub progress checks remain independent of the current website.
+On identified unrelated pages, the Privacy Zone popup shows a lock and says **“Aqua does not track activity on this page.”** These pages use the grey toolbar icon. Identifiable browser pages and extension stores use the blue icon. If the browser hides a tab’s address, Aqua uses the grey icon and cached popup progress unless it can identify its own extension page. Scheduled progress checks against the linked GitHub repository can still run independently of the open website. [Privacy policy](PRIVACY.md)
 
-<img src="assets/screenshots/v1.5.0/privacy-zone.jpg" alt="Actual v1.5.0 Privacy Zone popup without seasonal decorations" width="356" />
-
-<details>
-<summary>Earlier illustrations and walkthrough assets</summary>
-
-The [earlier screenshot collection](assets/screenshots/) remains available for historical comparison. Those promotional illustrations and older interface captures are not current v1.5.0 screenshots.
-
-</details>
+![Privacy Zone popup illustration showing the lock, four supported platforms, and the magnified grey Aqua toolbar icon](assets/screenshots/15-privacy-zone.png)
 
 ---
 
