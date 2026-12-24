@@ -1,5 +1,3 @@
-## Brand Header
-
 <div align="center">
 
 <img src="public/images/brand/aqua-logo.png" alt="Aqua by TechBoy Logo" width="320" />
@@ -37,8 +35,6 @@ Free · Ad-free · Tracker-free · Source-available
 
 **Source: v1.5.0 in development.** Aqua is available on the Chrome Web Store. The published Store version and GitHub releases have separate histories; this source version does not imply Store publication.
 
-[What is Aqua?](#what-is-aqua) · [Aqua in Action](#aqua-in-action) · [Features](#features) · [Supported Platforms](#supported-platforms) · [Quick Start](#quick-start) · [Your Coding Portfolio](#your-coding-portfolio) · [Privacy & Security](#privacy--security) · [Why Aqua?](#why-aqua) · [Browser Compatibility](#browser-compatibility) · [Documentation & Support](#documentation--support) · [Architecture & Development](#architecture--development) · [Reliability & Testing](#reliability--testing) · [Future Roadmap](#future-roadmap) · [Contributing](#contributing) · [License & Legal](#license--legal) · [Meet the Developer](#meet-the-developer) · [Footer](#footer)
-
 ---
 
 ## What is Aqua?
@@ -46,6 +42,23 @@ Free · Ad-free · Tracker-free · Source-available
 Aqua by TechBoy is a browser extension for students and developers practising on LeetCode, GeeksforGeeks, CodeChef and HackerRank. It saves accepted solutions to a chosen GitHub repository and branch, organises files, and maintains a coding portfolio with recorded statistics and solution links.
 
 Connect GitHub, confirm a destination and solve problems. Aqua handles supported accepted submissions directly from your browser, reducing manual copying, file organisation and progress updates. Your solution code remains yours.
+
+---
+
+## Why Aqua?
+
+> ⭐ **Built by a student, inspired by real student challenges.** <br />
+> ⭐ **Completely free, ad-free, and tracker-free — focus on coding, not managing code.**
+
+As an Indian student, I know how challenging it is to balance college life, assignments, projects, and daily responsibilities. Solving problems on coding platforms takes time and focus — understanding the problem, exploring different approaches, choosing the right algorithm, writing the code, and finally submitting it. On busy days, I would sometimes find myself solving a problem late at night just to keep my coding streak alive.
+
+Even after getting an accepted result, my work wasn't finished. I still had to manually copy the code, organize files, record problem details, and push everything to GitHub. I wanted to keep a consistent record of my practice and build a coding portfolio, but those repetitive tasks took time away from learning and solving the next problem.
+
+Having personally used similar extensions, I appreciated their convenience, but wanted an alternative without advertisements, paid features, or usage tracking. My intention was never to compete with other extensions. It was to solve a problem I personally faced and help other students facing similar challenges. That's what inspired me to build Aqua — **completely free, ad-free, tracker-free, privacy-focused, and simple enough for beginners.**
+
+I named this extension **Aqua**, derived from the Latin word for water. Just as water adapts to the shape of any container, Aqua is designed to adapt across supported coding platforms, allowing verified, accepted solutions to flow directly into GitHub. That philosophy extends to its intuitive interface, one-time setup, and dedicated **Privacy Zone**. Simply install Aqua, connect GitHub, and choose your repository and branch. Aqua handles the repetitive work so you can focus on learning, coding, and solving problems.
+
+**Aqua — Solve more. Code more. Manage less.**
 
 ---
 
@@ -80,9 +93,6 @@ GitHub authorizes Aqua with the OAuth `repo` scope. Your selected repository and
 ![Illustrative connected GitHub account with an active demo repository and branch](assets/screenshots/04-github-connected.png)
 
 </details>
-
-<details>
-<summary>Sync states, progress and Privacy Zone walkthrough</summary>
 
 ### Sync & Organization
 
@@ -125,7 +135,6 @@ On identified unrelated pages, the Privacy Zone popup shows a lock and says **�
 
 ![Privacy Zone popup illustration showing the lock, four supported platforms, and the magnified grey Aqua toolbar icon](assets/screenshots/15-privacy-zone.png)
 
-</details>
 
 ---
 
@@ -264,23 +273,6 @@ Platform indexes and optional problem documentation link to saved code. Normal m
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security-Policy-7c3aed?style=for-the-badge&logo=shield&logoColor=white" alt="Security Policy" /></a>
   <a href="docs/privacy-and-data.md"><img src="https://img.shields.io/badge/Privacy_%26_Data-Guide-0ea5e9?style=for-the-badge&logo=gitbook&logoColor=white" alt="Privacy & Data Guide" /></a>
 </p>
-
----
-
-## Why Aqua?
-
-> ⭐ **Built by a student, inspired by real student challenges.** <br />
-> ⭐ **Completely free, ad-free, and tracker-free — focus on coding, not managing code.**
-
-As an Indian student, I know how challenging it is to balance college life, assignments, projects, and daily responsibilities. Solving problems on coding platforms takes time and focus — understanding the problem, exploring different approaches, choosing the right algorithm, writing the code, and finally submitting it. On busy days, I would sometimes find myself solving a problem late at night just to keep my coding streak alive.
-
-Even after getting an accepted result, my work wasn't finished. I still had to manually copy the code, organize files, record problem details, and push everything to GitHub. I wanted to keep a consistent record of my practice and build a coding portfolio, but those repetitive tasks took time away from learning and solving the next problem.
-
-Having personally used similar extensions, I appreciated their convenience, but wanted an alternative without advertisements, paid features, or usage tracking. My intention was never to compete with other extensions. It was to solve a problem I personally faced and help other students facing similar challenges. That's what inspired me to build Aqua — **completely free, ad-free, tracker-free, privacy-focused, and simple enough for beginners.**
-
-I named this extension **Aqua**, derived from the Latin word for water. Just as water adapts to the shape of any container, Aqua is designed to adapt across supported coding platforms, allowing verified, accepted solutions to flow directly into GitHub. That philosophy extends to its intuitive interface, one-time setup, and dedicated **Privacy Zone**. Simply install Aqua, connect GitHub, and choose your repository and branch. Aqua handles the repetitive work so you can focus on learning, coding, and solving problems.
-
-**Aqua — Solve more. Code more. Manage less.**
 
 ---
 
@@ -528,12 +520,9 @@ See [Disclaimer](docs/disclaimer.md) and [Third-Party Notices](docs/third-party-
 
 ---
 
-## Footer
 
 <div align="center">
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=14&pause=10000&color=EF4444&center=true&vCenter=true&width=240&height=28&lines=COOKED+BY+RAGHU+%E2%9D%A4%EF%B8%8F" alt="COOKED BY RAGHU ❤️" />
 
 </div>
-
-<p align="center">Aqua by TechBoy · <a href="https://techboy.bbroot.com/">Official website</a></p>
