@@ -126,11 +126,12 @@ describe('multi-platform sync helpers', () => {
       { id: 'a', timestamp: 1, status: 'success', submission: sample('leetcode'), path: 'LeetCode/example.cpp' },
       { id: 'b', timestamp: 2, status: 'success', submission: sample('codechef'), path: 'CodeChef/example.cpp' },
     ]);
-    const browse = md.split('Browse by Platform')[1];
-    expect(browse).toMatch(/<tr>[\s\S]*#### 🟠 \[LeetCode\]\(LeetCode\/[\s\S]*#### 🟤 \[CodeChef\]\(CodeChef\/[\s\S]*<\/tr>/);
-    expect(browse).toContain('#### 🟩 [HackerRank](HackerRank/)');
-    expect(browse).toContain('#### 🟢 [GeeksforGeeks](GeeksforGeeks/)');
-    expect(md).toContain('Maintained by');
+    expect(md).toContain('Browse by platform');
+    expect(md).toContain('[LeetCode (1)](.aqua/catalog/platforms/leetcode.md)');
+    expect(md).toContain('[CodeChef (1)](.aqua/catalog/platforms/codechef.md)');
+    expect(md).toContain('HackerRank (0)');
+    expect(md).toContain('GeeksforGeeks (0)');
+    expect(md).toContain('Managed by');
     expect(md).toContain('Solve More. Code More. Manage Less');
   });
 
@@ -140,16 +141,13 @@ describe('multi-platform sync helpers', () => {
       { id: 'fixture', timestamp: 1, status: 'success', submission, path: 'LeetCode/0001-two-sum/0001-two-sum.py' },
       { id: 'retry', timestamp: 2, status: 'success', submission, path: 'LeetCode/0001-two-sum/0001-two-sum.py' },
     ]);
-    expect(markdown).toContain('<h4 align="center">Smart Problem Search</h4>');
-    expect(markdown).toContain('<summary align="center">🟢 Easy (1)</summary>');
-    expect(markdown).toContain('<summary align="center">Array (1)</summary>');
-    expect(markdown).toContain('<summary align="center">🐍 Python (1)</summary>');
-    expect(markdown).toContain('| [Two Sum](LeetCode/0001-two-sum/0001-two-sum.py) | LeetCode |');
-    expect(markdown).toContain('Browse by Platform');
-    expect(markdown.match(/Smart Problem Search/g)).toHaveLength(1);
-    expect(markdown.match(/>🟢 Easy \(1\)<\/summary>/g)).toHaveLength(1);
-    expect(markdown).toContain('\n---\n\n<h3>📚 Solved Problems Catalog');
-    expect(repoReadme('owner', 'owner/solutions')).not.toContain('Smart Problem Search');
+    expect(markdown).toContain('<details><summary>Browse by difficulty</summary>');
+    expect(markdown).toContain('[Easy (1)](.aqua/catalog/difficulty/easy.md)');
+    expect(markdown).toContain('[Arrays (1)](.aqua/catalog/topics/arrays.md)');
+    expect(markdown).toContain('[Python (1)](.aqua/catalog/languages/python.md)');
+    expect(markdown).toContain('View complete problem index →');
+    expect(markdown).toContain('\n---\n\n<h3 align="center">📚 Solved Problems Catalog');
+    expect(repoReadme('owner', 'owner/solutions')).toContain('No verified topic metadata recorded yet.');
   });
 
   it('keeps recently solved IDs readable and renders milestone percentages without Markdown artifacts', () => {
@@ -158,7 +156,7 @@ describe('multi-platform sync helpers', () => {
         id: '2060', title: '2060. 2060. Check if an Original String Exists Given Two Encoded Strings',
       }), path: 'LeetCode/2060-solution/solution.py' },
     ]);
-    const recent = markdown.split('⚡ Recently Solved')[1].split('📚 Solved Problems Catalog')[0];
+    const recent = markdown.split('🕒 Recently Solved')[1].split('📚 Solved Problems Catalog')[0];
     expect(recent).toContain('2060. Check if an Original String Exists Given Two Encoded Strings');
     expect(recent).not.toContain('2060. 2060.');
     expect(markdown).not.toContain('</code> **');
@@ -173,7 +171,8 @@ describe('multi-platform sync helpers', () => {
     expect(first).toContain('"generatorVersion": "1.5.0"');
     expect(portfolioMetadataPath).toBe('.aqua/portfolio-metadata.json');
     expect(portfolioAssets('owner', 'owner/solutions', [record])['.aqua/coding-milestones.svg']).toContain('10K');
-    expect(repoReadme('owner', 'owner/solutions', [record])).toContain('.aqua/coding-milestones.svg');
+    expect(repoReadme('owner', 'owner/solutions', [record])).toContain('.aqua/coding-milestones-dark.svg');
+    expect(repoReadme('owner', 'owner/solutions', [record])).toContain('.aqua/coding-milestones-light.svg');
   });
 
   it('sanitizes problem IDs and gives distinct file types their own paths', () => {
@@ -194,30 +193,27 @@ describe('multi-platform sync helpers', () => {
       };
     });
     const markdown = repoReadme('owner', 'owner/solutions', records, { previousReadme: 'a'.repeat(40) });
-    const [beforeAll, allCatalog] = markdown.split('View All 35 Solved Problems');
-    const [overviewAndCatalog, browse] = beforeAll.split('Browse by Platform');
-    expect(allCatalog).toMatch(/\| 10 \| \[fixture-10\][\s\S]*<\/td>\s*<td valign="top">[\s\S]*\| 11 \| \[fixture-11\]/);
-    expect(browse.match(/#### 🟠 \[LeetCode\]\([^\n]+\) \(cont\.\)/g)).toHaveLength(3);
-    expect(browse).toContain('[fixture-35](https://leetcode.com/problems/fixture-35/)');
-    expect(overviewAndCatalog).toContain('<th align="left">Platform</th><th align="right">Solved</th><th align="left">Share of solved</th>');
-    expect(overviewAndCatalog).toContain('<a href="LeetCode/">LeetCode/ ↗</a>');
-    expect(overviewAndCatalog).toContain('<strong>HackerRank</strong>');
-    expect(overviewAndCatalog).toContain('⚪ No solutions yet');
-    expect(overviewAndCatalog).toContain('<th align="left">Difficulty</th><th align="right">Solved</th>');
+    expect(markdown).toContain('<a href=".aqua/catalog/index.md"><strong>View complete problem index →</strong></a>');
+    expect(markdown).toContain('[LeetCode (35)](.aqua/catalog/platforms/leetcode.md)');
+    expect(markdown).toContain('<th align="left">Platform</th><th align="right">Solved</th><th align="left">Share of solved</th>');
+    expect(markdown).toContain('<a href="LeetCode/">LeetCode/ ↗</a>');
+    expect(markdown).toContain('<strong>HackerRank</strong>');
+    expect(markdown).toContain('⚪ No solutions yet');
+    expect(markdown).toContain('<th align="left">Difficulty</th><th align="right">Solved</th>');
     expect(markdown).not.toContain('README before Aqua');
     expect(markdown).toContain(`<!-- aqua:previous-readme ${'a'.repeat(40)} -->`);
     const storeHref = 'href="https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi"';
     expect(markdown.split(storeHref)).toHaveLength(3);
-    expect(markdown).toContain('Chrome Web Store ↗');
+    expect(markdown).toContain('Chrome Web Store');
     expect(markdown).toContain('Get Aqua Extension · Chrome Web Store ↗');
-    expect(markdown).toContain('<strong>COOKED BY AQUA ❤️</strong>');
-    expect(markdown).toContain('Automated coding portfolio for students & developers.');
+    expect(markdown).toContain('Built with purpose by an Indian student developer 🇮🇳');
+    expect(markdown).toContain('href="https://techboy.bbroot.com/"');
     expect(markdown).toContain('href="https://github.com/chimataraghuram/Aqua"');
-    expect(markdown).toContain('Maintained by <a href="https://github.com/chimataraghuram/Aqua">Aqua</a>');
-    expect(markdown.match(/<hr>/g)).toHaveLength(1);
+    expect(markdown).toContain('Managed by <a href="https://github.com/chimataraghuram/Aqua">Aqua</a>');
+    expect(markdown).not.toContain('<hr>');
     expect(markdown).not.toContain('img.shields.io');
     expect(markdown).not.toContain('readme-typing-svg');
-    expect(markdown.match(/<table align="center">/g)?.length).toBeGreaterThan(3);
+    expect(markdown.match(/<details><summary>Browse by /g)?.length).toBe(4);
   });
 
   it('detects supported problem pages via isPage()', () => {

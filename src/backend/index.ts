@@ -8,8 +8,28 @@ import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecor
 import { findCatalogProblem, problemFromUrl, problemId, progressWithCatalog, readSolutionCatalog } from './catalog';
 import { organizationPlan } from './organize';
 import { retrySchedule, syncFailure } from './retry';
-import { aquaChromeWebStoreUrl, commitMessage, languageLabel, platformLabel, portfolioAssets, portfolioAssetPaths, portfolioMetadata, portfolioMetadataPath, readme, repoReadme, safePath, solutionPath } from '../shared/utils';
+import { aquaChromeWebStoreUrl, commitMessage, languageLabel, platformLabel, portfolioAssets, portfolioAssetPaths, portfolioMetadata, portfolioMetadataPath, readme, repoReadme, safePath, solutionPath, type PortfolioProfile } from '../shared/utils';
 import { activityPath, activitySvg, codingActivity } from '../shared/activity';
+import { generateSolvedCatalog } from '../shared/catalog-generator';
+import {
+  ACTIVITY_PATHS,
+  HERO_HEADER_PATHS,
+  MILESTONES_PATHS,
+  OVERVIEW_PATHS,
+  PLATFORMS_PATHS,
+  README_PLATFORM_REGISTRY,
+  README_SIZE_BUDGET_BYTES,
+  TOPICS_LANGUAGES_PATHS,
+  aggregateTopicsAndLanguages,
+  gitBlobSha,
+  renderActivitySvg,
+  renderHeroHeaderSvg,
+  renderMilestonesSvg,
+  renderOverviewSvg,
+  renderPlatformsSvg,
+  renderTopicsLanguagesSvg,
+  selectMilestones,
+} from '../shared/readme-theme';
 
 const isAquaProject = (repository?: string) => repository?.toLowerCase() === 'chimataraghuram/aqua';
 const protectedRepoError = 'The Aqua project repository is protected. Choose a repository for your coding solutions.';
@@ -373,11 +393,9 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
   const { login, repository } = destination;
   for (let attempt = 0; ; attempt++) {
     const file = await client.conditionalFile(repository, 'README.md', branch);
-    const [shared, catalog, metadataFile, assetFiles] = await Promise.all([
+    const [shared, catalog] = await Promise.all([
       fetchProgress(client, destination, undefined, branch),
       readSolutionCatalog(client, { ...destination, branch }),
-      client.conditionalFile(repository, portfolioMetadataPath, branch),
-      Promise.all(Object.values(portfolioAssetPaths).map(path => client.conditionalFile(repository, path, branch))),
     ]);
     const known = mergeProgress(shared.entries, localProgress(await storage.history(), destination));
     const storedPaths = new Set(known.map(entry => entry.path));
@@ -397,14 +415,6 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
       }
       const activity = codingActivity(entries, Date.now(), shared.timeZone);
       const svg = activitySvg(activity);
-      const encoder = new TextEncoder();
-      const blob = encoder.encode('blob ' + encoder.encode(svg).length + '\0' + svg);
-      const hash = new Uint8Array(await crypto.subtle.digest('SHA-1', blob));
-      const svgSha = Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('');
-      const existingSvg = catalog.files.get(activityPath);
-      if (existingSvg?.sha !== svgSha) {
-        await client.putOnce(repository, activityPath, branch, svg, 'docs(aqua): update coding activity heatmap', existingSvg?.sha);
-      }
       const linked = entries.flatMap(entry => {
         if (catalog.files.has(entry.path)) return [entry];
         const moved = catalog.solves.get(problemId(entry));
@@ -412,24 +422,133 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
           ? [{ ...entry, path: moved.path }] : [];
       });
       const savedAuth = await storage.auth();
-      const profile = savedAuth && savedAuth.login.toLowerCase() === login.toLowerCase()
+      const profile: PortfolioProfile | undefined = savedAuth && savedAuth.login.toLowerCase() === login.toLowerCase()
         ? { displayName: savedAuth.displayName, avatarUrl: savedAuth.avatarUrl }
         : undefined;
-      const markdown = repoReadme(login, repository, progressRecords(linked, destination), { previousReadme, rootFolder, activity, profile });
-      const metadata = portfolioMetadata(login, repository, progressRecords(linked, destination));
-      const assets = portfolioAssets(login, repository, progressRecords(linked, destination), activity, profile);
-      for (const [path, content] of Object.entries(assets)) {
-        const index = Object.values(portfolioAssetPaths).indexOf(path as typeof portfolioAssetPaths[keyof typeof portfolioAssetPaths]);
-        const existing = assetFiles[index];
-        if (existing?.status !== 'found' || existing.text !== content) {
-          await client.putOnce(repository, path, branch, content, 'docs(aqua): update portfolio visual', existing?.status === 'found' ? existing.sha : undefined);
+      const records = progressRecords(linked, destination);
+      const markdown = repoReadme(login, repository, records, { previousReadme, rootFolder, activity, profile });
+      const metadata = portfolioMetadata(login, repository, records);
+      const assets = portfolioAssets(login, repository, records, activity, profile);
+
+      // Stage 1 dual-theme Hero Header & Stage 2 Coding Overview SVGs (zero external refs)
+      const heroDark = renderHeroHeaderSvg({ repository, login, repositoryPrivate: profile?.repositoryPrivate }, 'dark');
+      const heroLight = renderHeroHeaderSvg({ repository, login, repositoryPrivate: profile?.repositoryPrivate }, 'light');
+
+      const uniqueOverview = new Map<string, SyncRecord>();
+      for (const r of records) {
+        if (r.status !== 'success') continue;
+        const k = `${r.submission.platform || 'leetcode'}:${r.submission.slug.toLowerCase()}`;
+        if (!uniqueOverview.has(k)) uniqueOverview.set(k, r);
+      }
+      const overviewList = [...uniqueOverview.values()];
+      const overviewEasy = overviewList.filter(r => (r.submission.difficulty || '').toLowerCase().includes('easy')).length;
+      const overviewMedium = overviewList.filter(r => (r.submission.difficulty || '').toLowerCase().includes('medium')).length;
+      const overviewHard = overviewList.filter(r => (r.submission.difficulty || '').toLowerCase().includes('hard')).length;
+      const overviewUnknown = Math.max(0, overviewList.length - overviewEasy - overviewMedium - overviewHard);
+      const activePlatformsCount = new Set(overviewList.map(r => r.submission.platform || 'leetcode')).size;
+      const overviewOpts = {
+        total: overviewList.length,
+        currentStreak: Math.max(0, activity.current),
+        activePlatforms: activePlatformsCount,
+        easy: overviewEasy,
+        medium: overviewMedium,
+        hard: overviewHard,
+        unknown: overviewUnknown,
+      };
+      const overviewDark = renderOverviewSvg(overviewOpts, 'dark');
+      const overviewLight = renderOverviewSvg(overviewOpts, 'light');
+
+      // Stage 3 dual-theme Platforms & Progress SVGs
+      const platformRows = README_PLATFORM_REGISTRY.map(entry => ({
+        id: entry.id,
+        name: entry.name,
+        accent: entry.accent,
+        solved: overviewList.filter(r => (r.submission.platform || 'leetcode') === entry.id).length,
+      }));
+      const platformsDark = renderPlatformsSvg(platformRows, overviewList.length, 'dark');
+      const platformsLight = renderPlatformsSvg(platformRows, overviewList.length, 'light');
+
+      // Stage 4 dual-theme Coding Activity Heatmap SVGs
+      const activityDark = renderActivitySvg(activity, 'dark');
+      const activityLight = renderActivitySvg(activity, 'light');
+
+      // Stage 5 dual-theme Coding Milestones SVGs
+      const { featured: featuredMilestones } = selectMilestones({
+        total: overviewList.length,
+        longestStreak: Math.max(0, activity.longest),
+        activePlatforms: activePlatformsCount,
+        hardSolved: overviewHard,
+      });
+      const milestonesDark = renderMilestonesSvg(featuredMilestones, 'dark');
+      const milestonesLight = renderMilestonesSvg(featuredMilestones, 'light');
+
+      // Stage 6 dual-theme Topics & Languages SVGs
+      const topicsSummary = aggregateTopicsAndLanguages(
+        records
+          .filter(r => r.status === 'success')
+          .map(r => ({
+            platform: r.submission.platform || 'leetcode',
+            slug: r.submission.slug,
+            language: languageLabel(r.submission.language, r.path),
+            tags: r.submission.tags,
+          })),
+      );
+      const topicsDark = renderTopicsLanguagesSvg(topicsSummary, 'dark');
+      const topicsLight = renderTopicsLanguagesSvg(topicsSummary, 'light');
+
+      // Stage 8 paginated managed catalog under .aqua/catalog/
+      const catalogBundle = generateSolvedCatalog(records, activity.timeZone);
+
+      // Stage 0 conservative 200 KiB size budget check
+      const encoder = new TextEncoder();
+      const readmeBytes = encoder.encode(markdown).byteLength;
+      const managedFiles: Array<{ path: string; content: string }> = [
+        { path: activityPath, content: svg },
+        { path: ACTIVITY_PATHS.dark, content: activityDark },
+        { path: ACTIVITY_PATHS.light, content: activityLight },
+        { path: MILESTONES_PATHS.dark, content: milestonesDark },
+        { path: MILESTONES_PATHS.light, content: milestonesLight },
+        { path: TOPICS_LANGUAGES_PATHS.dark, content: topicsDark },
+        { path: TOPICS_LANGUAGES_PATHS.light, content: topicsLight },
+        { path: HERO_HEADER_PATHS.dark, content: heroDark },
+        { path: HERO_HEADER_PATHS.light, content: heroLight },
+        { path: OVERVIEW_PATHS.dark, content: overviewDark },
+        { path: OVERVIEW_PATHS.light, content: overviewLight },
+        { path: PLATFORMS_PATHS.dark, content: platformsDark },
+        { path: PLATFORMS_PATHS.light, content: platformsLight },
+        ...Object.entries(assets).map(([path, content]) => ({ path, content })),
+        { path: portfolioMetadataPath, content: metadata },
+        ...catalogBundle.files,
+      ];
+      if (readmeBytes <= README_SIZE_BUDGET_BYTES) {
+        managedFiles.push({ path: 'README.md', content: markdown });
+      } else {
+        managedFiles.push({ path: '.aqua/catalog/index.md', content: catalogBundle.files[0].content });
+      }
+
+      // Compare generated Git blob SHA-1 hashes against tree entries:
+      // zero downloads, zero writes for unchanged files.
+      const changed: Array<{ path: string; content: string }> = [];
+      for (const candidate of managedFiles) {
+        const expectedSha = await gitBlobSha(candidate.content);
+        const existingSha = candidate.path === 'README.md' && file.status === 'found'
+          ? file.sha
+          : catalog.files.get(candidate.path)?.sha;
+        if (existingSha !== expectedSha) {
+          changed.push(candidate);
         }
       }
-      if (metadataFile.status !== 'found' || metadataFile.text !== metadata) {
-        await client.putOnce(repository, portfolioMetadataPath, branch, metadata, 'docs(aqua): update portfolio metadata', metadataFile.status === 'found' ? metadataFile.sha : undefined);
+      if (!changed.length) return;
+
+      // Single atomic commit when Git Data API is available (falls back cleanly for empty repos).
+      if (file.status === 'missing' && catalog.files.size === 0) {
+        for (const item of changed) {
+          await client.putOnce(repository, item.path, branch, item.content, 'docs: update Aqua progress README');
+        }
+        return;
       }
-      if (file.status === 'found' && file.text === markdown) return;
-      await client.putOnce(repository, 'README.md', branch, markdown, 'docs: update Aqua progress README', file.status === 'found' ? file.sha : undefined);
+      const head = await client.branchHead(repository, branch);
+      await client.commitFiles(repository, branch, head, changed, 'docs: update Aqua progress README');
       return;
     } catch (error) {
       if (!(error instanceof GitHubError) || ![409, 422].includes(error.status) || attempt === 2) throw error;

@@ -226,6 +226,49 @@ export class GitHubClient {
     return ref.object.sha;
   }
 
+  async commitFiles(
+    repo: string,
+    branch: string,
+    head: string,
+    files: Array<{ path: string; content: string }>,
+    message: string,
+  ): Promise<{ sha: string; commitUrl: string }> {
+    if (!files.length) return { sha: head, commitUrl: `https://github.com/${repo}/commit/${head}` };
+    const commit = await this.request<{ tree: { sha: string } }>(`/repos/${repo}/git/commits/${head}`, {
+      signal: AbortSignal.timeout(8000),
+    });
+    const tree = await this.request<{ sha: string }>(`/repos/${repo}/git/trees`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        base_tree: commit.tree.sha,
+        tree: files.map(({ path, content }) => ({
+          path,
+          mode: '100644',
+          type: 'blob',
+          content,
+        })),
+      }),
+      signal: AbortSignal.timeout(12_000),
+    });
+    const next = await this.request<{ sha: string; html_url?: string }>(`/repos/${repo}/git/commits`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, tree: tree.sha, parents: [head] }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    await this.request(`/repos/${repo}/git/refs/heads/${encodeURIComponent(branch)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sha: next.sha, force: false }),
+      signal: AbortSignal.timeout(8000),
+    });
+    return {
+      sha: next.sha,
+      commitUrl: next.html_url ?? `https://github.com/${repo}/commit/${next.sha}`,
+    };
+  }
+
   async moveFiles(repo: string, branch: string, head: string, moves: { from: string; to: string; sha: string; mode: string }[], placeholders: string[]) {
     const commit = await this.request<{ tree: { sha: string } }>(`/repos/${repo}/git/commits/${head}`);
     const tree = await this.request<{ sha: string }>(`/repos/${repo}/git/trees`, {
