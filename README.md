@@ -20,7 +20,7 @@ Free · Ad-free · Tracker-free · Source-available
   <a href="https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi"><img src="https://img.shields.io/badge/Chrome_Web_Store-Install_Aqua-4285F4?style=for-the-badge&logo=chromewebstore&logoColor=white" alt="Install Aqua from Chrome Web Store" /></a>
 </p>
 <p>
-  <a href="https://techboy.bbroot.com/aqua"><img src="https://img.shields.io/badge/Website-techboy.bbroot.com-0ea5e9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Aqua Website" /></a>
+  <a href="https://techboy.bbroot.com/aqua/"><img src="https://img.shields.io/badge/Website-techboy.bbroot.com-0ea5e9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Aqua Website" /></a>
   <a href="https://techboy.bbroot.com/aqua/docs"><img src="https://img.shields.io/badge/Documentation-Read_Docs-2563eb?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Aqua Documentation" /></a>
   <a href="https://github.com/chimataraghuram/Aqua/releases/latest"><img src="https://img.shields.io/badge/Manual_Install-Latest_Release-334155?style=for-the-badge&logo=github&logoColor=white" alt="Manual Installation" /></a>
 </p>
@@ -32,7 +32,7 @@ Free · Ad-free · Tracker-free · Source-available
 
 </div>
 
-> ⭐ **Release status:** `v1.5.0` is in active development. Published builds are listed separately on the [Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi) and [GitHub Releases](https://github.com/chimataraghuram/Aqua/releases).
+> ⭐ **Release status:** `v1.5.0` is the release candidate under review. Published builds are listed separately on the [Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi) and [GitHub Releases](https://github.com/chimataraghuram/Aqua/releases).
 
 ---
 
@@ -214,7 +214,7 @@ Review the complete [Privacy & Security disclosures](#privacy--security) and [Gi
 
 ## Your Coding Portfolio
 
-The v1.5.0 source generates a personalised header, coding overview cards, platform statistics, difficulty distribution, language statistics, activity heatmap, current and longest streaks, milestones, recently solved problems and expandable problem catalogues. Advanced graphics use locally generated SVG files under `.aqua/`; native links and expandable navigation remain functional.
+The current implementation generates a personalised header, coding overview cards, platform statistics, difficulty distribution, language statistics, activity heatmap, current and longest streaks, milestones, recently solved problems and expandable problem catalogues. Existing graphics use locally generated SVG files under `.aqua/`; native links and expandable navigation remain functional. The complete user-repository README redesign is deferred to v2.0; v1.5.0 preserves the current generator and focuses on stability.
 
 Aqua organises accepted code into platform/problem folders and maintains the linked branch's README. Linking an existing repository can organise identifiable legacy files; unrelated files stay in place.
 
@@ -271,7 +271,7 @@ Platform indexes and optional problem documentation link to saved code. Normal m
 
 ## Browser Compatibility
 
-Aqua is for desktop browsers. The Chrome Web Store is the confirmed public distribution channel (maintainer-reported); v1.5.0 remains a source development version. Chrome 120+ is the primary target. Edge popup rendering has been checked live on Windows in this development session; complete sync certification is separate. Firefox 140+ has a desktop build. Safari provides source for Xcode, not an App Store release. Other outputs are build targets awaiting live acceptance.
+Aqua is for desktop browsers. The Chrome Web Store is the confirmed public distribution channel (maintainer-reported); v1.5.0 is a release candidate awaiting review and publication. Chrome 120+ is the primary target. Edge popup rendering has been checked live on Windows in this development session; complete sync certification is separate. Firefox 140+ has a desktop build. Safari provides source for Xcode, not an App Store release. Other outputs are build targets awaiting live acceptance.
 
 <details>
 <summary>Browser build and availability matrix</summary>
@@ -315,7 +315,7 @@ For browser-specific steps:
 
 ## Documentation & Support
 
-[TechBoy website](https://techboy.bbroot.com/) · [Aqua product page](https://techboy.bbroot.com/aqua) · [Online documentation](https://techboy.bbroot.com/aqua/docs) · [Website privacy overview](https://techboy.bbroot.com/aqua/privacy) · [Online support](https://techboy.bbroot.com/aqua/support)
+[TechBoy website](https://techboy.bbroot.com/) · [Aqua product page](https://techboy.bbroot.com/aqua/) · [Online documentation](https://techboy.bbroot.com/aqua/docs) · [Website privacy overview](https://techboy.bbroot.com/aqua/privacy) · [Online support](https://techboy.bbroot.com/aqua/support)
 
 Product email: [techboy02a@gmail.com](mailto:techboy02a@gmail.com). Keep credentials, verification codes and private code out of public reports.
 
@@ -392,7 +392,7 @@ Load `dist/chrome/` using **Load unpacked** at `chrome://extensions` with Develo
 
 </details>
 
-During this documentation review, the local suite passed **167 tests across 16 files**. TypeScript, lint and browser builds are separate checks, not live compatibility certification. The latest live Edge check covers popup layout and startup messaging. Full v1.5.0 submission testing, GitHub-rendered portfolio approval and very large historical imports remain acceptance tasks.
+The v1.5.0 release-preparation suite passed **183 tests across 18 files**, including upgrade preservation, authentication refresh, pending retries and portfolio data integrity. TypeScript, lint and all 11 browser builds passed. These checks are separate from live compatibility certification; this release pass did not use the maintainer’s browser or run new production submissions. See the [release report and publication checklist](docs/v1.5.0-release.md) for the acceptance matrix and remaining live checks.
 
 Legacy credentials remain supported and optional expiring tokens have serialized refresh handling. GitHub revocation, expired refresh credentials, account restrictions or lost repository access can still require manual reconnection. Aqua cannot guarantee permanent credential validity or recovery from every write failure.
 

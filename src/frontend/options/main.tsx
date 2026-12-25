@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import '../popup/style.css';
 import { defaults, formatRepositoryName, validRepositoryName, type GitHubConnectionState, type Platform, type Settings } from '../../shared/types';
 import { aquaChromeWebStoreUrl } from '../../shared/utils';
+import { aquaIdentity } from '../../shared/identity';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import AquaBackground from '../components/AquaBackground';
 import WinterEffects from '../components/winter/WinterEffects';
@@ -2022,7 +2023,7 @@ function App() {
               </svg>
             </a>
             <a
-              href="https://techboy.bbroot.com/aqua"
+              href={aquaIdentity.product}
               target="_blank"
               rel="noreferrer"
               title="Website"

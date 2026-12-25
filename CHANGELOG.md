@@ -2,19 +2,18 @@
 
 All notable changes to **Aqua by TechBoy** are documented in this file.
 
-## [1.5.0] — Unreleased: Portfolio and Repository Presentation
+## [1.5.0] — Release candidate (not yet published)
 
-- Added deterministic, versioned `.aqua/portfolio-metadata.json` for managed user-repository README state.
-- Improved the self-maintaining portfolio README with unique-problem accounting, platform/language/difficulty summaries, rolling activity, searchable catalogs, and the 10,000-problem milestone.
-- Removed third-party badge and typing-image dependencies from generated READMEs; platform labels and branding now render without external chart services.
-- Metadata and README updates are content-addressed and skipped when unchanged, preserving idempotent synchronization.
-- Reorganised the source repository README around installation, features, privacy, portfolios and contribution guides; corrected verification-copy instructions and removed obsolete permission claims from current documentation.
+Compared with the published v1.4.4 release:
 
-## [1.4.5] — GitHub Authentication Reliability
+- Improved GitHub authentication recovery: retain legacy credentials, serialize eligible expiring-token refreshes, retry an authenticated request once, and distinguish temporary recovery failures from a rejected sign-in. Genuine revocation still requires user reconnection.
+- Preserve pending accepted solutions and their original account, repository and branch during recovery. Keep same-account reconnection and upgrades compatible with existing configuration.
+- Refined compact coding pills, popup startup/progress presentation, recovery states and seasonal initialization. Retained Privacy Zone exclusions and reduced-motion support.
+- Aligned **Aqua by TechBoy** identity, official website/product links and More from TechBoy navigation. What’s New uses one v1.5.0 announcement with four concise highlights.
+- Retained the existing managed portfolio generator and added data-integrity regressions for duplicate accounting, undated imports, large repositories and deterministic assets. Fixed unknown-language object-key collisions that could corrupt counts or interrupt generation. The complete user-repository README redesign is deferred to v2.0.
+- Added fresh-install, v1.4.4 upgrade and real-storage persistence regressions; strengthened production package checks and permission comparison against v1.4.4. No API or host permissions were added.
 
-- Preserved legacy non-expiring GitHub tokens while storing optional expiry and refresh metadata for newly issued OAuth credentials.
-- Added serialized refresh and one-retry handling without embedding a client secret or exposing tokens to UI/content contexts.
-- Preserved repository destinations, pending solutions, and retry safety when authentication needs user reconnection.
+Unpublished v1.4.5 authentication work is included in v1.5.0; it is not a separate public release.
 
 ## [1.4.4] — Seasonal UI and Release Notes Reliability
 

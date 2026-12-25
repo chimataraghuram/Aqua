@@ -10,7 +10,7 @@ The [Chrome manifest](../manifest/manifest.chrome.json) and [build configuration
 
 | Permission | Why It Is Needed | How Aqua Uses It |
 | :--- | :--- | :--- |
-| `storage` | Persist user preferences and sync state locally. | Stores Settings, GitHub auth (`login` & `token`), recent sync history (max 50), and pending retries in `chrome.storage.local`. |
+| `storage` | Persist user preferences and sync state locally. | Stores Settings, GitHub auth (`login`, `token` and optional expiry/refresh metadata), recent sync history (max 50), and pending retries in `chrome.storage.local`. Legacy tokens without expiry metadata remain supported. |
 | `alarms` | Resume GitHub authorization and refresh shared progress. | Restarts polling if the browser suspends Aqua before authorization completes. The authorization alarm is cleared when authorization finishes or expires. A separate alarm refreshes selected-repository progress. |
 | `notifications` | Show the GitHub verification code and sync results. | The system notification shows the code while you connect, and Settings controls solution sync notifications. |
 | `activeTab` | Read the active tab address when Aqua is opened. | Used by the Popup to choose between the regular popup and **Privacy Zone** using the committed address. |

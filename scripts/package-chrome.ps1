@@ -9,14 +9,38 @@ $dist = Join-Path $project 'dist'
 $build = Join-Path $dist $Browser
 $browserLabel = if ($Browser -eq 'firefox') { 'Firefox' } else { 'Chrome' }
 $manifest = Get-Content (Join-Path $build 'manifest.json') -Raw | ConvertFrom-Json
+$package = Get-Content (Join-Path $project 'package.json') -Raw | ConvertFrom-Json
 if ($manifest.manifest_version -ne 3 -or $manifest.version -notmatch '^\d+(\.\d+){0,3}$') {
   throw "An invalid $browserLabel manifest was built."
+}
+if ($manifest.version -ne $package.version) { throw 'Package and manifest versions differ.' }
+if ($manifest.name -ne 'Aqua by TechBoy - Auto Sync Code to GitHub' -or $manifest.short_name -ne 'Aqua') {
+  throw 'Unexpected release branding.'
+}
+if ($manifest.homepage_url -ne 'https://techboy.bbroot.com/aqua/') { throw 'Unexpected official product URL.' }
+if (@($manifest.permissions) | Where-Object { $_ -in @('clipboardRead', 'clipboardWrite', 'offscreen', '<all_urls>') }) {
+  throw 'The package requests a prohibited permission.'
+}
+$permissionComparison = $null
+if ($Browser -eq 'chrome') {
+  $baselineText = & git -C $project show 'v1.4.4:manifest/manifest.chrome.json'
+  if ($LASTEXITCODE -ne 0) { throw 'Cannot read the published v1.4.4 manifest baseline.' }
+  $baseline = ($baselineText -join "`n") | ConvertFrom-Json
+  foreach ($field in @('permissions', 'host_permissions')) {
+    if (Compare-Object @($baseline.$field | Sort-Object) @($manifest.$field | Sort-Object)) {
+      throw "The Chrome $field differ from the published v1.4.4 baseline. Review before packaging."
+    }
+  }
+  if ($manifest.key -ne $baseline.key -or $manifest.update_url -ne $baseline.update_url) {
+    throw 'Extension identity or update configuration changed.'
+  }
+  $permissionComparison = 'Unchanged from v1.4.4 (API and host permissions)'
 }
 if ($manifest.content_security_policy.extension_pages -match "'unsafe-eval'") {
   throw "The $browserLabel extension CSP permits unsafe evaluation."
 }
 
-$required = @($manifest.action.default_popup, 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt')
+$required = @($manifest.action.default_popup, 'welcome.html', 'uninstall.html', 'content.js', 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt')
 if ($Browser -eq 'firefox') {
   $required += $manifest.options_ui.page
   $required += @($manifest.background.scripts)
@@ -34,7 +58,8 @@ foreach ($entry in ($required | Sort-Object -Unique)) {
 }
 
 foreach ($file in (Get-ChildItem -LiteralPath $build -File -Recurse -Force)) {
-  if ($file.Name -match '(^\.env|\.(map|pem|key|pfx)$)') {
+  if ($file.Name -match '(^\.env|\.(map|pem|key|pfx|log|ts|tsx|zip)$|^package(-lock)?\.json$)' -or
+      $file.FullName -match '[\\/](node_modules|tests|\.git|\.github|artifacts)[\\/]') {
     throw "The package contains a prohibited file: $($file.Name)"
   }
   if ($file.Extension -eq '.js' -and (Get-Content -LiteralPath $file.FullName -Raw) -match '\beval\s*\(|\bnew\s+Function\s*\(') {
@@ -61,5 +86,25 @@ try {
 }
 $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
 Set-Content -LiteralPath "$zip.sha256" -Value "$hash  $(Split-Path $zip -Leaf)" -Encoding ascii
+$archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+try {
+  $fileList = @($archive.Entries | ForEach-Object { $_.FullName } | Sort-Object)
+  foreach ($entry in $archive.Entries) {
+    if ($entry.FullName -match '(^/|(^|/)\.\.(/|$)|\\)') { throw 'Unsafe ZIP entry path.' }
+  }
+} finally { $archive.Dispose() }
+@{
+  version = $manifest.version
+  name = $manifest.name
+  sourceCommit = (& git -C $project rev-parse HEAD)
+  sourceDirty = [bool]((& git -C $project status --porcelain --untracked-files=no) -join '')
+  bytes = (Get-Item -LiteralPath $zip).Length
+  sha256 = $hash
+  permissionComparison = $permissionComparison
+  permissions = @($manifest.permissions)
+  hostPermissions = @($manifest.host_permissions)
+  files = $fileList
+} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "$zip.audit.json" -Encoding utf8
 Write-Output $zip
 Write-Output "SHA256 $hash"
+Write-Output "Files $($fileList.Count); bytes $((Get-Item -LiteralPath $zip).Length)"
