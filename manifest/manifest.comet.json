@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "Aqua by TechBoy - Auto Sync Code to GitHub",
   "short_name": "Aqua",
+  "homepage_url": "https://techboy.bbroot.com/aqua/",
   "version": "1.5.0",
   "description": "Auto-sync accepted solutions from LeetCode, GeeksforGeeks, CodeChef and HackerRank to GitHub. Free, ad-free and private.",
   "action": {

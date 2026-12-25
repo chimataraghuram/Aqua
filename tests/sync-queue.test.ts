@@ -83,7 +83,7 @@ beforeEach(async () => {
   vi.stubGlobal('chrome', {
     runtime: {
       id: 'aqua-test',
-      getManifest: () => ({ version: '1.4.0' }),
+      getManifest: () => ({ version: '1.5.0' }),
       getURL: (path: string) => extensionBase + path.replace(/^\//, ''),
       onMessage: { addListener: (listener: Handler) => { handler = listener; } },
       onInstalled: { addListener: (listener: typeof onInstalled) => { onInstalled = listener; } },
@@ -373,12 +373,24 @@ describe('release privacy boundaries', () => {
     expect(await Promise.all([
       send({ type: 'CLAIM_RELEASE', surface: 'popup' }), send({ type: 'CLAIM_RELEASE', surface: 'popup' }),
     ])).toEqual([{ show: true }, { show: false }]);
-    await chrome.storage.local.set({ aquaReleaseFresh: '1.4.0' });
+    await chrome.storage.local.set({ aquaReleaseFresh: '1.5.0' });
     await chrome.storage.local.remove('lastAutoShownPopupVersion');
     expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' })).toEqual({ show: false });
   });
 
-  it.each(['1.2.0', '1.3.0'])('preserves credentials, settings and pending history on upgrade from %s', async (version) => {
+  it('opens only the welcome page on fresh install and suppresses automatic release announcements', async () => {
+    const before = structuredClone(local);
+    await onInstalled({ reason: 'install' });
+    expect(chrome.tabs.create).toHaveBeenCalledExactlyOnceWith({ url: extensionBase + 'welcome.html' });
+    expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' })).toEqual({ show: false });
+    expect(await send({ type: 'CLAIM_RELEASE', surface: 'aqua' })).toEqual({ show: false });
+    expect(local.auth).toEqual(before.auth);
+    expect(local.settings).toEqual(before.settings);
+    expect(local.pending).toEqual(before.pending);
+    expect(tabUrls).toEqual([]);
+  });
+
+  it.each(['1.2.0', '1.3.0', '1.4.4'])('preserves credentials, settings and pending history on upgrade from %s', async (version) => {
     await send({ type: 'SUBMISSION_ACCEPTED', submission });
     local.settings.darkMode = true;
     const existing = structuredClone(local);
@@ -389,6 +401,7 @@ describe('release privacy boundaries', () => {
     await import('../src/backend/index');
     expect(local).toEqual(existing);
     expect(fetch).not.toHaveBeenCalled();
+    expect(chrome.tabs.create).not.toHaveBeenCalled();
     expect(await send({ type: 'GET_SETUP_STATE' })).toMatchObject({ auth: { login: 'tester' }, settings: { ...existing.settings } });
     expect(await send({ type: 'CLAIM_RELEASE', surface: 'popup' })).toEqual({ show: true });
   });

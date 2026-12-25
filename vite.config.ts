@@ -19,6 +19,10 @@ function bundledNotices(outDir: string) {
       for (const name of ['ui/privacy-lock.png', 'brand/developer.jpg']) {
         rmSync(`${outDir}/images/${name}`, { force: true });
       }
+      // Search-crawler files belong to the hosted uninstall site, not the extension ZIP.
+      if (outDir !== 'dist/pages') {
+        for (const name of ['robots.txt', 'sitemap.xml']) rmSync(`${outDir}/${name}`, { force: true });
+      }
     },
   };
 }

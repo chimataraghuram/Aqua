@@ -1,5 +1,6 @@
 import type { Platform, Settings, Submission, SyncRecord } from './types';
 import { activityPath, type codingActivity } from './activity';
+import { aquaIdentity } from './identity';
 
 export const languageExtensions: Record<string, string> = {
   python: '.py',
@@ -112,13 +113,13 @@ const EXT_TO_LANG: Record<string, string> = {
 
 export const languageLabel = (lang?: string, path?: string): string => {
   const ext = path?.split('.').pop()?.toLowerCase();
-  if (ext && EXT_TO_LANG[ext]) return EXT_TO_LANG[ext];
+  if (ext && Object.hasOwn(EXT_TO_LANG, ext)) return EXT_TO_LANG[ext];
   const key = (lang || '').trim().toLowerCase();
-  if (EXT_TO_LANG[key]) return EXT_TO_LANG[key];
+  if (Object.hasOwn(EXT_TO_LANG, key)) return EXT_TO_LANG[key];
   return lang && lang !== 'text' ? lang : 'Code';
 };
 
-export const aquaChromeWebStoreUrl = 'https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi';
+export const aquaChromeWebStoreUrl = aquaIdentity.store;
 /** Machine-readable, versioned companion state for the managed README. */
 export const portfolioMetadataPath = '.aqua/portfolio-metadata.json';
 export const portfolioAssetPaths = {
@@ -134,7 +135,7 @@ export const aquaBranding = Object.freeze({
   tagline: 'Solve More. Code More. Manage Less.',
   description: 'Automated coding portfolio for students & developers.',
   chromeWebStoreUrl: aquaChromeWebStoreUrl,
-  githubUrl: 'https://github.com/chimataraghuram/Aqua',
+  githubUrl: aquaIdentity.repository,
   attribution: 'COOKED BY AQUA ❤️',
   templateVersion: 1,
 });
@@ -254,7 +255,7 @@ export const portfolioMetadata = (login: string, repo: string, records: SyncReco
   }
   const entries = [...unique.values()];
   const difficulty: Record<string, number> = { easy: 0, medium: 0, hard: 0, unknown: 0 };
-  const languages: Record<string, number> = {};
+  const languages: Record<string, number> = Object.create(null);
   const platforms: Record<string, number> = {};
   for (const entry of entries) {
     const d = (entry.submission.difficulty || '').toLowerCase();

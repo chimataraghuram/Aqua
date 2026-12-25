@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { aquaIdentity } from '../../shared/identity';
 
 export interface TechBoyProduct {
   id: string;
@@ -25,7 +26,7 @@ export const TECHBOY_PRODUCTS: readonly TechBoyProduct[] = [
   },
 ];
 
-const PRODUCTS_URL = 'https://techboy.bbroot.com/products';
+const PRODUCTS_URL = aquaIdentity.products;
 const STORAGE_KEY = 'aqua.moreFromTechBoy.v1';
 const INTRO_DELAY_MS = 800;
 const INTRO_HOLD_MS = 8000;

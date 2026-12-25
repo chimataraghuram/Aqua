@@ -1,5 +1,7 @@
 # Chrome Web Store review notes
 
+For the current candidate, use the [v1.5.0 release report, acceptance matrix and submission checklist](v1.5.0-release.md). The historical audit/counts below are not fresh v1.5.0 live certification. The public baseline verified during release preparation is v1.4.4.
+
 ## Upload
 
 Run `npm ci` and `npm run package:chrome` with Node 22.12+ and PowerShell 7. The script creates a versioned `dist/Aqua-Chrome-<version>.zip` and a separate SHA-256 checksum. Upload only the ZIP. Chrome Web Store handles signing, so do not add SSH credentials, a signing key, or a GitHub token to the package.
