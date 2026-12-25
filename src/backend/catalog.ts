@@ -86,7 +86,27 @@ function isSolutionPath(path: string) {
   return !path.startsWith('.') && extensions.has(path.slice(path.lastIndexOf('.')).toLowerCase());
 }
 
-function catalogLinks(markdown: string, target: SyncDestination, files: Map<string, GitTreeEntry>, solves: Map<string, ProgressEntry>) {
+function resolveRepoRelativePath(sourceFilePath: string, rawHref: string): string | null {
+  const baseParts = sourceFilePath.includes('/')
+    ? sourceFilePath.slice(0, sourceFilePath.lastIndexOf('/')).split('/').filter(Boolean)
+    : [];
+  const relParts = rawHref.split('/');
+  const resolved = [...baseParts];
+  for (const part of relParts) {
+    if (!part || part === '.') continue;
+    if (part === '..') {
+      if (resolved.length === 0) return null; // Reject path escaping repo root.
+      resolved.pop();
+    } else {
+      resolved.push(part);
+    }
+  }
+  const result = resolved.join('/');
+  if (!result || result.startsWith('.aqua/')) return null;
+  return result;
+}
+
+function catalogLinks(markdown: string, target: SyncDestination, files: Map<string, GitTreeEntry>, solves: Map<string, ProgressEntry>, sourceFilePath = 'README.md') {
   for (const line of markdown.split('\n')) {
     if (!/^\s*(\||[-*]\s|\d+\.\s)/.test(line)) continue;
     const links = [...line.matchAll(/\[([^\]]+)\]\(<?([^)>]+)>?\)/g)];
@@ -98,11 +118,15 @@ function catalogLinks(markdown: string, target: SyncDestination, files: Map<stri
     const { problem, title } = challenges[0];
     for (const link of links) {
       try {
-        let relative = decodeURIComponent(link[2].split('#', 1)[0]).replace(/^\.\//, '');
+        let relative = decodeURIComponent(link[2].split('#', 1)[0]);
         if (relative.startsWith('https://github.com/')) {
           const prefix = `https://github.com/${target.repository}/blob/${target.branch}/`;
           if (!relative.startsWith(prefix)) continue;
           relative = relative.slice(prefix.length);
+        } else {
+          const resolved = resolveRepoRelativePath(sourceFilePath, relative);
+          if (!resolved) continue;
+          relative = resolved;
         }
         if (/^[a-z][a-z\d+.-]*:/i.test(relative) || relative.startsWith('/')) continue;
         const path = safePath(relative);
@@ -137,6 +161,11 @@ export async function readSolutionCatalog(client: GitHubClient, target: SyncDest
   const solves = new Map<string, ProgressEntry>();
   const readme = files.get('README.md');
   if (readme) catalogLinks(await client.readBlob(target.repository, readme.sha), target, files, solves);
+  for (const [path, entry] of files) {
+    if (path.startsWith('.aqua/catalog/all/') && path.endsWith('.md')) {
+      catalogLinks(await client.readBlob(target.repository, entry.sha), target, files, solves, path);
+    }
+  }
   const documented = new Set([...solves.values()].map(entry => entry.path));
   const unlabelled = new Map<string, string[]>();
   for (const path of files.keys()) {

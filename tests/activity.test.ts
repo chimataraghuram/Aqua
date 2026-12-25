@@ -51,10 +51,11 @@ describe('README coding activity', () => {
     const render = () => repoReadme('owner', 'owner/practice', [], { activity });
     const readme = render();
     expect(render()).toBe(readme);
-    expect(readme.match(/Coding Activity Heatmap/g)).toHaveLength(1);
-    expect(readme.indexOf('Platforms & Progress')).toBeLessThan(readme.indexOf('Coding Activity Heatmap'));
-    expect(readme.indexOf('Coding Activity Heatmap')).toBeLessThan(readme.indexOf('Solved Problems Catalog'));
-    expect(readme).toContain('src="' + activityPath + '"');
+    expect(readme.match(/Coding Activity:/g)).toHaveLength(1);
+    expect(readme.indexOf('Platforms & Progress')).toBeLessThan(readme.indexOf('Coding Activity:'));
+    expect(readme.indexOf('Coding Activity:')).toBeLessThan(readme.indexOf('Solved Problems Catalog'));
+    expect(readme).toContain('srcset=".aqua/coding-activity-dark.svg"');
+    expect(readme).toContain('srcset=".aqua/coding-activity-light.svg"');
     expect(readme).toContain('1 saved problem(s) have no recorded acceptance date');
   });
 });

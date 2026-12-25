@@ -148,6 +148,26 @@ beforeEach(async () => {
       return file ? Response.json(file) : Response.json({}, { status: 404 });
     }
     if (path.includes('/git/ref/heads/')) return Response.json({ object: { sha: originalCommit } });
+    if (!init?.method && path.includes('/git/commits/')) return Response.json({ tree: { sha: 'base-tree-sha' } });
+    if (init?.method === 'POST' && path.endsWith('/git/trees')) {
+      const { tree } = JSON.parse(String(init.body)) as { tree: Array<{ path: string; content?: string }> };
+      for (const entry of tree) {
+        if (typeof entry.content === 'string') {
+          repositoryFiles[entry.path] = entry.content;
+          if (entry.path === 'README.md') {
+            savedReadme = entry.content;
+            readmeWrites.push('/contents/README.md');
+          }
+        }
+      }
+      return Response.json({ sha: 'new-tree-sha' });
+    }
+    if (init?.method === 'POST' && path.endsWith('/git/commits')) {
+      return Response.json({ sha: 'atomic-commit-sha', html_url: 'https://github.com/tester/private-solutions/commit/atomic-commit-sha' });
+    }
+    if (init?.method === 'PATCH' && path.includes('/git/refs/heads/')) {
+      return Response.json({ object: { sha: 'atomic-commit-sha' } });
+    }
     if (init?.method === 'POST' && path.endsWith('/pulls')) {
       remoteWrites.push('open-pr');
       return Response.json({ html_url: 'https://github.com/tester/private-solutions/pull/1' });
@@ -679,9 +699,8 @@ describe('pre-existing solutions', () => {
     for (let attempt = 0; attempt < 2; attempt++) {
       expect(savedReadme).toContain(`<!-- aqua:previous-readme ${originalCommit} -->`);
       expect(savedReadme).not.toContain('README before Aqua');
-      const catalog = savedReadme!.split('Browse by Platform')[1];
-      expect(catalog).toContain('[Python](custom/answer.py)');
-      expect(catalog).toMatch(/#### 🟤 \[CodeChef\]\([^\n]*CodeChef\/\)/);
+      expect(savedReadme).toContain('[LeetCode (1)](.aqua/catalog/platforms/leetcode.md)');
+      expect(repositoryFiles['.aqua/catalog/platforms/leetcode.md']).toContain('[Python](../../../custom/answer.py)');
       await send({ type: 'SAVE_SETTINGS', settings: { ...settings, rootFolder: `solutions-${attempt}` } });
     }
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'skipped', reason: 'already-solved' });

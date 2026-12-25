@@ -1,6 +1,8 @@
 import type { Platform, Settings, Submission, SyncRecord } from './types';
 import { activityPath, type codingActivity } from './activity';
 import { aquaIdentity } from './identity';
+import { CATALOG_INDEX_PATH, generateSolvedCatalog } from './catalog-generator';
+import { ACTIVITY_PATHS, HERO_HEADER_PATHS, MILESTONES_PATHS, OVERVIEW_PATHS, PLATFORMS_PATHS, TOPICS_LANGUAGES_PATHS, aggregateTopicsAndLanguages, normalizeLanguageName, selectMilestones, themedPicture } from './readme-theme';
 
 export const languageExtensions: Record<string, string> = {
   python: '.py',
@@ -136,8 +138,9 @@ export const aquaBranding = Object.freeze({
   description: 'Automated coding portfolio for students & developers.',
   chromeWebStoreUrl: aquaChromeWebStoreUrl,
   githubUrl: aquaIdentity.repository,
-  attribution: 'COOKED BY AQUA ❤️',
-  templateVersion: 1,
+  techboyUrl: 'https://techboy.bbroot.com/',
+  attribution: 'Built with purpose by an Indian student developer 🇮🇳',
+  templateVersion: 2,
 });
 export const CODING_MILESTONES = Object.freeze([1, 10, 25, 50, 100, 250, 500, 1000, 2000, 5000, 10000]);
 export type PortfolioProfile = { displayName?: string; avatarUrl?: string; repositoryPrivate?: boolean };
@@ -494,16 +497,33 @@ export const repoReadme = (
     const status = total >= milestone ? '✅ Solved' : milestone === nextMilestone ? '🎯 Next' : '🔒 Upcoming';
     return `| ${milestone.toLocaleString()} | ${status} |`;
   }).join('\n');
+  const { featured: featuredMilestones, allEarned: allEarnedMilestones } = selectMilestones({
+    total,
+    longestStreak: readmeOptions.activity ? Math.max(0, readmeOptions.activity.longest) : 0,
+    activePlatforms: platforms.length,
+    hardSolved: hard,
+  });
+  const milestonesPicture = themedPicture(
+    MILESTONES_PATHS.light,
+    MILESTONES_PATHS.dark,
+    featuredMilestones.length
+      ? `Coding Milestones: ${featuredMilestones.map(m => m.title).join(', ')}`
+      : 'Coding Milestones: No milestones unlocked yet',
+  );
+  const earnedRows = allEarnedMilestones.length
+    ? allEarnedMilestones.map(m => `| **${m.title}** | ${m.description} |`).join('\n')
+    : '| — | No milestones unlocked yet. |';
   const milestoneSection = `---
 
-<p align="center"><img src="${portfolioAssetPaths.milestones}" alt="Coding milestones from 1 through 10,000 with achieved states and next milestone progress" /></p>
-<details><summary>Accessible milestone data</summary>
+<div align="center">
+${milestonesPicture}
+</div>
 
-| Milestone | Status |
-| ---: | :--- |
-${milestoneRows}
+<details><summary>Accessible milestone data (${allEarnedMilestones.length} earned)</summary>
 
-${nextMilestone ? `Next milestone: **${nextMilestone.toLocaleString()} problems** — ${Math.max(0, nextMilestone - total)} remaining.` : 'All milestones achieved! 🎉'}
+| Achievement | Description |
+| :--- | :--- |
+${earnedRows}
 
 </details>
 
@@ -550,57 +570,94 @@ ${nextMilestone ? `Next milestone: **${nextMilestone.toLocaleString()} problems*
     const icon = key.includes('python') ? '🐍' : key === 'java' ? '☕' : key.includes('javascript') ? 'JS' : key.includes('typescript') ? 'TS' : key.includes('rust') ? '🦀' : key.includes('ruby') ? '💎' : key.includes('c++') ? 'C++' : '</>';
     return `${icon} ${language}`;
   };
-  const recentRows = recentList.map((record, index) => {
-    const { title, url, platform, id, difficulty } = record.submission;
-    const label = htmlText(id ? `${id}. ${cleanProblemTitle(title, id)}` : title);
-    const lang = languageLabel(record.submission.language, record.path);
-    const codeLink = record.path ? `<a href="${pathLink(record.path)}">View code ↗</a>` : '—';
-    return `<tr><td align="center">${index + 1}</td><td><a href="${url}">${label} ↗</a></td><td><kbd>${platformBadge(platform)}</kbd></td><td align="center">${diffBadge(difficulty)}</td><td><kbd>${htmlText(languageBadge(lang))}</kbd></td><td>${formatAcceptedDate(record.submission.timestamp)}</td><td>${codeLink}</td></tr>`;
+  const formatIsoDate = (timestamp: number) => {
+    if (!Number.isFinite(timestamp) || timestamp <= 0) return '—';
+    try {
+      return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: readmeOptions.activity?.timeZone || 'UTC' }).format(timestamp);
+    } catch {
+      return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' }).format(timestamp);
+    }
+  };
+  const recentRows = recentList.map((record) => {
+    const { title, url, platform, id, difficulty, slug } = record.submission;
+    const key = `${platform || 'leetcode'}:${slugify(slug)}`;
+    const altFiles = alternatives.get(key) ?? [record];
+    const cleanLabel = htmlText(id ? `${id}. ${cleanProblemTitle(title, id)}` : title);
+    const problemCell = record.path
+      ? `<a href="${pathLink(record.path)}">${cleanLabel}</a>`
+      : cleanLabel;
+    const platformName = platformLabel(platform);
+    const platformCell = url && /^https?:\/\//i.test(url)
+      ? `<a href="${url}">${platformName}</a>`
+      : platformName;
+    const langCell = altFiles.map(item => {
+      const normalized = normalizeLanguageName(languageLabel(item.submission.language, item.path));
+      return altFiles.length > 1 && item.path
+        ? `<a href="${pathLink(item.path)}">${htmlText(normalized)}</a>`
+        : htmlText(normalized);
+    }).join(' · ');
+    return `<tr><td align="left">${problemCell}</td><td align="center">${platformCell}</td><td align="center">${diffBadge(difficulty)}</td><td align="center">${langCell}</td><td align="center">${formatIsoDate(record.submission.timestamp)}</td></tr>`;
   }).join('\n');
   const recentSection = recentList.length ? `---
 
-<h3>⚡ Recently Solved</h3>
+<h3 align="center">🕒 Recently Solved</h3>
 
 <table width="100%">
-<tr><th>#</th><th align="left">Problem</th><th>Platform</th><th>Difficulty</th><th>Language</th><th>Solved on</th><th>Solution</th></tr>
+<tr><th align="left">Problem</th><th>Platform</th><th>Difficulty</th><th>Language</th><th>Solved On</th></tr>
 ${recentRows}
 </table>
 
+<p align="center"><sub><a href="#-solved-problems-catalog">Browse all solved problems ↓</a></sub></p>
+
 ` : list.length ? `---
 
-<h3>⚡ Recently Solved</h3>
+<h3 align="center">🕒 Recently Solved</h3>
 
-<p>No recorded acceptance dates are available for the saved solutions yet. They remain in the complete catalog.</p>
+<p align="center"><sub>No recorded acceptance dates are available for the saved solutions yet. They remain in the complete catalog below.</sub></p>
 
 ` : `---
 
-<h3>⚡ Recently Solved</h3>
+<h3 align="center">🕒 Recently Solved</h3>
 
-<p>No accepted solutions synced yet.</p>
+<p align="center"><sub>No accepted solutions synced yet.</sub></p>
 
 `;
   const assetImage = (path: string, alt: string) => `<p align="center"><img src="${path}" alt="${alt}" /></p>`;
+  const overviewPicture = themedPicture(
+    OVERVIEW_PATHS.light,
+    OVERVIEW_PATHS.dark,
+    `Coding Overview: ${total} Solved, ${activity ? Math.max(0, activity.current) : 0} Day Streak, ${platforms.length} Platforms. Easy: ${easy}, Medium: ${medium}, Hard: ${hard}${unknown ? `, Unknown: ${unknown}` : ''}`,
+  );
   const overviewSection = `---
 
-${assetImage(portfolioAssetPaths.overview, 'Coding overview with solved count, primary language and streak statistics')}
+<div align="center">
+${overviewPicture}
+</div>
 
-<details><summary>Accessible coding overview data</summary>
+<details><summary>Accessible coding overview &amp; difficulty data</summary>
 
 | Statistic | Value |
 | --- | ---: |
 | Problems solved | **${total}** |
-| Primary language | **${htmlText(topLang || '—')}** |
 | Current streak | **${activity ? `${Math.max(0, activity.current)} days` : '0 days'}** |
-| Longest streak | **${activity ? `${Math.max(0, activity.longest)} days` : '0 days'}** |
+| Active platforms | **${platforms.length}** |
+| Easy | **${easy}** |
+| Medium | **${medium}** |
+| Hard | **${hard}** |${unknown ? `\n| Unknown | **${unknown}** |` : ''}
 
 </details>
 
 `;
+  const activityPicture = activity ? themedPicture(
+    ACTIVITY_PATHS.light,
+    ACTIVITY_PATHS.dark,
+    `Coding Activity: ${activity.active} active days (last 12 months), ${Math.max(0, activity.current)} day current streak, ${Math.max(0, activity.longest)} day longest streak`,
+  ) : '';
   const activitySection = activity ? `---
 
-<h3 align="center">📅 Coding Activity Heatmap</h3>
-
-<p align="center"><img src="${activityPath}" alt="Daily accepted problems over the previous 12 months" /></p>
+<div align="center">
+${activityPicture}
+</div>
 
 <details><summary>Accessible activity statistics</summary>
 
@@ -608,11 +665,11 @@ ${assetImage(portfolioAssetPaths.overview, 'Coding overview with solved count, p
 | --- | ---: |
 | Active coding days (last 12 months) | **${activity.active}** |
 | Current coding streak | **${Math.max(0, activity.current)} days** |
-| Longest coding streak | **${Math.max(0, activity.longest)} days** |
+| Longest coding streak (all time) | **${Math.max(0, activity.longest)} days** |
 
 </details>
 
-<p align="center">Counts unique problems with recorded acceptance dates across supported platforms. Calendar time zone: ${activity.timeZone}. Streaks use all recorded dates.${activity.undated ? ` ${activity.undated} saved problem(s) have no recorded acceptance date.` : ''}</p>
+<p align="center"><sub>Counts unique problems with recorded acceptance dates across supported platforms. Calendar time zone: ${activity.timeZone}. Streaks use all recorded dates and refresh when Aqua syncs.${activity.undated ? ` ${activity.undated} saved problem(s) have no recorded acceptance date and are excluded.` : ''}</sub></p>
 
 ` : '';
 
@@ -622,18 +679,99 @@ ${assetImage(portfolioAssetPaths.overview, 'Coding overview with solved count, p
     ['https://www.codechef.com/practice', '🟤 CodeChef'],
     ['https://www.hackerrank.com/dashboard', '🟩 HackerRank'],
   ].map(([url, label]) => `<a href="${url}"><strong>${label}</strong></a>`).join(' · ');
+  const generatedCatalog = generateSolvedCatalog(records, readmeOptions.activity?.timeZone || 'UTC');
+  const platformCatalogList = generatedCatalog.platformCounts
+    .map(p => (p.path ? `- [${p.name} (${p.count})](${p.path})` : `- ${p.name} (0)`))
+    .join('\n');
+  const difficultyCatalogList = generatedCatalog.difficultyCounts
+    .map(d => (d.path ? `- [${d.label} (${d.count})](${d.path})` : `- ${d.label} (0)`))
+    .join('\n');
+  const topicCatalogList = generatedCatalog.topicCounts.length
+    ? generatedCatalog.topicCounts.map(t => `- [${htmlText(t.label)} (${t.count})](${t.path})`).join('\n')
+    : '- No verified topic metadata recorded yet.';
+  const languageCatalogList = generatedCatalog.languageCounts.length
+    ? generatedCatalog.languageCounts.map(l => `- [${htmlText(l.label)} (${l.count})](${l.path})`).join('\n')
+    : '- No recorded programming languages yet.';
   const consolidatedCatalog = [
-    searchSection ? searchSection.trim() : '',
-    platformColumns.length ? centeredCatalog('Browse by Platform', catalogTable(platformColumns)).trim() : '',
-    centeredCatalog(`View All ${total} Solved Problems`, catalogTable(allColumns) || 'No problems synced yet.').trim(),
-  ].filter(Boolean).join('\n\n');
-  const footer = `<div align="center">\n\n<hr>\n\n<p><strong>Maintained by <a href="${aquaBranding.githubUrl}">${aquaBranding.productName}</a></strong><br><sub>${aquaBranding.description}</sub></p>\n\n<p><a href="${aquaBranding.chromeWebStoreUrl}">🧩 Get Aqua Extension ↗</a> &nbsp;·&nbsp; <a href="${aquaBranding.githubUrl}">◉ Aqua on GitHub ↗</a></p>\n\n<p><em>⌘ ${aquaBranding.tagline}</em></p>\n\n<strong>${aquaBranding.attribution}</strong>\n\n</div>`;
+    `<details><summary>Browse by platform</summary>\n\n${platformCatalogList}\n\n</details>`,
+    `<details><summary>Browse by difficulty</summary>\n\n${difficultyCatalogList}\n\n</details>`,
+    `<details><summary>Browse by topic</summary>\n\n${topicCatalogList}\n\n</details>`,
+    `<details><summary>Browse by language</summary>\n\n${languageCatalogList}\n\n</details>`,
+  ].join('\n\n');
+  const footer = `<div align="center">\n\n<p><strong>Managed by <a href="${aquaBranding.githubUrl}">${aquaBranding.productName}</a></strong><br /><sub>${aquaBranding.tagline}</sub></p>\n\n<p><a href="${aquaBranding.chromeWebStoreUrl}">Chrome Web Store</a> &nbsp;·&nbsp; <a href="${aquaBranding.githubUrl}">GitHub</a> &nbsp;·&nbsp; <a href="${aquaBranding.techboyUrl}">🌐 TechBoy</a></p>\n\n<p><sub>${aquaBranding.attribution}</sub></p>\n\n</div>`;
+
+  const heroPicture = themedPicture(
+    HERO_HEADER_PATHS.light,
+    HERO_HEADER_PATHS.dark,
+    `${repoTitle} — Powered by Aqua`,
+  );
+  const repoUrl = `https://github.com/${repo}`;
+
+  const platformsPicture = themedPicture(
+    PLATFORMS_PATHS.light,
+    PLATFORMS_PATHS.dark,
+    `Platforms & Progress: ${supportedPlatforms.map(p => `${platformLabel(p)} ${(platforms.find(e => e.platform === p)?.items.length ?? 0)}`).join(', ')}`,
+  );
+  const activeFolderLinks = supportedPlatforms
+    .map(p => {
+      const items = platforms.find(e => e.platform === p)?.items ?? [];
+      if (!items.length) return '';
+      const dir = platformDirectory(p);
+      return `<a href="${pathLink(dir)}/">${platformLabel(p)}/</a>`;
+    })
+    .filter(Boolean)
+    .join(' · ');
+
+  const topicsSummary = aggregateTopicsAndLanguages(
+    records
+      .filter(r => r.status === 'success')
+      .map(r => ({
+        platform: r.submission.platform || 'leetcode',
+        slug: r.submission.slug,
+        language: languageLabel(r.submission.language, r.path),
+        tags: r.submission.tags,
+      })),
+  );
+  const topicsPicture = themedPicture(
+    TOPICS_LANGUAGES_PATHS.light,
+    TOPICS_LANGUAGES_PATHS.dark,
+    `Topics & Languages: ${topicsSummary.topics.map(t => `${t.label} (${t.count})`).join(', ') || 'No topics yet'}. Languages: ${topicsSummary.languages.map(l => `${l.label} (${l.count})`).join(', ') || 'None'}`,
+  );
+  const topicsRows = topicsSummary.topics.length
+    ? topicsSummary.topics.map(t => `| ${htmlText(t.label)} | ${t.count} |`).join('\n')
+    : '| — | 0 |';
+  const langRows = topicsSummary.languages.length
+    ? topicsSummary.languages.map(l => `| ${htmlText(l.label)} | ${l.count} |`).join('\n')
+    : '| — | 0 |';
+  const topicsSection = `---
+
+<div align="center">
+${topicsPicture}
+</div>
+
+<details><summary>Accessible topics &amp; languages data</summary>
+
+| Top Topic | Unique Problems |
+| :--- | ---: |
+${topicsRows}
+
+| Language | Unique Problems |
+| :--- | ---: |
+${langRows}
+
+</details>
+${topicsSummary.missingTopicCount ? `\n<p align="center"><sub>${topicsSummary.missingTopicCount} problem(s) do not have recorded topic metadata. Bars reflect share of unique solved problems; categories may overlap.</sub></p>\n` : ''}
+`;
 
   return `<!-- aqua:managed-readme -->
-<!-- aqua:metadata ${portfolioMetadataPath} schema=1 -->
+<!-- aqua:metadata ${portfolioMetadataPath} schema=2 -->
 ${previous}<div align="center">
 
-${assetImage(portfolioAssetPaths.header, 'Aqua-powered coding portfolio header')}
+<a href="${repoUrl}">
+${heroPicture}
+</a>
+
+<p><sub><a href="${repoUrl}">${htmlText(repo)}</a> · Powered by <a href="https://github.com/chimataraghuram/Aqua">Aqua</a></sub></p>
 <p>${platformBadges}</p>
 <p><a href="${aquaChromeWebStoreUrl}">Get Aqua Extension · Chrome Web Store ↗</a></p>
 
@@ -641,12 +779,19 @@ ${assetImage(portfolioAssetPaths.header, 'Aqua-powered coding portfolio header')
 
 ${overviewSection}---
 
-<h3>🌐 Platforms &amp; Progress</h3>
+<div align="center">
+${platformsPicture}
+${activeFolderLinks ? `<p><sub>Folders: ${activeFolderLinks}</sub></p>` : ''}
+</div>
+
+<details><summary>Accessible platforms &amp; progress data</summary>
 
 <table width="100%">
 <tr><th align="left">Platform</th><th align="right">Solved</th><th align="left">Share of solved</th><th align="left">Status</th><th align="left">Directory</th></tr>
 ${portfolioPlatforms}
 </table>
+
+</details>
 
 ---
 
@@ -672,13 +817,15 @@ ${languageTableRows}
 </details>
 ${unknownNote}
 
-${activitySection}${milestoneSection}${recentSection}---
+${activitySection}${milestoneSection}${topicsSection}${recentSection}---
 
-<h3>📚 Solved Problems Catalog <code>${total.toLocaleString()} Problems</code></h3>
+<h3 align="center">📚 Solved Problems Catalog <code>${total.toLocaleString('en-US')} Problems</code></h3>
 
-<p>Explore my coding solutions across platforms, languages and difficulty levels.</p>
+<p align="center"><sub>Explore coding solutions across platforms, difficulty levels, topics and languages.</sub></p>
 
 ${consolidatedCatalog}
+
+<p align="center"><a href="${CATALOG_INDEX_PATH}"><strong>View complete problem index →</strong></a></p>
 
 ---
 
