@@ -223,22 +223,26 @@ export const portfolioAssets = (login: string, repo: string, records: SyncRecord
   const languageBars = [...languages.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en')).map(([language, count], i) => { const y = 70 + i * 42; const width = total ? Math.round(430 * count / total) : 0; const key = language.toLowerCase(); const color = languagePalette[key] || ['#2da8ff', '#39d98a', '#a78bfa', '#ffb84d'][i % 4]; return `<text x="32" y="${y}" font-size="22" class="label">${svgText(languageGlyph(language))}</text><text x="72" y="${y}" font-size="16" class="label">${svgText(language)}</text><rect x="260" y="${y - 15}" width="430" height="15" rx="7" fill="#1b2d43"/><rect x="260" y="${y - 15}" width="${width}" height="15" rx="7" fill="${color}"/><text x="720" y="${y}" font-size="15" class="value">${count} (${total ? ((count / total) * 100).toFixed(1) : '0.0'}%)</text>`; }).join('') || '<text x="32" y="70" class="muted">No recorded languages</text>';
   const languageSvg = svgShell(1000, Math.max(130, 90 + languages.size * 42), 'Programming languages', `<text x="28" y="34" font-size="20" class="label" font-weight="700">💻 Programming Languages</text>${languageBars}`);
   const next = CODING_MILESTONES.find(m => total < m);
+  const shortMilestone = (m: number) => (m >= 1000 ? `${m / 1000}K` : String(m));
+  const milestoneCardW = 94;
+  const milestoneGap = 11;
+  const milestoneStartX = 28;
   const milestoneCards = CODING_MILESTONES.map((milestone, i) => {
-    const row = i < 6 ? 0 : 1;
-    const col = i < 6 ? i : i - 6;
-    const x = 18 + col * 193;
-    const y = 58 + row * 72;
+    const x = milestoneStartX + i * (milestoneCardW + milestoneGap);
+    const y = 60;
     const achieved = total >= milestone;
     const isNext = !achieved && milestone === next;
     const fill = achieved ? '#103c31' : isNext ? '#073b61' : '#152338';
     const stroke = achieved ? '#36e27c' : isNext ? '#29c7ff' : '#48627f';
-    const icon = achieved ? '✓' : isNext ? '◉' : '🔒';
-    const label = achieved ? 'Solved' : isNext ? 'Next' : 'Upcoming';
-    return `<rect x="${x}" y="${y}" width="174" height="58" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="${isNext ? 2.5 : 1.5}"/><text x="${x + 18}" y="${y + 25}" font-size="18" fill="${stroke}" font-weight="800">${icon}</text><text x="${x + 98}" y="${y + 25}" text-anchor="middle" font-size="18" class="value">${milestone.toLocaleString()}</text><text x="${x + 98}" y="${y + 45}" text-anchor="middle" font-size="11" fill="${isNext ? '#9ee8ff' : achieved ? '#8df0af' : '#a7b7ca'}">${label}</text>`;
+    const icon = achieved ? '✓' : isNext ? '🎯' : '🔒';
+    const label = achieved ? 'Solved' : isNext ? 'Next' : 'Locked';
+    return `<rect x="${x}" y="${y}" width="${milestoneCardW}" height="74" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${isNext ? 2.4 : 1.5}"/><text x="${x + milestoneCardW / 2}" y="${y + 24}" text-anchor="middle" font-size="14" fill="${stroke}" font-weight="800">${icon}</text><text x="${x + milestoneCardW / 2}" y="${y + 46}" text-anchor="middle" font-size="16" class="value">${shortMilestone(milestone)}</text><text x="${x + milestoneCardW / 2}" y="${y + 64}" text-anchor="middle" font-size="10.5" fill="${isNext ? '#9ee8ff' : achieved ? '#8df0af' : '#9fb0c8'}">${label}</text>`;
   }).join('');
   const progress = next ? Math.min(100, Math.max(0, total / next * 100)) : 100;
-  const progressText = next ? `Next milestone: ${next.toLocaleString()} · ${total.toLocaleString()} / ${next.toLocaleString()} (${progress.toFixed(1)}%) · ${Math.max(0, next - total).toLocaleString()} remaining` : 'All configured milestones achieved 🎉';
-  const milestoneSvg = svgShell(1200, 270, 'Coding milestones', `<text x="28" y="34" font-size="20" class="label" font-weight="700">🏆 Coding Milestones</text><text x="1165" y="34" text-anchor="end" font-size="15" class="accent">${total.toLocaleString()} Problems Solved</text>${milestoneCards}<text x="28" y="239" font-size="14" class="label" font-weight="700">${svgText(progressText)}</text><rect x="28" y="248" width="1140" height="10" rx="5" fill="#1b2d43"/><rect x="28" y="248" width="${Math.round(1140 * progress / 100)}" height="10" rx="5" fill="#22d875"/>`);
+  const leftLabel = next ? `Next milestone: ${next.toLocaleString()} problems` : 'All milestones achieved!';
+  const rightLabel = next ? `${total.toLocaleString()} / ${next.toLocaleString()} (${progress.toFixed(1)}%)` : '100%';
+  const remainingLabel = next ? `${Math.max(0, next - total).toLocaleString()} more problems to reach your next milestone.` : 'You unlocked every configured milestone 🎉';
+  const milestoneSvg = svgShell(1200, 212, 'Coding milestones', `<text x="28" y="34" font-size="20" class="label" font-weight="700">🏆 Coding Milestones</text><text x="1172" y="34" text-anchor="end" font-size="14" class="accent" font-weight="700">${total.toLocaleString()} Problems Solved</text>${milestoneCards}<text x="28" y="164" font-size="13.5" class="label" font-weight="700">${svgText(leftLabel)}</text><text x="1172" y="164" text-anchor="end" font-size="13.5" class="value">${svgText(rightLabel)}</text><rect x="28" y="174" width="1144" height="10" rx="5" fill="#1b2d43"/><rect x="28" y="174" width="${Math.round(1144 * progress / 100)}" height="10" rx="5" fill="#22d875"/><text x="600" y="200" text-anchor="middle" font-size="12" class="muted">${svgText(remainingLabel)}</text>`);
   return { [portfolioAssetPaths.header]: header, [portfolioAssetPaths.overview]: overview, [portfolioAssetPaths.difficulty]: difficulty, [portfolioAssetPaths.languages]: languageSvg, [portfolioAssetPaths.milestones]: milestoneSvg } as Record<string, string>;
 };
 export const portfolioMetadata = (login: string, repo: string, records: SyncRecord[]) => {
@@ -546,18 +550,18 @@ ${nextMilestone ? `Next milestone: **${nextMilestone.toLocaleString()} problems*
     return `${icon} ${language}`;
   };
   const recentRows = recentList.map((record, index) => {
-    const { title, url, platform, id } = record.submission;
+    const { title, url, platform, id, difficulty } = record.submission;
     const label = htmlText(id ? `${id}. ${cleanProblemTitle(title, id)}` : title);
     const lang = languageLabel(record.submission.language, record.path);
     const codeLink = record.path ? `<a href="${pathLink(record.path)}">View code ↗</a>` : '—';
-    return `<tr><td align="center">${index + 1}</td><td><a href="${url}">${label} ↗</a></td><td><kbd>${platformBadge(platform)}</kbd></td><td><kbd>${htmlText(languageBadge(lang))}</kbd></td><td>${formatAcceptedDate(record.submission.timestamp)}</td><td>${codeLink}</td></tr>`;
+    return `<tr><td align="center">${index + 1}</td><td><a href="${url}">${label} ↗</a></td><td><kbd>${platformBadge(platform)}</kbd></td><td align="center">${diffBadge(difficulty)}</td><td><kbd>${htmlText(languageBadge(lang))}</kbd></td><td>${formatAcceptedDate(record.submission.timestamp)}</td><td>${codeLink}</td></tr>`;
   }).join('\n');
   const recentSection = recentList.length ? `---
 
 <h3>⚡ Recently Solved</h3>
 
 <table width="100%">
-<tr><th>#</th><th align="left">Problem</th><th>Platform</th><th>Language</th><th>Solved on</th><th>Solution</th></tr>
+<tr><th>#</th><th align="left">Problem</th><th>Platform</th><th>Difficulty</th><th>Language</th><th>Solved on</th><th>Solution</th></tr>
 ${recentRows}
 </table>
 
@@ -622,7 +626,7 @@ ${assetImage(portfolioAssetPaths.overview, 'Coding overview with solved count, p
     platformColumns.length ? centeredCatalog('Browse by Platform', catalogTable(platformColumns)).trim() : '',
     centeredCatalog(`View All ${total} Solved Problems`, catalogTable(allColumns) || 'No problems synced yet.').trim(),
   ].filter(Boolean).join('\n\n');
-  const footer = `<div align="center">\n\n<hr>\n\n<p><img src="${aquaBranding.logoAsset}" alt="${aquaBranding.productName} logo" width="96" height="32" /></p>\n\n<p><strong>Automatically maintained by ${aquaBranding.productName}</strong><br><sub>${aquaBranding.description}</sub></p>\n\n<p><a href="${aquaBranding.chromeWebStoreUrl}">🧩 Get Aqua Extension ↗</a> &nbsp;·&nbsp; <a href="${aquaBranding.githubUrl}">◉ Aqua on GitHub ↗</a></p>\n\n<p><em>⌘ ${aquaBranding.tagline}</em></p>\n\n<strong>${aquaBranding.attribution}</strong>\n\n</div>`;
+  const footer = `<div align="center">\n\n<hr>\n\n<p><strong>Maintained by <a href="${aquaBranding.githubUrl}">${aquaBranding.productName}</a></strong><br><sub>${aquaBranding.description}</sub></p>\n\n<p><a href="${aquaBranding.chromeWebStoreUrl}">🧩 Get Aqua Extension ↗</a> &nbsp;·&nbsp; <a href="${aquaBranding.githubUrl}">◉ Aqua on GitHub ↗</a></p>\n\n<p><em>⌘ ${aquaBranding.tagline}</em></p>\n\n<strong>${aquaBranding.attribution}</strong>\n\n</div>`;
 
   return `<!-- aqua:managed-readme -->
 <!-- aqua:metadata ${portfolioMetadataPath} schema=1 -->
@@ -645,29 +649,27 @@ ${portfolioPlatforms}
 
 ---
 
-${assetImage(portfolioAssetPaths.difficulty, 'Difficulty distribution donut chart with Easy, Medium, Hard and Unknown counts')}
+<table width="100%">
+<tr>
+<td width="50%" valign="top"><img src="${portfolioAssetPaths.difficulty}" alt="Difficulty distribution donut chart with Easy, Medium, Hard and Unknown counts" width="100%" /></td>
+<td width="50%" valign="top"><img src="${portfolioAssetPaths.languages}" alt="Programming language counts and coloured progress bars" width="100%" /></td>
+</tr>
+</table>
 
-<details><summary>Accessible difficulty data</summary>
+<details><summary>Accessible difficulty &amp; language data</summary>
 
 <table width="100%">
 <tr><th align="left">Difficulty</th><th align="right">Solved</th><th align="right">Ratio</th></tr>
 ${difficultyRows}
 <tr><td><strong>🏆 Total</strong></td><td align="right"><strong>${total}</strong></td><td align="right"><strong>${pct(total)}</strong></td></tr>
 </table>
-</details>
-${unknownNote}
-
----
-
-${assetImage(portfolioAssetPaths.languages, 'Programming language counts and coloured progress bars')}
-
-<details><summary>Accessible language data</summary>
 
 <table width="100%">
 <tr><th align="left">Language</th><th align="right">Problems</th><th align="right">Ratio</th><th align="left">Progress</th></tr>
 ${languageTableRows}
 </table>
 </details>
+${unknownNote}
 
 ${activitySection}${milestoneSection}${recentSection}---
 
