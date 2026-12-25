@@ -12,6 +12,7 @@ import {
 } from '../components/winter/seasonal/preference';
 import WhatsNew from '../components/WhatsNew';
 import PlatformMark from '../components/PlatformMark';
+import { MoreFromTechBoy } from '../components/MoreFromTechBoy';
 import GitHubVerificationCode from '../components/GitHubVerificationCode';
 import { isDedicatedVerificationState } from '../../shared/verification';
 
@@ -851,15 +852,14 @@ function App() {
           <p className="setup-success-sub">No further setup required. Aqua handles everything from here.</p>
           <div className="setup-guide-grid">
             <div className="setup-guide-card">
-              <span className="setup-guide-icon" aria-hidden="true">
-                <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
-                  <rect x="6" y="8" width="28" height="19" rx="3" fill="#0ea5e9" fillOpacity="0.2" stroke="#38bdf8" strokeWidth="2.2" />
-                  <path d="M16 15l-3.5 2.5L16 20M24 15l3.5 2.5L24 20M21.5 14l-3 7" stroke="#7dd3fc" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M3 29h34l-2.5 3.5a2 2 0 0 1-1.6.8H7.1a2 2 0 0 1-1.6-.8L3 29Z" fill="#0284c7" fillOpacity="0.45" stroke="#38bdf8" strokeWidth="1.8" strokeLinejoin="round" />
+              <span className="setup-guide-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(14, 165, 233, 0.14)', border: '1px solid rgba(56, 189, 248, 0.32)', boxShadow: '0 4px 14px rgba(14, 165, 233, 0.18)' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m8 9-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12" />
                 </svg>
               </span>
               <div className="setup-guide-body">
-                <strong>1. Solve a problem from Supported platforms</strong>
+                <strong>1. Solve a problem</strong>
+                <span>Pick any supported coding platform to start.</span>
                 <div className="setup-guide-platforms">
                   <a href="https://leetcode.com/problemset/" target="_blank" rel="noreferrer" title="LeetCode" aria-label="Open LeetCode"><PlatformMark platform="leetcode" size={24} /></a>
                   <a href="https://www.hackerrank.com/dashboard" target="_blank" rel="noreferrer" title="HackerRank" aria-label="Open HackerRank"><PlatformMark platform="hackerrank" size={24} /></a>
@@ -894,13 +894,10 @@ function App() {
               </button>
             </div>
             <div className="setup-guide-card">
-              <span className="setup-guide-icon" aria-hidden="true">
-                <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
-                  <path d="M5 12a3 3 0 0 1 3-3h8l3 3.5h13a3 3 0 0 1 3 3V30a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V12Z" fill="#fbbf24" fillOpacity="0.22" stroke="#facc15" strokeWidth="2.2" strokeLinejoin="round" />
-                  <rect x="14" y="23" width="4" height="6" rx="1" fill="#38bdf8" />
-                  <rect x="20" y="19" width="4" height="10" rx="1" fill="#38bdf8" />
-                  <rect x="26" y="15" width="4" height="14" rx="1" fill="#22d3ee" />
-                  <path d="m14 20 5-3 4 1.5 6-5" stroke="#7dd3fc" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <span className="setup-guide-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(168, 85, 247, 0.14)', border: '1px solid rgba(192, 132, 252, 0.32)', boxShadow: '0 4px 14px rgba(168, 85, 247, 0.18)' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c084fc" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="rgba(192, 132, 252, 0.18)" />
+                  <path d="M8 14l2.5-2.5 2 2L16 10" />
                 </svg>
               </span>
               <div className="setup-guide-body">
@@ -1878,6 +1875,8 @@ function App() {
         </div>
       )}
 
+      <MoreFromTechBoy enabled={syncReady && !repositoryRecovery} />
+
       <footer className="dev-footer">
         <div className="dev-footer-brand">
           <div className="dev-footer-logo-wrap">
@@ -2020,6 +2019,21 @@ function App() {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3 18V6" stroke="#4285f4" /><path d="M21 18V6" stroke="#34a853" />
                 <path d="m3 6 9 7 9-7" stroke="#ea4335" />
+              </svg>
+            </a>
+            <a
+              href="https://techboy.bbroot.com/aqua"
+              target="_blank"
+              rel="noreferrer"
+              title="Website"
+              aria-label="Aqua Website"
+              className="feedback-fab"
+              style={{ color: '#38bdf8' }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
               </svg>
             </a>
             <a

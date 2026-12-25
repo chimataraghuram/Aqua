@@ -130,7 +130,7 @@ describe('multi-platform sync helpers', () => {
     expect(browse).toMatch(/<tr>[\s\S]*#### 🟠 \[LeetCode\]\(LeetCode\/[\s\S]*#### 🟤 \[CodeChef\]\(CodeChef\/[\s\S]*<\/tr>/);
     expect(browse).toContain('#### 🟩 [HackerRank](HackerRank/)');
     expect(browse).toContain('#### 🟢 [GeeksforGeeks](GeeksforGeeks/)');
-    expect(md).toContain('Automatically maintained by');
+    expect(md).toContain('Maintained by');
     expect(md).toContain('Solve More. Code More. Manage Less');
   });
 
@@ -172,7 +172,7 @@ describe('multi-platform sync helpers', () => {
     expect(first).toContain('"schemaVersion": 1');
     expect(first).toContain('"generatorVersion": "1.5.0"');
     expect(portfolioMetadataPath).toBe('.aqua/portfolio-metadata.json');
-    expect(portfolioAssets('owner', 'owner/solutions', [record])['.aqua/coding-milestones.svg']).toContain('10,000');
+    expect(portfolioAssets('owner', 'owner/solutions', [record])['.aqua/coding-milestones.svg']).toContain('10K');
     expect(repoReadme('owner', 'owner/solutions', [record])).toContain('.aqua/coding-milestones.svg');
   });
 
@@ -213,7 +213,7 @@ describe('multi-platform sync helpers', () => {
     expect(markdown).toContain('<strong>COOKED BY AQUA ❤️</strong>');
     expect(markdown).toContain('Automated coding portfolio for students & developers.');
     expect(markdown).toContain('href="https://github.com/chimataraghuram/Aqua"');
-    expect(markdown).toContain('src=".aqua/portfolio-header.svg" alt="Aqua logo"');
+    expect(markdown).toContain('Maintained by <a href="https://github.com/chimataraghuram/Aqua">Aqua</a>');
     expect(markdown.match(/<hr>/g)).toHaveLength(1);
     expect(markdown).not.toContain('img.shields.io');
     expect(markdown).not.toContain('readme-typing-svg');
