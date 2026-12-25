@@ -206,7 +206,7 @@ describe('multi-platform sync helpers', () => {
     expect(markdown.split(storeHref)).toHaveLength(3);
     expect(markdown).toContain('Chrome Web Store');
     expect(markdown).toContain('Get Aqua Extension · Chrome Web Store ↗');
-    expect(markdown).toContain('Built with purpose by an Indian student developer 🇮🇳');
+    expect(markdown).toContain('Built by an 🇮🇳 Indian student developer — A student never wants your data.');
     expect(markdown).toContain('href="https://techboy.bbroot.com/"');
     expect(markdown).toContain('href="https://github.com/chimataraghuram/Aqua"');
     expect(markdown).toContain('Managed by <a href="https://github.com/chimataraghuram/Aqua">Aqua</a>');

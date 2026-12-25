@@ -53,7 +53,7 @@ describe('Aqua v2.0 Stage 8 — Solved Problems Catalog', () => {
     expect(md).toContain('Browse by language');
     expect(md).toContain(CATALOG_INDEX_PATH);
     expect(md.indexOf('🕒 Recently Solved')).toBeLessThan(md.indexOf('Solved Problems Catalog'));
-    expect(md.indexOf('Solved Problems Catalog')).toBeLessThan(md.indexOf('Built with purpose by an Indian student developer'));
+    expect(md.indexOf('Solved Problems Catalog')).toBeLessThan(md.indexOf('Indian student developer'));
   });
 
   it('preserves C vs C++ and avoids slug collisions', () => {
