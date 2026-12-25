@@ -139,7 +139,7 @@ export const aquaBranding = Object.freeze({
   chromeWebStoreUrl: aquaChromeWebStoreUrl,
   githubUrl: aquaIdentity.repository,
   techboyUrl: 'https://techboy.bbroot.com/',
-  attribution: 'Built with purpose by an Indian student developer 🇮🇳',
+  attribution: '👩‍💻 • Built by an 🇮🇳 Indian student developer — A student never wants your data. 🔒\uFE0E',
   templateVersion: 2,
 });
 export const CODING_MILESTONES = Object.freeze([1, 10, 25, 50, 100, 250, 500, 1000, 2000, 5000, 10000]);

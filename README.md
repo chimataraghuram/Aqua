@@ -12,7 +12,7 @@ Aqua is a free, privacy-first browser extension that automatically syncs accepte
 
 **Build a structured GitHub coding portfolio, automatically.**
 
-🇮🇳 Built by an Indian student developer.
+👩‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data. 🔒&#xFE0E;
 
 Free · Ad-free · Tracker-free · Source-available
 
@@ -464,7 +464,7 @@ See [Disclaimer](docs/disclaimer.md) and [Third-Party Notices](docs/third-party-
 
 ### CHIMATA RAGHURAM (TechBoy)
 
-*🇮🇳 Built by an Indian student developer — A student never wants your data.*
+*👩‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data. 🔒&#xFE0E;*
 
 <table>
   <tr>
