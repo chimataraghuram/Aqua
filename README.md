@@ -190,7 +190,13 @@ These are source capabilities. Build success does not establish live acceptance 
 
 The Aqua sync pill scales down in narrow browser windows. On LeetCode it stays in the Code header when there’s room and moves to the upper right if the header is too narrow or offscreen.
 
-The popup shows connection and repository setup, the streak and progress dashboard, or Privacy Zone as appropriate. GitHub verification and sync results can appear in browser notifications. The Aqua, welcome, and goodbye pages offer Light and Dark controls. The UI uses labelled controls, live status announcements for changing state, and reduced-motion handling for some animations. The maintainer reports manual accessibility and dark-mode checks. [Popup](src/frontend/popup/main.tsx) · [Aqua page](src/frontend/options/main.tsx) · [UI styles](src/frontend/popup/style.css)
+The popup shows connection and repository setup, the streak and progress dashboard, or Privacy Zone as appropriate. GitHub verification and sync results can appear in browser notifications. The Aqua, welcome, and goodbye pages offer Light and Dark controls. The UI uses labelled controls, live status announcements for changing state, and reduced-motion handling for some animations. The maintainer reports manual accessibility and dark-mode checks.
+
+<p>
+  <a href="src/frontend/popup/main.tsx"><img src="https://img.shields.io/badge/Popup-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Popup" /></a>
+  <a href="src/frontend/options/main.tsx"><img src="https://img.shields.io/badge/Aqua_Page-2563EB?style=for-the-badge&logo=react&logoColor=white" alt="Aqua page" /></a>
+  <a href="src/frontend/popup/style.css"><img src="https://img.shields.io/badge/UI_Styles-334155?style=for-the-badge&logo=css3&logoColor=white" alt="UI styles" /></a>
+</p>
 
 ---
 
@@ -315,7 +321,13 @@ For browser-specific steps:
 
 ## Documentation & Support
 
-[TechBoy website](https://techboy.bbroot.com/) · [Aqua product page](https://techboy.bbroot.com/aqua/) · [Online documentation](https://techboy.bbroot.com/aqua/docs) · [Website privacy overview](https://techboy.bbroot.com/aqua/privacy) · [Online support](https://techboy.bbroot.com/aqua/support)
+<p>
+  <a href="https://techboy.bbroot.com/"><img src="https://img.shields.io/badge/TechBoy_Website-0F172A?style=for-the-badge&logo=googlechrome&logoColor=white" alt="TechBoy website" /></a>
+  <a href="https://techboy.bbroot.com/aqua/"><img src="https://img.shields.io/badge/Aqua_Product_Page-0EA5E9?style=for-the-badge&logo=rocket&logoColor=white" alt="Aqua product page" /></a>
+  <a href="https://techboy.bbroot.com/aqua/docs"><img src="https://img.shields.io/badge/Online_Docs-2563EB?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Online documentation" /></a>
+  <a href="https://techboy.bbroot.com/aqua/privacy"><img src="https://img.shields.io/badge/Privacy_Overview-16A34A?style=for-the-badge&logo=shield&logoColor=white" alt="Website privacy overview" /></a>
+  <a href="https://techboy.bbroot.com/aqua/support"><img src="https://img.shields.io/badge/Online_Support-7C3AED?style=for-the-badge&logo=helpdesk&logoColor=white" alt="Online support" /></a>
+</p>
 
 Product email: [techboy02a@gmail.com](mailto:techboy02a@gmail.com). Keep credentials, verification codes and private code out of public reports.
 
