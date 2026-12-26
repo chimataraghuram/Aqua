@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
+import { IndiaFlag, MonochromeLock } from '../components/DeveloperSignature';
 import '../popup/style.css';
 import './welcome.css';
 import AquaBackground from '../components/AquaBackground';
@@ -373,9 +374,9 @@ function WelcomeApp() {
           </div>
 
           <div className="welcome-developer-banner">
-            <span className="welcome-dev-icon" role="img" aria-label="Developer">👨‍💻</span>
+            <span className="welcome-dev-icon" aria-hidden="true">✦ <span role="img" aria-label="Developer">👨‍💻</span></span>
             <span>
-              Built by an <span role="img" aria-label="Indian flag">🇮🇳</span> Indian student developer — A student never wants your data. <span role="img" aria-label="Privacy lock">🔒</span>
+              Built by an <IndiaFlag /> Indian student developer — A student never wants your data. <MonochromeLock size={11} />
             </span>
           </div>
 

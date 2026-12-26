@@ -13,6 +13,7 @@ import {
 } from '../components/winter/seasonal/preference';
 import WhatsNew from '../components/WhatsNew';
 import PlatformMark from '../components/PlatformMark';
+import { IndiaFlag, MonochromeLock } from '../components/DeveloperSignature';
 import { MoreFromTechBoy } from '../components/MoreFromTechBoy';
 import GitHubVerificationCode from '../components/GitHubVerificationCode';
 import { isDedicatedVerificationState } from '../../shared/verification';
@@ -1997,26 +1998,18 @@ function App() {
           <div className="dev-footer-info">
             <div className="dev-footer-sub dev-footer-sub-wrap">
               <span className="dev-footer-sub-icons" aria-hidden="true">
-                <span className="dev-footer-star">⭐</span>
+                <span className="dev-footer-star">✦</span>
                 <span className="dev-footer-emoji">👨‍💻</span>
               </span>
               <span className="dev-footer-sub-lines">
                 <span className="dev-footer-sub-line">
                   <span>Built by an</span>
-                  <svg className="dev-footer-flag" width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img">
-                    <rect width="18" height="4" fill="#FF9933" rx="0.8" />
-                    <rect y="4" width="18" height="4" fill="#FFFFFF" />
-                    <rect y="8" width="18" height="4" fill="#138808" rx="0.8" />
-                    <circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" />
-                  </svg>
-                  <span>Indian student developer</span>
+                  <IndiaFlag className="dev-footer-flag" />
+                  <span>Indian student developer —</span>
                 </span>
                 <span className="dev-footer-sub-line">
-                  <span>— A student never wants your data</span>
-                  <svg className="dev-footer-lock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="4" y="11" width="16" height="10" rx="2" />
-                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                  </svg>
+                  <span>A student never wants your data.</span>
+                  <MonochromeLock className="dev-footer-lock" size={11} />
                 </span>
               </span>
             </div>

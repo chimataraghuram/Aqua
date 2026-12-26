@@ -12,7 +12,7 @@ Aqua is a free, privacy-first browser extension that automatically syncs accepte
 
 **Build a structured GitHub coding portfolio, automatically.**
 
-👩‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data. 🔒&#xFE0E;
+✦ 👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data. 🔒&#xFE0E;
 
 Free · Ad-free · Tracker-free · Source-available
 
@@ -254,7 +254,7 @@ Platform indexes and optional problem documentation link to saved code. Normal m
 ## Privacy & Security
 
 > ⭐ **Your GitHub credentials stay in your browser and are sent only to GitHub.** <br />
-> ⭐ **👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data**
+> ✦ **👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data. 🔒&#xFE0E;**
 
 - Aqua reads submitted code on supported problem pages and uploads accepted solutions and available problem metadata directly to GitHub. On LeetCode and HackerRank, it can also read the source-code field in the submission request.
 - No developer-operated backend, analytics, advertising trackers or telemetry; the developer does not receive or sell user data.
@@ -499,7 +499,7 @@ See [Disclaimer](docs/disclaimer.md) and [Third-Party Notices](docs/third-party-
 
 ### CHIMATA RAGHURAM (TechBoy)
 
-*👩‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data. 🔒&#xFE0E;*
+*✦ 👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data. 🔒&#xFE0E;*
 
 <table>
   <tr>
