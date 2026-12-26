@@ -6,7 +6,7 @@
 
 ### ⚡ Solve More. Code More. Manage Less. ⚡
 
-Aqua is a free, privacy-first browser extension that automatically syncs accepted coding solutions from **LeetCode, GeeksforGeeks, CodeChef, and HackerRank** directly to GitHub.
+Aqua is a free, privacy-first browser extension that automatically syncs accepted coding solutions from **LeetCode, GeeksforGeeks, CodeChef, and HackerRank** (established), plus **Codeforces, NeetCode, TakeUForward, and Code360** (new v2.0 integrations under verification), directly to GitHub.
 
 **Focus on solving problems. Let Aqua handle the organization.**
 
@@ -38,7 +38,7 @@ Free · Ad-free · Tracker-free · Source-available
 
 ## What is Aqua?
 
-Aqua by TechBoy is a browser extension for students and developers practising on LeetCode, GeeksforGeeks, CodeChef and HackerRank. It saves accepted solutions to a chosen GitHub repository and branch, organises files, and maintains a coding portfolio with recorded statistics and solution links.
+Aqua by TechBoy is a browser extension for students and developers practising on LeetCode, GeeksforGeeks, CodeChef and HackerRank (established), with new v2.0 integrations for Codeforces, NeetCode, TakeUForward and Code360 undergoing verification. It saves accepted solutions to a chosen GitHub repository and branch, organises files, and maintains a coding portfolio with recorded statistics and solution links.
 
 Connect GitHub, confirm a destination and solve problems. Aqua handles supported accepted submissions directly from your browser, reducing manual copying, file organisation and progress updates. Your solution code remains yours.
 
@@ -165,7 +165,7 @@ On identified unrelated pages, the Privacy Zone popup shows a lock and says **�
 
 ## Features
 
-| Area | Available in the v1.5.0 source |
+| Area | Established (v1.5.0) & new v2.0 capabilities |
 | --- | --- |
 | **Automatic Solution Syncing** | Submitted source is captured on supported routes and uploaded only after a fresh accepted verdict. Recognised existing problems are skipped. |
 | **Repository Organisation** | Platform/problem folders, configurable paths, branch selection, optional problem documentation and optional About updates. |
@@ -189,10 +189,10 @@ These are source capabilities. Build success does not establish live acceptance 
 | <img src="public/images/platforms/gfg.png" width="22" height="22" alt="GeeksforGeeks" /><br />[**GeeksforGeeks**](https://www.geeksforgeeks.org/) | Established (v1.5.0) | ✅ | ✅ Standard pill | ✅ | ✅ |
 | <img src="public/images/platforms/codechef.png" width="22" height="22" alt="CodeChef" /><br />[**CodeChef**](https://www.codechef.com/) | Established (v1.5.0) | ✅ | ✅ Standard pill | ✅ | ✅ |
 | <img src="public/images/platforms/hackerrank.png" width="22" height="22" alt="HackerRank" /><br />[**HackerRank**](https://www.hackerrank.com/) | Established (v1.5.0) | ✅ | ✅ Standard pill | ✅ | ✅ |
-| <img src="public/images/platforms/codeforces.png" width="22" height="22" alt="Codeforces" /><br />[**Codeforces**](https://codeforces.com/) | 🚧 v2.0 (under verification) | 🚧 Practice routes | ⭕ Circular pill | 🚧 | 🚧 |
-| <img src="public/images/platforms/neetcode.png" width="22" height="22" alt="NeetCode" /><br />[**NeetCode**](https://neetcode.io/) | 🚧 v2.0 (under verification) | 🚧 Initial adapter | ✅ Standard pill | 🚧 | 🚧 |
-| <img src="public/images/platforms/takeuforward.png" width="22" height="22" alt="TakeUForward" /><br />[**TakeUForward**](https://takeuforward.org/) | 🚧 v2.0 (under verification) | 🚧 Verdict verification pending | ✅ Standard pill | 🚧 | 🚧 |
-| <img src="public/images/platforms/code360.png" width="22" height="22" alt="Code360" /><br />[**Code360**](https://www.naukri.com/code360) | 🚧 v2.0 (under verification) | 🚧 Initial adapter (coding problems only; MCQs excluded) | ✅ Standard pill | 🚧 | 🚧 |
+| <img src="public/images/platforms/codeforces.png" width="22" height="22" alt="Codeforces" /><br />[**Codeforces**](https://codeforces.com/) | 🚧 v2.0 (under verification) | 🚧 Complete functional verification pending | ⭕ Circular pill implemented | 🚧 | 🚧 |
+| <img src="public/images/platforms/neetcode.png" width="22" height="22" alt="NeetCode" /><br />[**NeetCode**](https://neetcode.io/) | 🚧 v2.0 (under verification) | ✅ Sync working | 🚧 Pill UI consistency pending | 🚧 | 🚧 Pending |
+| <img src="public/images/platforms/takeuforward.png" width="22" height="22" alt="TakeUForward" /><br />[**TakeUForward**](https://takeuforward.org/) | 🚧 v2.0 (under verification) | ✅ Syncing & Synced working | 🚧 Pill UI consistency pending | 🚧 | 🚧 Immediate detection pending |
+| <img src="public/images/platforms/code360.png" width="22" height="22" alt="Code360" /><br />[**Code360**](https://www.naukri.com/code360) | 🚧 v2.0 (under verification) | ✅ Syncing & Synced working (MCQs excluded) | 🚧 Pill UI consistency pending | 🚧 | ✅ Working |
 
 **Platform notes (v2.0 development):**
 - **Codeforces:** Uses a dedicated **circular Aqua pill** design. Initial support targets regular practice problemset routes (`/problemset/problem/...` and `/problemset/submit`) with verdict tracking on `/problemset/status`. Live contests, virtual participation, and Gym submissions are not yet covered by a completed contest-aware sync engine.
@@ -231,7 +231,7 @@ Review the complete [Privacy & Security disclosures](#privacy--security) and [Gi
 
 ## Your Coding Portfolio
 
-The current implementation generates a personalised header, coding overview cards, platform statistics, difficulty distribution, language statistics, activity heatmap, current and longest streaks, milestones, recently solved problems and expandable problem catalogues. Existing graphics use locally generated SVG files under `.aqua/`; native links and expandable navigation remain functional. The complete user-repository README redesign is deferred to v2.0; v1.5.0 preserves the current generator and focuses on stability.
+The current v2.0 implementation generates a nine-section user-repository README with dual-theme (light/dark) SVG assets under `.aqua/`, coding overview cards, platform statistics (default 4 platforms plus active v2.0 platforms), difficulty distribution, language statistics, activity heatmap, current and longest streaks, milestones, recently solved problems, paginated expandable problem catalogues, and a self-contained footer without external badge services. Final live GitHub rendering verification is still pending.
 
 Aqua organises accepted code into platform/problem folders and maintains the linked branch's README. Linking an existing repository can organise identifiable legacy files; unrelated files stay in place.
 
