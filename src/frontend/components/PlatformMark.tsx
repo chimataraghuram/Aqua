@@ -5,10 +5,10 @@ const icon: Record<Platform, string> = {
   geeksforgeeks: 'gfg.png',
   codechef: 'codechef.png',
   hackerrank: 'hackerrank.png',
-  codeforces: 'codeforces.svg',
-  code360: 'code360.svg',
-  takeuforward: 'takeuforward.svg',
-  neetcode: 'neetcode.svg',
+  codeforces: 'codeforces.png',
+  code360: 'code360.png',
+  takeuforward: 'takeuforward.png',
+  neetcode: 'neetcode.png',
 };
 
 export default function PlatformMark({ platform, size = 18 }: { platform: Platform; size?: number }) {
