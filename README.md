@@ -32,7 +32,7 @@ Free · Ad-free · Tracker-free · Source-available
 
 </div>
 
-> ⭐ **Release status:** `v1.5.0` is the release candidate under review. Published builds are listed separately on the [Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi) and [GitHub Releases](https://github.com/chimataraghuram/Aqua/releases).
+> ⭐ **Release status:** `v1.5.0` is the published/submitted release baseline. **`v2.0` is currently under development and pending final live verification** (8 platform implementations in progress; TypeScript passing, 11 browser build targets built, 205/207 tests passing in the latest read-only audit; known functional/UI items remain open). Published builds are listed separately on the [Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi) and [GitHub Releases](https://github.com/chimataraghuram/Aqua/releases).
 
 ---
 
@@ -181,12 +181,23 @@ These are source capabilities. Build success does not establish live acceptance 
 
 ## Supported Platforms
 
-| Platform | Auto-Sync | Aqua Pill (Syncing & Synced) | Problem `README.md` | Already Solved Detection |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="public/images/platforms/leetcode.png" width="22" height="22" alt="LeetCode" /><br />[**LeetCode**](https://leetcode.com/) | ✅ | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/gfg.png" width="22" height="22" alt="GeeksforGeeks" /><br />[**GeeksforGeeks**](https://www.geeksforgeeks.org/) | ✅ | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/codechef.png" width="22" height="22" alt="CodeChef" /><br />[**CodeChef**](https://www.codechef.com/) | ✅ | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/hackerrank.png" width="22" height="22" alt="HackerRank" /><br />[**HackerRank**](https://www.hackerrank.com/) | ✅ | ✅ | ✅ | ✅ |
+> **Original 4 platforms** have established support (default repository folders). **New v2.0 integrations** (on-demand folders) are initial implementations undergoing live verification — do not assume full compatibility yet.
+
+| Platform | Status | Auto-Sync | Aqua Pill | Problem `README.md` | Already Solved Detection |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="public/images/platforms/leetcode.png" width="22" height="22" alt="LeetCode" /><br />[**LeetCode**](https://leetcode.com/) | Established (v1.5.0) | ✅ | ✅ Standard pill | ✅ | ✅ |
+| <img src="public/images/platforms/gfg.png" width="22" height="22" alt="GeeksforGeeks" /><br />[**GeeksforGeeks**](https://www.geeksforgeeks.org/) | Established (v1.5.0) | ✅ | ✅ Standard pill | ✅ | ✅ |
+| <img src="public/images/platforms/codechef.png" width="22" height="22" alt="CodeChef" /><br />[**CodeChef**](https://www.codechef.com/) | Established (v1.5.0) | ✅ | ✅ Standard pill | ✅ | ✅ |
+| <img src="public/images/platforms/hackerrank.png" width="22" height="22" alt="HackerRank" /><br />[**HackerRank**](https://www.hackerrank.com/) | Established (v1.5.0) | ✅ | ✅ Standard pill | ✅ | ✅ |
+| <img src="public/images/platforms/codeforces.png" width="22" height="22" alt="Codeforces" /><br />[**Codeforces**](https://codeforces.com/) | 🚧 v2.0 (under verification) | 🚧 Practice routes | ⭕ Circular pill | 🚧 | 🚧 |
+| <img src="public/images/platforms/neetcode.png" width="22" height="22" alt="NeetCode" /><br />[**NeetCode**](https://neetcode.io/) | 🚧 v2.0 (under verification) | 🚧 Initial adapter | ✅ Standard pill | 🚧 | 🚧 |
+| <img src="public/images/platforms/takeuforward.png" width="22" height="22" alt="TakeUForward" /><br />[**TakeUForward**](https://takeuforward.org/) | 🚧 v2.0 (under verification) | 🚧 Verdict verification pending | ✅ Standard pill | 🚧 | 🚧 |
+| <img src="public/images/platforms/code360.png" width="22" height="22" alt="Code360" /><br />[**Code360**](https://www.naukri.com/code360) | 🚧 v2.0 (under verification) | 🚧 Initial adapter (coding problems only; MCQs excluded) | ✅ Standard pill | 🚧 | 🚧 |
+
+**Platform notes (v2.0 development):**
+- **Codeforces:** Uses a dedicated **circular Aqua pill** design. Initial support targets regular practice problemset routes (`/problemset/problem/...` and `/problemset/submit`) with verdict tracking on `/problemset/status`. Live contests, virtual participation, and Gym submissions are not yet covered by a completed contest-aware sync engine.
+- **On-demand folders:** New v2.0 platforms (`Codeforces`, `NeetCode`, `TakeUForward`, `Code360`) do not create empty repository folders until the first verified accepted solution is written.
+- **Independent project:** Aqua is not affiliated with, endorsed by, or officially connected to LeetCode, GeeksforGeeks, CodeChef, HackerRank, Codeforces, NeetCode, TakeUForward, or Code360.
 
 The Aqua sync pill scales down in narrow browser windows. On LeetCode it stays in the Code header when there’s room and moves to the upper right if the header is too narrow or offscreen.
 

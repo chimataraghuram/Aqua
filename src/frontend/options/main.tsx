@@ -106,6 +106,39 @@ const PLATFORMS: Array<{ id: Platform; label: string; url: string; color: string
       <PlatformMark platform="codeforces" size={22} />
     ),
   },
+  {
+    id: 'neetcode',
+    label: 'NeetCode',
+    url: 'https://neetcode.io/practice',
+    color: '#0ea5e9',
+    tileBg: '#ffffff',
+    tileColor: '#0f172a',
+    svg: (
+      <PlatformMark platform="neetcode" size={22} />
+    ),
+  },
+  {
+    id: 'takeuforward',
+    label: 'TakeUForward',
+    url: 'https://takeuforward.org/',
+    color: '#f97316',
+    tileBg: '#000000',
+    tileColor: '#ffffff',
+    svg: (
+      <PlatformMark platform="takeuforward" size={24} />
+    ),
+  },
+  {
+    id: 'code360',
+    label: 'Code360',
+    url: 'https://www.naukri.com/code360/problems',
+    color: '#ea580c',
+    tileBg: '#ffffff',
+    tileColor: '#1e293b',
+    svg: (
+      <PlatformMark platform="code360" size={24} />
+    ),
+  },
 ];
 
 const fullSyncDate = (ts: number) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(ts);
