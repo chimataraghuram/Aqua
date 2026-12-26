@@ -2200,16 +2200,19 @@ body.dark .pz-desc { color: #94a3b8; }
 
 .pz-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .pz-site-card {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 7px;
-  padding: 9px 11px;
-  border-radius: 14px;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 8px 3px;
+  border-radius: 12px;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.46));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -2217,7 +2220,7 @@ body.dark .pz-desc { color: #94a3b8; }
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   text-decoration: none;
   color: #0f172a;
-  font-size: 12px;
+  font-size: 9.5px;
   font-weight: 600;
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
 }
@@ -2243,10 +2246,9 @@ body.dark .pz-site-card {
 }
 
 .pz-site-name {
-  flex: 1;
-  text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   white-space: nowrap;
 }
 
@@ -5897,6 +5899,10 @@ body.dark .pz-hero-card .icon-circle-btn { color: #bae6fd; }
 body.dark .pz-status-pill { color: #a7f3d0; }
 body.dark .pz-shield-tile { fill: #172b42; }
 body.dark .pz-shield-outline { fill: #1d405c; stroke: #78c6ee; }
+
+.popup-privacy-shell .pz-hero-card {
+  margin-bottom: 0;
+}
 
 .pz-credit {
   margin: 10px 0 0;
