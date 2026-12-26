@@ -420,12 +420,24 @@ If Aqua makes your coding journey easier, consider giving this repository a **тн
 
 ### Contributors
 
-<a href="https://github.com/chimataraghuram/Aqua/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=chimataraghuram/Aqua" alt="Contributors" />
-</a>
-
-<sub>`Owner / Developer`</sub><br />
-<sub>**[@chimataraghuram](https://github.com/chimataraghuram)**</sub>
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/chimataraghuram">
+        <img src="https://github.com/chimataraghuram.png?size=80" width="64" height="64" alt="chimataraghuram" /><br />
+        <sub>`Owner / Developer`</sub><br />
+        <sub>**@chimataraghuram**</sub>
+      </a>
+    </td>
+    <td align="center">
+      <a href="https://github.com/techboy02a">
+        <img src="https://github.com/techboy02a.png?size=80" width="64" height="64" alt="techboy02a" /><br />
+        <sub>`Contributor`</sub><br />
+        <sub>**@techboy02a (TechBoy)**</sub>
+      </a>
+    </td>
+  </tr>
+</table>
 
 <p align="center"><strong>Learn. Build. Contribute. Grow.</strong></p>
 
