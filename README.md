@@ -430,26 +430,32 @@ If Aqua makes your coding journey easier, consider giving this repository a **�
 - **Share your ideas:** Found a bug, have a suggestion, or want a new feature? [Open a GitHub Issue](https://github.com/chimataraghuram/Aqua/issues).
 - **Build with us:** Improve the code, documentation, or platform integrations by submitting a [Pull Request](https://github.com/chimataraghuram/Aqua/pulls). Read our [Contribution Guidelines](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) to get started.
 
-### Contributors
+<h3 align="center">Thanks to all contributors ❤️</h3>
 
-<table>
+<table align="center">
   <tr>
     <td align="center">
       <a href="https://github.com/chimataraghuram">
-        <img src="https://github.com/chimataraghuram.png?size=80" width="64" height="64" alt="chimataraghuram" /><br />
-        <sub>`Owner / Developer`</sub><br />
-        <sub>**@chimataraghuram**</sub>
-      </a>
+        <img src="https://github.com/chimataraghuram.png?size=100" width="72" height="72" alt="chimataraghuram" /><br />
+        <sub><strong>@chimataraghuram</strong></sub>
+      </a><br />
+      <sub><code>Owner / Developer</code></sub>
     </td>
     <td align="center">
       <a href="https://github.com/techboy02a">
-        <img src="https://github.com/techboy02a.png?size=80" width="64" height="64" alt="techboy02a" /><br />
-        <sub>`Contributor`</sub><br />
-        <sub>**@techboy02a (TechBoy)**</sub>
-      </a>
+        <img src="https://github.com/techboy02a.png?size=100" width="72" height="72" alt="techboy02a" /><br />
+        <sub><strong>@techboy02a (TechBoy)</strong></sub>
+      </a><br />
+      <sub><code>Contributor</code></sub>
     </td>
   </tr>
 </table>
+
+<p align="center">
+  <a href="https://github.com/chimataraghuram/Aqua/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=chimataraghuram/Aqua" alt="All Contributors" />
+  </a>
+</p>
 
 <p align="center"><strong>Learn. Build. Contribute. Grow.</strong></p>
 
