@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useState, type ReactNode } from 'react';
+import { IndiaFlag, MonochromeLock } from '../components/DeveloperSignature';
 import '../popup/style.css';
 import './style.css';
 import AquaBackground from '../components/AquaBackground';
@@ -473,22 +474,10 @@ function UninstallApp() {
 
           <section className="uninstall-developer" aria-label="About the developer">
             <p className="uninstall-built-by-title">
-              <span role="img" aria-label="Developer">👨‍💻</span> Built by an{' '}
-              <svg
-                className="uninstall-flag"
-                width="15"
-                height="10"
-                viewBox="0 0 18 12"
-                role="img"
-                aria-label="Indian flag"
-              >
-                <rect width="18" height="4" fill="#FF9933" />
-                <rect y="4" width="18" height="4" fill="#FFFFFF" />
-                <rect y="8" width="18" height="4" fill="#138808" />
-                <circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" />
-              </svg>{' '}
+              <span aria-hidden="true">✦</span> <span role="img" aria-label="Developer">👨‍💻</span> Built by an{' '}
+              <IndiaFlag className="uninstall-flag" width={15} height={10} />{' '}
               Indian student developer — A student never wants your data.{' '}
-              <span role="img" aria-label="Privacy lock">🔒</span>
+              <MonochromeLock size={11} />
             </p>
             <p className="uninstall-built-by-desc">Your feedback helps Aqua grow and improve.</p>
           </section>
