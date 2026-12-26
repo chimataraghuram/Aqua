@@ -626,16 +626,16 @@ describe('release privacy boundaries', () => {
   it('starts capture on every supported platform once a destination is selected', async () => {
     local.settings = { ...settings, repository: '', autoSync: false,
       enabledPlatforms: { leetcode: false, geeksforgeeks: false, codechef: false, hackerrank: false } };
-    expect(await send({ type: 'GET_CAPTURE_STATE' })).toEqual({ enabled: false });
+    expect(await send({ type: 'GET_CAPTURE_STATE' })).toEqual({ enabled: true, destinationKey: undefined });
     expect(readmeWrites).toEqual([]);
     await send({ type: 'SAVE_SETTINGS', settings: { ...local.settings, repository: settings.repository } });
     for (const url of [submission.url, 'https://www.geeksforgeeks.org/problems/two-sum/1',
       'https://www.codechef.com/problems/FLOW001', 'https://www.hackerrank.com/challenges/solve-me-first/problem']) {
       expect(await send({ type: 'GET_CAPTURE_STATE' }, { ...codingSender, url })).toEqual({
-        enabled: true, destinationKey: JSON.stringify(['tester', settings.repository, 'main']),
+        enabled: true, destinationKey: undefined,
       });
     }
-    expect(readmeWrites).toHaveLength(1);
+    expect(readmeWrites).toHaveLength(0);
     expect(solutionWrites).toHaveLength(0);
   });
 

@@ -190,7 +190,13 @@ These are source capabilities. Build success does not establish live acceptance 
 
 The Aqua sync pill scales down in narrow browser windows. On LeetCode it stays in the Code header when there鈥檚 room and moves to the upper right if the header is too narrow or offscreen.
 
-The popup shows connection and repository setup, the streak and progress dashboard, or Privacy Zone as appropriate. GitHub verification and sync results can appear in browser notifications. The Aqua, welcome, and goodbye pages offer Light and Dark controls. The UI uses labelled controls, live status announcements for changing state, and reduced-motion handling for some animations. The maintainer reports manual accessibility and dark-mode checks. [Popup](src/frontend/popup/main.tsx) 路 [Aqua page](src/frontend/options/main.tsx) 路 [UI styles](src/frontend/popup/style.css)
+The popup shows connection and repository setup, the streak and progress dashboard, or Privacy Zone as appropriate. GitHub verification and sync results can appear in browser notifications. The Aqua, welcome, and goodbye pages offer Light and Dark controls. The UI uses labelled controls, live status announcements for changing state, and reduced-motion handling for some animations. The maintainer reports manual accessibility and dark-mode checks.
+
+<p>
+  <a href="src/frontend/popup/main.tsx"><img src="https://img.shields.io/badge/Popup-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Popup" /></a>
+  <a href="src/frontend/options/main.tsx"><img src="https://img.shields.io/badge/Aqua_Page-2563EB?style=for-the-badge&logo=react&logoColor=white" alt="Aqua page" /></a>
+  <a href="src/frontend/popup/style.css"><img src="https://img.shields.io/badge/UI_Styles-334155?style=for-the-badge&logo=css3&logoColor=white" alt="UI styles" /></a>
+</p>
 
 ---
 
@@ -315,7 +321,13 @@ For browser-specific steps:
 
 ## Documentation & Support
 
-[TechBoy website](https://techboy.bbroot.com/) 路 [Aqua product page](https://techboy.bbroot.com/aqua/) 路 [Online documentation](https://techboy.bbroot.com/aqua/docs) 路 [Website privacy overview](https://techboy.bbroot.com/aqua/privacy) 路 [Online support](https://techboy.bbroot.com/aqua/support)
+<p>
+  <a href="https://techboy.bbroot.com/"><img src="https://img.shields.io/badge/TechBoy_Website-0F172A?style=for-the-badge&logo=googlechrome&logoColor=white" alt="TechBoy website" /></a>
+  <a href="https://techboy.bbroot.com/aqua/"><img src="https://img.shields.io/badge/Aqua_Product_Page-0EA5E9?style=for-the-badge&logo=rocket&logoColor=white" alt="Aqua product page" /></a>
+  <a href="https://techboy.bbroot.com/aqua/docs"><img src="https://img.shields.io/badge/Online_Docs-2563EB?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Online documentation" /></a>
+  <a href="https://techboy.bbroot.com/aqua/privacy"><img src="https://img.shields.io/badge/Privacy_Overview-16A34A?style=for-the-badge&logo=shield&logoColor=white" alt="Website privacy overview" /></a>
+  <a href="https://techboy.bbroot.com/aqua/support"><img src="https://img.shields.io/badge/Online_Support-7C3AED?style=for-the-badge&logo=helpdesk&logoColor=white" alt="Online support" /></a>
+</p>
 
 Product email: [techboy02a@gmail.com](mailto:techboy02a@gmail.com). Keep credentials, verification codes and private code out of public reports.
 
@@ -420,12 +432,24 @@ If Aqua makes your coding journey easier, consider giving this repository a **猸
 
 ### Contributors
 
-<a href="https://github.com/chimataraghuram/Aqua/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=chimataraghuram/Aqua" alt="Contributors" />
-</a>
-
-<sub>`Owner / Developer`</sub><br />
-<sub>**[@chimataraghuram](https://github.com/chimataraghuram)**</sub>
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/chimataraghuram">
+        <img src="https://github.com/chimataraghuram.png?size=80" width="64" height="64" alt="chimataraghuram" /><br />
+        <sub>`Owner / Developer`</sub><br />
+        <sub>**@chimataraghuram**</sub>
+      </a>
+    </td>
+    <td align="center">
+      <a href="https://github.com/techboy02a">
+        <img src="https://github.com/techboy02a.png?size=80" width="64" height="64" alt="techboy02a" /><br />
+        <sub>`Contributor`</sub><br />
+        <sub>**@techboy02a (TechBoy)**</sub>
+      </a>
+    </td>
+  </tr>
+</table>
 
 <p align="center"><strong>Learn. Build. Contribute. Grow.</strong></p>
 

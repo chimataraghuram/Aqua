@@ -40,7 +40,7 @@ export function placeHackerRankPill(pill: HTMLElement) {
     // the pill visible while that happens, then the mutation/resize observers
     // will move it beside the editor once it becomes available.
     pill.dataset.placement = 'hackerrank-pending';
-    if (pill.parentElement !== document.body) document.body.appendChild(pill);
+    if (pill.parentElement !== document.body && typeof document.body?.appendChild === 'function') document.body.appendChild(pill);
     return;
   }
   const control = match?.control;
