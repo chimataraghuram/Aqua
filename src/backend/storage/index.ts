@@ -1,4 +1,4 @@
-import { defaults, type Auth, type Settings, type SyncRecord } from '../../shared/types';
+import { defaults, type Auth, type CodeforcesPendingSubmission, type Settings, type SyncRecord } from '../../shared/types';
 import type { ProgressSnapshot } from '../progress';
 
 const area = chrome.storage.local;
@@ -6,11 +6,16 @@ export const trustedStorage = area.setAccessLevel?.({ accessLevel: 'TRUSTED_CONT
 
 export const storage = {
   async settings(): Promise<Settings> {
-    const settings: Settings = { ...defaults, ...(await area.get('settings')).settings };
-    return { ...settings, autoSync: true, enabledPlatforms: defaults.enabledPlatforms };
+    const stored = (await area.get('settings')).settings as Partial<Settings> | undefined;
+    const legacyAllDisabled = Boolean(stored?.enabledPlatforms && ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank']
+      .every(platform => stored.enabledPlatforms?.[platform as keyof typeof stored.enabledPlatforms] === false));
+    const hasPlatformMigration = Boolean(stored?.enabledPlatforms && Object.hasOwn(stored.enabledPlatforms, 'codeforces') && !legacyAllDisabled);
+    const settings: Settings = { ...defaults, ...stored,
+      enabledPlatforms: hasPlatformMigration ? { ...defaults.enabledPlatforms, ...stored?.enabledPlatforms } : defaults.enabledPlatforms };
+    return { ...settings, autoSync: true };
   },
   async saveSettings(settings: Settings) {
-    await area.set({ settings: { ...settings, autoSync: true, enabledPlatforms: defaults.enabledPlatforms } });
+    await area.set({ settings: { ...settings, autoSync: true, enabledPlatforms: { ...defaults.enabledPlatforms, ...settings.enabledPlatforms } } });
   },
   async auth(): Promise<Auth | null> {
     await trustedStorage;
@@ -23,9 +28,9 @@ export const storage = {
       const settings = await this.settings();
       delete settings.repository;
       delete settings.branch;
-      if (auth) await area.set({ auth, settings });
+      if (auth) await area.set({ auth, settings, codeforcesPending: [] });
       else await area.set({
-        auth, settings, history: [], pending: [], progressCache: null, lastCelebratedDate: null,
+        auth, settings, history: [], pending: [], codeforcesPending: [], progressCache: null, lastCelebratedDate: null,
       });
       return;
     }
@@ -55,6 +60,24 @@ export const storage = {
   },
   async clearPending() {
     await area.set({ pending: [] });
+  },
+  async codeforcesPending(): Promise<CodeforcesPendingSubmission[]> {
+    const records = (await area.get('codeforcesPending')).codeforcesPending;
+    if (!Array.isArray(records)) return [];
+    const now = Date.now();
+    const active = records.filter((record: CodeforcesPendingSubmission) => record?.expiresAt > now && record.state === 'awaiting-verdict');
+    if (active.length !== records.length) await area.set({ codeforcesPending: active });
+    return active;
+  },
+  async saveCodeforcesPending(record: CodeforcesPendingSubmission) {
+    const pending = await this.codeforcesPending();
+    const next = pending.filter(item => item.id !== record.id);
+    next.unshift(record);
+    await area.set({ codeforcesPending: next.slice(0, 20) });
+  },
+  async removeCodeforcesPending(id: string) {
+    const pending = await this.codeforcesPending();
+    await area.set({ codeforcesPending: pending.filter(item => item.id !== id) });
   },
   async progress(key: string): Promise<ProgressSnapshot | undefined> {
     const { progressCache } = await area.get('progressCache');

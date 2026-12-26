@@ -5,7 +5,7 @@ import { mergeProgress, progressKey, type ProgressEntry } from './progress';
 
 type Problem = { platform: Platform; slug: string; url: string };
 
-const platforms: Platform[] = ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'];
+const platforms: Platform[] = ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank', 'codeforces'];
 const extensions = new Set([...Object.values(languageExtensions), '.txt']);
 
 export function problemFromUrl(input: string): Problem | undefined {
@@ -18,13 +18,32 @@ export function problemFromUrl(input: string): Problem | undefined {
       'practice.geeksforgeeks.org': 'geeksforgeeks',
       'www.codechef.com': 'codechef',
       'www.hackerrank.com': 'hackerrank',
+      'codeforces.com': 'codeforces',
+      'www.naukri.com': 'code360',
+      'naukri.com': 'code360',
+      'www.code360.com': 'code360',
+      'code360.com': 'code360',
+      'takeuforward.org': 'takeuforward',
+      'www.takeuforward.org': 'takeuforward',
+      'neetcode.io': 'neetcode',
+      'www.neetcode.io': 'neetcode',
     } as const;
     const platform = domains[url.hostname as keyof typeof domains];
     if (!platform) return;
-    const routes = { leetcode: /^\/problems\/([^/]+)/, geeksforgeeks: /^\/problems\/([^/]+)/,
-      codechef: /\/(?:problems|submit)\/([^/]+)/, hackerrank: /^\/challenges\/([^/]+)/ };
+    const routes = {
+      leetcode: /^\/problems\/([^/]+)/,
+      geeksforgeeks: /^\/problems\/([^/]+)/,
+      codechef: /\/(?:problems|submit)\/([^/]+)/,
+      hackerrank: /^\/challenges\/([^/]+)/,
+      codeforces: /^\/problemset\/problem\/(\d+\/[^/]+)/,
+      code360: /^\/(?:code360\/)?(?:[^/]+\/)*([^/]+)\/?$/,
+      takeuforward: /^\/(?:[^/]+\/)*([^/]+)\/?$/,
+      neetcode: /^\/problems\/([^/]+)/,
+    };
     const name = url.pathname.match(routes[platform])?.[1];
-    const slug = name && slugify(decodeURIComponent(name));
+    const slug = platform === 'codeforces' && name
+      ? slugify(decodeURIComponent(name).replace('/', ''))
+      : name && slugify(decodeURIComponent(name));
     if (slug) return { platform, slug, url: `${url.origin}${url.pathname}` };
   } catch {
     return;
@@ -78,6 +97,13 @@ function knownProblem(platform: Platform, slug: string): Problem {
     geeksforgeeks: `https://www.geeksforgeeks.org/problems/${slug}/1`,
     codechef: `https://www.codechef.com/problems/${slug.toUpperCase()}`,
     hackerrank: `https://www.hackerrank.com/challenges/${slug}/problem`,
+    codeforces: (() => {
+      const match = slug.match(/^(\d+)([a-z][a-z0-9]*)$/i);
+      return match ? `https://codeforces.com/problemset/problem/${match[1]}/${match[2]}` : `https://codeforces.com/problemset/problem/${slug}`;
+    })(),
+    code360: `https://www.naukri.com/code360/problems/${slug}`,
+    takeuforward: `https://takeuforward.org/data-structure/${slug}/`,
+    neetcode: `https://neetcode.io/problems/${slug}`,
   };
   return { platform, slug, url: urls[platform] };
 }

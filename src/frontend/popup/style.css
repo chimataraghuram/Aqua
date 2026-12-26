@@ -1466,6 +1466,48 @@ body.dark input:focus-visible {
   outline-offset: 2px;
 }
 
+/* ── Native Aqua Cyan Text Caret (Light & Dark) ── */
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='button']):not([type='submit']),
+textarea {
+  caret-color: #0284c7;
+}
+body.dark input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='button']):not([type='submit']),
+body.dark textarea {
+  caret-color: #ffffff;
+}
+
+.repo-pill-input {
+  cursor: text;
+  caret-color: #0284c7;
+  font-size: 16px !important;
+  line-height: 1.5 !important;
+  padding: 6px 12px 6px 12px !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  height: auto !important;
+}
+body.dark .repo-pill-input {
+  caret-color: #ffffff;
+}
+.repo-pill-input:focus,
+.repo-pill-input:focus-visible,
+body.dark .repo-pill-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.repo-select-pill:has(.repo-pill-input):hover {
+  border-color: rgba(56, 189, 248, 0.55) !important;
+}
+.repo-select-pill:has(.repo-pill-input):focus-within {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28), 0 0 14px rgba(56, 189, 248, 0.18) !important;
+  background: rgba(14, 165, 233, 0.08) !important;
+}
+.repo-select-pill:has(.repo-pill-input):focus-within .repo-select-icon {
+  color: #38bdf8 !important;
+}
+
 body.dark input:not([type='checkbox']):focus,
 body.dark select:focus {
   background: rgba(15, 23, 42, 0.92);
@@ -4305,16 +4347,20 @@ body.dark .repo-dropdown-check {
   border: none !important;
   background: transparent !important;
   box-shadow: none !important;
-  padding: 0 !important;
+  padding: 6px 12px 6px 10px !important;
   margin: 0 !important;
-  font-size: 13px !important;
+  font-size: 15px !important;
+  line-height: 1.5 !important;
   font-weight: 500;
   color: #0f172a;
-  outline: none;
+  outline: none !important;
+  cursor: text;
+  caret-color: #0284c7;
 }
-
 body.dark .repo-pill-input {
   color: #f8fafc;
+  caret-color: #38bdf8;
+  background: transparent !important;
 }
 
 .repo-active-banner {

@@ -1,4 +1,4 @@
-import type { Platform, Submission } from '../shared/types';
+import type { CodeforcesPendingSubmission, CodeforcesStatusCandidate, Platform, Submission } from '../shared/types';
 
 export interface PlatformAdapter {
   readonly platform: Platform;
@@ -6,6 +6,9 @@ export interface PlatformAdapter {
   submission(): Submission | null;
   resultDetails?(): Pick<Submission, 'runtime' | 'memory'>;
   observe(send: (submission: Submission) => void, onMissingCode: () => void): () => void;
+  observeCapture?(send: (pending: CodeforcesPendingSubmission) => Promise<unknown> | void, onMissingCode: () => void): () => void;
+  observeStatus?(send: (candidates: CodeforcesStatusCandidate[]) => void): () => void;
+  isStatusPage?(): boolean;
 }
 
 export const queryText = (selectors: string[]): string =>

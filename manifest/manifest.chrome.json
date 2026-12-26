@@ -27,7 +27,18 @@
         "https://practice.geeksforgeeks.org/problems/*",
         "https://www.codechef.com/problems/*",
         "https://www.codechef.com/*/problems/*",
-        "https://www.hackerrank.com/challenges/*"
+        "https://www.hackerrank.com/challenges/*",
+        "https://codeforces.com/problemset/problem/*",
+        "https://codeforces.com/problemset/submit",
+        "https://codeforces.com/problemset/status*",
+        "https://neetcode.io/*",
+        "https://takeuforward.org/*",
+        "https://www.takeuforward.org/*",
+        "https://www.naukri.com/*",
+        "https://naukri.com/*",
+        "https://code360.com/*",
+        "https://www.code360.com/*",
+        "https://www.interviewbit.com/*"
       ],
       "js": [
         "content.js"
@@ -47,6 +58,15 @@
     "https://practice.geeksforgeeks.org/*",
     "https://www.codechef.com/*",
     "https://www.hackerrank.com/*",
+    "https://codeforces.com/*",
+    "https://neetcode.io/*",
+    "https://takeuforward.org/*",
+    "https://www.takeuforward.org/*",
+    "https://www.naukri.com/*",
+    "https://naukri.com/*",
+    "https://code360.com/*",
+    "https://www.code360.com/*",
+    "https://www.interviewbit.com/*",
     "https://api.github.com/*",
     "https://github.com/*"
   ],
@@ -58,13 +78,24 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["assets/icons/icon128.png"],
+      "resources": [
+        "assets/icons/icon128.png"
+      ],
       "matches": [
         "https://leetcode.com/*",
         "https://www.geeksforgeeks.org/*",
         "https://practice.geeksforgeeks.org/*",
         "https://www.codechef.com/*",
-        "https://www.hackerrank.com/*"
+        "https://www.hackerrank.com/*",
+        "https://codeforces.com/*",
+        "https://neetcode.io/*",
+        "https://takeuforward.org/*",
+        "https://www.takeuforward.org/*",
+        "https://www.naukri.com/*",
+        "https://naukri.com/*",
+        "https://code360.com/*",
+        "https://www.code360.com/*",
+        "https://www.interviewbit.com/*"
       ]
     }
   ]

@@ -86,7 +86,7 @@ export function progressRecords(entries: ProgressEntry[], destination: SyncDesti
 
 function isProgressEntry(value: unknown): value is ProgressEntry {
   const entry = value as Partial<ProgressEntry> | null;
-  return !!entry && ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'].includes(entry.platform ?? '') &&
+  return !!entry && ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank', 'codeforces', 'code360', 'takeuforward', 'neetcode'].includes(entry.platform ?? '') &&
     typeof entry.id === 'string' && typeof entry.slug === 'string' && typeof entry.title === 'string' &&
     typeof entry.url === 'string' && entry.url.startsWith('https://') && typeof entry.language === 'string' &&
     (entry.problemNumber === undefined || typeof entry.problemNumber === 'string') &&

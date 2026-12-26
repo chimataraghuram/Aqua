@@ -1,6 +1,6 @@
 import { popupContext, resolvePopupContext } from '../shared/popup-context';
 import { setToolbarIcon } from '../shared/toolbar-icon';
-import { defaults, formatRepositoryName, isMessage, matchesSyncDestination, validRepositoryName, type Auth, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
+import { defaults, formatRepositoryName, isMessage, matchesSyncDestination, validRepositoryName, type Auth, type CodeforcesStatusCandidate, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
 import { storage, trustedStorage } from './storage';
 import { GitHubClient, GitHubError } from './github/client';
 import { disconnectGitHub, githubConnectionState, isGitHubConnectionBusy, startGitHubConnection, verificationNotificationId } from './github/connect';
@@ -79,6 +79,51 @@ async function sync(submission: Submission) {
   };
   await storage.savePending(record);
   return syncPending(record, settings, auth);
+}
+
+const normalizeCodeforcesLanguage = (value: string) => value.toLowerCase()
+  .replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim()
+  .replace(/\b(?:gnu\s*)?(?:c\+\+|g\+\+)\s*\d*/g, 'c++').replace(/\bpython\s*\d+\b/g, 'python')
+  .replace(/\bjava\s*\d+\b/g, 'java');
+
+function codeforcesVerdictIsAccepted(candidate: CodeforcesStatusCandidate) {
+  // Codeforces localises/rebrands the visible label (for example, Happy New Year!);
+  // only the machine-readable attributes are trusted.
+  return candidate.verdict === 'OK' && candidate.waiting === 'false';
+}
+
+async function processCodeforcesStatus(candidates: CodeforcesStatusCandidate[]) {
+  const pending = await storage.codeforcesPending();
+  const accepted = candidates.filter(codeforcesVerdictIsAccepted)
+    .filter(candidate => candidate.submissionId && candidate.submittedAt > 0);
+  let matched = 0;
+  for (const candidate of accepted) {
+    const matches = pending.filter(item => item.contestId === candidate.contestId &&
+      item.problemIndex.toLowerCase() === candidate.problemIndex.toLowerCase() &&
+      normalizeCodeforcesLanguage(item.language) === normalizeCodeforcesLanguage(candidate.language) &&
+      (!item.account || !candidate.account || item.account.toLowerCase() === candidate.account.toLowerCase()) &&
+      candidate.submittedAt >= item.capturedAt - 30_000 && candidate.submittedAt <= item.expiresAt);
+    // Never choose the latest row or guess between simultaneous submissions.
+    if (matches.length !== 1) continue;
+    const item = matches[0];
+    const submission: Submission = {
+      platform: 'codeforces', title: item.title, slug: item.problemId, id: candidate.submissionId,
+      url: item.problemUrl, language: item.language, code: item.code, timestamp: candidate.submittedAt,
+    };
+    try {
+      await sync(submission);
+      await storage.removeCodeforcesPending(item.id);
+      matched++;
+    } catch {
+      const current = await storage.codeforcesPending();
+      const latest = current.find(record => record.id === item.id);
+      if (latest) {
+        const attempts = latest.attempts + 1;
+        await storage.saveCodeforcesPending({ ...latest, attempts, retryAt: Date.now() + Math.min(60 * 60_000, attempts * 30_000) });
+      }
+    }
+  }
+  return { matched };
 }
 
 async function existingSolution(client: GitHubClient, destination: SyncDestination, url: string, path?: string) {
@@ -459,12 +504,15 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
       const overviewLight = renderOverviewSvg(overviewOpts, 'light');
 
       // Stage 3 dual-theme Platforms & Progress SVGs
-      const platformRows = README_PLATFORM_REGISTRY.map(entry => ({
-        id: entry.id,
-        name: entry.name,
-        accent: entry.accent,
-        solved: overviewList.filter(r => (r.submission.platform || 'leetcode') === entry.id).length,
-      }));
+      const platformRows = README_PLATFORM_REGISTRY
+        .map(entry => ({
+          id: entry.id,
+          name: entry.name,
+          accent: entry.accent,
+          defaultFolder: entry.defaultFolder === true,
+          solved: overviewList.filter(r => (r.submission.platform || 'leetcode') === entry.id).length,
+        }))
+        .filter(row => row.defaultFolder || row.solved > 0);
       const platformsDark = renderPlatformsSvg(platformRows, overviewList.length, 'dark');
       const platformsLight = renderPlatformsSvg(platformRows, overviewList.length, 'light');
 
@@ -558,7 +606,7 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
 
 async function updateRepositoryMetadata(client: GitHubClient, repository: string) {
   await client.updateRepoAbout(repository, 'Aqua extension, Managed and auto-synced by the Aqua extension for LeetCode, GeeksforGeeks, CodeChef, and HackerRank.', aquaChromeWebStoreUrl).catch(() => {});
-  await client.updateTopics(repository, ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank', 'dsa', 'competitive-programming']).catch(() => {});
+  await client.updateTopics(repository, ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank', 'codeforces', 'dsa', 'competitive-programming']).catch(() => {});
 }
 
 const organizedDestinations = new Set<string>();
@@ -779,14 +827,22 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       // is the user's recovery affordance; gating it on a valid destination
       // made it disappear precisely when reconnect/repository guidance was
       // needed.  Submission handlers still enforce auth/destination safety.
-      return { enabled: Boolean(!isAquaProject(settings.repository) && settings.repository && settings.branch && settings.autoSync && problem && settings.enabledPlatforms[problem.platform]),
+      const codeforcesSubmit = /^https:\/\/codeforces\.com\/problemset\/(?:problem\/\d+\/[^/?#]+|submit)(?:[/?#]|$)/.test(sender.url!);
+      // Mount the platform pill as soon as the platform is enabled.  Repository
+      // and branch selection are sync prerequisites, not rendering
+      // prerequisites: hiding the pill here made Codeforces (and recovery
+      // states on other platforms) appear completely unsupported until setup
+      // was finished.  Submission handlers still reject unsafe uploads when
+      // auth/destination is missing.
+      return { enabled: Boolean(!isAquaProject(settings.repository) && settings.autoSync &&
+        ((problem && settings.enabledPlatforms[problem.platform]) || (codeforcesSubmit && settings.enabledPlatforms.codeforces))),
         destinationKey: destination && progressKey(destination) };
     }
     case 'CHECK_PROBLEM': {
       const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
       const destination = selectedDestination(auth, settings);
       const problem = problemFromUrl(message.url);
-      if (!auth || !destination || !settings.autoSync || !problem || !settings.enabledPlatforms[problem.platform]) return {};
+      if (!auth || !destination || !settings.autoSync || !problem || settings.enabledPlatforms[problem.platform] === false) return {};
       const client = new GitHubClient(auth);
       const progress = await fetchProgress(client, destination).catch(() => undefined);
       const fromProgress = progress?.entries.find(entry => problemId(entry) === problemId(problem));
@@ -932,6 +988,17 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
     case 'CLEAR_PENDING':
       await serialize(() => storage.clearPending());
       return { ok: true };
+    case 'CODEFORCES_CAPTURED':
+      return serialize(async () => {
+        const settings = await storage.settings();
+        if (!settings.enabledPlatforms.codeforces) return { status: 'disabled' };
+        const pending = message.pending;
+        if (pending.code.length > 512 * 1024) throw new Error('Codeforces source is too large to queue safely.');
+        await storage.saveCodeforcesPending(pending);
+        return { status: 'pending' };
+      });
+    case 'CODEFORCES_STATUS':
+      return serialize(() => processCodeforcesStatus(message.candidates));
     case 'SUBMISSION_ACCEPTED':
     case 'LEETCODE_ACCEPTED':
       return serialize(async () => {
@@ -991,6 +1058,9 @@ function canSend(message: Message, sender: chrome.runtime.MessageSender) {
       (message.type === 'CHECK_PROBLEM' ||
         (message.submission.platform ?? 'leetcode') === current.platform &&
         problemId({ platform: current.platform, slug: message.submission.slug }) === problemId(current)));
+  }
+  if (message.type === 'CODEFORCES_CAPTURED' || message.type === 'CODEFORCES_STATUS') {
+    return sender.frameId === 0 && /^https:\/\/codeforces\.com\/problemset\/(?:problem\/\d+\/[^/?#]+|submit|status)(?:[/?#]|$)/.test(sender.url);
   }
   return extensionPage;
 }

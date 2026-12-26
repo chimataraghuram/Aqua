@@ -3,7 +3,8 @@ import { CodeChefAdapter } from '../src/content/codechef/adapter';
 import { GeeksforGeeksAdapter } from '../src/content/geeksforgeeks/adapter';
 import { HackerRankAdapter } from '../src/content/hackerrank/adapter';
 import { LeetCodeAdapter } from '../src/content/leetcode/adapter';
-import { defaults, type Platform, type Submission } from '../src/shared/types';
+import { CodeforcesAdapter, codeforcesProblemFromUrl, isVerifiedCodeforcesAcceptance, parseCodeforcesTimestamp } from '../src/content/codeforces/adapter';
+import { defaults, isMessage, type Platform, type Submission } from '../src/shared/types';
 import { commitMessage, portfolioAssets, portfolioMetadata, portfolioMetadataPath, readme, repoReadme, solutionPath } from '../src/shared/utils';
 
 const sample = (platform: Platform, overrides: Partial<Submission> = {}): Submission => ({
@@ -199,19 +200,19 @@ describe('multi-platform sync helpers', () => {
     expect(markdown).toContain('<a href="LeetCode/">LeetCode/ ↗</a>');
     expect(markdown).toContain('<strong>HackerRank</strong>');
     expect(markdown).toContain('⚪ No solutions yet');
-    expect(markdown).toContain('<th align="left">Difficulty</th><th align="right">Solved</th>');
+    expect(markdown).toContain('Easy / Medium / Hard / Unknown');
     expect(markdown).not.toContain('README before Aqua');
     expect(markdown).toContain(`<!-- aqua:previous-readme ${'a'.repeat(40)} -->`);
     const storeHref = 'href="https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi"';
-    expect(markdown.split(storeHref)).toHaveLength(3);
+    expect(markdown.split(storeHref)).toHaveLength(2);
     expect(markdown).toContain('Chrome Web Store');
-    expect(markdown).toContain('Get Aqua Extension · Chrome Web Store ↗');
     expect(markdown).toContain('Built by an 🇮🇳 Indian student developer — A student never wants your data.');
     expect(markdown).toContain('href="https://techboy.bbroot.com/"');
     expect(markdown).toContain('href="https://github.com/chimataraghuram/Aqua"');
     expect(markdown).toContain('Managed by <a href="https://github.com/chimataraghuram/Aqua">Aqua</a>');
     expect(markdown).not.toContain('<hr>');
-    expect(markdown).not.toContain('img.shields.io');
+    expect(markdown).not.toContain('difficulty-distribution.svg');
+    expect(markdown).not.toContain('language-progress.svg');
     expect(markdown).not.toContain('readme-typing-svg');
     expect(markdown.match(/<details><summary>Browse by /g)?.length).toBe(4);
   });
@@ -228,6 +229,21 @@ describe('multi-platform sync helpers', () => {
 
     vi.stubGlobal('location', { hostname: 'www.hackerrank.com', pathname: '/challenges/solve-me-first/problem' });
     expect(new HackerRankAdapter().isPage()).toBe(true);
+
+    vi.stubGlobal('location', { hostname: 'codeforces.com', pathname: '/problemset/problem/4/A', search: '' });
+    expect(new CodeforcesAdapter().isPage()).toBe(true);
+    expect(codeforcesProblemFromUrl('https://codeforces.com/problemset/problem/4/A')).toMatchObject({ contestId: '4', problemIndex: 'A', problemId: '4A' });
+    vi.stubGlobal('location', { hostname: 'codeforces.com', pathname: '/problemset/submit', search: '' });
+    expect(new CodeforcesAdapter().isPage()).toBe(true);
+    vi.stubGlobal('location', { hostname: 'codeforces.com', pathname: '/problemset/status', search: '?my=on' });
+    expect(new CodeforcesAdapter().isStatusPage()).toBe(true);
+    expect(parseCodeforcesTimestamp('Dec/26/2026 19:15UTC+5.5')).toBe(Date.UTC(2026, 11, 26, 13, 45));
+    expect(isVerifiedCodeforcesAcceptance('OK', 'false')).toBe(true);
+    expect(isVerifiedCodeforcesAcceptance('OK', 'true')).toBe(false);
+    expect(isVerifiedCodeforcesAcceptance(undefined, 'false')).toBe(false);
+    expect(isVerifiedCodeforcesAcceptance('Happy New Year!', 'false')).toBe(false);
+    expect(isMessage({ type: 'CODEFORCES_STATUS', candidates: [{ submissionId: '123', contestId: '4', problemIndex: 'A', language: 'C++23', verdict: 'OK', waiting: 'false', submittedAt: Date.now() }] })).toBe(true);
+    expect(isMessage({ type: 'CODEFORCES_STATUS', candidates: [{ submissionId: '', contestId: '4', problemIndex: 'A', language: 'C++23', submittedAt: Date.now() }] })).toBe(false);
 
     vi.unstubAllGlobals();
   });

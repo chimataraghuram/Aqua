@@ -4,6 +4,11 @@ import { queryText, type PlatformAdapter } from './types';
 const rejected = /\b(?:not accepted|unsuccessful|wrong answer|time limit exceeded|memory limit exceeded|runtime error|compilation error|compile error|failed|rejected)\b/i;
 
 export function problemKey(): string {
+  const codeforces = location.pathname.match(/^\/problemset\/problem\/(\d+)\/([A-Za-z0-9]+)/);
+  if (codeforces) return `${codeforces[1]}${codeforces[2]}`;
+  if (location.hostname === 'codeforces.com' && /^\/problemset\/submit\/?$/.test(location.pathname)) {
+    return document.querySelector<HTMLInputElement>('input[name="submittedProblemCode"]')?.value.trim() || 'codeforces-submit';
+  }
   return location.pathname.match(/\/(?:problems|challenges|submit)\/([^/]+)/)?.[1] ?? '';
 }
 
