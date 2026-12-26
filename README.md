@@ -432,7 +432,7 @@ If Aqua makes your coding journey easier, consider giving this repository a **‚≠
 
 <h3 align="center">Thanks to all contributors ‚ù§Ô∏è</h3>
 
-<table align="center">
+<table>
   <tr>
     <td align="center">
       <a href="https://github.com/chimataraghuram">
@@ -450,12 +450,6 @@ If Aqua makes your coding journey easier, consider giving this repository a **‚≠
     </td>
   </tr>
 </table>
-
-<p align="center">
-  <a href="https://github.com/chimataraghuram/Aqua/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=chimataraghuram/Aqua" alt="All Contributors" />
-  </a>
-</p>
 
 <p align="center"><strong>Learn. Build. Contribute. Grow.</strong></p>
 
