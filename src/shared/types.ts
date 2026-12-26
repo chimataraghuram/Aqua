@@ -1,4 +1,4 @@
-export type Platform = 'leetcode' | 'geeksforgeeks' | 'codechef' | 'hackerrank';
+export type Platform = 'leetcode' | 'geeksforgeeks' | 'codechef' | 'hackerrank' | 'codeforces' | 'code360' | 'takeuforward' | 'neetcode';
 
 export interface Settings {
   githubClientId: string;
@@ -6,7 +6,7 @@ export interface Settings {
   branch?: string;
   rootFolder: string;
   platformFolders: boolean;
-  enabledPlatforms: Record<Platform, boolean>;
+  enabledPlatforms: Partial<Record<Platform, boolean>>;
   includeId: boolean;
   includeReadme: boolean;
   languageFolders: boolean;
@@ -63,6 +63,40 @@ export interface SyncDestination {
   branch: string;
 }
 
+/** Source captured from a user-initiated regular Codeforces practice submission. */
+export interface CodeforcesPendingSubmission {
+  id: string;
+  platform: 'codeforces';
+  account?: string;
+  contestId: string;
+  problemIndex: string;
+  problemId: string;
+  title: string;
+  problemUrl: string;
+  language: string;
+  languageId?: string;
+  code: string;
+  capturedAt: number;
+  tabId?: number;
+  participation: 'regular-practice';
+  state: 'awaiting-verdict';
+  attempts: number;
+  retryAt?: number;
+  expiresAt: number;
+}
+
+export interface CodeforcesStatusCandidate {
+  submissionId: string;
+  account?: string;
+  contestId: string;
+  problemIndex: string;
+  language: string;
+  languageId?: string;
+  verdict?: string;
+  waiting?: string;
+  submittedAt: number;
+}
+
 export function matchesSyncDestination(
   destination: SyncDestination | undefined,
   login: string | undefined,
@@ -104,6 +138,10 @@ export const defaults: Settings = {
     geeksforgeeks: true,
     codechef: true,
     hackerrank: true,
+    codeforces: true,
+    code360: true,
+    takeuforward: true,
+    neetcode: true,
   },
   includeId: true,
   includeReadme: true,
@@ -140,7 +178,9 @@ export type Message =
   | { type: 'RETRY'; id: string }
   | { type: 'CLEAR_PENDING' }
   | { type: 'SUBMISSION_ACCEPTED'; submission: Submission; destinationKey?: string }
-  | { type: 'LEETCODE_ACCEPTED'; submission: Submission };
+  | { type: 'LEETCODE_ACCEPTED'; submission: Submission }
+  | { type: 'CODEFORCES_CAPTURED'; pending: CodeforcesPendingSubmission }
+  | { type: 'CODEFORCES_STATUS'; candidates: CodeforcesStatusCandidate[] };
 
 const object = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -157,7 +197,7 @@ function isSettings(value: unknown): value is Settings {
   if (!object(value) || !object(value.enabledPlatforms)) return false;
   const enabled = value.enabledPlatforms;
   return settingsKeys.every(key => typeof value[key] === typeof defaults[key]) &&
-    platformKeys.every(key => typeof enabled[key] === 'boolean') &&
+    platformKeys.every(key => key === 'codeforces' || typeof enabled[key] === 'boolean') &&
     (value.repository === undefined || value.repository === '' || repositoryName(value.repository)) &&
     ['branch', 'rootFolder'].every(key => optionalString(value[key])) &&
     ['darkMode', 'liquidGlass', 'seasonalThemes'].every(key => value[key] === undefined || typeof value[key] === 'boolean');
@@ -217,6 +257,29 @@ export function isMessage(value: unknown): value is Message {
       return isSubmission(value.submission) && optionalString(value.destinationKey);
     case 'LEETCODE_ACCEPTED':
       return isSubmission(value.submission);
+    case 'CODEFORCES_CAPTURED': {
+      const pending = value.pending as Partial<CodeforcesPendingSubmission>;
+      return pending?.platform === 'codeforces' && pending.participation === 'regular-practice' &&
+        pending.state === 'awaiting-verdict' && nonempty(pending.id) && nonempty(pending.contestId) &&
+        nonempty(pending.problemIndex) && nonempty(pending.problemId) && nonempty(pending.title) &&
+        nonempty(pending.problemUrl) && nonempty(pending.language) && nonempty(pending.code) &&
+        typeof pending.capturedAt === 'number' && Number.isFinite(pending.capturedAt) &&
+        typeof pending.expiresAt === 'number' && Number.isFinite(pending.expiresAt) &&
+        typeof pending.attempts === 'number' && Number.isInteger(pending.attempts) && pending.attempts >= 0 &&
+        (pending.account === undefined || nonempty(pending.account)) &&
+        (pending.languageId === undefined || nonempty(pending.languageId)) &&
+        (pending.tabId === undefined || (typeof pending.tabId === 'number' && Number.isInteger(pending.tabId) && pending.tabId >= 0));
+    }
+    case 'CODEFORCES_STATUS':
+      return Array.isArray(value.candidates) && value.candidates.length <= 100 && value.candidates.every(candidate => {
+        const item = candidate as Partial<CodeforcesStatusCandidate>;
+        return nonempty(item.submissionId) && nonempty(item.contestId) && nonempty(item.problemIndex) &&
+          nonempty(item.language) && typeof item.submittedAt === 'number' && Number.isFinite(item.submittedAt) &&
+          (item.account === undefined || nonempty(item.account)) &&
+          (item.languageId === undefined || nonempty(item.languageId)) &&
+          (item.verdict === undefined || typeof item.verdict === 'string') &&
+          (item.waiting === undefined || typeof item.waiting === 'string');
+      });
     default:
       return false;
   }

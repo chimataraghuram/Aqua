@@ -120,15 +120,45 @@ export function normalizeTopicName(raw: string): string {
 
 const LANGUAGE_NORMALIZATION: Readonly<Record<string, string>> = {
   python: 'Python',
+  python2: 'Python',
+  'python 2': 'Python',
   python3: 'Python',
+  'python 3': 'Python',
   py: 'Python',
   pypy: 'Python',
   pypy3: 'Python',
+  'pypy 3': 'Python',
   cpp: 'C++',
   'c++': 'C++',
+  'c++11': 'C++',
+  'c++14': 'C++',
+  'c++17': 'C++',
+  'c++20': 'C++',
+  'c++23': 'C++',
+  'gnu c++': 'C++',
+  'gnu c++11': 'C++',
+  'gnu c++14': 'C++',
+  'gnu c++17': 'C++',
+  'gnu c++20': 'C++',
   c: 'C',
+  'gnu c': 'C',
+  c99: 'C',
+  c11: 'C',
+  c17: 'C',
   java: 'Java',
+  'java 8': 'Java',
+  'java 11': 'Java',
+  'java 17': 'Java',
+  'java 21': 'Java',
+  java8: 'Java',
+  java11: 'Java',
+  java17: 'Java',
+  java21: 'Java',
   javascript: 'JavaScript',
+  'javascript (node.js)': 'JavaScript',
+  nodejs: 'JavaScript',
+  'node.js': 'JavaScript',
+  node: 'JavaScript',
   js: 'JavaScript',
   typescript: 'TypeScript',
   ts: 'TypeScript',
@@ -139,9 +169,20 @@ const LANGUAGE_NORMALIZATION: Readonly<Record<string, string>> = {
   kotlin: 'Kotlin',
   swift: 'Swift',
   php: 'PHP',
+  dart: 'Dart',
+  scala: 'Scala',
   csharp: 'C#',
+  'c sharp': 'C#',
   'c#': 'C#',
   sql: 'SQL',
+  mysql: 'SQL',
+  postgresql: 'SQL',
+  postgres: 'SQL',
+  mssql: 'SQL',
+  'ms sql server': 'SQL',
+  oraclesql: 'SQL',
+  sqlite: 'SQL',
+  sqlite3: 'SQL',
 };
 
 export function normalizeLanguageName(raw: string): string {
@@ -317,18 +358,24 @@ export function selectMilestones(input: MilestoneInput): {
 }
 
 export interface PlatformRegistryEntry {
-  readonly id: 'leetcode' | 'geeksforgeeks' | 'codechef' | 'hackerrank';
+  readonly id: 'leetcode' | 'geeksforgeeks' | 'codechef' | 'hackerrank' | 'codeforces' | 'code360' | 'takeuforward' | 'neetcode';
   readonly name: string;
   readonly directory: string;
   readonly accent: string;
   readonly supported: boolean;
+  /** Create an empty placeholder folder during initial repository setup (default: false / on-demand). */
+  readonly defaultFolder?: boolean;
 }
 
 export const README_PLATFORM_REGISTRY: readonly PlatformRegistryEntry[] = [
-  { id: 'leetcode', name: 'LeetCode', directory: 'LeetCode', accent: '#f59e0b', supported: true },
-  { id: 'geeksforgeeks', name: 'GeeksforGeeks', directory: 'GeeksforGeeks', accent: '#16a34a', supported: true },
-  { id: 'codechef', name: 'CodeChef', directory: 'CodeChef', accent: '#c28b5a', supported: true },
-  { id: 'hackerrank', name: 'HackerRank', directory: 'HackerRank', accent: '#10b981', supported: true },
+  { id: 'leetcode', name: 'LeetCode', directory: 'LeetCode', accent: '#f59e0b', supported: true, defaultFolder: true },
+  { id: 'geeksforgeeks', name: 'GeeksforGeeks', directory: 'GeeksforGeeks', accent: '#16a34a', supported: true, defaultFolder: true },
+  { id: 'codechef', name: 'CodeChef', directory: 'CodeChef', accent: '#c28b5a', supported: true, defaultFolder: true },
+  { id: 'hackerrank', name: 'HackerRank', directory: 'HackerRank', accent: '#10b981', supported: true, defaultFolder: true },
+  { id: 'codeforces', name: 'Codeforces', directory: 'Codeforces', accent: '#3b82f6', supported: true, defaultFolder: false },
+  { id: 'code360', name: 'Code360', directory: 'Code360', accent: '#f97316', supported: true, defaultFolder: false },
+  { id: 'takeuforward', name: 'Take You Forward', directory: 'TakeYouForward', accent: '#ef4444', supported: true, defaultFolder: false },
+  { id: 'neetcode', name: 'NeetCode', directory: 'NeetCode', accent: '#6366f1', supported: true, defaultFolder: false },
 ];
 
 /** Conservative rendered README size budget (GitHub truncates at ~500 KiB). */
@@ -507,7 +554,7 @@ export function renderOverviewSvg(options: OverviewSvgOptions, theme: ReadmeThem
     `<rect x="498" y="6" width="4" height="10" rx="1.5" fill="${t.accent}"/>`,
     `<rect x="505" y="2" width="4" height="14" rx="1.5" fill="${t.accentSoft}"/>`,
     `<rect x="512" y="8" width="4" height="8" rx="1.5" fill="${t.accent}"/>`,
-    `<text x="526" y="16" font-size="20" font-weight="800" class="t">Coding Overview</text>`,
+    `<text x="526" y="16" font-size="22" font-weight="800" class="t">Coding Overview</text>`,
     `</g>`,
   ].join('');
 
@@ -539,7 +586,7 @@ export function renderOverviewSvg(options: OverviewSvgOptions, theme: ReadmeThem
     `<g transform="translate(${k.x}, 78)">`,
     k.icon,
     `<text x="0" y="42" text-anchor="middle" font-size="${k.size}" font-weight="800" fill="${t.accent}">${xmlEscape(k.value)}</text>`,
-    `<text x="0" y="64" text-anchor="middle" font-size="14" font-weight="500" class="m">${xmlEscape(k.label)}</text>`,
+    `<text x="0" y="64" text-anchor="middle" font-size="15" font-weight="600" class="m">${xmlEscape(k.label)}</text>`,
     `</g>`,
   ].join('')).join('');
 
@@ -648,7 +695,7 @@ export function renderPlatformsSvg(
     `<g transform="translate(0, 12)">`,
     `<rect x="468" y="4" width="20" height="14" rx="2.5" fill="none" stroke="${t.accent}" stroke-width="2"/>`,
     `<line x1="464" y1="21" x2="492" y2="21" stroke="${t.accent}" stroke-width="2" stroke-linecap="round"/>`,
-    `<text x="502" y="18" font-size="20" font-weight="800" class="t">Platforms &amp; Progress</text>`,
+    `<text x="502" y="18" font-size="22" font-weight="800" class="t">Platforms &amp; Progress</text>`,
     `</g>`,
   ].join('');
 
@@ -737,7 +784,7 @@ export function renderActivitySvg(activity: ActivityHeatmapInput, theme: ReadmeT
     `<line x1="498" y1="9" x2="516" y2="9" stroke="${t.accent}" stroke-width="1.6"/>`,
     `<line x1="503" y1="1.5" x2="503" y2="5" stroke="${t.accent}" stroke-width="2" stroke-linecap="round"/>`,
     `<line x1="511" y1="1.5" x2="511" y2="5" stroke="${t.accent}" stroke-width="2" stroke-linecap="round"/>`,
-    `<text x="526" y="18" font-size="20" font-weight="800" class="t">Coding Activity</text>`,
+    `<text x="526" y="18" font-size="22" font-weight="800" class="t">Coding Activity</text>`,
     `</g>`,
   ].join('');
 
@@ -751,7 +798,7 @@ export function renderActivitySvg(activity: ActivityHeatmapInput, theme: ReadmeT
     const y = gridY + row * step;
     const date = new Date(day * dayMs);
     if ((day === first || date.getUTCDate() <= 7) && x - lastMonthX >= 42) {
-      monthLabels.push(`<text x="${x}" y="${gridY - 12}" font-size="12" font-weight="600" class="m">${xmlEscape(monthFmt.format(date))}</text>`);
+      monthLabels.push(`<text x="${x}" y="${gridY - 12}" font-size="13.5" font-weight="700" class="m">${xmlEscape(monthFmt.format(date))}</text>`);
       lastMonthX = x;
     }
     const count = counts.get(day) ?? 0;
@@ -760,7 +807,7 @@ export function renderActivitySvg(activity: ActivityHeatmapInput, theme: ReadmeT
   }
 
   const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(
-    (label, row) => `<text x="${gridX - 10}" y="${gridY + row * step + 12}" text-anchor="end" font-size="11.5" class="m">${label}</text>`,
+    (label, row) => `<text x="${gridX - 10}" y="${gridY + row * step + 12}" text-anchor="end" font-size="13" font-weight="600" class="m">${label}</text>`,
   );
 
   const legendY = gridY + 7 * step + 12;
@@ -823,7 +870,7 @@ export function renderMilestonesSvg(
     `<g transform="translate(0, 14)">`,
     `<circle cx="504" cy="12" r="7.5" fill="none" stroke="${t.accent}" stroke-width="2"/>`,
     `<path d="M500 18 L498 25 L504 22 L510 25 L508 18" fill="none" stroke="${t.accent}" stroke-width="1.8" stroke-linejoin="round"/>`,
-    `<text x="522" y="18" font-size="20" font-weight="800" class="t">Coding Milestones</text>`,
+    `<text x="522" y="18" font-size="22" font-weight="800" class="t">Coding Milestones</text>`,
     `</g>`,
   ].join('');
 
@@ -892,7 +939,7 @@ export function renderTopicsLanguagesSvg(
   const heading = [
     `<g transform="translate(0, 14)">`,
     `<path d="M490 8 L502 2 L514 8 L502 14 Z M490 13 L502 19 L514 13" fill="none" stroke="${t.accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
-    `<text x="524" y="18" font-size="20" font-weight="800" class="t">Topics &amp; Languages</text>`,
+    `<text x="524" y="18" font-size="22" font-weight="800" class="t">Topics &amp; Languages</text>`,
     `</g>`,
   ].join('');
 

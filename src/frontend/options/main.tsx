@@ -95,6 +95,17 @@ const PLATFORMS: Array<{ id: Platform; label: string; url: string; color: string
       <PlatformMark platform="hackerrank" size={22} />
     ),
   },
+  {
+    id: 'codeforces',
+    label: 'Codeforces',
+    url: 'https://codeforces.com/problemset/problem/4/A',
+    color: '#3b82f6',
+    tileBg: '#eff6ff',
+    tileColor: '#1d4ed8',
+    svg: (
+      <PlatformMark platform="codeforces" size={22} />
+    ),
+  },
 ];
 
 const fullSyncDate = (ts: number) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(ts);
@@ -237,6 +248,62 @@ function App() {
   const [repositoryListStatus, setRepositoryListStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [setupGuideExpanded, setSetupGuideExpanded] = useState(false);
   const setupGuideInteracting = useRef(false);
+  const refreshSeqRef = useRef(0);
+  const refreshTimerRef = useRef<number>(0);
+  const storageDebounceRef = useRef<number>(0);
+  const mountedRef = useRef(true);
+  const [repoRefreshStatus, setRepoRefreshStatus] = useState<'idle' | 'updating' | 'done'>('idle');
+
+  const refreshSetupReactive = useCallback(async (_label?: string) => {
+    // Cancel any queued storage-driven refresh so explicit + storage triggers coalesce into one request.
+    if (storageDebounceRef.current) {
+      window.clearTimeout(storageDebounceRef.current);
+      storageDebounceRef.current = 0;
+    }
+    const seq = ++refreshSeqRef.current;
+    if (mountedRef.current) setRepoRefreshStatus('updating');
+    try {
+      const state = await msg({ type: 'GET_SETUP_STATE' });
+      if (!mountedRef.current || seq !== refreshSeqRef.current) return; // Discard stale or unmounted response.
+      if (state?.settings) setS(state.settings);
+      if (state?.lastSyncedAt !== undefined) setLastSyncedAt(state.lastSyncedAt);
+      setRepoRefreshStatus('done');
+      if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
+      refreshTimerRef.current = window.setTimeout(() => {
+        if (mountedRef.current) setRepoRefreshStatus('idle');
+      }, 2500);
+    } catch {
+      if (mountedRef.current && seq === refreshSeqRef.current) setRepoRefreshStatus('idle');
+    }
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    if (typeof chrome === 'undefined' || !chrome.storage?.onChanged) {
+      return () => {
+        mountedRef.current = false;
+        if (storageDebounceRef.current) window.clearTimeout(storageDebounceRef.current);
+        if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
+      };
+    }
+    const RELEVANT_KEYS = new Set(['settings', 'auth', 'lastSyncedAt', 'progress', 'queue', 'syncStatus', 'destinationIssue', 'lastError']);
+    const onChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area !== 'local') return;
+      if (!Object.keys(changes).some(k => RELEVANT_KEYS.has(k))) return;
+      if (storageDebounceRef.current) window.clearTimeout(storageDebounceRef.current);
+      storageDebounceRef.current = window.setTimeout(() => {
+        storageDebounceRef.current = 0;
+        void refreshSetupReactive();
+      }, 250);
+    };
+    chrome.storage.onChanged.addListener(onChanged);
+    return () => {
+      mountedRef.current = false;
+      chrome.storage.onChanged.removeListener(onChanged);
+      if (storageDebounceRef.current) window.clearTimeout(storageDebounceRef.current);
+      if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
+    };
+  }, [refreshSetupReactive]);
   const [onboardingDone, setOnboardingDone] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem('aqua_setup_complete_v1_4_1') === '1';
@@ -656,7 +723,10 @@ function App() {
       } else if (s.repository) {
         setRepositorySwitched(true);
       }
-      if (result.warning) setRepoError(result.warning);
+      if (result.warning) {
+        setRepoError(result.warning);
+      }
+      void refreshSetupReactive('Updating repository…');
     } catch {
       setRepoError(failureMessage);
     } finally {
@@ -693,6 +763,7 @@ function App() {
       setCandidateRepository('');
       setLinkRepoMetadata(true);
       setCreatedRepo(created.full_name);
+      void refreshSetupReactive('Updating repository…');
     } catch {
       setRepoError('Could not confirm repository creation. Check your GitHub repositories before trying again.');
     } finally {
@@ -2121,7 +2192,12 @@ function App() {
     {confirmRepoSwitch && (
       <dialog ref={repositoryDialog} className="confirm-dialog" aria-labelledby="repo-switch-confirm-title"
         aria-describedby="repo-switch-confirm-description"
-        onCancel={(event) => { event.preventDefault(); setConfirmRepoSwitch(null); }}>
+        onCancel={(event) => {
+          event.preventDefault();
+          setConfirmRepoSwitch(null);
+          setCandidateRepository('');
+          setRecoveryBranch('');
+        }}>
         <h3 id="repo-switch-confirm-title" className="confirm-title">
           {confirmRepoSwitch.previousRepository ? 'Switch repository?' : 'Link this repository?'}
         </h3>
@@ -2144,7 +2220,11 @@ function App() {
           <p>Pending solutions stay with their original repository and branch.</p>
         </div>
         <div className="confirm-actions">
-          <button type="button" className="secondary confirm-cancel-btn" autoFocus onClick={() => setConfirmRepoSwitch(null)}>Cancel</button>
+          <button type="button" className="secondary confirm-cancel-btn" autoFocus onClick={() => {
+            setConfirmRepoSwitch(null);
+            setCandidateRepository('');
+            setRecoveryBranch('');
+          }}>Cancel</button>
           <button type="button" className="primary"
             onClick={() => void switchRepository(confirmRepoSwitch.repository, confirmRepoSwitch.confirmation, confirmRepoSwitch.branch)}>
             {confirmRepoSwitch.previousRepository ? 'Switch repository' : 'Link repository'}

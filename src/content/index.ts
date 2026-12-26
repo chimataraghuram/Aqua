@@ -1,11 +1,15 @@
 import { CodeChefAdapter } from './codechef/adapter';
 import { GeeksforGeeksAdapter } from './geeksforgeeks/adapter';
 import { HackerRankAdapter } from './hackerrank/adapter';
+import { Code360Adapter } from './code360/adapter';
+import { TakeYouForwardAdapter } from './takeuforward/adapter';
+import { NeetCodeAdapter } from './neetcode/adapter';
 import { hackerRankLayoutChanged, placeHackerRankPill } from './hackerrank/placement';
 import { LeetCodeAdapter } from './leetcode/adapter';
+import { CodeforcesAdapter } from './codeforces/adapter';
 import { problemKey } from './observe-submission';
 import type { PlatformAdapter } from './types';
-import type { SyncRecord, SyncRecovery } from '../shared/types';
+import type { CodeforcesPendingSubmission, CodeforcesStatusCandidate, SyncRecord, SyncRecovery } from '../shared/types';
 
 let hackerRankPill: HTMLElement | undefined;
 let seasonalTimer: ReturnType<typeof setTimeout> | undefined;
@@ -14,6 +18,22 @@ let hoverExpandTimer: ReturnType<typeof setTimeout> | undefined;
 let hoverCollapseTimer: ReturnType<typeof setTimeout> | undefined;
 let greetedFestivalProblem = '';
 const activePill = () => hackerRankPill ?? document.getElementById('aqua-push-pill');
+
+// Keep the existing status affordance visible on newly audited platforms
+// while their native submission workflows are being verified. This is a
+// visibility-only state; it never captures code or starts synchronization.
+function passivePlatform(): string | undefined {
+  // Visibility-only integrations must stay on actual problem/editor routes;
+  // never decorate a platform home page, dashboard, settings or catalog.
+  const hasEditor = Boolean(document.querySelector('.monaco-editor, .ace_editor, .CodeMirror, .cm-editor, textarea'));
+  if (location.hostname === 'neetcode.io' && /^\/problems\/[^/]+/.test(location.pathname)) return 'neetcode';
+  if ((location.hostname === 'takeuforward.org' || location.hostname === 'www.takeuforward.org') &&
+      (/\/problems?\/[^/]+/.test(location.pathname) || (location.pathname.startsWith('/plus/') && hasEditor))) return 'takeuforward';
+  if ((/^(?:www\.)?naukri\.com$/.test(location.hostname) || /^(?:www\.)?code360\.com$/.test(location.hostname)) &&
+      /^\/code360\/problems\/[^/]+/.test(location.pathname)) return 'code360';
+  if (location.hostname === 'www.interviewbit.com' && /^\/problems\/[^/]+\/?$/.test(location.pathname)) return 'interviewbit';
+  return undefined;
+}
 
 const FESTIVAL_PILL_STYLES: Record<string, { accent: string; surface: string; accessory: string; filter: string }> = {
   christmas: { accent: '#ff86b2', surface: 'rgba(115, 21, 70, .52)', accessory: '🎄', filter: 'hue-rotate(305deg) saturate(1.5)' },
@@ -113,7 +133,7 @@ function compactFestivalGreeting(festival: string, greeting: string) {
 }
 
 function mountAquaPushPill(platform: string, onManualPush?: () => void) {
-  if (!chrome?.runtime?.id || document.getElementById('aqua-push-pill')) return;
+  if (document.getElementById('aqua-push-pill')) return;
 
   const style = document.createElement('style');
   style.id = 'aqua-push-style';
@@ -170,7 +190,16 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       transform: none;
       max-width: min(240px, calc(100% - 48px));
     }
+    #aqua-push-pill[data-placement="hackerrank-pending"] {
+      top: auto;
+      left: auto;
+      right: 16px;
+      bottom: 16px;
+      transform: none;
+    }
     #aqua-push-pill[data-platform="leetcode"] { top: 58px; }
+    #aqua-push-pill[data-platform="codeforces"] { top: auto; left: auto; right: 16px; bottom: 16px; transform: none; }
+    #aqua-push-pill[data-platform="neetcode"] { left: 48%; right: auto; transform: translateX(-50%); }
     #aqua-push-pill[data-placement="editor-toolbar"] {
       position: relative;
       inset: auto;
@@ -274,7 +303,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       line-height: 14px;
       text-align: left;
     }
-    #aqua-push-pill:is([data-state="syncing"], [data-state="done"], [data-state="already-solved"], [data-state="error"], [data-state="notice"]) #aqua-push-label {
+    #aqua-push-pill:is([data-state="syncing"], [data-state="done"], [data-state="already-solved"], [data-state="error"], [data-state="notice"], [data-state="festival"]) #aqua-push-label {
       display: block;
       white-space: nowrap;
       text-overflow: ellipsis;
@@ -284,6 +313,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       #aqua-push-pill { --aqua-pill-height: 32px; font-size: 11px; padding: 2px 7px; }
       #aqua-push-pill > img { width: 18px; height: 18px; }
       #aqua-push-label { line-height: 12px; }
+      #aqua-push-pill[data-platform="codeforces"] { right: 8px; bottom: 8px; }
     }
     @media (prefers-reduced-motion: reduce) {
       #aqua-push-pill, #aqua-push-details { transition: none; }
@@ -310,7 +340,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   const label = document.createElement('span');
   label.id = 'aqua-push-label';
   label.setAttribute('aria-live', 'polite');
-  label.textContent = '';
+  label.textContent = solveHint;
 
   const img = document.createElement('img');
   img.src = chrome.runtime.getURL('assets/icons/icon128.png');
@@ -378,6 +408,19 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   refreshFestivalPill(pill, true);
 }
 
+function placeEditorToolbarPill(pill: HTMLElement) {
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('button'));
+  const submitBtn = buttons.find(b => b.offsetParent !== null && /^submit$/i.test((b.textContent || '').trim()));
+  const row = submitBtn?.parentElement;
+  if (submitBtn && row) {
+    pill.dataset.placement = 'editor-toolbar';
+    if (pill.nextElementSibling !== submitBtn) row.insertBefore(pill, submitBtn);
+    return;
+  }
+  delete pill.dataset.placement;
+  if (pill.parentElement !== document.body) document.body.appendChild(pill);
+}
+
 function setPillExpanded(pill: HTMLElement, expanded: boolean) {
   if (!pill.isConnected) return;
   if (!expanded) {
@@ -388,16 +431,21 @@ function setPillExpanded(pill: HTMLElement, expanded: boolean) {
   const label = pill.querySelector<HTMLElement>('#aqua-push-label');
   const status = pill.querySelector<HTMLElement>('#aqua-push-status');
   const logo = pill.querySelector<HTMLImageElement>('img');
+  if (!(label?.textContent || '').trim() && !status?.textContent && !status?.childElementCount) {
+    pill.dataset.expanded = 'false';
+    pill.style.removeProperty('--aqua-pill-expanded-width');
+    return;
+  }
   // Measure the rendered message before opening the grid. This gives hover a
   // single complete target width instead of stepping through partial widths.
   const measure = document.createElement('canvas').getContext('2d');
   if (measure && label) measure.font = window.getComputedStyle(label).font;
   const messageWidth = Math.ceil(measure?.measureText(label?.textContent || '').width || label?.scrollWidth || 0);
-  const accessoryWidth = pill.dataset.festival ? 20 : 0;
+  const accessoryWidth = pill.dataset.festival ? 26 : 0;
   const style = window.getComputedStyle(pill);
   const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
   const statusWidth = status?.textContent || status?.childElementCount ? (status?.scrollWidth || 0) + 11 : 6;
-  const desired = messageWidth + statusWidth + (logo?.offsetWidth || 22) + padding + 2 + accessoryWidth;
+  const desired = messageWidth + statusWidth + (logo?.offsetWidth || 22) + padding + 6 + accessoryWidth;
   const toolbar = pill.dataset.placement === 'editor-toolbar' || pill.dataset.placement?.startsWith('hackerrank');
   const max = Math.max(96, Math.min(toolbar ? 240 : 320, window.innerWidth - 16, toolbar ? window.innerWidth * .3 : window.innerWidth * .68));
   pill.style.setProperty('--aqua-pill-expanded-width', `${Math.min(max, Math.max(72, desired))}px`);
@@ -522,7 +570,7 @@ function setAquaPushState(
     check.setAttribute('aria-hidden', 'true');
     check.textContent = '✓';
     status.replaceChildren(...(message === 'File already exists' ? [] : [check]));
-    label.textContent = state === 'done' ? 'Synced' : message || 'Already solved';
+    label.textContent = state === 'done' ? (message || 'Synced') : (message || 'Already solved');
     if (lastCommitUrl) pill.title = `${label.textContent} · Open on GitHub`;
   } else if (state === 'notice' || state === 'hint') {
     lastCommitUrl = '';
@@ -571,11 +619,16 @@ const adapters: PlatformAdapter[] = [
   new GeeksforGeeksAdapter(),
   new CodeChefAdapter(),
   new HackerRankAdapter(),
+  new Code360Adapter(),
+  new TakeYouForwardAdapter(),
+  new NeetCodeAdapter(),
+  new CodeforcesAdapter(),
 ];
 
 let currentAdapter: PlatformAdapter | undefined;
 let currentProblem: string | undefined;
 let cleanup: (() => void) | undefined;
+let statusCleanup: (() => void) | undefined;
 let currentRequest = 0;
 
 function checkCurrentProblem(showHint = false) {
@@ -609,7 +662,9 @@ function updateMount(force = false) {
   if (!force && currentAdapter === active && currentProblem === problem) return;
 
   cleanup?.();
+  statusCleanup?.();
   cleanup = undefined;
+  statusCleanup = undefined;
   currentAdapter = active;
   currentProblem = problem;
   currentRequest++;
@@ -628,7 +683,21 @@ function updateMount(force = false) {
   hoverCollapseTimer = undefined;
   document.getElementById('aqua-push-style')?.remove();
   const request = ++captureRequest;
-  if (!active || !chrome.runtime?.id) return;
+  if (!active) {
+    const passive = passivePlatform();
+    if (passive) {
+      currentProblem = location.pathname;
+      mountAquaPushPill(passive);
+    }
+    return;
+  }
+  if (!chrome.runtime?.id) return;
+  if (active.isStatusPage?.()) {
+    statusCleanup = active.observeStatus?.((candidates: CodeforcesStatusCandidate[]) => {
+      chrome.runtime.sendMessage({ type: 'CODEFORCES_STATUS', candidates }, () => { void chrome.runtime.lastError; });
+    });
+    return;
+  }
   chrome.runtime.sendMessage({ type: 'GET_CAPTURE_STATE' }, (reply?: { enabled?: boolean; destinationKey?: string }) => {
     if (chrome.runtime.lastError || request !== captureRequest || !reply?.enabled || problemKey() !== problem) return;
     mountCapture(active, problem, reply.destinationKey);
@@ -649,6 +718,17 @@ function mountCapture(active: PlatformAdapter, problem: string, destinationKey?:
   });
   checkCurrentProblem();
 
+  if (active.observeCapture) {
+    cleanup = active.observeCapture((pending: CodeforcesPendingSubmission) => new Promise(resolve => {
+      chrome.runtime.sendMessage({ type: 'CODEFORCES_CAPTURED', pending }, (result?: SyncResponse) => {
+        const disconnected = chrome.runtime.lastError;
+        if (disconnected || result?.error) setAquaPushState('error', result?.error || 'Could not save Codeforces submission', result?.recovery);
+        else setAquaPushState('notice', 'Waiting for verdict');
+        resolve(result);
+      });
+    }), () => setAquaPushState('error', 'Could not read the full editor'));
+    return;
+  }
   cleanup = active.observe(submission => {
     const request = ++currentRequest;
     const isCurrent = () => currentRequest === request && active.isPage() && problemKey() === problem;
@@ -667,16 +747,30 @@ function mountCapture(active: PlatformAdapter, problem: string, destinationKey?:
       }
 
       switch (result?.status) {
-        case 'success':
+        case 'success': {
           lastCommitUrl = result.commitUrl || '';
-          setAquaPushState('done');
+          const reason = result.reason as string | undefined;
+          const opLabel = reason === 'updated'
+            ? 'Solution updated'
+            : reason === 'new-language'
+              ? 'New language synced'
+              : 'Synced';
+          setAquaPushState('done', opLabel);
           break;
+        }
         case 'disabled': setAquaPushState('notice', 'Platform disabled'); break;
         case 'paused': setAquaPushState('notice', 'Auto-sync off'); break;
-        case 'skipped':
+        case 'skipped': {
           lastCommitUrl = result.commitUrl || '';
-          setAquaPushState('already-solved', result.reason === 'path-in-use' ? 'File already exists' : 'Already solved');
+          const skipReason = result.reason as string | undefined;
+          const skippedLabel = skipReason === 'path-in-use'
+            ? 'File already exists'
+            : skipReason === 'already-synced'
+              ? 'Already synced'
+              : 'Already solved';
+          setAquaPushState('already-solved', skippedLabel);
           break;
+        }
         default: setAquaPushState('error', 'Sync not confirmed');
       }
     });
@@ -691,10 +785,11 @@ let lastPath = location.pathname;
 function updateOnNavigation() {
   const pill = activePill();
   const platform = currentAdapter?.platform;
-  if (pill) refreshFestivalPill(pill, true);
+  if (pill) refreshFestivalPill(pill, false);
   if (pill && platform === 'leetcode') placeLeetCodePill(pill);
   const replacedHeader = platform === 'leetcode' && cleanup && !pill;
-  if (lastPath === location.pathname && !replacedHeader) return;
+  const newlyMatched = !currentAdapter && adapters.some(adapter => adapter.isPage());
+  if (lastPath === location.pathname && !replacedHeader && !newlyMatched) return;
   lastPath = location.pathname;
   updateMount(Boolean(replacedHeader));
 }

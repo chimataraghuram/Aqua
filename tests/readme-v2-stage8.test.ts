@@ -54,6 +54,11 @@ describe('Aqua v2.0 Stage 8 — Solved Problems Catalog', () => {
     expect(md).toContain(CATALOG_INDEX_PATH);
     expect(md.indexOf('🕒 Recently Solved')).toBeLessThan(md.indexOf('Solved Problems Catalog'));
     expect(md.indexOf('Solved Problems Catalog')).toBeLessThan(md.indexOf('Indian student developer'));
+    expect(md).toContain('Your coding journey starts here.');
+    expect(repoReadme('alice', 'alice/vault', [])).toBe(md);
+
+    const populated = repoReadme('alice', 'alice/vault', makeFixtureRecords(1));
+    expect(populated).not.toContain('Your coding journey starts here.');
   });
 
   it('preserves C vs C++ and avoids slug collisions', () => {

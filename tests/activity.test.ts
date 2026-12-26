@@ -58,4 +58,22 @@ describe('README coding activity', () => {
     expect(readme).toContain('srcset=".aqua/coding-activity-light.svg"');
     expect(readme).toContain('1 saved problem(s) have no recorded acceptance date');
   });
+
+  it('handles Asia/Kolkata midnight boundaries and preserves yesterday streak during today', () => {
+    // 2026-01-01 23:50 IST == 2026-01-01T18:20:00Z
+    // 2026-01-02 00:10 IST == 2026-01-01T18:40:00Z
+    const istNow = Date.parse('2026-01-03T10:00:00Z'); // 2026-01-03 15:30 IST
+    const res = codingActivity([
+      entry('p1', '2026-01-01T18:20:00Z'),
+      entry('p2', '2026-01-01T18:40:00Z'),
+    ], istNow, 'Asia/Kolkata');
+    expect(res).toMatchObject({ timeZone: 'Asia/Kolkata', active: 2, current: 2, longest: 2 });
+
+    // Missing all of 2026-01-03 breaks the current streak on 2026-01-04 IST while preserving longest=2.
+    const nextDay = codingActivity([
+      entry('p1', '2026-01-01T18:20:00Z'),
+      entry('p2', '2026-01-01T18:40:00Z'),
+    ], Date.parse('2026-01-04T10:00:00Z'), 'Asia/Kolkata');
+    expect(nextDay).toMatchObject({ timeZone: 'Asia/Kolkata', active: 2, current: 0, longest: 2 });
+  });
 });

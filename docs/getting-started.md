@@ -27,7 +27,7 @@ In the **Repository** card:
 - **Create New Repository**: Enter a name (for example, `DSA-Solutions`), choose **Private** or **Public**, and click **Create**. Public is selected by default. Anyone can see synced solutions in a public repository. Choose Private before creating it to restrict access. Aqua selects the new repository automatically, switches to **Use existing**, and prepares the progress README and folders in the background.
 - **Or Select Existing**: Pick one of your existing repositories and branch (for example, `main`).
 
-Choose a repository in the Repository card and click **Link repository**. Aqua starts with the repository’s default branch. Use the branch dropdown to change it if needed. All four supported platforms sync automatically after linking. Aqua manages the linked branch’s root README, and any previous README remains in Git history. A public repository makes the saved files visible to anyone.
+Choose a repository in the Repository card and click **Link repository**. Aqua starts with the repository’s default branch. Use the branch dropdown to change it if needed. All supported platforms sync automatically after linking. Aqua manages the linked branch’s root README, and any previous README remains in Git history. A public repository makes the saved files visible to anyone.
 
 To change the destination later, choose another repository in the same dropdown, click **Switch repository**, and confirm. The Repository card shows progress while Aqua checks the branch and prepares the destination.
 
@@ -35,7 +35,7 @@ To change the destination later, choose another repository in the same dropdown,
 
 ## Step 4: Solve & Sync!
 
-1. Open any problem on **LeetCode**, **GeeksforGeeks**, **CodeChef**, or **HackerRank**.
+1. Open any regular practice problem on **LeetCode**, **GeeksforGeeks**, **CodeChef**, **HackerRank** or **Codeforces**. Codeforces contest, virtual, Gym, group and mashup submissions are excluded.
 2. Submit an accepted solution.
 3. Watch the floating **Aqua** pill:
    - `Syncing…` → `✓ Synced`

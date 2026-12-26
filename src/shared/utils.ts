@@ -6,19 +6,43 @@ import { ACTIVITY_PATHS, HERO_HEADER_PATHS, MILESTONES_PATHS, OVERVIEW_PATHS, PL
 
 export const languageExtensions: Record<string, string> = {
   python: '.py',
+  python2: '.py',
   python3: '.py',
   pypy: '.py',
   pypy3: '.py',
+  py: '.py',
   java: '.java',
+  java8: '.java',
+  java11: '.java',
+  java17: '.java',
+  java21: '.java',
   'c++': '.cpp',
   cpp: '.cpp',
+  'gnuc++': '.cpp',
+  'gnuc++11': '.cpp',
+  'gnuc++14': '.cpp',
+  'gnuc++17': '.cpp',
+  'gnuc++20': '.cpp',
   'c++11': '.cpp',
+  'c++14': '.cpp',
   'c++17': '.cpp',
   'c++20': '.cpp',
+  'c++23': '.cpp',
   c: '.c',
+  gnuc: '.c',
+  c99: '.c',
+  c11: '.c',
+  c17: '.c',
   javascript: '.js',
+  'javascript(node.js)': '.js',
+  js: '.js',
+  node: '.js',
+  nodejs: '.js',
+  'node.js': '.js',
   typescript: '.ts',
+  ts: '.ts',
   go: '.go',
+  golang: '.go',
   rust: '.rs',
   kotlin: '.kt',
   swift: '.swift',
@@ -28,6 +52,18 @@ export const languageExtensions: Record<string, string> = {
   csharp: '.cs',
   dart: '.dart',
   scala: '.scala',
+  sql: '.sql',
+  mysql: '.sql',
+  postgresql: '.sql',
+  postgres: '.sql',
+  mssql: '.sql',
+  mssqlserver: '.sql',
+  oraclesql: '.sql',
+  sqlite: '.sql',
+  sqlite3: '.sql',
+  bash: '.sh',
+  sh: '.sh',
+  shell: '.sh',
 };
 
 const platformNames: Record<Platform, string> = {
@@ -35,6 +71,10 @@ const platformNames: Record<Platform, string> = {
   geeksforgeeks: 'GeeksforGeeks',
   codechef: 'CodeChef',
   hackerrank: 'HackerRank',
+  codeforces: 'Codeforces',
+  code360: 'Code360',
+  takeuforward: 'Take You Forward',
+  neetcode: 'NeetCode',
 };
 
 export const platformLabel = (platform?: Platform): string =>
@@ -80,11 +120,34 @@ export const solutionPath = (s: Submission, c: Settings) => {
 export const readme = (s: Submission, path: string) =>
   `# [${s.title}](${s.url})\n\n### ${s.difficulty || 'Unknown'} · ${s.language} · ${platformLabel(s.platform)}\n\n${s.id ? `Problem ID: ${s.id}\n\n` : ''}## Solution\n\nThe solution is available in [\`${path.split('/').pop()}\`](./${path.split('/').pop()}).\n`;
 
-export const commitMessage = (t: string, s: Submission) =>
-  t
-    .replaceAll('{problem}', s.title)
-    .replaceAll('{language}', s.language)
-    .replaceAll('{platform}', platformLabel(s.platform).toLowerCase());
+export const commitMessage = (t: string, s: Submission) => {
+  const cleanTitle = (s.title || '')
+    .replace(/\s+/g, ' ')
+    .replace(/^(\d+\.\s+)\1+/, '$1')
+    .trim();
+  const cleanLang = (s.language || '').replace(/\s+/g, ' ').trim() || 'code';
+  const knownPlatform = s.platform ? platformLabel(s.platform).toLowerCase() : '';
+  const isDefaultTemplate = t.trim() === 'feat({platform}): add {problem} solution';
+
+  if (isDefaultTemplate) {
+    if (!knownPlatform) {
+      const msg = cleanTitle ? `feat: add ${cleanTitle} solution` : 'feat: add coding solution';
+      return msg.length > 100 ? `${msg.slice(0, 97).trimEnd()}...` : msg;
+    }
+    const msg = cleanTitle
+      ? `feat(${knownPlatform}): add ${cleanTitle} solution`
+      : `feat(${knownPlatform}): add solution`;
+    return msg.length > 100 ? `${msg.slice(0, 97).trimEnd()}...` : msg;
+  }
+
+  const raw = t
+    .replaceAll('{problem}', cleanTitle || 'solution')
+    .replaceAll('{language}', cleanLang)
+    .replaceAll('{platform}', knownPlatform || 'coding')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return raw.length > 100 ? `${raw.slice(0, 97).trimEnd()}...` : raw;
+};
 
 const EXT_TO_LANG: Record<string, string> = {
   py: 'Python',
@@ -330,7 +393,7 @@ export const repoReadme = (
   }
   const list = Array.from(unique.values());
   const total = list.length;
-  const platforms = (['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'] as const)
+  const platforms = (['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank', 'codeforces'] as const)
     .map(platform => {
       const items = list.filter(record => (record.submission.platform || 'leetcode') === platform);
       const lastActive = items.reduce((latest, item) => Math.max(latest, item.timestamp), 0);
@@ -338,7 +401,7 @@ export const repoReadme = (
     })
     .filter(({ items }) => items.length > 0)
     .sort((a, b) => b.lastActive - a.lastActive || b.items.length - a.items.length);
-  const supportedPlatforms = ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'] as const;
+  const supportedPlatforms = ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank', 'codeforces'] as const;
   const pathLink = (path: string) => path.split('/').map(encodeURIComponent).join('/');
   const diffCount = (d: string) =>
     list.filter((r) =>
@@ -451,7 +514,7 @@ export const repoReadme = (
     return [readmeOptions.rootFolder?.replace(/\/+$/, ''), label].filter(Boolean).join('/');
   };
   const catalogPlatformGlyph = (platform: Platform) => ({
-    leetcode: '🟠', geeksforgeeks: '🟢', codechef: '🟤', hackerrank: '🟩',
+    leetcode: '🟠', geeksforgeeks: '🟢', codechef: '🟤', hackerrank: '🟩', codeforces: '🔵', code360: '🟧', takeuforward: '🟥', neetcode: '🟪',
   } as Record<Platform, string>)[platform];
   for (const platform of supportedPlatforms) {
     const items = platforms.find(entry => entry.platform === platform)?.items ?? [];
@@ -484,7 +547,7 @@ export const repoReadme = (
     const folder = items.length > 0 && items.every(record => record.path?.startsWith(`${directory}/`))
       ? `[\`${platformLabel(platform)}/\`](${pathLink(directory)}/)`
       : items.length > 0 ? 'See problem links below' : '—';
-    const icon = ({ leetcode: '🟠', geeksforgeeks: '🟢', codechef: '🟤', hackerrank: '🟩' } as Record<Platform, string>)[platform];
+    const icon = ({ leetcode: '🟠', geeksforgeeks: '🟢', codechef: '🟤', hackerrank: '🟩', codeforces: '🔵', code360: '🟧', takeuforward: '🟥', neetcode: '🟪' } as Record<Platform, string>)[platform];
     const status = items.length > 0 ? '🟢 Active' : '⚪ No recorded solutions';
     return `| ${icon} **${platformLabel(platform)}** | ${folder} | ${items.length} | ${status} |`;
   }).join('\n');
@@ -518,14 +581,6 @@ export const repoReadme = (
 <div align="center">
 ${milestonesPicture}
 </div>
-
-<details><summary>Accessible milestone data (${allEarnedMilestones.length} earned)</summary>
-
-| Achievement | Description |
-| :--- | :--- |
-${earnedRows}
-
-</details>
 
 `;
   const languageRows = [...langCounts.entries()]
@@ -563,7 +618,7 @@ ${earnedRows}
     .map(([lang, count]) => `<tr><td><strong>${htmlText(lang)}</strong></td><td align="right">${count}</td><td align="right">${pct(count)}</td><td>${progressBar(count)}</td></tr>`)
     .join('\n') || '<tr><td>—</td><td align="right">0</td><td align="right">0.0%</td><td>—</td></tr>';
   const platformBadge = (platform?: Platform) => ({
-    leetcode: '🟠 LeetCode', geeksforgeeks: '🟢 GeeksforGeeks', codechef: '🟤 CodeChef', hackerrank: '🟩 HackerRank',
+    leetcode: '🟠 LeetCode', geeksforgeeks: '🟢 GeeksforGeeks', codechef: '🟤 CodeChef', hackerrank: '🟩 HackerRank', codeforces: '🔵 Codeforces', code360: '🟧 Code360', takeuforward: '🟥 Take You Forward', neetcode: '🟪 NeetCode',
   } as Record<Platform, string>)[platform || 'leetcode'];
   const languageBadge = (language: string) => {
     const key = language.toLowerCase();
@@ -633,20 +688,7 @@ ${recentRows}
 <div align="center">
 ${overviewPicture}
 </div>
-
-<details><summary>Accessible coding overview &amp; difficulty data</summary>
-
-| Statistic | Value |
-| --- | ---: |
-| Problems solved | **${total}** |
-| Current streak | **${activity ? `${Math.max(0, activity.current)} days` : '0 days'}** |
-| Active platforms | **${platforms.length}** |
-| Easy | **${easy}** |
-| Medium | **${medium}** |
-| Hard | **${hard}** |${unknown ? `\n| Unknown | **${unknown}** |` : ''}
-
-</details>
-
+${unknownNote}
 `;
   const activityPicture = activity ? themedPicture(
     ACTIVITY_PATHS.light,
@@ -658,16 +700,6 @@ ${overviewPicture}
 <div align="center">
 ${activityPicture}
 </div>
-
-<details><summary>Accessible activity statistics</summary>
-
-| Statistic | Value |
-| --- | ---: |
-| Active coding days (last 12 months) | **${activity.active}** |
-| Current coding streak | **${Math.max(0, activity.current)} days** |
-| Longest coding streak (all time) | **${Math.max(0, activity.longest)} days** |
-
-</details>
 
 <p align="center"><sub>Counts unique problems with recorded acceptance dates across supported platforms. Calendar time zone: ${activity.timeZone}. Streaks use all recorded dates and refresh when Aqua syncs.${activity.undated ? ` ${activity.undated} saved problem(s) have no recorded acceptance date and are excluded.` : ''}</sub></p>
 
@@ -698,7 +730,12 @@ ${activityPicture}
     `<details><summary>Browse by topic</summary>\n\n${topicCatalogList}\n\n</details>`,
     `<details><summary>Browse by language</summary>\n\n${languageCatalogList}\n\n</details>`,
   ].join('\n\n');
-  const footer = `<div align="center">\n\n<p><strong>Managed by <a href="${aquaBranding.githubUrl}">${aquaBranding.productName}</a></strong><br /><sub>${aquaBranding.tagline}</sub></p>\n\n<p><a href="${aquaBranding.chromeWebStoreUrl}">Chrome Web Store</a> &nbsp;·&nbsp; <a href="${aquaBranding.githubUrl}">GitHub</a> &nbsp;·&nbsp; <a href="${aquaBranding.techboyUrl}">🌐 TechBoy</a></p>\n\n<p><sub>${aquaBranding.attribution}</sub></p>\n\n</div>`;
+  const footerBadges = [
+    `<a href="${aquaBranding.chromeWebStoreUrl}"><strong>🧩 Chrome Web Store</strong></a>`,
+    `<a href="${aquaBranding.githubUrl}"><strong>💻 GitHub</strong></a>`,
+    `<a href="${aquaBranding.techboyUrl}"><strong>🌐 TechBoy</strong></a>`,
+  ].join(' &nbsp;·&nbsp; ');
+  const footer = `<div align="center">\n\n<p><strong>Managed by <a href="${aquaBranding.githubUrl}">${aquaBranding.productName}</a></strong><br /><sub>${aquaBranding.tagline}</sub></p>\n\n<p>${footerBadges}</p>\n\n<p><sub>${aquaBranding.attribution}</sub></p>\n\n</div>`;
 
   const heroPicture = themedPicture(
     HERO_HEADER_PATHS.light,
@@ -748,8 +785,27 @@ ${activityPicture}
 <div align="center">
 ${topicsPicture}
 </div>
+${topicsSummary.missingTopicCount ? `\n<p align="center"><sub>${topicsSummary.missingTopicCount} problem(s) do not have recorded topic metadata. Bars reflect share of unique solved problems; categories may overlap.</sub></p>\n` : ''}
+`;
 
-<details><summary>Accessible topics &amp; languages data</summary>
+  const accessibleSummary = `<details><summary>Accessible portfolio statistics</summary>
+
+| Statistic | Value |
+| :--- | ---: |
+| Problems solved | **${total}** |
+| Current streak | **${activity ? `${Math.max(0, activity.current)} days` : '0 days'}** |
+| Longest streak (all time) | **${activity ? `${Math.max(0, activity.longest)} days` : '0 days'}** |
+| Active coding days (12 mo) | **${activity ? activity.active : 0}** |
+| Easy / Medium / Hard / Unknown | **${easy} / ${medium} / ${hard} / ${unknown}** |
+
+<table width="100%">
+<tr><th align="left">Platform</th><th align="right">Solved</th><th align="left">Share of solved</th><th align="left">Status</th><th align="left">Directory</th></tr>
+${portfolioPlatforms}
+</table>
+
+| Achievement | Description |
+| :--- | :--- |
+${earnedRows}
 
 | Top Topic | Unique Problems |
 | :--- | ---: |
@@ -759,9 +815,7 @@ ${topicsRows}
 | :--- | ---: |
 ${langRows}
 
-</details>
-${topicsSummary.missingTopicCount ? `\n<p align="center"><sub>${topicsSummary.missingTopicCount} problem(s) do not have recorded topic metadata. Bars reflect share of unique solved problems; categories may overlap.</sub></p>\n` : ''}
-`;
+</details>`;
 
   return `<!-- aqua:managed-readme -->
 <!-- aqua:metadata ${portfolioMetadataPath} schema=2 -->
@@ -771,10 +825,8 @@ ${previous}<div align="center">
 ${heroPicture}
 </a>
 
-<p><sub><a href="${repoUrl}">${htmlText(repo)}</a> · Powered by <a href="https://github.com/chimataraghuram/Aqua">Aqua</a></sub></p>
 <p>${platformBadges}</p>
-<p><a href="${aquaChromeWebStoreUrl}">Get Aqua Extension · Chrome Web Store ↗</a></p>
-
+${total === 0 ? '\n<p><sub>Your coding journey starts here. Accepted solutions will appear automatically as you solve problems.</sub></p>\n' : ''}
 </div>
 
 ${overviewSection}---
@@ -783,39 +835,6 @@ ${overviewSection}---
 ${platformsPicture}
 ${activeFolderLinks ? `<p><sub>Folders: ${activeFolderLinks}</sub></p>` : ''}
 </div>
-
-<details><summary>Accessible platforms &amp; progress data</summary>
-
-<table width="100%">
-<tr><th align="left">Platform</th><th align="right">Solved</th><th align="left">Share of solved</th><th align="left">Status</th><th align="left">Directory</th></tr>
-${portfolioPlatforms}
-</table>
-
-</details>
-
----
-
-<table width="100%">
-<tr>
-<td width="50%" valign="top"><img src="${portfolioAssetPaths.difficulty}" alt="Difficulty distribution donut chart with Easy, Medium, Hard and Unknown counts" width="100%" /></td>
-<td width="50%" valign="top"><img src="${portfolioAssetPaths.languages}" alt="Programming language counts and coloured progress bars" width="100%" /></td>
-</tr>
-</table>
-
-<details><summary>Accessible difficulty &amp; language data</summary>
-
-<table width="100%">
-<tr><th align="left">Difficulty</th><th align="right">Solved</th><th align="right">Ratio</th></tr>
-${difficultyRows}
-<tr><td><strong>🏆 Total</strong></td><td align="right"><strong>${total}</strong></td><td align="right"><strong>${pct(total)}</strong></td></tr>
-</table>
-
-<table width="100%">
-<tr><th align="left">Language</th><th align="right">Problems</th><th align="right">Ratio</th><th align="left">Progress</th></tr>
-${languageTableRows}
-</table>
-</details>
-${unknownNote}
 
 ${activitySection}${milestoneSection}${topicsSection}${recentSection}---
 
@@ -826,6 +845,8 @@ ${activitySection}${milestoneSection}${topicsSection}${recentSection}---
 ${consolidatedCatalog}
 
 <p align="center"><a href="${CATALOG_INDEX_PATH}"><strong>View complete problem index →</strong></a></p>
+
+${accessibleSummary}
 
 ---
 

@@ -13,7 +13,7 @@ export async function organizationPlan(client: GitHubClient, destination: SyncDe
   const tracked = new Set(progress.entries.map(entry => entry.path));
   const used = new Set<string>();
   const moves: { from: string; to: string; sha: string; mode: string }[] = [];
-  const labels = ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'];
+  const labels = ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank', 'codeforces'];
   const identified = new Map(catalog.solves);
   for (const paths of catalog.unlabelled.values()) {
     for (const path of paths) {
