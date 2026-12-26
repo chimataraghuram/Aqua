@@ -1,7 +1,8 @@
 import PlatformMark from '../components/PlatformMark';
 import { createRoot } from 'react-dom/client';
 import './style.css';
-import { matchesSyncDestination, type GitHubConnectionState, type SyncRecord, type SyncRecovery } from '../../shared/types';
+import { matchesSyncDestination, type GitHubConnectionState, type Platform, type SyncRecord, type SyncRecovery } from '../../shared/types';
+import { README_PLATFORM_REGISTRY } from '../../shared/readme-theme';
 import { slugify } from '../../shared/utils';
 import { useEffect, useRef, useState } from 'react';
 import AquaBackground from '../components/AquaBackground';
@@ -380,48 +381,37 @@ function App() {
   );
 
   if (context === 'privacy') {
-    const SITES = [
-      {
-        name: 'LeetCode',
-        url: 'https://leetcode.com',
-        color: '#ffffff',
-        svg: (
-          <PlatformMark platform="leetcode" />
-        ),
-      },
-      {
-        name: 'GeeksforGeeks',
-        url: 'https://www.geeksforgeeks.org',
-        color: '#ffffff',
-        svg: (
-          <PlatformMark platform="geeksforgeeks" />
-        ),
-      },
-      {
-        name: 'CodeChef',
-        url: 'https://www.codechef.com',
-        color: '#ffffff',
-        svg: (
-          <PlatformMark platform="codechef" />
-        ),
-      },
-      {
-        name: 'HackerRank',
-        url: 'https://www.hackerrank.com',
-        color: '#0e141e',
-        svg: (
-          <PlatformMark platform="hackerrank" />
-        ),
-      },
-      {
-        name: 'Codeforces',
-        url: 'https://codeforces.com/problemset/problem/4/A',
-        color: '#2563eb',
-        svg: (
-          <PlatformMark platform="codeforces" />
-        ),
-      },
+    const PRIVACY_ORDER: readonly Platform[] = [
+      'leetcode',
+      'geeksforgeeks',
+      'codechef',
+      'hackerrank',
+      'codeforces',
+      'neetcode',
+      'takeuforward',
+      'code360',
     ];
+    const PLATFORM_META: Record<Platform, { url: string; color: string; label?: string }> = {
+      leetcode: { url: 'https://leetcode.com', color: '#ffffff' },
+      geeksforgeeks: { url: 'https://www.geeksforgeeks.org', color: '#ffffff' },
+      codechef: { url: 'https://www.codechef.com', color: '#ffffff' },
+      hackerrank: { url: 'https://www.hackerrank.com', color: '#0e141e' },
+      codeforces: { url: 'https://codeforces.com/problemset/problem/4/A', color: '#ffffff' },
+      neetcode: { url: 'https://neetcode.io/practice', color: '#ffffff' },
+      takeuforward: { url: 'https://takeuforward.org/', color: '#000000', label: 'TakeUForward' },
+      code360: { url: 'https://www.naukri.com/code360/problems', color: '#ffffff' },
+    };
+    const SITES = PRIVACY_ORDER.flatMap((id) => {
+      const entry = README_PLATFORM_REGISTRY.find((p) => p.id === id);
+      if (!entry?.supported) return [];
+      const meta = PLATFORM_META[id];
+      return [{
+        name: meta.label ?? entry.name,
+        url: meta.url,
+        color: meta.color,
+        svg: <PlatformMark platform={id} size={18} />,
+      }];
+    });
     return (
       <main className="popup-privacy-shell">
         <AquaBackground dark={Boolean(data?.settings?.darkMode)} compact />
@@ -497,19 +487,19 @@ function App() {
               </a>
             ))}
           </div>
-          <p className="popup-credit pz-credit">
-            <span className="pz-credit-line">
-              👩‍💻 Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer —
-            </span>{' '}
-            <span className="pz-credit-line">
-              A student never wants your data.{' '}
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-1px' }}>
-                <rect x="4" y="11" width="16" height="10" rx="2" />
-                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-              </svg>
-            </span>
-          </p>
         </div>
+        <p className="popup-credit pz-credit">
+          <span className="pz-credit-line">
+            👩‍💻 Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer —
+          </span>{' '}
+          <span className="pz-credit-line">
+            A student never wants your data.{' '}
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-1px' }}>
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </span>
+        </p>
 
       </main>
     );

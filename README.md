@@ -245,7 +245,7 @@ Repository recovery validates the destination. Pending solutions remain tied to 
 
 ![Recorded overview and platform statistics in the maintainer's actual GitHub-rendered portfolio](assets/screenshots/v1.5.0/portfolio-overview.jpg)
 
-The portfolio includes native expandable catalogues and browser Find. Interactive search, dropdown filters and static pagination for very large histories are not implemented. This capture shows recorded data from the existing portfolio; earlier illustrations remain in the [historical screenshot collection](assets/screenshots/).
+The portfolio includes native expandable catalogues, static byte-budgeted pagination for large histories (`128 KiB` per page in `src/shared/catalog-generator.ts`), and browser Find. Interactive search and dropdown filters are not supported in static GitHub Markdown. This capture shows recorded data from the existing portfolio; earlier illustrations remain in the [historical screenshot collection](assets/screenshots/).
 
 Platform indexes and optional problem documentation link to saved code. Normal maintenance regenerates managed README, metadata and visual assets, skipping unchanged content. Repairs only match files Aqua can identify; missing historical dates and difficulty remain unknown. Eligible commits can contribute under [GitHub's rules](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions), with no guarantee of contributions or employment.
 
@@ -483,7 +483,7 @@ The license restricts redistribution and carries no claim of OSI approval.
 - Unauthorized distribution of modified or rebranded editions.
 
 ### Independent Project
-Aqua is an independently developed browser extension and is not officially affiliated with, endorsed by, or sponsored by GitHub, LeetCode, GeeksforGeeks, CodeChef, HackerRank, or their respective organizations.
+Aqua is an independently developed browser extension and is not officially affiliated with, endorsed by, or sponsored by GitHub, LeetCode, GeeksforGeeks, CodeChef, HackerRank, Codeforces, NeetCode, TakeUForward, Code360, or their respective organizations.
 
 [Versions previously distributed under MIT](https://github.com/chimataraghuram/Aqua/blob/b1286cd7d49e80254007eedffb2bcf31f651129f/LICENSE) retain their original permissions. Third-party components retain their own licenses.
 
