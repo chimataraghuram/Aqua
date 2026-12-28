@@ -8,7 +8,7 @@ import { hackerRankLayoutChanged, placeHackerRankPill } from './hackerrank/place
 import { LeetCodeAdapter } from './leetcode/adapter';
 import { CodeforcesAdapter } from './codeforces/adapter';
 import { problemKey } from './observe-submission';
-import { createTrailingFrameScheduler, isCurrentLifecycleRequest, isNewLogicalProblem, routeSignature, shouldRemountPill, shouldRepairDetachedPill } from './lifecycle';
+import { canUsePillHover, createTrailingFrameScheduler, isCurrentLifecycleRequest, isNewLogicalProblem, routeSignature, shouldRemountPill, shouldRepairDetachedPill } from './lifecycle';
 import { canShowMotivationalQuote, ENTRY_QUOTE, IDLE_CLICK_QUOTE, festivalGreetingDuration, motivationalKind, stateAfterFestival, type EntryVerification } from './pill-behavior';
 import { contentSeasonalEvent } from './seasonal-calendar';
 import {
@@ -252,9 +252,9 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
     #aqua-push-pill[data-kind="ready"] { border-color: #0ea5e9; background: rgba(14,165,233,.12); }
     #aqua-push-pill[data-kind="entry-hint"] { border-color: #22d3ee; background: rgba(8,145,178,.18); color: #cffafe; box-shadow: 0 0 10px rgba(34,211,238,.16); }
     #aqua-push-pill[data-kind="idle-hint"] { border-color: #c4b5fd; background: rgba(109,40,217,.16); color: #ede9fe; box-shadow: 0 0 10px rgba(196,181,253,.14); }
-    #aqua-push-pill[data-kind="syncing"] { border-color: #22c55e; background: rgba(22,163,74,.18); }
+    #aqua-push-pill[data-kind="syncing"] { border-color: #38bdf8; background: rgba(14,165,233,.18); color: #e0f2fe; }
     #aqua-push-pill[data-kind="synced"] { border-color: #16a34a; background: rgba(22,163,74,.24); color: #f0fdf4; }
-    #aqua-push-pill[data-kind="already-solved"] { border-color: #c084fc; background: rgba(126,34,206,.22); }
+    #aqua-push-pill[data-kind="already-solved"] { border-color: #facc15; background: linear-gradient(135deg, rgba(161,98,7,.28), rgba(126,34,206,.18)); color: #fef3c7; box-shadow: 0 0 10px rgba(192,132,252,.2); }
     #aqua-push-pill[data-kind="pending"], #aqua-push-pill[data-kind="retrying"] { border-color: #f59e0b; background: rgba(180,83,9,.2); }
     #aqua-push-pill[data-kind="auth-error"], #aqua-push-pill[data-kind="repo-error"], #aqua-push-pill[data-kind="error"] { border-color: #ef4444; background: rgba(185,28,28,.22); color: #fff1f2; box-shadow: 0 0 12px rgba(239,68,68,.24); }
     #aqua-push-pill[data-kind="achievement"] {
@@ -280,6 +280,13 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       border-color: var(--aqua-festival-accent);
       background: linear-gradient(135deg, var(--aqua-festival-surface), rgba(9, 20, 38, .9));
     }
+    /* Functional semantics win over seasonal decoration while ornaments and
+       the festival logo treatment remain visible. */
+    #aqua-push-pill[data-festival][data-kind="syncing"] { border-color: #38bdf8; background: rgba(14,165,233,.18); color: #e0f2fe; box-shadow: 0 0 10px rgba(56,189,248,.2); }
+    #aqua-push-pill[data-festival][data-kind="synced"] { border-color: #16a34a; background: rgba(22,163,74,.24); color: #f0fdf4; box-shadow: 0 0 10px rgba(34,197,94,.2); }
+    #aqua-push-pill[data-festival][data-kind="already-solved"] { border-color: #facc15; background: linear-gradient(135deg, rgba(161,98,7,.28), rgba(126,34,206,.18)); color: #fef3c7; box-shadow: 0 0 10px rgba(192,132,252,.2); }
+    #aqua-push-pill[data-festival][data-kind="pending"], #aqua-push-pill[data-festival][data-kind="retrying"] { border-color: #f59e0b; background: rgba(180,83,9,.2); color: #ffedd5; box-shadow: 0 0 10px rgba(245,158,11,.18); }
+    #aqua-push-pill[data-festival][data-kind="auth-error"], #aqua-push-pill[data-festival][data-kind="repo-error"], #aqua-push-pill[data-festival][data-kind="error"] { border-color: #ef4444; background: rgba(185,28,28,.22); color: #fff1f2; box-shadow: 0 0 10px rgba(239,68,68,.24); }
     #aqua-push-pill[data-festival] > img { filter: var(--aqua-festival-filter); }
     #aqua-push-pill[data-festival]::after { content: attr(data-festival-accessory); position: absolute; z-index: 2; right: 5px; top: 50%; transform: translateY(-55%); font-size: 12px; line-height: 1; pointer-events: none; filter: drop-shadow(0 0 3px rgba(255,255,255,.35)); }
     #aqua-push-pill[data-festival="republic-day"]::after { content: ''; width: 18px; height: 12px; background: url(${chrome.runtime.getURL('images/brand/india-flag.svg')}) center/contain no-repeat; filter: drop-shadow(0 0 3px rgba(255,255,255,.35)); }
@@ -395,6 +402,9 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   let hoverActive = false;
   let hoverZone: DOMRect | undefined;
   const expandForHover = () => {
+    // Hover is only a compact idle affordance. Functional states keep their
+    // own expanded presentation and must never be replaced by Ready.
+    if (!canUsePillHover(pill.dataset.state, pill.dataset.recovery)) return;
     if (hoverActive && pill.dataset.expanded === 'true') return;
     hoverActive = true;
     hoverZone = pill.getBoundingClientRect();
@@ -422,8 +432,8 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   const hoverMove = (event: MouseEvent) => {
     if (!pill.isConnected || document.activeElement === pill) return;
     const rect = hoverZone || pill.getBoundingClientRect();
-    const near = event.clientX >= rect.left - 8 && event.clientX <= rect.right + 8 &&
-      event.clientY >= rect.top - 8 && event.clientY <= rect.bottom + 8;
+    const near = event.clientX >= rect.left && event.clientX <= rect.right &&
+      event.clientY >= rect.top && event.clientY <= rect.bottom;
     if (near) {
       clearTimeout(hoverCollapseTimer);
       if (!hoverActive) expandForHover();

@@ -20,6 +20,10 @@ export function isNewLogicalProblem(input: {
   return input.previousProblem !== input.nextProblem || input.previousPlatform !== input.nextPlatform;
 }
 
+export function canUsePillHover(state: string | undefined, recovery: string | undefined): boolean {
+  return state === 'idle' && recovery === undefined;
+}
+
 export function shouldRemountPill(input: {
   routeChanged: boolean;
   replacedHeader: boolean;

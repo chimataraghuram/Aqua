@@ -1184,7 +1184,7 @@ function App() {
                   </span>
                 </span>
               </a>
-              <p className="card-sub" style={{ margin: '10px 16px 2px', fontSize: '11.5px', lineHeight: 1.45, display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <p className="card-sub" style={{ margin: '2px 16px 2px', fontSize: '11.5px', lineHeight: 1.45, display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span aria-hidden="true">⭐</span>
                   <span>Eligible commits can appear on your GitHub contribution graph.</span>
               </p>

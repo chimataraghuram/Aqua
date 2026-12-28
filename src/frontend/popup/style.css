@@ -350,6 +350,38 @@ body.dark .recovery-saved { color: #86efac; }
   line-height: 1.4;
   box-shadow: 0 12px 24px rgba(2, 8, 23, .32);
 }
+
+.popup-progress-details {
+  margin: 8px 0 0;
+  border: 1px solid rgba(56, 189, 248, .22);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, .24);
+  overflow: hidden;
+}
+.popup-progress-details summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 7px 10px;
+  color: #bae6fd;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.popup-progress-details summary::-webkit-details-marker { display: none; }
+.popup-progress-details summary span { margin-left: 4px; color: #7dd3fc; }
+.popup-progress-detail-grid {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 8px;
+  padding: 0 10px 9px;
+  font-size: 10px;
+}
+.popup-progress-detail-grid > div { min-width: 0; display: grid; gap: 2px; }
+.popup-progress-detail-grid strong { color: #e0f2fe; font-size: 10px; }
+.popup-progress-detail-grid span { color: #94a3b8; line-height: 1.35; overflow-wrap: anywhere; }
+body:not(.dark) .popup-progress-details { background: rgba(239, 246, 255, .7); border-color: rgba(14, 165, 233, .24); }
+body:not(.dark) .popup-progress-details summary, body:not(.dark) .popup-progress-detail-grid strong { color: #075985; }
+body:not(.dark) .popup-progress-detail-grid span { color: #475569; }
 body:not(.dark) .popup-recovery-card { background: linear-gradient(135deg, rgba(255, 247, 237, .98), rgba(239, 246, 255, .98)); color: #172033; }
 body:not(.dark) .popup-recovery-copy strong { color: #9a3412; }
 body:not(.dark) .popup-recovery-copy p { color: #334155; }
@@ -9284,3 +9316,232 @@ body.dark .gh-oauth-key-icon {
 /* Ensure hidden 3D card face never intercepts clicks (fixes back-side X close button) */
 .aqua-share-card.is-flipped .aqua-share-front { pointer-events: none; }
 .aqua-share-card:not(.is-flipped) .aqua-share-back { pointer-events: none; }
+
+/* Integrated Coding Progress Details inside Total Problems Solved card */
+.popup-progress-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(14, 165, 233, 0.14);
+  color: #0284c7;
+  cursor: pointer;
+  transition: transform 180ms ease, background 150ms ease, border-color 150ms ease;
+}
+body.dark .popup-progress-chevron { color: #38bdf8; }
+.popup-progress-chevron:hover,
+.popup-progress-chevron:focus-visible {
+  background: rgba(14, 165, 233, 0.24);
+  border-color: #38bdf8;
+  outline: none;
+}
+.popup-progress-chevron.is-open { transform: rotate(180deg); }
+.popup-inline-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+}
+.popup-inline-weekly {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.popup-inline-weekly-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.popup-inline-weekly-label svg { color: #38bdf8; }
+.popup-inline-weekly-val { color: #0284c7; font-weight: 700; }
+body.dark .popup-inline-weekly-val { color: #38bdf8; }
+.popup-inline-platforms {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+.popup-inline-platforms-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.78;
+}
+.popup-inline-empty {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.popup-inline-plat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.popup-inline-plat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.popup-inline-plat-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.popup-inline-plat-count { font-weight: 700; }
+.popup-inline-bar-track {
+  height: 5px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+.popup-inline-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0ea5e9, #22d3ee);
+}
+@media (prefers-reduced-motion: reduce) {
+  .popup-progress-chevron { transition: none; }
+}
+
+.popup-inline-platforms-title {
+  text-align: left !important;
+  align-self: flex-start;
+}
+.popup-inline-plat-name svg,
+.popup-inline-plat-name img {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Compact Aqua Share Card overlay inside extension popup */
+.popup-share-overlay .aqua-share-backdrop {
+  padding: 12px 16px;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+}
+.popup-share-overlay .aqua-share-shell {
+  width: 100%;
+  max-width: 312px;
+  max-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+.popup-share-overlay .aqua-share-face {
+  padding: 10px 12px 10px;
+  border-radius: 20px;
+}
+.popup-share-overlay .aqua-share-logo {
+  height: 22px;
+}
+.popup-share-overlay .aqua-share-close {
+  width: 28px;
+  height: 28px;
+}
+.popup-share-overlay .aqua-share-avatar-ring {
+  width: 58px;
+  height: 58px;
+}
+.popup-share-overlay .aqua-share-laurel {
+  width: 20px;
+  height: 48px;
+}
+.popup-share-overlay .aqua-share-identity-row {
+  margin-top: 5px;
+  font-size: 12.5px;
+}
+.popup-share-overlay .aqua-share-streak-pill {
+  margin-top: 6px;
+  padding: 4px 12px;
+}
+.popup-share-overlay .aqua-share-streak-pill strong {
+  font-size: 14.5px;
+}
+.popup-share-overlay .aqua-share-motivation {
+  font-size: 10.5px;
+  margin-top: 4px;
+}
+.popup-share-overlay .aqua-share-stats {
+  gap: 8px;
+  margin-top: 6px;
+}
+.popup-share-overlay .aqua-share-stat {
+  padding: 7px 8px;
+}
+.popup-share-overlay .aqua-share-stat-value {
+  font-size: 18px;
+}
+.popup-share-overlay .aqua-share-milestone {
+  margin-top: 6px;
+  padding: 5px 10px;
+  font-size: 11px;
+}
+.popup-share-overlay .aqua-share-tagline {
+  margin-top: 6px;
+  font-size: 10.5px;
+}
+.popup-share-overlay .aqua-share-date {
+  margin-top: 4px;
+  font-size: 10px;
+}
+.popup-share-overlay .aqua-share-qr-card {
+  width: 132px;
+  margin: 6px 0 4px;
+  padding: 6px;
+}
+.popup-share-overlay .aqua-share-dots {
+  margin-top: 6px;
+}
+.popup-share-overlay .aqua-share-flip-pill {
+  margin-top: 5px;
+  padding: 4px 12px;
+  font-size: 11px;
+}
+.popup-share-overlay .aqua-share-actions {
+  gap: 6px;
+  padding: 5px 7px;
+  margin-top: 6px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+.popup-share-overlay .aqua-share-save-pill {
+  font-size: 11px;
+  padding: 7px 14px;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.popup-share-overlay .aqua-share-social-pill,
+.popup-share-overlay .aqua-share-copy-pill {
+  padding: 7px 14px;
+  gap: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 44px;
+  justify-content: center;
+}
+.popup-share-overlay .aqua-share-social-pill span,
+.popup-share-overlay .aqua-share-copy-pill span {
+  display: none;
+}
+.gh-profile-ready,
+.gh-profile-ready time,
+.gh-profile-ready span {
+  white-space: nowrap;
+}

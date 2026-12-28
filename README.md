@@ -445,23 +445,9 @@ If Aqua makes your coding journey easier, consider giving this repository a **тн
 
 <!-- AQUA-CONTRIBUTORS:START -->
 <p align="center">
-  <a href="https://github.com/chimataraghuram">
-    <img src="https://github.com/chimataraghuram.png?size=160" width="80" height="80" alt="chimataraghuram" />
-  </a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/techboy02a">
-    <img src="https://github.com/techboy02a.png?size=160" width="80" height="80" alt="techboy02a" />
-  </a>
-</p>
-<p align="center">
-  <a href="https://github.com/chimataraghuram"><sub><strong>@chimataraghuram</strong></sub></a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/techboy02a"><sub><strong>@techboy02a (TechBoy)</strong></sub></a>
-</p>
-<p align="center">
-  <sub><code>Owner / Developer</code></sub>
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <sub><code>Contributor</code></sub>
+  <a href="https://github.com/chimataraghuram"><img src="assets/contributors/chimataraghuram.png" width="80" height="80" alt="chimataraghuram" /></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://github.com/techboy02a"><img src="assets/contributors/techboy02a.png" width="80" height="80" alt="techboy02a" /></a><br />
+  <a href="https://github.com/chimataraghuram"><sub><strong>@chimataraghuram</strong></sub></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://github.com/techboy02a"><sub><strong>@techboy02a (TechBoy)</strong></sub></a><br />
+  <sub><code>Owner / Developer</code></sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<sub><code>Contributor</code></sub>
 </p>
 <!-- AQUA-CONTRIBUTORS:END -->
 

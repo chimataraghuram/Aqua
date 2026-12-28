@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createTrailingFrameScheduler, isCurrentLifecycleRequest, isNewLogicalProblem, routeSignature, shouldRemountPill, shouldRepairDetachedPill } from '../src/content/lifecycle';
+import { canUsePillHover, createTrailingFrameScheduler, isCurrentLifecycleRequest, isNewLogicalProblem, routeSignature, shouldRemountPill, shouldRepairDetachedPill } from '../src/content/lifecycle';
 
 describe('content pill lifecycle', () => {
   it('treats query/hash SPA changes as a new route', () => {
@@ -13,6 +13,13 @@ describe('content pill lifecycle', () => {
     expect(isNewLogicalProblem({ previousProblem: 'two-sum', nextProblem: 'two-sum', previousPlatform: 'leetcode', nextPlatform: 'leetcode' })).toBe(false);
     expect(isNewLogicalProblem({ previousProblem: 'two-sum', nextProblem: 'three-sum', previousPlatform: 'leetcode', nextPlatform: 'leetcode' })).toBe(true);
     expect(isNewLogicalProblem({ previousProblem: 'two-sum', nextProblem: 'two-sum', previousPlatform: 'leetcode', nextPlatform: 'code360' })).toBe(true);
+  });
+
+  it('limits hover expansion to the idle, non-recovery pill', () => {
+    expect(canUsePillHover('idle', undefined)).toBe(true);
+    expect(canUsePillHover('syncing', undefined)).toBe(false);
+    expect(canUsePillHover('already-solved', undefined)).toBe(false);
+    expect(canUsePillHover('idle', 'repository')).toBe(false);
   });
 
   it('remounts when a native DOM replacement removed the pill', () => {

@@ -17,8 +17,21 @@ export function isCodeforcesContestUrl(input: string = currentUrl()): boolean {
   return url.hostname === 'codeforces.com' && /^\/contest(?:\/|$)/.test(url.pathname);
 }
 
-export function codeforcesProblemFromUrl(input: string = location.href) {
-  const url = new URL(input, location.href);
+/** Stable namespace for Gym identities; Gym A must never collide with contest 1A. */
+export function codeforcesGymProblemFromUrl(input: string = currentUrl()) {
+  const url = new URL(input, typeof location === 'undefined' ? 'https://codeforces.com' : location.href);
+  const match = url.pathname.match(/^\/gym\/(\d+)\/problem\/([A-Za-z0-9]+)\/?$/);
+  if (!match || url.hostname !== 'codeforces.com') return;
+  return {
+    contestId: match[1],
+    problemIndex: match[2],
+    problemId: `gym:${match[1]}:${match[2].toLowerCase()}`,
+    url: `${url.origin}${url.pathname}`,
+  };
+}
+
+export function codeforcesProblemFromUrl(input: string = currentUrl()) {
+  const url = new URL(input, typeof location === 'undefined' ? 'https://codeforces.com' : location.href);
   const match = problemRoute.exec(url.pathname);
   if (!match || url.hostname !== 'codeforces.com') return;
   return { contestId: match[1], problemIndex: match[2], problemId: `${match[1]}${match[2]}`, url: `${url.origin}${url.pathname}` };
