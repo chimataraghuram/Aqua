@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createTrailingFrameScheduler, isCurrentLifecycleRequest, routeSignature, shouldRemountPill, shouldRepairDetachedPill } from '../src/content/lifecycle';
+import { createTrailingFrameScheduler, isCurrentLifecycleRequest, isNewLogicalProblem, routeSignature, shouldRemountPill, shouldRepairDetachedPill } from '../src/content/lifecycle';
 
 describe('content pill lifecycle', () => {
   it('treats query/hash SPA changes as a new route', () => {
@@ -7,6 +7,12 @@ describe('content pill lifecycle', () => {
       .toBe('/problems/two-sum?tab=code#editor');
     expect(routeSignature({ pathname: '/problems/two-sum', search: '?tab=code', hash: '#editor' }))
       .not.toBe(routeSignature({ pathname: '/problems/two-sum', search: '?tab=discussion', hash: '#editor' }));
+  });
+
+  it('does not treat query/hash churn as a new logical problem visit', () => {
+    expect(isNewLogicalProblem({ previousProblem: 'two-sum', nextProblem: 'two-sum', previousPlatform: 'leetcode', nextPlatform: 'leetcode' })).toBe(false);
+    expect(isNewLogicalProblem({ previousProblem: 'two-sum', nextProblem: 'three-sum', previousPlatform: 'leetcode', nextPlatform: 'leetcode' })).toBe(true);
+    expect(isNewLogicalProblem({ previousProblem: 'two-sum', nextProblem: 'two-sum', previousPlatform: 'leetcode', nextPlatform: 'code360' })).toBe(true);
   });
 
   it('remounts when a native DOM replacement removed the pill', () => {

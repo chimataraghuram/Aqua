@@ -32,7 +32,15 @@ export function observeSubmission(
   } | undefined;
 
   const isAccepted = (status: string) => accepted.test(status) && !rejected.test(status);
-  const observer = new MutationObserver(() => {
+  const verdictMutation = (record: MutationRecord): boolean => {
+    const nodes: Node[] = [record.target, ...Array.from(record.addedNodes), ...Array.from(record.removedNodes)];
+    return nodes.some(node => {
+      const element = node instanceof Element ? node : node.parentElement;
+      return Boolean(element && selectors.some(selector => element.matches(selector) || element.closest(selector)));
+    });
+  };
+
+  const observer = new MutationObserver(records => {
     if (!attempt) return;
     if (!adapter.isPage() || problemKey() !== attempt.problem || Date.now() > attempt.expires) {
       attempt = undefined;
@@ -41,11 +49,19 @@ export function observeSubmission(
 
     const status = queryText(selectors);
     if (!isAccepted(status)) {
-      if (rejected.test(status) && status !== attempt.previousStatus) attempt = undefined;
-      else attempt.sawClearVerdict = true;
+      if (rejected.test(status) && status !== attempt.previousStatus) {
+        attempt = undefined;
+      } else {
+        attempt.sawClearVerdict = true;
+        attempt.previousStatus = status;
+      }
       return;
     }
-    if (!attempt.sawClearVerdict) return;
+    // Some SPA result panels keep the previous "Accepted" text while a new
+    // submission is judged. A mutation of that panel is authoritative for
+    // this attempt even when the text happens to be unchanged. Unrelated DOM
+    // mutations still require the normal clear-verdict transition.
+    if (!attempt.sawClearVerdict && status === attempt.previousStatus && !(records || []).some(verdictMutation)) return;
 
     completeAcceptedAttempt();
   });
