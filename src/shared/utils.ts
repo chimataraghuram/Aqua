@@ -1,4 +1,4 @@
-import type { Platform, Settings, Submission, SyncRecord } from './types';
+import { acceptedTimestamp, type Platform, type Settings, type Submission, type SyncRecord } from './types';
 import { activityPath, type codingActivity } from './activity';
 import { aquaIdentity } from './identity';
 import { CATALOG_INDEX_PATH, generateSolvedCatalog } from './catalog-generator';
@@ -8,6 +8,8 @@ export const languageExtensions: Record<string, string> = {
   python: '.py',
   python2: '.py',
   python3: '.py',
+  'python 2': '.py',
+  'python 3': '.py',
   pypy: '.py',
   pypy3: '.py',
   py: '.py',
@@ -16,8 +18,17 @@ export const languageExtensions: Record<string, string> = {
   java11: '.java',
   java17: '.java',
   java21: '.java',
+  'java 8': '.java',
+  'java 11': '.java',
+  'java 17': '.java',
+  'java 21': '.java',
   'c++': '.cpp',
   cpp: '.cpp',
+  cpp11: '.cpp',
+  cpp14: '.cpp',
+  cpp17: '.cpp',
+  cpp20: '.cpp',
+  cpp23: '.cpp',
   'gnuc++': '.cpp',
   'gnuc++11': '.cpp',
   'gnuc++14': '.cpp',
@@ -61,6 +72,15 @@ export const languageExtensions: Record<string, string> = {
   oraclesql: '.sql',
   sqlite: '.sql',
   sqlite3: '.sql',
+  sqlserver: '.sql',
+  'sql-server': '.sql',
+  'microsoftsqlserver': '.sql',
+  'microsoft-sql-server': '.sql',
+  tsql: '.sql',
+  't-sql': '.sql',
+  'oracle sql': '.sql',
+  plsql: '.sql',
+  'pl/sql': '.sql',
   bash: '.sh',
   sh: '.sh',
   shell: '.sh',
@@ -87,6 +107,22 @@ export const slugify = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
+const stableSegmentHash = (value: string) => {
+  let hash = 2166136261;
+  for (const char of value) {
+    hash ^= char.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+};
+
+const safeProblemSegment = (value: string, fallback: string) => {
+  const segment = value || fallback;
+  return /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i.test(segment)
+    ? `${segment}-solution`
+    : segment;
+};
+
 export const safePath = (p: string) => {
   const x = p.replace(/\\/g, '/').split('/').filter(Boolean);
   if (x.some((v) => v === '.' || v === '..' || /[<>:"|?*\x00-\x1f]/.test(v))) {
@@ -96,8 +132,11 @@ export const safePath = (p: string) => {
 };
 
 export const solutionPath = (s: Submission, c: Settings) => {
-  const slug = slugify(s.slug) || slugify(s.title) || 'solution';
-  const problemId = s.id && slugify(s.id);
+  const sourceIdentity = s.id || s.slug || s.url || s.title || 'solution';
+  const slug = safeProblemSegment(slugify(s.slug), s.id
+    ? `problem-${stableSegmentHash(s.id)}`
+    : slugify(s.title) || `problem-${stableSegmentHash(sourceIdentity)}`);
+  const problemId = s.id && safeProblemSegment(slugify(s.id), `id-${stableSegmentHash(s.id)}`);
   let folder =
     c.includeId && problemId && problemId !== slug
       ? `${/^\d+$/.test(problemId) ? problemId.padStart(4, '0') : problemId}-${slug}`
@@ -174,6 +213,7 @@ const EXT_TO_LANG: Record<string, string> = {
   rb: 'Ruby',
   ruby: 'Ruby',
   php: 'PHP',
+  sql: 'SQL',
 };
 
 export const languageLabel = (lang?: string, path?: string): string => {
@@ -335,7 +375,7 @@ export const portfolioMetadata = (login: string, repo: string, records: SyncReco
   return JSON.stringify({
     schemaVersion: 1,
     generator: 'Aqua',
-    generatorVersion: '1.5.0',
+    generatorVersion: '2.0.0',
     brandingTemplateVersion: aquaBranding.templateVersion,
     repository: repo,
     account: login,
@@ -396,7 +436,7 @@ export const repoReadme = (
   const platforms = (['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank', 'codeforces'] as const)
     .map(platform => {
       const items = list.filter(record => (record.submission.platform || 'leetcode') === platform);
-      const lastActive = items.reduce((latest, item) => Math.max(latest, item.timestamp), 0);
+      const lastActive = items.reduce((latest, item) => Math.max(latest, acceptedTimestamp(item.submission)), 0);
       return { platform, items, lastActive };
     })
     .filter(({ items }) => items.length > 0)
@@ -593,8 +633,8 @@ ${milestonesPicture}
     return title.replace(new RegExp(`^(?:\\s*${escaped}\\.\\s*)+`, 'i'), '');
   };
   const recentList = [...list]
-    .filter(record => Number.isFinite(record.submission.timestamp) && record.submission.timestamp > 0)
-    .sort((a, b) => b.submission.timestamp - a.submission.timestamp || a.id.localeCompare(b.id))
+    .filter(record => acceptedTimestamp(record.submission) > 0)
+    .sort((a, b) => acceptedTimestamp(b.submission) - acceptedTimestamp(a.submission) || a.id.localeCompare(b.id))
     .slice(0, 5);
   const profileUrl = login ? `https://github.com/${encodeURIComponent(login)}` : '';
   const unknownNote = unknown
@@ -651,7 +691,7 @@ ${milestonesPicture}
         ? `<a href="${pathLink(item.path)}">${htmlText(normalized)}</a>`
         : htmlText(normalized);
     }).join(' · ');
-    return `<tr><td align="left">${problemCell}</td><td align="center">${platformCell}</td><td align="center">${diffBadge(difficulty)}</td><td align="center">${langCell}</td><td align="center">${formatIsoDate(record.submission.timestamp)}</td></tr>`;
+    return `<tr><td align="left">${problemCell}</td><td align="center">${platformCell}</td><td align="center">${diffBadge(difficulty)}</td><td align="center">${langCell}</td><td align="center">${formatIsoDate(acceptedTimestamp(record.submission))}</td></tr>`;
   }).join('\n');
   const recentSection = recentList.length ? `---
 

@@ -1,15 +1,18 @@
 import { popupContext, resolvePopupContext } from '../shared/popup-context';
 import { setToolbarIcon } from '../shared/toolbar-icon';
-import { defaults, formatRepositoryName, isMessage, matchesSyncDestination, validRepositoryName, type Auth, type CodeforcesStatusCandidate, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
+import { acceptedTimestamp, defaults, formatRepositoryName, isMessage, matchesSyncDestination, validRepositoryName, type Auth, type CodeforcesStatusCandidate, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
 import { storage, trustedStorage } from './storage';
 import { GitHubClient, GitHubError } from './github/client';
 import { disconnectGitHub, githubConnectionState, isGitHubConnectionBusy, startGitHubConnection, verificationNotificationId } from './github/connect';
-import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecords, publishProgress, solutionUrl } from './progress';
+import { fetchProgress, localProgress, mergeProgress, progressKey, progressRecords, publishProgress, solutionUrl, type ProgressEntry } from './progress';
 import { findCatalogProblem, problemFromUrl, problemId, progressWithCatalog, readSolutionCatalog } from './catalog';
 import { organizationPlan } from './organize';
 import { retrySchedule, syncFailure } from './retry';
+import { dialectSpecificPath } from './sql-path';
+import { shouldReplaceExistingSolution } from './versioning';
 import { aquaChromeWebStoreUrl, commitMessage, languageLabel, platformLabel, portfolioAssets, portfolioAssetPaths, portfolioMetadata, portfolioMetadataPath, readme, repoReadme, safePath, solutionPath, type PortfolioProfile } from '../shared/utils';
 import { activityPath, activitySvg, codingActivity } from '../shared/activity';
+import { achievementSnapshot, nextMilestones } from '../shared/achievements';
 import { generateSolvedCatalog } from '../shared/catalog-generator';
 import {
   ACTIVITY_PATHS,
@@ -29,6 +32,7 @@ import {
   renderPlatformsSvg,
   renderTopicsLanguagesSvg,
   selectMilestones,
+  languageIdentity,
 } from '../shared/readme-theme';
 
 const isAquaProject = (repository?: string) => repository?.toLowerCase() === 'chimataraghuram/aqua';
@@ -61,6 +65,9 @@ function serialize<T>(operation: () => Promise<T>): Promise<T> {
 }
 
 async function sync(submission: Submission) {
+  if (!submission.code.trim() || submission.code.length > 512 * 1024) {
+    throw new Error('Invalid source. Aqua did not queue this submission.');
+  }
   const settings = await storage.settings();
   const auth = await storage.auth();
   if (!auth) throw new Error('Connect your GitHub account first.');
@@ -76,9 +83,11 @@ async function sync(submission: Submission) {
     timestamp: Date.now(),
     path: solutionPath(submission, settings),
     destination: { login: auth.login, repository: settings.repository, branch: settings.branch },
+    dialectIdentity: languageIdentity(submission.language).startsWith('sql:') ? languageIdentity(submission.language) : undefined,
+    pathResolved: false,
   };
-  await storage.savePending(record);
-  return syncPending(record, settings, auth);
+  const persisted = await storage.savePending(record);
+  return syncPending(persisted, settings, auth);
 }
 
 const normalizeCodeforcesLanguage = (value: string) => value.toLowerCase()
@@ -109,6 +118,7 @@ async function processCodeforcesStatus(candidates: CodeforcesStatusCandidate[]) 
     const submission: Submission = {
       platform: 'codeforces', title: item.title, slug: item.problemId, id: candidate.submissionId,
       url: item.problemUrl, language: item.language, code: item.code, timestamp: candidate.submittedAt,
+      acceptanceTimestamp: candidate.submittedAt, timestampKind: 'verified-acceptance', capturedAt: item.capturedAt,
     };
     try {
       await sync(submission);
@@ -126,21 +136,49 @@ async function processCodeforcesStatus(candidates: CodeforcesStatusCandidate[]) 
   return { matched };
 }
 
-async function existingSolution(client: GitHubClient, destination: SyncDestination, url: string, path?: string) {
+type ExistingSolution = { path: string; confirmed: boolean; sha?: string; identical?: boolean; timestamp?: number; timestampKind?: 'verified-acceptance' | 'live-observed' | 'capture-estimate' | 'unavailable' };
+
+async function existingSolution(client: GitHubClient, destination: SyncDestination, url: string, path?: string, source?: string): Promise<ExistingSolution | undefined> {
   const problem = problemFromUrl(url);
   const sameLanguage = (entry: { language: string; path: string }) => !path ||
     (path.endsWith('.txt') && entry.path.endsWith('.txt') ? path.split('/').at(-1) === entry.path.split('/').at(-1) :
-      languageLabel(entry.language, entry.path) === languageLabel(undefined, path));
+      languageIdentity(entry.language) === languageIdentity(languageLabel(undefined, path)));
   if (problem) {
     const key = problemId(problem);
     const progress = await fetchProgress(client, destination);
     const entry = progress.entries.find(item => problemId(item) === key && sameLanguage(item));
-    if (entry) return { path: entry.path, confirmed: true };
+    if (entry) {
+      const file = await client.conditionalFile(destination.repository, entry.path, destination.branch);
+      // A progress row alone is not proof that the file still exists. A
+      // confirmed missing blob must be allowed to be recreated only by the
+      // current accepted submission, rather than being reported Already Solved.
+      if (file.status === 'found') return { path: entry.path, confirmed: true, sha: file.sha, identical: source !== undefined && file.text === source, timestamp: entry.timestamp, timestampKind: entry.timestampKind };
+      // Legacy progress had no provenance marker and may point to a file that
+      // GitHub's contents endpoint cannot read during a transient/catalog
+      // migration. Keep that conservative behaviour; newly written records
+      // with explicit provenance are eligible for verified deletion recovery.
+      if (!entry.timestampKind) return { path: entry.path, confirmed: true, timestamp: entry.timestamp, timestampKind: entry.timestampKind };
+      // Continue to the repository tree/catalog. If it also cannot prove the
+      // path exists, the current accepted submission may recreate it.
+    }
   }
   const catalog = await readSolutionCatalog(client, destination);
   const entry = problem && await findCatalogProblem(client, destination, catalog, problem);
-  if (entry && sameLanguage(entry)) return { path: entry.path, confirmed: true };
-  if (path && catalog.occupied.has(path)) return { path, confirmed: false };
+  if (entry && sameLanguage(entry)) {
+    // The tree listing is a verified existence check and is also the source
+    // of legacy/imported catalog entries. Prefer its SHA so a mocked or
+    // transient contents lookup cannot turn a known file into a false
+    // deletion; a later tree refresh still detects an actual deletion.
+    const listed = catalog.files.get(entry.path);
+    const file = await client.conditionalFile(destination.repository, entry.path, destination.branch);
+    if (file.status === 'found') return { path: entry.path, confirmed: true, sha: file.sha, identical: source !== undefined && file.text === source, timestamp: entry.timestamp };
+    return listed ? { path: entry.path, confirmed: true, timestamp: entry.timestamp } :
+      (!entry.timestampKind ? { path: entry.path, confirmed: true, timestamp: entry.timestamp } : undefined);
+  }
+  if (path && catalog.occupied.has(path)) {
+    const file = await client.conditionalFile(destination.repository, path, destination.branch);
+    return file.status === 'found' ? { path, confirmed: false, sha: file.sha, identical: source !== undefined && file.text === source } : { path, confirmed: false };
+  }
 }
 
 async function skipExisting(record: SyncRecord, destination: SyncDestination, found: { path: string; confirmed: boolean }) {
@@ -149,8 +187,18 @@ async function skipExisting(record: SyncRecord, destination: SyncDestination, fo
     id: record.id,
     status: 'skipped',
     reason: found.confirmed ? 'already-solved' : 'path-in-use',
+    outcome: found.confirmed ? 'already-synced' as const : 'unknown-failure' as const,
+    recoveryClass: 'resolved' as const,
     commitUrl: solutionUrl(destination, found.path),
   } as const;
+}
+
+const isSqlSubmission = (submission: Submission) => languageIdentity(submission.language).toLowerCase().startsWith('sql:') ||
+  /\b(?:sql|mysql|postgres(?:ql)?|m(?:icrosoft )?sql server|oracle(?: sql)?|sqlite|pl\/sql|t-sql)\b/i.test(submission.language);
+
+async function allocateSqlPath(client: GitHubClient, destination: SyncDestination, basePath: string, submission: Submission) {
+  const catalog = await readSolutionCatalog(client, destination);
+  return dialectSpecificPath(basePath, submission.language, catalog.occupied);
 }
 
 async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
@@ -172,21 +220,37 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
   const message = commitMessage(settings.commitTemplate, submission);
   const queuedPath = record.path;
   const hasPlatformFolder = queuedPath?.split('/').slice(0, -2).includes(platformLabel(submission.platform));
-  const path = queuedPath && (record.commitSha || record.writeBranch || hasPlatformFolder)
+  let path = queuedPath && (record.commitSha || record.writeBranch || hasPlatformFolder)
     ? queuedPath
     : solutionPath(submission, settings);
   record.error = undefined;
   try {
     if (!record.commitSha) {
-      const existing = await existingSolution(client, destination, submission.url, path);
-      if (existing) return skipExisting(record, destination, existing);
-      if (queuedPath && queuedPath !== path) {
-        const previous = await existingSolution(client, destination, submission.url, queuedPath);
-        if (previous) return skipExisting(record, destination, previous);
+      let existingSha: string | undefined;
+      let existing = await existingSolution(client, destination, submission.url, path, submission.code);
+      // A legacy or user-managed .sql file has no trustworthy dialect. Keep it
+      // intact and allocate a deterministic dialect suffix for the new source.
+      if (isSqlSubmission(submission) && !record.pathResolved && existing && !existing.confirmed) {
+        path = await allocateSqlPath(client, destination, path, submission);
+        existing = await existingSolution(client, destination, submission.url, path, submission.code);
+      }
+      if (isSqlSubmission(submission) && !record.pathResolved) {
+        record.path = path;
+        record.pathResolved = true;
+        await storage.savePending(record);
+      }
+      // If the source cannot be read safely, preserve the established
+      // conservative behavior and do not overwrite a known solution.
+      if (existing && (!existing.sha || !shouldReplaceExistingSolution({ identical: Boolean(existing.identical), existingAcceptanceAt: existing.timestampKind === 'live-observed' || existing.timestampKind === 'capture-estimate' || existing.timestampKind === 'unavailable' ? undefined : existing.timestamp, incomingAcceptanceAt: submission.timestampKind === 'live-observed' || submission.timestampKind === 'capture-estimate' || submission.timestampKind === 'unavailable' ? undefined : acceptedTimestamp(submission) }))) return skipExisting(record, destination, existing);
+      existingSha = existing?.sha;
+      if (queuedPath && queuedPath !== path && !(isSqlSubmission(submission) && record.pathResolved)) {
+        const previous = await existingSolution(client, destination, submission.url, queuedPath, submission.code);
+        if (previous && (!previous.sha || !shouldReplaceExistingSolution({ identical: Boolean(previous.identical), existingAcceptanceAt: previous.timestampKind === 'live-observed' || previous.timestampKind === 'capture-estimate' || previous.timestampKind === 'unavailable' ? undefined : previous.timestamp, incomingAcceptanceAt: submission.timestampKind === 'live-observed' || submission.timestampKind === 'capture-estimate' || submission.timestampKind === 'unavailable' ? undefined : acceptedTimestamp(submission) }))) return skipExisting(record, destination, previous);
+        existingSha ||= previous?.sha;
       }
       let result;
       try {
-        result = await client.putOnce(repository, path, record.writeBranch ?? baseBranch, submission.code, message);
+        result = await client.putOnce(repository, path, record.writeBranch ?? baseBranch, submission.code, message, existingSha);
       } catch (error) {
         const putMessage = error instanceof Error ? error.message : String(error);
         if (record.writeBranch || !(error instanceof GitHubError) ||
@@ -231,20 +295,35 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
       await storage.savePending(record);
     }
     record.syncedAt = Date.now();
-    const completed = { ...record, status: 'success', writeBranch: undefined } as const;
+    const completed = { ...record, status: 'success', syncOutcome: 'uploaded' as const, recoveryClass: 'resolved' as const, lastConfirmedOutcome: 'uploaded' as const, writeBranch: undefined } as const;
     const prior = record.writeBranch ? [] : await storage.history();
     const progressBranch = record.writeBranch ?? baseBranch;
-    await publishProgress(client, destination, localProgress([completed, ...prior], destination), progressBranch);
+    await publishProgress(client, destination, localProgress([completed, ...prior], destination), progressBranch, async (previous, entries) => {
+      try {
+        const beforeEntries = mergeProgress(previous, localProgress(prior, destination));
+        const now = Date.now();
+        await storage.recordSyncAchievements({
+          account: destination.login,
+          scope: progressKey(destination),
+          before: achievementSnapshot(beforeEntries, now),
+          after: achievementSnapshot(entries, now),
+          now,
+        });
+      } catch {
+        // Achievement accounting is best-effort and must never fail a saved solution.
+      }
+    });
     if (record.writeBranch && !record.commitUrl?.includes('/pull/')) {
       await updateProgressReadme(client, destination, settings.rootFolder, progressBranch).catch(() => {});
       const pr = await client.createPr(repository, message, record.writeBranch, baseBranch);
       record.commitUrl = pr.html_url;
     }
   } catch (error) {
-    const { attempts, retryAt, failure } = retrySchedule(error, record.attempts);
+    const { attempts, retryAt, failure } = retrySchedule(error, record.attempts, Date.now(), Math.random);
     const detail = failure.message;
     await storage.savePending({ ...record, attempts, retryAt, rateLimitedUntil: failure.retryAt,
-      recovery: failure.recovery, status: 'pending', error: detail });
+      recovery: failure.recovery, syncOutcome: failure.outcome, recoveryClass: failure.recoveryClass,
+      lastConfirmedOutcome: record.lastConfirmedOutcome, status: 'pending', error: detail });
     await storage.add({ ...record, status: 'failed', error: detail });
     if (settings.notifyFailure) {
       await notify("Aqua couldn't sync", `${submission.title}: ${detail}`).catch(() => {});
@@ -253,6 +332,9 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
   }
 
   record.status = 'success';
+  record.syncOutcome = 'uploaded';
+  record.recoveryClass = 'resolved';
+  record.lastConfirmedOutcome = 'uploaded';
   record.retryAt = undefined;
   record.recovery = undefined;
   await storage.add(record);
@@ -269,6 +351,7 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
 async function retryPending(id: string) {
   const record = (await storage.pending()).find(item => item.id === id);
   if (!record) throw new Error('Pending sync not found.');
+  if (!isRecoverablePending(record, false)) throw new Error('This pending sync is incomplete and was not retried. Resubmit the accepted solution.');
   const auth = await storage.auth();
   if (!auth) throw new Error('Connect your GitHub account first.');
   const settings = await storage.settings();
@@ -283,7 +366,11 @@ async function retryPending(id: string) {
 
 async function retryAllPending(settings: Settings, auth: Auth, restored = false) {
   if (!settings.autoSync) return;
-  for (const record of await storage.pending()) {
+  const pending = (await storage.pending())
+    .filter(record => record.recoveryClass !== 'ineligible')
+    .sort((a, b) => (a.retryAt ?? 0) - (b.retryAt ?? 0) || a.timestamp - b.timestamp || a.id.localeCompare(b.id));
+  for (const record of pending) {
+    if (!isRecoverablePending(record)) continue;
     const platform = record.submission.platform || 'leetcode';
     const now = Date.now();
     const due = (record.rateLimitedUntil ?? 0) <= now &&
@@ -292,12 +379,17 @@ async function retryAllPending(settings: Settings, auth: Auth, restored = false)
     if (due && settings.enabledPlatforms?.[platform] !== false && matchesSyncDestination(record.destination, auth.login, settings)) {
       try {
         await syncPending(record, settings, auth);
-      } catch (error) {
-        const failure = syncFailure(error);
-        if (failure.recovery || failure.transient) break;
-      }
+      } catch { /* one destination failure must not starve unrelated eligible records */ }
     }
   }
+}
+
+function isRecoverablePending(record: SyncRecord, requireDestination = true): boolean {
+  const submission = record?.submission;
+  return Boolean(record?.id && submission && typeof submission.slug === 'string' && submission.slug &&
+    typeof submission.language === 'string' && submission.language && typeof submission.code === 'string' && submission.code &&
+    Number.isFinite(submission.timestamp) && submission.timestamp > 0 &&
+    (!requireDestination || Boolean(record.destination?.login && record.destination.repository && record.destination.branch)));
 }
 const iconUpdates = new Map<number, number>();
 let iconEpoch = 0;
@@ -432,6 +524,24 @@ function selectedDestination(auth: Auth | null, settings: Settings): SyncDestina
   if (auth && settings.repository && settings.branch && !isAquaProject(settings.repository)) {
     return { login: auth.login, repository: settings.repository, branch: settings.branch };
   }
+}
+
+function achievementSummary(
+  achievementRecords: Awaited<ReturnType<typeof storage.achievementRecords>>,
+  destination: SyncDestination | undefined,
+  key: string | undefined,
+  entries: readonly ProgressEntry[],
+) {
+  const scoped = destination
+    ? achievementRecords.filter(record => record.account === destination.login && record.scope === key)
+    : [];
+  const snapshot = achievementSnapshot(entries);
+  return {
+    records: scoped,
+    pending: scoped.some(record => record.state === 'queued' || record.state === 'claimed'),
+    snapshot,
+    next: nextMilestones(snapshot),
+  };
 }
 
 async function updateProgressReadme(client: GitHubClient, destination: SyncDestination, rootFolder: string, branch = destination.branch) {
@@ -759,11 +869,32 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         const client = new GitHubClient(auth);
         const repo = await client.repository(destination.repository);
         if (repo.full_name.toLowerCase() !== destination.repository.toLowerCase()) {
-          throw new GitHubError(460, 'The repository moved to ' + repo.full_name + '. Select it before syncing again.');
+          // GitHub can redirect an old repository name after a rename. Only
+          // follow it when the immutable repository id recorded at selection
+          // time proves it is the same destination; a same-name repository is
+          // never accepted as a replacement.
+          if (!settings.repositoryId || repo.id !== settings.repositoryId) {
+            throw new GitHubError(460, 'The repository moved to ' + repo.full_name + '. Select it before syncing again.');
+          }
+          await storage.rebindRepository(destination.repository, repo.full_name);
+          const renamed = { ...settings, repository: repo.full_name };
+          await storage.saveSettings(renamed);
+        } else if (repo.id && repo.id !== settings.repositoryId) {
+          await storage.saveSettings({ ...settings, repositoryId: repo.id });
         }
         requireWritableRepository(repo);
+        const currentSettings = await storage.settings();
+        if (!currentSettings.branchExplicit && currentSettings.branch === currentSettings.defaultBranch &&
+            repo.default_branch && repo.default_branch !== currentSettings.defaultBranch) {
+          await storage.saveSettings({ ...currentSettings, branch: repo.default_branch, defaultBranch: repo.default_branch });
+          void notifyCapture();
+        } else if (repo.default_branch && repo.default_branch !== currentSettings.defaultBranch) {
+          await storage.saveSettings({ ...currentSettings, defaultBranch: repo.default_branch });
+        }
+        const linkedSettings = await storage.settings();
+        const linkedDestination = selectedDestination(auth, linkedSettings) ?? destination;
         try {
-          await client.branchHead(destination.repository, destination.branch);
+          await client.branchHead(linkedDestination.repository, linkedDestination.branch);
         } catch (error) {
           if (error instanceof GitHubError && error.status === 404) {
             throw new GitHubError(404, 'The selected branch is unavailable. Restore it or select an existing branch.');
@@ -771,35 +902,46 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
           throw error;
         }
         if (message.restore) {
-          await retryAllPending(settings, auth, true);
-          await ensureRepoReady(client, destination, settings);
+          await retryAllPending(linkedSettings, auth, true);
+          await ensureRepoReady(client, linkedDestination, linkedSettings);
         }
         const blocked = (await storage.pending()).find(record => record.recovery &&
-          matchesSyncDestination(record.destination, auth.login, destination));
+          matchesSyncDestination(record.destination, auth.login, linkedDestination));
         return blocked ? { error: blocked.error, recovery: blocked.recovery } : { ok: true };
       });
     case 'GET_SETUP_STATE': {
-      const [settings, auth, history, githubConnection] = await Promise.all([
+      const [settings, auth, history, githubConnection, achievementRecords] = await Promise.all([
         storage.settings(), storage.auth(), storage.history(), githubConnectionState(),
-      ]);
-      const destination = selectedDestination(auth, settings);
-      const cached = destination ? await storage.progress(progressKey(destination)) : undefined;
-      const localDates = history.filter(record => record.status === 'success' &&
-        !!destination && matchesSyncDestination(record.destination, destination.login, destination))
-        .map(record => record.syncedAt ?? 0);
-      const lastSyncedAt = Math.max(0, ...localDates, ...(cached?.entries ?? []).map(entry => entry.syncedAt ?? 0)) || null;
-      return { settings, auth: auth ? { login: auth.login, displayName: auth.displayName, avatarUrl: auth.avatarUrl } : null, lastSyncedAt, githubConnection };
-    }
-    case 'GET_STATE': {
-      const [settings, auth, history, pending, githubConnection] = await Promise.all([
-        storage.settings(), storage.auth(), storage.history(), storage.pending(), githubConnectionState(),
+        message.includeAchievements ? storage.achievementRecords() : Promise.resolve([]),
       ]);
       const destination = selectedDestination(auth, settings);
       const key = destination && progressKey(destination);
       const cached = key ? await storage.progress(key) : undefined;
-      const progress = destination
-        ? progressRecords(progressWithCatalog(mergeProgress(cached?.entries ?? [], localProgress(history, destination)), cached?.catalog ?? []), destination)
+      const entries = message.includeAchievements && destination
+        ? progressWithCatalog(mergeProgress(cached?.entries ?? [], localProgress(history, destination)), cached?.catalog ?? [])
         : [];
+      const localDates = history.filter(record => record.status === 'success' &&
+        !!destination && matchesSyncDestination(record.destination, destination.login, destination))
+        .map(record => record.syncedAt ?? 0);
+      const lastSyncedAt = Math.max(0, ...localDates, ...(cached?.entries ?? []).map(entry => entry.syncedAt ?? 0)) || null;
+      return {
+        settings, auth: auth ? { login: auth.login, displayName: auth.displayName, avatarUrl: auth.avatarUrl } : null,
+        lastSyncedAt, githubConnection,
+        ...(message.includeAchievements ? { achievements: achievementSummary(achievementRecords, destination, key, entries) } : {}),
+      };
+    }
+    case 'GET_STATE': {
+      const [settings, auth, history, pending, githubConnection, achievementRecords] = await Promise.all([
+        storage.settings(), storage.auth(), storage.history(), storage.pending(), githubConnectionState(),
+        storage.achievementRecords(),
+      ]);
+      const destination = selectedDestination(auth, settings);
+      const key = destination && progressKey(destination);
+      const cached = key ? await storage.progress(key) : undefined;
+      const entries = destination
+        ? progressWithCatalog(mergeProgress(cached?.entries ?? [], localProgress(history, destination)), cached?.catalog ?? [])
+        : [];
+      const progress = destination ? progressRecords(entries, destination) : [];
       const withoutCode = (record: SyncRecord) => {
         const { code: _code, description: _description, ...submission } = record.submission;
         return { ...record, submission };
@@ -808,6 +950,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         settings, auth: auth ? { login: auth.login, displayName: auth.displayName, avatarUrl: auth.avatarUrl } : null,
         history: history.map(withoutCode), pending: pending.map(withoutCode),
         progress, progressKey: key, progressVerifiedAt: cached?.verifiedAt, githubConnection,
+        achievements: achievementSummary(achievementRecords, destination, key, entries),
       };
     }
     case 'REFRESH_PROGRESS':
@@ -817,6 +960,26 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       return { ok: true };
     case 'OPEN_SYNC_RECOVERY':
       await chrome.tabs.create({ url: chrome.runtime.getURL(`aqua.html?focus=${message.target}`) });
+      return { ok: true };
+    case 'CLAIM_ACHIEVEMENT':
+      return serialize(async () => {
+        if (sender.tab?.id === undefined) return { pending: false };
+        const owner = `tab:${sender.tab.id}`;
+        const visible = Boolean(message.visible && sender.tab.active !== false);
+        const result = await storage.claimAchievement(owner, visible);
+        const event = result.event;
+        return {
+          event: event ? {
+            id: event.id, category: event.category, threshold: event.threshold, earnedAt: event.earnedAt,
+          } : undefined,
+          pending: result.pending,
+        };
+      });
+    case 'ACK_ACHIEVEMENT':
+      await serialize(() => storage.acknowledgeAchievement(message.id, `tab:${sender.tab?.id ?? 'unknown'}`));
+      return { ok: true };
+    case 'RELEASE_ACHIEVEMENT':
+      await serialize(() => storage.releaseAchievement(message.id, `tab:${sender.tab?.id ?? 'unknown'}`));
       return { ok: true };
     case 'GET_CAPTURE_STATE': {
       const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);
@@ -846,7 +1009,10 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       const client = new GitHubClient(auth);
       const progress = await fetchProgress(client, destination).catch(() => undefined);
       const fromProgress = progress?.entries.find(entry => problemId(entry) === problemId(problem));
-      if (fromProgress) return { commitUrl: solutionUrl(destination, fromProgress.path) };
+      if (fromProgress) {
+        const file = await client.conditionalFile(destination.repository, fromProgress.path, destination.branch).catch(() => undefined);
+        if (file?.status === 'found') return { commitUrl: solutionUrl(destination, fromProgress.path) };
+      }
       const existing = await findCatalogProblem(client, destination, await readSolutionCatalog(client, destination), problem);
       return existing ? { commitUrl: solutionUrl(destination, existing.path) } : {};
     }
@@ -908,7 +1074,8 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         });
         if ((await storage.auth())?.token !== auth.token) throw new Error('The repository was created. Select it after reconnecting the original GitHub account.');
         const settings = await storage.settings();
-        await storage.saveSettings({ ...settings, repository: repo.full_name, branch: repo.default_branch });
+        await storage.saveSettings({ ...settings, repository: repo.full_name, branch: repo.default_branch,
+          repositoryId: repo.id, defaultBranch: repo.default_branch, branchExplicit: false });
         void notifyCapture();
         reply(repo);
         // Keep setup serialized with later uploads, but report creation once the destination is saved.
@@ -967,7 +1134,8 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
             previousRepository: previous.repository, previousBranch: previous.branch };
         }
         if ((await storage.auth())?.token !== auth.token) throw new Error('Your GitHub account changed. Try again.');
-        const settings = { ...await storage.settings(), repository, branch };
+        const settings = { ...await storage.settings(), repository, branch,
+          repositoryId: repo.id, defaultBranch: repo.default_branch, branchExplicit: Boolean(message.branch) };
         let warning: string | undefined;
         try {
           await ensureRepoReady(client, { login: auth.login, repository, branch }, settings);
@@ -991,10 +1159,13 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
     case 'CODEFORCES_CAPTURED':
       return serialize(async () => {
         const settings = await storage.settings();
-        if (!settings.enabledPlatforms.codeforces) return { status: 'disabled' };
+        if (!settings.enabledPlatforms.codeforces) return { status: 'disabled', outcome: 'capture-disabled' as const, recoveryClass: 'ineligible' as const };
         const pending = message.pending;
         if (pending.code.length > 512 * 1024) throw new Error('Codeforces source is too large to queue safely.');
         await storage.saveCodeforcesPending(pending);
+        // A regular-practice submission is queued while its verdict is checked;
+        // contest-held submissions never reach this handler (the adapter rejects
+        // them before capture), so they cannot be reported as synchronised.
         return { status: 'pending' };
       });
     case 'CODEFORCES_STATUS':
@@ -1010,8 +1181,8 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
           }
         }
         const platform = message.submission.platform || 'leetcode';
-        if (settings.enabledPlatforms?.[platform] === false) return { status: 'disabled' };
-        if (!settings.autoSync) return { status: 'paused' };
+        if (settings.enabledPlatforms?.[platform] === false) return { status: 'disabled', outcome: 'capture-disabled' as const, recoveryClass: 'ineligible' as const };
+        if (!settings.autoSync) return { status: 'paused', outcome: 'capture-disabled' as const, recoveryClass: 'ineligible' as const };
         const { description: _description, ...submission } = message.submission;
         return sync(submission);
       });
@@ -1062,6 +1233,9 @@ function canSend(message: Message, sender: chrome.runtime.MessageSender) {
   if (message.type === 'CODEFORCES_CAPTURED' || message.type === 'CODEFORCES_STATUS') {
     return sender.frameId === 0 && /^https:\/\/codeforces\.com\/problemset\/(?:problem\/\d+\/[^/?#]+|submit|status)(?:[/?#]|$)/.test(sender.url);
   }
+  if (message.type === 'CLAIM_ACHIEVEMENT' || message.type === 'ACK_ACHIEVEMENT' || message.type === 'RELEASE_ACHIEVEMENT') {
+    return sender.frameId === 0 && sender.tab?.id !== undefined && Boolean(problemFromUrl(sender.url));
+  }
   return extensionPage;
 }
 
@@ -1080,6 +1254,9 @@ chrome.runtime.onMessage.addListener((raw, sender, respond) => {
   };
   void trustedStorage.then(() => handleMessage(raw, sender, reply)).then(reply, error => {
     const failure = syncFailure(error);
+    // Keep the established message contract stable. Structured diagnostics are
+    // retained on the destination-scoped pending record rather than exposed to
+    // content pages or UI surfaces.
     reply({ error: failure.message, ...(failure.recovery && { recovery: failure.recovery }) });
   }).finally(() => {
     activeMessages--;

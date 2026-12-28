@@ -3,7 +3,10 @@ import { CodeChefAdapter } from '../src/content/codechef/adapter';
 import { GeeksforGeeksAdapter } from '../src/content/geeksforgeeks/adapter';
 import { HackerRankAdapter } from '../src/content/hackerrank/adapter';
 import { LeetCodeAdapter } from '../src/content/leetcode/adapter';
-import { CodeforcesAdapter, codeforcesProblemFromUrl, isVerifiedCodeforcesAcceptance, parseCodeforcesTimestamp } from '../src/content/codeforces/adapter';
+import { CodeforcesAdapter, codeforcesProblemFromUrl, isCodeforcesContestUrl, isCodeforcesGymUrl, isVerifiedCodeforcesAcceptance, parseCodeforcesTimestamp } from '../src/content/codeforces/adapter';
+import { Code360Adapter } from '../src/content/code360/adapter';
+import { TakeYouForwardAdapter } from '../src/content/takeuforward/adapter';
+import { problemKey } from '../src/content/observe-submission';
 import { defaults, isMessage, type Platform, type Submission } from '../src/shared/types';
 import { commitMessage, portfolioAssets, portfolioMetadata, portfolioMetadataPath, readme, repoReadme, solutionPath } from '../src/shared/utils';
 
@@ -20,6 +23,34 @@ const sample = (platform: Platform, overrides: Partial<Submission> = {}): Submis
 });
 
 describe('multi-platform sync helpers', () => {
+  it.each([
+    ['https://leetcode.com/problems/two-sum/description/', 'two-sum'],
+    ['https://www.leetcode.com/problems/two-sum/description/', 'two-sum'],
+    ['https://www.geeksforgeeks.org/problems/two-sum/1', 'two-sum'],
+    ['https://www.codechef.com/problems/TEST', 'TEST'],
+    ['https://www.hackerrank.com/challenges/two-sum/problem', 'two-sum'],
+    ['https://codeforces.com/problemset/problem/1/A', '1A'],
+    ['https://neetcode.io/problems/dynamic-array/question', 'dynamic-array'],
+    ['https://takeuforward.org/problems/two-sum', 'two-sum'],
+    ['https://code360.com/problems/two-sum', 'two-sum'],
+  ])('resolves a stable entry key for %s', (url, expected) => {
+    vi.stubGlobal('location', new URL(url));
+    expect(problemKey()).toBe(expected);
+    vi.unstubAllGlobals();
+  });
+  it('keeps Code360 and Take You Forward scoped to coding routes', () => {
+    vi.stubGlobal('location', new URL('https://code360.com/settings'));
+    expect(new Code360Adapter().isPage()).toBe(false);
+    vi.stubGlobal('location', new URL('https://code360.com/problems/two-sum'));
+    expect(new Code360Adapter().isPage()).toBe(true);
+    vi.stubGlobal('location', new URL('https://takeuforward.org/dashboard'));
+    expect(new TakeYouForwardAdapter().isPage()).toBe(false);
+    vi.stubGlobal('location', new URL('https://takeuforward.org/problems/two-sum'));
+    expect(new TakeYouForwardAdapter().isPage()).toBe(true);
+    vi.stubGlobal('location', new URL('https://www.leetcode.com/problems/two-sum/description/'));
+    expect(new LeetCodeAdapter().isPage()).toBe(true);
+    vi.unstubAllGlobals();
+  });
   it.each([
     [new LeetCodeAdapter(), '[data-e2e-locator="submission-result"]', 'Accepted'],
     [new GeeksforGeeksAdapter(), '[class*="problems_problem_solved_successfully__"] h3', 'Problem Solved Successfully'],
@@ -169,7 +200,7 @@ describe('multi-platform sync helpers', () => {
     const first = portfolioMetadata('owner', 'owner/solutions', [record]);
     expect(first).toBe(portfolioMetadata('owner', 'owner/solutions', [record]));
     expect(first).toContain('"schemaVersion": 1');
-    expect(first).toContain('"generatorVersion": "1.5.0"');
+    expect(first).toContain('"generatorVersion": "2.0.0"');
     expect(portfolioMetadataPath).toBe('.aqua/portfolio-metadata.json');
     expect(portfolioAssets('owner', 'owner/solutions', [record])['.aqua/coding-milestones.svg']).toContain('10K');
     expect(repoReadme('owner', 'owner/solutions', [record])).toContain('.aqua/coding-milestones-dark.svg');
@@ -233,6 +264,15 @@ describe('multi-platform sync helpers', () => {
     vi.stubGlobal('location', { hostname: 'codeforces.com', pathname: '/problemset/problem/4/A', search: '' });
     expect(new CodeforcesAdapter().isPage()).toBe(true);
     expect(codeforcesProblemFromUrl('https://codeforces.com/problemset/problem/4/A')).toMatchObject({ contestId: '4', problemIndex: 'A', problemId: '4A' });
+    // Contest routes are intentionally outside the regular-practice adapter;
+    // they must not be captured as ordinary eligible submissions.
+    vi.stubGlobal('location', { hostname: 'codeforces.com', pathname: '/contest/4/problem/A', search: '' });
+    expect(new CodeforcesAdapter().isPage()).toBe(false);
+    expect(isCodeforcesContestUrl('https://codeforces.com/contest/4/problem/A')).toBe(true);
+    expect(isCodeforcesGymUrl('https://codeforces.com/gym/4/problem/A')).toBe(true);
+    vi.stubGlobal('location', { hostname: 'codeforces.com', pathname: '/gym/4/problem/A', search: '' });
+    expect(new CodeforcesAdapter().isPage()).toBe(false);
+    expect(isCodeforcesGymUrl()).toBe(true);
     vi.stubGlobal('location', { hostname: 'codeforces.com', pathname: '/problemset/submit', search: '' });
     expect(new CodeforcesAdapter().isPage()).toBe(true);
     vi.stubGlobal('location', { hostname: 'codeforces.com', pathname: '/problemset/status', search: '?my=on' });

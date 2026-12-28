@@ -8,8 +8,18 @@ import { hackerRankLayoutChanged, placeHackerRankPill } from './hackerrank/place
 import { LeetCodeAdapter } from './leetcode/adapter';
 import { CodeforcesAdapter } from './codeforces/adapter';
 import { problemKey } from './observe-submission';
+import { createTrailingFrameScheduler, isCurrentLifecycleRequest, routeSignature, shouldRemountPill, shouldRepairDetachedPill } from './lifecycle';
+import { canShowMotivationalQuote, ENTRY_QUOTE, IDLE_CLICK_QUOTE, festivalGreetingDuration, motivationalKind, stateAfterFestival, type EntryVerification } from './pill-behavior';
+import { contentSeasonalEvent } from './seasonal-calendar';
+import {
+  achievementCopy,
+  ACHIEVEMENT_SOLUTION_DURATION_MS,
+  ACHIEVEMENT_STREAK_DURATION_MS,
+  SYNCED_BEFORE_ACHIEVEMENT_MS,
+  type AchievementCategory,
+} from '../shared/achievements';
 import type { PlatformAdapter } from './types';
-import type { CodeforcesPendingSubmission, CodeforcesStatusCandidate, SyncRecord, SyncRecovery } from '../shared/types';
+import type { CodeforcesPendingSubmission, CodeforcesStatusCandidate, SyncOutcomeCode, SyncRecord, SyncRecovery, SyncRecoveryClass } from '../shared/types';
 
 let hackerRankPill: HTMLElement | undefined;
 let seasonalTimer: ReturnType<typeof setTimeout> | undefined;
@@ -17,6 +27,7 @@ let seasonalGreetingTimer: ReturnType<typeof setTimeout> | undefined;
 let hoverExpandTimer: ReturnType<typeof setTimeout> | undefined;
 let hoverCollapseTimer: ReturnType<typeof setTimeout> | undefined;
 let greetedFestivalProblem = '';
+let festivalGreetingStartedAt = 0;
 const activePill = () => hackerRankPill ?? document.getElementById('aqua-push-pill');
 
 // Keep the existing status affordance visible on newly audited platforms
@@ -36,6 +47,14 @@ function passivePlatform(): string | undefined {
 }
 
 const FESTIVAL_PILL_STYLES: Record<string, { accent: string; surface: string; accessory: string; filter: string }> = {
+  'republic-day': { accent: '#38bdf8', surface: 'rgba(5, 85, 150, .5)', accessory: '🇮🇳', filter: 'hue-rotate(185deg) saturate(1.25)' },
+  'independence-day': { accent: '#4ade80', surface: 'rgba(20, 100, 55, .5)', accessory: '🪁', filter: 'hue-rotate(80deg) saturate(1.3)' },
+  'children-day': { accent: '#38bdf8', surface: 'rgba(5, 85, 150, .5)', accessory: '🧒', filter: 'hue-rotate(185deg) saturate(1.25)' },
+  'eid-ul-fitr': { accent: '#2dd4bf', surface: 'rgba(13, 94, 88, .5)', accessory: '🌙', filter: 'hue-rotate(150deg) saturate(1.2)' },
+  'buddha-purnima': { accent: '#c084fc', surface: 'rgba(88, 28, 135, .5)', accessory: '🪷', filter: 'hue-rotate(255deg) saturate(1.25)' },
+  onam: { accent: '#4ade80', surface: 'rgba(20, 100, 55, .5)', accessory: '🚣', filter: 'hue-rotate(80deg) saturate(1.3)' },
+  'govardhan-puja': { accent: '#4ade80', surface: 'rgba(20, 100, 55, .5)', accessory: '🏔️', filter: 'hue-rotate(80deg) saturate(1.3)' },
+  'bhai-dooj': { accent: '#fb7185', surface: 'rgba(136, 19, 55, .5)', accessory: '🪔', filter: 'hue-rotate(325deg) saturate(1.3)' },
   christmas: { accent: '#ff86b2', surface: 'rgba(115, 21, 70, .52)', accessory: '🎄', filter: 'hue-rotate(305deg) saturate(1.5)' },
   'new-year': { accent: '#b889ff', surface: 'rgba(68, 28, 132, .52)', accessory: '🎆', filter: 'hue-rotate(245deg) saturate(1.35)' },
   sankranti: { accent: '#ffb52e', surface: 'rgba(112, 55, 0, .52)', accessory: '🪁', filter: 'hue-rotate(25deg) saturate(1.45)' },
@@ -51,25 +70,6 @@ const FESTIVAL_PILL_STYLES: Record<string, { accent: string; surface: string; ac
   diwali: { accent: '#ffd34d', surface: 'rgba(119, 68, 0, .52)', accessory: '🪔', filter: 'hue-rotate(35deg) saturate(1.45)' },
 };
 
-// Content scripts are classic scripts (MV3 does not load them as ES modules).
-// Keep this tiny, dependency-free calendar here so seasonal decoration can
-// never prevent the core pill from mounting. The dashboard uses the richer
-// shared registry; these windows mirror its public festival boundaries.
-function contentSeasonalEvent(now: Date) {
-  const month = now.getMonth() + 1;
-  const day = now.getDate();
-  if ((month === 12 && day === 31) || (month === 1 && day <= 4)) {
-    return { festival: 'new-year', greeting: '🎉 Happy New Year 2027 🎆', boundary: new Date(month === 12 ? now.getFullYear() + 1 : now.getFullYear(), 0, 5) };
-  }
-  if (month === 12 && day >= 19) {
-    return { festival: 'christmas', greeting: '🎄 Merry Christmas 🎅', boundary: new Date(now.getFullYear() + 1, 0, 1) };
-  }
-  if (month === 1 && day >= 12 && day <= 18) {
-    return { festival: 'sankranti', greeting: '🪁 Happy Sankranti & Pongal 🌾', boundary: new Date(now.getFullYear(), 0, 19) };
-  }
-  return undefined;
-}
-
 function refreshFestivalPill(pill: HTMLElement, greet = false) {
   // Seasonal decoration is optional. Never let a calendar/style failure block
   // the core pill mount on a coding platform (especially during cold starts).
@@ -79,8 +79,10 @@ function refreshFestivalPill(pill: HTMLElement, greet = false) {
     const festival = event?.festival;
     const style = festival ? FESTIVAL_PILL_STYLES[festival] : undefined;
     if (!style || !event) {
+      festivalGreetingStartedAt = 0;
       delete pill.dataset.festival;
       delete pill.dataset.festivalAccessory;
+      delete pill.dataset.festivalFlag;
       pill.style.removeProperty('--aqua-festival-accent');
       pill.style.removeProperty('--aqua-festival-surface');
       pill.style.removeProperty('--aqua-festival-filter');
@@ -90,12 +92,16 @@ function refreshFestivalPill(pill: HTMLElement, greet = false) {
     }
     pill.dataset.festival = festival;
     pill.dataset.festivalAccessory = style.accessory;
+    if (festival === 'republic-day') pill.dataset.festivalFlag = 'true'; else delete pill.dataset.festivalFlag;
     pill.style.setProperty('--aqua-festival-accent', style.accent);
     pill.style.setProperty('--aqua-festival-surface', style.surface);
     pill.style.setProperty('--aqua-festival-filter', style.filter);
-    if (greet && pill.dataset.state === 'idle' && currentProblem && greetedFestivalProblem !== `${festival}:${currentProblem}`) {
-      greetedFestivalProblem = `${festival}:${currentProblem}`;
-      const year = new Date().getFullYear() + 1;
+    const greetingKey = currentProblem || location.pathname;
+    if (greet && pill.dataset.state === 'idle' && greetingKey && greetedFestivalProblem !== `${festival}:${greetingKey}`) {
+      greetedFestivalProblem = `${festival}:${greetingKey}`;
+      festivalGreetingStartedAt = Date.now();
+      const nowYear = new Date().getFullYear();
+      const year = festival === 'new-year' && new Date().getMonth() === 11 ? nowYear + 1 : nowYear;
       const greeting = compactFestivalGreeting(festival || '', event.greeting.replace(/2027/g, String(year)));
       setAquaPushState('festival', greeting);
     }
@@ -108,6 +114,7 @@ function refreshFestivalPill(pill: HTMLElement, greet = false) {
     pill.style.removeProperty('--aqua-festival-accent');
     pill.style.removeProperty('--aqua-festival-surface');
     pill.style.removeProperty('--aqua-festival-filter');
+    delete pill.dataset.festivalFlag;
     clearTimeout(seasonalTimer);
     seasonalTimer = undefined;
   }
@@ -115,8 +122,10 @@ function refreshFestivalPill(pill: HTMLElement, greet = false) {
 
 function compactFestivalGreeting(festival: string, greeting: string) {
   const compact: Record<string, string> = {
+    'republic-day': 'Happy Republic Day!', 'independence-day': 'Happy Independence Day!', 'children-day': "Happy Children's Day!", 'eid-ul-fitr': 'Eid Mubarak!',
+    'buddha-purnima': 'Happy Buddha Purnima!', onam: 'Happy Onam!', 'govardhan-puja': 'Happy Govardhan Puja!', 'bhai-dooj': 'Happy Bhai Dooj!',
     christmas: 'Merry Christmas!',
-    'new-year': 'Happy New Year!',
+    'new-year': greeting,
     sankranti: 'Happy Sankranti!',
     'maha-shivaratri': 'Happy Shivaratri!',
     holi: 'Happy Holi!',
@@ -129,7 +138,7 @@ function compactFestivalGreeting(festival: string, greeting: string) {
     dussehra: 'Happy Dussehra!',
     diwali: 'Happy Diwali!',
   };
-  return compact[festival] || greeting.replace(/[🎄🎅🎉🎆🪁🌾🌙🌈🎨🌿🥭🪔🏹🧵💝🦚🪈🐘💃✨]/gu, '').replace(/\s+/g, ' ').trim();
+  return compact[festival] || greeting.replace(/[🎄🎅🎉🎆🪁🌾🌙🌈🎨🌿🥭🪔🏹🧵💝🦚🪈🐘💃✨🪷🌸💜💫🚣🌼🌱🌺🍬🧒🎈🧸]/gu, '').replace(/\s+/g, ' ').trim();
 }
 
 function mountAquaPushPill(platform: string, onManualPush?: () => void) {
@@ -144,6 +153,11 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       to { opacity: 1; transform: scale(1); }
     }
     @keyframes aquaRetrySpin { to { transform: rotate(360deg); } }
+    @keyframes aquaMilestonePop {
+      0% { opacity: 0; transform: scale(.7) translateY(2px); }
+      60% { opacity: 1; transform: scale(1.12) translateY(0); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
     #aqua-push-pill {
       --aqua-pill-height: 36px;
       position: fixed;
@@ -199,7 +213,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
     }
     #aqua-push-pill[data-platform="leetcode"] { top: 58px; }
     #aqua-push-pill[data-platform="codeforces"] { top: auto; left: auto; right: 16px; bottom: 16px; transform: none; }
-    #aqua-push-pill[data-platform="neetcode"] { left: 48%; right: auto; transform: translateX(-50%); }
+    #aqua-push-pill[data-platform="neetcode"], #aqua-push-pill[data-platform="takeuforward"], #aqua-push-pill[data-platform="code360"] { left: 50%; right: auto; transform: translateX(-50%); }
     #aqua-push-pill[data-placement="editor-toolbar"] {
       position: relative;
       inset: auto;
@@ -236,18 +250,39 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       transform: none;
     }
     #aqua-push-pill[data-kind="ready"] { border-color: #0ea5e9; background: rgba(14,165,233,.12); }
+    #aqua-push-pill[data-kind="entry-hint"] { border-color: #22d3ee; background: rgba(8,145,178,.18); color: #cffafe; box-shadow: 0 0 10px rgba(34,211,238,.16); }
+    #aqua-push-pill[data-kind="idle-hint"] { border-color: #c4b5fd; background: rgba(109,40,217,.16); color: #ede9fe; box-shadow: 0 0 10px rgba(196,181,253,.14); }
     #aqua-push-pill[data-kind="syncing"] { border-color: #22c55e; background: rgba(22,163,74,.18); }
     #aqua-push-pill[data-kind="synced"] { border-color: #16a34a; background: rgba(22,163,74,.24); color: #f0fdf4; }
     #aqua-push-pill[data-kind="already-solved"] { border-color: #c084fc; background: rgba(126,34,206,.22); }
     #aqua-push-pill[data-kind="pending"], #aqua-push-pill[data-kind="retrying"] { border-color: #f59e0b; background: rgba(180,83,9,.2); }
     #aqua-push-pill[data-kind="auth-error"], #aqua-push-pill[data-kind="repo-error"], #aqua-push-pill[data-kind="error"] { border-color: #ef4444; background: rgba(185,28,28,.22); color: #fff1f2; box-shadow: 0 0 12px rgba(239,68,68,.24); }
+    #aqua-push-pill[data-kind="achievement"] {
+      border-color: #fbbf24;
+      background: linear-gradient(135deg, rgba(120, 53, 15, .42), rgba(12, 27, 47, .94));
+      color: #fffbeb;
+      box-shadow: 0 0 12px rgba(251, 191, 36, .24);
+    }
+    #aqua-push-pill[data-achievement-category="streak-milestone"]:not([data-festival]) {
+      border-color: #fb923c;
+      background: linear-gradient(135deg, rgba(154, 52, 18, .42), rgba(12, 27, 47, .94));
+    }
+    #aqua-push-pill[data-kind="achievement"] #aqua-push-status > span {
+      display: inline-block;
+      animation: aquaMilestonePop .38s cubic-bezier(.22,1,.36,1) both;
+    }
+    /* Seasonal context persists while temporary and functional states change. */
+    #aqua-push-pill[data-festival] { border-color: var(--aqua-festival-accent); background: linear-gradient(135deg, var(--aqua-festival-surface), rgba(9, 20, 38, .9)); }
+    #aqua-push-pill[data-festival][data-kind="auth-error"], #aqua-push-pill[data-festival][data-kind="repo-error"], #aqua-push-pill[data-festival][data-kind="error"] { border-color: #ef4444; background: linear-gradient(135deg, rgba(185,28,28,.32), var(--aqua-festival-surface)); }
     #aqua-push-pill[data-festival] { box-shadow: 0 0 10px color-mix(in srgb, var(--aqua-festival-accent), transparent 68%); }
+    #aqua-push-pill[data-festival]:not([data-platform="codeforces"])[data-expanded="false"] { width: 52px; max-width: min(52px, calc(100vw - 16px)); }
     #aqua-push-pill[data-festival][data-kind="ready"], #aqua-push-pill[data-festival][data-kind="festival"] {
       border-color: var(--aqua-festival-accent);
       background: linear-gradient(135deg, var(--aqua-festival-surface), rgba(9, 20, 38, .9));
     }
     #aqua-push-pill[data-festival] > img { filter: var(--aqua-festival-filter); }
-    #aqua-push-pill[data-festival]::after { content: attr(data-festival-accessory); position: absolute; right: 5px; top: 50%; transform: translateY(-55%); font-size: 12px; line-height: 1; pointer-events: none; filter: drop-shadow(0 0 3px rgba(255,255,255,.35)); }
+    #aqua-push-pill[data-festival]::after { content: attr(data-festival-accessory); position: absolute; z-index: 2; right: 5px; top: 50%; transform: translateY(-55%); font-size: 12px; line-height: 1; pointer-events: none; filter: drop-shadow(0 0 3px rgba(255,255,255,.35)); }
+    #aqua-push-pill[data-festival="republic-day"]::after { content: ''; width: 18px; height: 12px; background: url(${chrome.runtime.getURL('images/brand/india-flag.svg')}) center/contain no-repeat; filter: drop-shadow(0 0 3px rgba(255,255,255,.35)); }
     #aqua-push-pill[data-festival][data-expanded="true"]::after { opacity: .92; right: 7px; }
     #aqua-push-pill[data-festival][data-expanded="true"] #aqua-push-details { padding-inline-end: 20px; }
     #aqua-push-pill[data-festival][data-expanded="true"] #aqua-push-label { padding-inline-end: 0; }
@@ -303,7 +338,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       line-height: 14px;
       text-align: left;
     }
-    #aqua-push-pill:is([data-state="syncing"], [data-state="done"], [data-state="already-solved"], [data-state="error"], [data-state="notice"], [data-state="festival"]) #aqua-push-label {
+    #aqua-push-pill:is([data-state="syncing"], [data-state="done"], [data-state="already-solved"], [data-state="error"], [data-state="notice"], [data-state="festival"], [data-state="achievement"]) #aqua-push-label {
       display: block;
       white-space: nowrap;
       text-overflow: ellipsis;
@@ -329,6 +364,8 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   pill.dataset.state = 'idle';
   pill.dataset.kind = 'ready';
   pill.dataset.expanded = 'false';
+  pill.dataset.entryVerification = 'unknown';
+  if (platform === 'leetcode') leetcodeRepairRequest = -1;
   pill.title = 'Ready';
   pill.setAttribute('aria-label', 'Aqua sync status: Ready');
   if (platform === 'codechef') pill.style.left = '35%';
@@ -340,7 +377,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   const label = document.createElement('span');
   label.id = 'aqua-push-label';
   label.setAttribute('aria-live', 'polite');
-  label.textContent = solveHint;
+  label.textContent = 'Ready';
 
   const img = document.createElement('img');
   img.src = chrome.runtime.getURL('assets/icons/icon128.png');
@@ -441,13 +478,13 @@ function setPillExpanded(pill: HTMLElement, expanded: boolean) {
   const measure = document.createElement('canvas').getContext('2d');
   if (measure && label) measure.font = window.getComputedStyle(label).font;
   const messageWidth = Math.ceil(measure?.measureText(label?.textContent || '').width || label?.scrollWidth || 0);
-  const accessoryWidth = pill.dataset.festival ? 26 : 0;
+  const accessoryWidth = pill.dataset.festival ? 28 : 0;
   const style = window.getComputedStyle(pill);
   const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
   const statusWidth = status?.textContent || status?.childElementCount ? (status?.scrollWidth || 0) + 11 : 6;
-  const desired = messageWidth + statusWidth + (logo?.offsetWidth || 22) + padding + 6 + accessoryWidth;
+  const desired = messageWidth + statusWidth + (logo?.offsetWidth || 22) + padding + 10 + accessoryWidth;
   const toolbar = pill.dataset.placement === 'editor-toolbar' || pill.dataset.placement?.startsWith('hackerrank');
-  const max = Math.max(96, Math.min(toolbar ? 240 : 320, window.innerWidth - 16, toolbar ? window.innerWidth * .3 : window.innerWidth * .68));
+  const max = Math.max(96, Math.min(toolbar ? 280 : 380, window.innerWidth - 16, toolbar ? window.innerWidth * .38 : window.innerWidth * .8));
   pill.style.setProperty('--aqua-pill-expanded-width', `${Math.min(max, Math.max(72, desired))}px`);
   pill.dataset.expanded = 'true';
 }
@@ -508,40 +545,219 @@ function floatLeetCodePill(pill: HTMLElement) {
 let lastCommitUrl = '';
 let resetTimer: ReturnType<typeof setTimeout> | undefined;
 let reminderTimer: ReturnType<typeof setTimeout> | undefined;
-const solveHint = 'Focus on solving · Aqua syncs.';
+let achievementTimer: ReturnType<typeof setTimeout> | undefined;
+let achievementDelayTimer: ReturnType<typeof setTimeout> | undefined;
+let achievementRetryTimer: ReturnType<typeof setTimeout> | undefined;
+const solveHint = ENTRY_QUOTE;
+
+type PendingAchievementEvent = {
+  id: string;
+  category: AchievementCategory;
+  threshold: number;
+  earnedAt?: number;
+};
+
+type ActiveAchievement = PendingAchievementEvent & {
+  token: number;
+  restore?: () => void;
+};
+
+let activeAchievement: ActiveAchievement | undefined;
+
+function sendRuntimeMessage(message: unknown) {
+  if (!chrome?.runtime?.id) return;
+  try {
+    chrome.runtime.sendMessage(message, () => { void chrome.runtime.lastError; });
+  } catch {
+    // The background worker may be restarting; the queued achievement stays pending.
+  }
+}
+
+function releaseActiveAchievement() {
+  clearTimeout(achievementTimer);
+  achievementTimer = undefined;
+  const current = activeAchievement;
+  activeAchievement = undefined;
+  if (current) sendRuntimeMessage({ type: 'RELEASE_ACHIEVEMENT', id: current.id });
+}
+
+function canRequestAchievement(pill: HTMLElement) {
+  if (!pill.isConnected || document.visibilityState !== 'visible' || activeAchievement) return false;
+  if (pill.dataset.recovery || pill.dataset.captureState === 'disabled') return false;
+  const state = pill.dataset.state || '';
+  return !['syncing', 'error', 'notice'].includes(state);
+}
+
+function scheduleAchievementRetry(restore?: () => void, token = currentRequest) {
+  clearTimeout(achievementRetryTimer);
+  achievementRetryTimer = setTimeout(() => {
+    const pill = activePill();
+    if (token !== currentRequest || !pill || !canRequestAchievement(pill)) return;
+    void tryPresentAchievement(restore, token);
+  }, 4000);
+}
+
+function settleAfterAchievement() {
+  const pill = activePill();
+  if (!pill || pill.dataset.state !== 'achievement') return;
+  if (pill.dataset.captureState === 'disabled') {
+    setAquaPushState('notice', 'Platform disabled');
+    return;
+  }
+  const outcome = pill.dataset.entryVerification || 'unknown';
+  if (outcome === 'solved') setAquaPushState('already-solved');
+  else if (outcome === 'unsolved') setAquaPushState('hint', ENTRY_QUOTE);
+  else setAquaPushState('idle');
+}
+
+function presentAchievement(event: PendingAchievementEvent, token: number, restore?: () => void) {
+  const copy = achievementCopy(event);
+  const active: ActiveAchievement = { ...event, token, restore };
+  activeAchievement = active;
+  setAquaPushState('achievement', copy.message, undefined, event);
+  if (activeAchievement !== active) return;
+  const duration = event.category === 'solution-milestone'
+    ? ACHIEVEMENT_SOLUTION_DURATION_MS
+    : ACHIEVEMENT_STREAK_DURATION_MS;
+  clearTimeout(achievementTimer);
+  achievementTimer = setTimeout(() => {
+    if (activeAchievement !== active) return;
+    const pill = activePill();
+    if (!pill?.isConnected || pill.dataset.state !== 'achievement') {
+      releaseActiveAchievement();
+      return;
+    }
+    activeAchievement = undefined;
+    achievementTimer = undefined;
+    sendRuntimeMessage({ type: 'ACK_ACHIEVEMENT', id: event.id });
+    void tryPresentAchievement(restore, token);
+  }, duration);
+}
+
+function tryPresentAchievement(restore?: () => void, expectedToken = currentRequest) {
+  clearTimeout(achievementRetryTimer);
+  if (!chrome?.runtime?.id) return;
+  const pill = activePill();
+  if (!pill || !canRequestAchievement(pill)) return;
+  try {
+    chrome.runtime.sendMessage({ type: 'CLAIM_ACHIEVEMENT', visible: true }, (result?: {
+      event?: PendingAchievementEvent;
+      pending?: boolean;
+      error?: string;
+    }) => {
+      if (chrome.runtime.lastError || result?.error) return;
+      const current = activePill();
+      const event = result?.event;
+      if (!event) {
+        if (expectedToken === currentRequest && current?.isConnected && !activeAchievement) {
+          if (restore) restore();
+          else settleAfterAchievement();
+        }
+        if (result?.pending && expectedToken === currentRequest) scheduleAchievementRetry(restore, expectedToken);
+        return;
+      }
+      if (expectedToken !== currentRequest || !current || !canRequestAchievement(current)) {
+        sendRuntimeMessage({ type: 'RELEASE_ACHIEVEMENT', id: event.id });
+        if (result?.pending && expectedToken === currentRequest) scheduleAchievementRetry(restore, expectedToken);
+        return;
+      }
+      presentAchievement(event, expectedToken, restore);
+    });
+  } catch {
+    // Leave the record queued for the next visible coding surface.
+  }
+}
 
 function setAquaPushState(
-  state: 'syncing' | 'done' | 'already-solved' | 'error' | 'notice' | 'idle' | 'hint' | 'festival',
+  state: 'syncing' | 'done' | 'already-solved' | 'error' | 'notice' | 'idle' | 'hint' | 'festival' | 'achievement',
   message?: string,
   recovery?: SyncRecovery,
+  achievement?: Pick<PendingAchievementEvent, 'category'>,
 ) {
   const pill = activePill();
   const status = pill?.querySelector<HTMLElement>('#aqua-push-status');
   const label = pill?.querySelector<HTMLElement>('#aqua-push-label');
   if (!pill || !status || !label) return;
 
+  if (state !== 'achievement') releaseActiveAchievement();
+  if (state === 'syncing' || state === 'error' || state === 'notice' || state === 'achievement') {
+    clearTimeout(achievementDelayTimer);
+    achievementDelayTimer = undefined;
+  }
   clearTimeout(resetTimer);
   clearTimeout(reminderTimer);
+
+  // Deterministic problem-entry sequencing:
+  // 1. If a festival is active and this visit has not yet shown its greeting,
+  //    play the festival greeting before ordinary entry messages (Ready / Already Solved).
+  const activeFestival = pill.dataset.festival;
+  const greetingKey = currentProblem || location.pathname;
+  if (
+    activeFestival &&
+    greetingKey &&
+    greetedFestivalProblem !== `${activeFestival}:${greetingKey}` &&
+    (state === 'hint' || state === 'already-solved') &&
+    !recovery
+  ) {
+    if (pill.dataset.entryVerification !== 'solved') {
+      pill.dataset.entryVerification = state === 'already-solved' ? 'solved' : 'unsolved';
+    }
+    pill.dataset.state = 'idle';
+    refreshFestivalPill(pill, true);
+    if (pill.dataset.state === 'festival') return;
+  }
+
+  // 2. Protect an active introductory festival greeting from being overwritten
+  //    by ordinary entry messages. Functional states (syncing, done, error,
+  //    urgent recovery) always interrupt immediately.
+  if (
+    pill.dataset.state === 'festival' &&
+    (state === 'hint' || state === 'already-solved') &&
+    !recovery &&
+    festivalGreetingStartedAt > 0 &&
+    Date.now() - festivalGreetingStartedAt < festivalGreetingDuration((pill.dataset.entryVerification || 'unknown') as EntryVerification)
+  ) {
+    return;
+  }
+
   pill.dataset.state = state;
+  if (state === 'achievement') pill.dataset.achievementCategory = achievement?.category || '';
+  else delete pill.dataset.achievementCategory;
   if (recovery) pill.dataset.recovery = recovery;
   else delete pill.dataset.recovery;
   const messageText = shortPillMessage(message);
   const kind = recovery === 'github' ? 'auth-error' : recovery === 'repository' ? 'repo-error' :
+    state === 'achievement' ? 'achievement' :
     state === 'syncing' ? 'syncing' : state === 'done' ? 'synced' : state === 'already-solved' ? 'already-solved' :
     state === 'festival' ? 'festival' :
+    state === 'hint' ? motivationalKind(messageText) :
     /pending/i.test(messageText) ? 'pending' : /retry/i.test(messageText) ? 'retrying' : state === 'error' ? 'error' : 'ready';
   pill.dataset.kind = kind;
   pill.dataset.expanded = 'false';
   if (state === 'festival') {
-    resetTimer = setTimeout(() => {
-      if (pill.isConnected && pill.dataset.state === 'festival') setAquaPushState('idle');
-    }, 5000);
+    if (!festivalGreetingStartedAt) festivalGreetingStartedAt = Date.now();
+    const outcome = (pill.dataset.entryVerification || 'unknown') as EntryVerification;
+    const duration = festivalGreetingDuration(outcome);
+    const remaining = Math.max(0, duration - (Date.now() - festivalGreetingStartedAt));
+    clearTimeout(seasonalGreetingTimer);
+    seasonalGreetingTimer = setTimeout(() => {
+      if (pill.isConnected && pill.dataset.state === 'festival') {
+        const outcome = (pill.dataset.entryVerification || 'unknown') as EntryVerification;
+        if (pill.dataset.captureState === 'disabled') {
+          setAquaPushState('notice', 'Platform disabled');
+          return;
+        }
+        const next = stateAfterFestival(outcome);
+        if (next === 'already-solved') setAquaPushState('already-solved');
+        else setAquaPushState('hint', ENTRY_QUOTE);
+      }
+    }, remaining);
   }
-  if (state !== 'idle' && state !== 'syncing' && state !== 'done' && state !== 'already-solved' && state !== 'festival') {
+  if (state !== 'idle' && state !== 'syncing' && state !== 'done' && state !== 'already-solved' && state !== 'festival' && state !== 'achievement') {
     resetTimer = setTimeout(() => {
       if (state === 'hint' && pill.isConnected) setAquaPushState('idle');
       else setPillExpanded(pill, false);
-    }, 5000);
+    }, state === 'hint' ? 2600 : 5000);
   }
   if (state === 'done' || state === 'already-solved') {
     resetTimer = setTimeout(() => {
@@ -583,6 +799,13 @@ function setAquaPushState(
     lastCommitUrl = '';
     status.replaceChildren();
     label.textContent = messageText;
+  } else if (state === 'achievement') {
+    lastCommitUrl = '';
+    const indicator = document.createElement('span');
+    indicator.textContent = achievement?.category === 'streak-milestone' ? '🔥' : '🏆';
+    indicator.setAttribute('aria-hidden', 'true');
+    status.replaceChildren(indicator);
+    label.textContent = messageText;
   } else if (state === 'error') {
     lastCommitUrl = '';
     const cross = document.createElement('span');
@@ -593,7 +816,7 @@ function setAquaPushState(
   } else {
     lastCommitUrl = '';
     status.replaceChildren();
-    label.textContent = state === 'idle' ? solveHint : '';
+    label.textContent = state === 'idle' ? 'Ready' : '';
   }
   setPillExpanded(pill, state !== 'idle');
 }
@@ -610,6 +833,8 @@ type SyncResponse = {
   status?: SyncRecord['status'] | 'disabled' | 'paused';
   commitUrl?: string;
   reason?: 'already-solved' | 'path-in-use';
+  outcome?: SyncOutcomeCode;
+  recoveryClass?: SyncRecoveryClass;
   error?: string;
   recovery?: SyncRecovery;
 };
@@ -630,6 +855,7 @@ let currentProblem: string | undefined;
 let cleanup: (() => void) | undefined;
 let statusCleanup: (() => void) | undefined;
 let currentRequest = 0;
+let currentRoute = routeSignature(location);
 
 function checkCurrentProblem(showHint = false) {
   if (!currentAdapter || !currentProblem || !chrome?.runtime?.id) return;
@@ -646,20 +872,45 @@ function checkCurrentProblem(showHint = false) {
       }
     } else if (result.commitUrl) {
       lastCommitUrl = result.commitUrl;
+      pill.dataset.entryVerification = 'solved';
+      if (pill.dataset.state === 'festival') {
+        // Solved status may arrive after the greeting began. Shorten the
+        // existing greeting deadline without restarting or re-expanding it.
+        setAquaPushState('festival', pill.querySelector<HTMLElement>('#aqua-push-label')?.textContent || '');
+        return;
+      }
+      if (pill.dataset.state === 'achievement') return;
       setAquaPushState('already-solved');
     } else {
       pill.dataset.unsolved = 'true';
-      if (showHint) setAquaPushState('hint', solveHint);
+      pill.dataset.entryVerification = 'unsolved';
+      if (pill.dataset.state === 'festival') {
+        setAquaPushState('festival', pill.querySelector<HTMLElement>('#aqua-push-label')?.textContent || '');
+        return;
+      }
+      if (pill.dataset.state === 'achievement') return;
+      setAquaPushState('hint', solveHint);
     }
   });
 }
 
 let captureRequest = 0;
+// Prevent a burst of LeetCode DOM mutations while GET_CAPTURE_STATE is still
+// resolving from issuing repeated remount requests. Mounting a new pill clears
+// this token so a later genuine detachment can be repaired.
+let leetcodeRepairRequest = -1;
 
 function updateMount(force = false) {
   const active = adapters.find(adapter => adapter.isPage());
   const problem = problemKey();
+  const route = routeSignature(location);
   if (!force && currentAdapter === active && currentProblem === problem) return;
+
+  // A real problem change starts a new logical visit. Query/hash churn and
+  // DOM remounts keep the same key, so they cannot replay the greeting.
+  const problemChanged = Boolean(currentProblem && problem && currentProblem !== problem);
+  const routeChanged = Boolean(currentRoute && route && currentRoute !== route);
+  if (problemChanged || routeChanged) greetedFestivalProblem = '';
 
   cleanup?.();
   statusCleanup?.();
@@ -667,6 +918,7 @@ function updateMount(force = false) {
   statusCleanup = undefined;
   currentAdapter = active;
   currentProblem = problem;
+  currentRoute = route;
   currentRequest++;
   lastCommitUrl = '';
   const oldPill = activePill();
@@ -677,8 +929,16 @@ function updateMount(force = false) {
   clearTimeout(seasonalGreetingTimer);
   clearTimeout(hoverExpandTimer);
   clearTimeout(hoverCollapseTimer);
+  clearTimeout(achievementTimer);
+  clearTimeout(achievementDelayTimer);
+  clearTimeout(achievementRetryTimer);
+  releaseActiveAchievement();
+  achievementTimer = undefined;
+  achievementDelayTimer = undefined;
+  achievementRetryTimer = undefined;
   seasonalTimer = undefined;
   seasonalGreetingTimer = undefined;
+  festivalGreetingStartedAt = 0;
   hoverExpandTimer = undefined;
   hoverCollapseTimer = undefined;
   document.getElementById('aqua-push-style')?.remove();
@@ -698,10 +958,35 @@ function updateMount(force = false) {
     });
     return;
   }
+  // The pill is a platform affordance, not a sync-permission indicator. Mount
+  // it even when setup is incomplete or this platform is not enabled yet so
+  // the seasonal greeting and current repository status remain visible. The
+  // background still validates settings before accepting any submission.
   chrome.runtime.sendMessage({ type: 'GET_CAPTURE_STATE' }, (reply?: { enabled?: boolean; destinationKey?: string }) => {
-    if (chrome.runtime.lastError || request !== captureRequest || !reply?.enabled || problemKey() !== problem) return;
-    mountCapture(active, problem, reply.destinationKey);
+    const failed = Boolean(chrome.runtime.lastError);
+    if (!isCurrentLifecycleRequest({ request, currentRequest: captureRequest, route, currentRoute }) || problemKey() !== problem) return;
+    // A service-worker restart or transient runtime failure must not make the
+    // pill disappear. Mount the affordance with a safe fallback state and let
+    // the normal retry/recovery action handle the unavailable background.
+    mountCapture(active, problem, failed ? undefined : reply?.destinationKey);
+    pillCaptureState(reply?.enabled === false ? 'disabled' : failed ? 'unknown' : 'enabled');
+    const currentState = activePill()?.dataset.state;
+    if (reply?.enabled === false && currentState !== 'festival' && currentState !== 'achievement') {
+      setAquaPushState('notice', 'Platform disabled');
+    }
+    if (failed) {
+      // A transient worker failure is actionable, but a disabled platform is
+      // not a presentation failure. In particular, do not overwrite a
+      // festival greeting immediately after mounting the shared pill. The
+      // submission path still enforces the platform setting.
+      if (currentState !== 'festival' && currentState !== 'achievement') setAquaPushState('notice', 'Connection unavailable');
+    }
   });
+}
+
+function pillCaptureState(state: 'enabled' | 'disabled' | 'unknown') {
+  const pill = activePill();
+  if (pill) pill.dataset.captureState = state;
 }
 
 function mountCapture(active: PlatformAdapter, problem: string, destinationKey?: string) {
@@ -712,11 +997,14 @@ function mountCapture(active: PlatformAdapter, problem: string, destinationKey?:
       chrome.runtime.sendMessage({ type: 'OPEN_SYNC_RECOVERY', target }, () => { void chrome.runtime.lastError; });
     } else if (lastCommitUrl) window.open(lastCommitUrl, '_blank', 'noopener');
     else if (pill?.dataset.state === 'idle' || pill?.dataset.state === 'notice') {
-      if (pill.dataset.unsolved === 'true') setAquaPushState('hint', solveHint);
+      if (pill.dataset.captureState === 'disabled') setAquaPushState('notice', 'Platform disabled');
+      else if (pill.dataset.state === 'idle' && canShowMotivationalQuote(pill.dataset.captureState as 'enabled' | 'disabled' | 'unknown' || 'unknown')) setAquaPushState('hint', IDLE_CLICK_QUOTE);
+      else if (pill.dataset.unsolved === 'true') setAquaPushState('hint', ENTRY_QUOTE);
       else checkCurrentProblem(true);
     }
   });
   checkCurrentProblem();
+  void tryPresentAchievement();
 
   if (active.observeCapture) {
     cleanup = active.observeCapture((pending: CodeforcesPendingSubmission) => new Promise(resolve => {
@@ -731,7 +1019,8 @@ function mountCapture(active: PlatformAdapter, problem: string, destinationKey?:
   }
   cleanup = active.observe(submission => {
     const request = ++currentRequest;
-    const isCurrent = () => currentRequest === request && active.isPage() && problemKey() === problem;
+    const requestRoute = currentRoute;
+    const isCurrent = () => currentRequest === request && currentRoute === requestRoute && active.isPage() && problemKey() === problem;
     if (!chrome?.runtime?.id) {
       setAquaPushState('error', 'Reload page');
       return;
@@ -756,6 +1045,19 @@ function mountCapture(active: PlatformAdapter, problem: string, destinationKey?:
               ? 'New language synced'
               : 'Synced';
           setAquaPushState('done', opLabel);
+          clearTimeout(achievementDelayTimer);
+          const opToken = request;
+          achievementDelayTimer = setTimeout(() => {
+            const current = activePill();
+            if (currentRequest !== opToken || !current?.isConnected || !['done', 'already-solved'].includes(current.dataset.state || '')) return;
+            void tryPresentAchievement(() => {
+              const pill = activePill();
+              if (currentRequest === opToken && pill?.isConnected && !activeAchievement &&
+                  !['syncing', 'error', 'notice', 'done'].includes(pill.dataset.state || '')) {
+                setAquaPushState('done', opLabel);
+              }
+            }, opToken);
+          }, SYNCED_BEFORE_ACHIEVEMENT_MS);
           break;
         }
         case 'disabled': setAquaPushState('notice', 'Platform disabled'); break;
@@ -781,17 +1083,24 @@ function mountCapture(active: PlatformAdapter, problem: string, destinationKey?:
   });
 }
 
-let lastPath = location.pathname;
+// Track the complete client-side route. Several supported platforms keep the
+// pathname stable while switching problems (query/hash state or an in-place
+// SPA navigation), so pathname-only checks can leave the pill attached to the
+// previous problem or fail to mount it at all.
+let lastRoute = `${location.pathname}${location.search}${location.hash}`;
 function updateOnNavigation() {
+  const route = routeSignature(location);
+  const routeChanged = lastRoute !== route;
   const pill = activePill();
   const platform = currentAdapter?.platform;
   if (pill) refreshFestivalPill(pill, false);
   if (pill && platform === 'leetcode') placeLeetCodePill(pill);
   const replacedHeader = platform === 'leetcode' && cleanup && !pill;
   const newlyMatched = !currentAdapter && adapters.some(adapter => adapter.isPage());
-  if (lastPath === location.pathname && !replacedHeader && !newlyMatched) return;
-  lastPath = location.pathname;
-  updateMount(Boolean(replacedHeader));
+  const pillMissing = !pill && Boolean(currentAdapter || passivePlatform());
+  if (!shouldRemountPill({ routeChanged, replacedHeader: Boolean(replacedHeader), newlyMatched, pillMissing })) return;
+  lastRoute = route;
+  updateMount(routeChanged || Boolean(replacedHeader) || pillMissing);
 }
 
 updateMount();
@@ -799,6 +1108,26 @@ chrome.runtime.onMessage.addListener((message, sender) => {
   if (sender.id === chrome.runtime.id && message?.type === 'AQUA_CAPTURE_CHANGED') updateMount(true);
 });
 window.addEventListener('popstate', updateOnNavigation);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') {
+    if (activeAchievement) {
+      clearTimeout(achievementTimer);
+      releaseActiveAchievement();
+      const pill = activePill();
+      if (pill?.isConnected && pill.dataset.state === 'achievement') setAquaPushState('idle');
+    }
+    return;
+  }
+  // Restoring a suspended tab can replace the native editor without changing
+  // the URL. Rebuild observers and the pill only when it is missing/detached
+  // so an in-flight submission attempt is never cancelled on tab switch.
+  const pill = activePill();
+  if (!pill || !pill.isConnected || !cleanup) updateMount(true);
+});
+window.addEventListener('pageshow', () => {
+  const pill = activePill();
+  if (!pill || !pill.isConnected || !cleanup) updateMount(true);
+});
 if (location.hostname === 'leetcode.com') {
   let pendingLayout = 0;
   const updatePlacement = () => {
@@ -811,6 +1140,26 @@ if (location.hostname === 'leetcode.com') {
   };
   window.addEventListener('resize', updatePlacement);
   window.addEventListener('scroll', updatePlacement, { capture: true, passive: true });
+  // LeetCode replaces its editor/header subtree during SPA updates without
+  // changing the URL. If that subtree owned the pill, it becomes detached and
+  // remains missing until a reload unless we observe the replacement.
+  const scheduleLeetCodeRepair = createTrailingFrameScheduler(() => {
+    const route = routeSignature(location);
+    const pill = activePill();
+    const needsRepair = shouldRepairDetachedPill({
+      routeChanged: lastRoute !== route,
+      pillPresent: Boolean(pill),
+      pillConnected: Boolean(pill?.isConnected),
+    });
+    if (needsRepair && leetcodeRepairRequest !== captureRequest) {
+      updateOnNavigation();
+      leetcodeRepairRequest = captureRequest;
+    }
+  });
+  new MutationObserver(() => {
+    const pill = activePill();
+    if (!pill || !pill.isConnected) scheduleLeetCodeRepair();
+  }).observe(document.documentElement, { childList: true, subtree: true });
 }
 (window as Window & { navigation?: EventTarget }).navigation?.addEventListener('currententrychange', updateOnNavigation);
 if (location.hostname === 'www.hackerrank.com') {
@@ -826,8 +1175,10 @@ if (location.hostname === 'www.hackerrank.com') {
   document.addEventListener('fullscreenchange', schedulePlacement);
   window.addEventListener('resize', schedulePlacement);
   new MutationObserver(records => {
-    if (lastPath !== location.pathname || hackerRankLayoutChanged(records)) schedulePlacement();
+    const route = `${location.pathname}${location.search}${location.hash}`;
+    if (lastRoute !== route || hackerRankLayoutChanged(records)) schedulePlacement();
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden'] });
 } else {
-  new MutationObserver(updateOnNavigation).observe(document.documentElement, { childList: true, subtree: true });
+  const scheduleNavigation = createTrailingFrameScheduler(updateOnNavigation);
+  new MutationObserver(scheduleNavigation).observe(document.documentElement, { childList: true, subtree: true });
 }

@@ -135,6 +135,11 @@ const LANGUAGE_NORMALIZATION: Readonly<Record<string, string>> = {
   'c++17': 'C++',
   'c++20': 'C++',
   'c++23': 'C++',
+  cpp11: 'C++',
+  cpp14: 'C++',
+  cpp17: 'C++',
+  cpp20: 'C++',
+  cpp23: 'C++',
   'gnu c++': 'C++',
   'gnu c++11': 'C++',
   'gnu c++14': 'C++',
@@ -154,6 +159,10 @@ const LANGUAGE_NORMALIZATION: Readonly<Record<string, string>> = {
   java11: 'Java',
   java17: 'Java',
   java21: 'Java',
+  'java (8)': 'Java',
+  'java (11)': 'Java',
+  'java (17)': 'Java',
+  'java (21)': 'Java',
   javascript: 'JavaScript',
   'javascript (node.js)': 'JavaScript',
   nodejs: 'JavaScript',
@@ -183,12 +192,41 @@ const LANGUAGE_NORMALIZATION: Readonly<Record<string, string>> = {
   oraclesql: 'SQL',
   sqlite: 'SQL',
   sqlite3: 'SQL',
+  'sql server': 'SQL',
+  'microsoft sql server': 'SQL',
+  sqlserver: 'SQL',
+  't-sql': 'SQL',
+  tsql: 'SQL',
+  'oracle sql': 'SQL',
+  'pl/sql': 'SQL',
+  plsql: 'SQL',
+  'postgresql (psql)': 'SQL',
+  'mysql 8': 'SQL',
+  'postgresql 15': 'SQL',
 };
 
 export function normalizeLanguageName(raw: string): string {
   const cleaned = raw.trim().replace(/\s+/g, ' ');
   if (!cleaned) return 'Unknown';
   return LANGUAGE_NORMALIZATION[cleaned.toLowerCase()] ?? cleaned;
+}
+
+/**
+ * Stable internal language identity. Display statistics intentionally group
+ * SQL under one label, but repository progress must retain a verified dialect
+ * when the platform exposes one so MySQL and PostgreSQL cannot overwrite each
+ * other merely because both use the `.sql` extension.
+ */
+export function languageIdentity(raw: string): string {
+  const cleaned = raw.trim().replace(/\s+/g, ' ').toLowerCase();
+  const compact = cleaned.replace(/[()\s-]+/g, '');
+  const dialect =
+    compact === 'mysql' ? 'mysql' :
+      compact === 'postgresql' || compact === 'postgres' || compact === 'postgresqlpsql' ? 'postgresql' :
+        compact === 'mssql' || compact === 'mssqlserver' || compact === 'sqlserver' || compact === 'tsql' || compact === 'microsoftsqlserver' ? 'mssql' :
+          compact === 'oraclesql' || compact === 'oracle' || compact === 'plsql' ? 'oracle' :
+            compact === 'sqlite' || compact === 'sqlite3' ? 'sqlite' : undefined;
+  return dialect ? `SQL:${dialect}` : normalizeLanguageName(raw).toLowerCase();
 }
 
 export interface TopicOrLanguageStat {
@@ -386,7 +424,6 @@ export const README_SIZE_BUDGET_BYTES = 200 * 1024;
  * Safe for repository names, branch names, and user-supplied metadata.
  */
 export function xmlEscape(value: string): string {
-  // eslint-disable-next-line no-control-regex
   const cleaned = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
   return cleaned
     .replaceAll('&', '&amp;')

@@ -41,6 +41,7 @@ document.addEventListener('aqua:read-editor', () => {
 // the actual same-origin practice submission after an Aqua-observed click.
 const submissionPaths = {
   'leetcode.com': /^\/problems\/([^/]+)\/submit\/?$/,
+  'www.leetcode.com': /^\/problems\/([^/]+)\/submit\/?$/,
   'www.hackerrank.com': /^\/rest\/contests\/master\/challenges\/([^/]+)\/submissions\/?$/,
 } as const;
 const submissionPath = submissionPaths[location.hostname as keyof typeof submissionPaths];
@@ -78,6 +79,23 @@ if (submissionPath) {
     }
   };
 
+const isAcceptedPayload = (payload: unknown) => {
+  if (!payload || typeof payload !== 'object') return false;
+  const value = payload as { status_msg?: unknown; statusMsg?: unknown; status?: unknown; verdict?: unknown };
+  return [value.status_msg, value.statusMsg, value.status, value.verdict]
+    .some(item => typeof item === 'string' && /^(?:accepted|ok|success(?:ful|fully)?)$/i.test(item.trim()));
+};
+
+const notifyAcceptedResponse = (response: Response) => {
+  try {
+    void response.clone().json().then(payload => {
+      if (isAcceptedPayload(payload)) document.dispatchEvent(new CustomEvent('aqua:submission-verdict', { detail: { accepted: true } }));
+    }).catch(() => {});
+  } catch {
+    // The platform may return a non-JSON response; DOM observation remains the fallback.
+  }
+};
+
   const fetchRequest = window.fetch;
   window.fetch = function (input, init) {
     const request = input instanceof Request ? input : undefined;
@@ -91,7 +109,11 @@ if (submissionPath) {
         }
       }
     }
-    return fetchRequest.call(this, input, init);
+    const response = fetchRequest.call(this, input, init);
+    if (isWatchedSubmission(init?.method ?? request?.method ?? 'GET', request?.url ?? String(input))) {
+      void response.then(notifyAcceptedResponse).catch(() => {});
+    }
+    return response;
   };
 
   const xhrOpen = XMLHttpRequest.prototype.open;
@@ -106,7 +128,17 @@ if (submissionPath) {
   };
   XMLHttpRequest.prototype.send = function (body) {
     const request = requests.get(this);
-    if (request && isWatchedSubmission(request.method, request.url)) captureCode(body);
+    if (request && isWatchedSubmission(request.method, request.url)) {
+      captureCode(body);
+      this.addEventListener('load', () => {
+        try {
+          const payload = JSON.parse(this.responseText) as unknown;
+          if (isAcceptedPayload(payload)) document.dispatchEvent(new CustomEvent('aqua:submission-verdict', { detail: { accepted: true } }));
+        } catch {
+          // DOM observation remains the fallback for non-JSON responses.
+        }
+      }, { once: true });
+    }
     return xhrSend.call(this, body);
   };
 }

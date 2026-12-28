@@ -1,6 +1,6 @@
 import type { Submission } from '../../shared/types';
 import { observeSubmission } from '../observe-submission';
-import { queryText, readEditorCode, type PlatformAdapter } from '../types';
+import { captureTimestamp, queryText, readEditorCode, type PlatformAdapter } from '../types';
 
 const verdictSelectors = [
   '.submission-wrapper .congrats-heading',
@@ -43,7 +43,7 @@ export class HackerRankAdapter implements PlatformAdapter {
           '[data-testid="language-selector"]',
         ]) || 'text',
       code,
-      timestamp: Date.now(),
+      ...captureTimestamp(),
     };
   }
 

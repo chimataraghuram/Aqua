@@ -3,6 +3,7 @@ import '../popup/style.css';
 import { defaults, formatRepositoryName, validRepositoryName, type GitHubConnectionState, type Platform, type Settings } from '../../shared/types';
 import { aquaChromeWebStoreUrl } from '../../shared/utils';
 import { aquaIdentity } from '../../shared/identity';
+import { achievementCopy } from '../../shared/achievements';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import AquaBackground from '../components/AquaBackground';
 import WinterEffects from '../components/winter/WinterEffects';
@@ -13,6 +14,8 @@ import {
 } from '../components/winter/seasonal/preference';
 import WhatsNew from '../components/WhatsNew';
 import PlatformMark from '../components/PlatformMark';
+import AquaShareQrButton from '../components/AquaShareQrButton';
+import AquaShareCard from '../components/AquaShareCard';
 import { IndiaFlag, MonochromeLock } from '../components/DeveloperSignature';
 import { MoreFromTechBoy } from '../components/MoreFromTechBoy';
 import GitHubVerificationCode from '../components/GitHubVerificationCode';
@@ -245,6 +248,12 @@ function App() {
   const [githubConnection, setGitHubConnection] = useState<GitHubConnectionState>();
   const [openingGitHub, setOpeningGitHub] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  const [achievements, setAchievements] = useState<{
+    records?: Array<{ id: string; category: 'solution-milestone' | 'streak-milestone'; threshold: number; state: string; earnedAt: number; completedAt?: number; baseline?: boolean }>;
+    pending?: boolean;
+    snapshot?: { solved: number; longestStreak: number; currentStreak: number };
+    next?: { solution: number; streak: number };
+  }>();
   const [now, setNow] = useState<number>(() => Date.now());
   const [repos, setRepos] = useState<any[]>([]);
   const [branches, setBranches] = useState<string[]>([]);
@@ -297,10 +306,11 @@ function App() {
     const seq = ++refreshSeqRef.current;
     if (mountedRef.current) setRepoRefreshStatus('updating');
     try {
-      const state = await msg({ type: 'GET_SETUP_STATE' });
+      const state = await msg({ type: 'GET_SETUP_STATE', includeAchievements: true });
       if (!mountedRef.current || seq !== refreshSeqRef.current) return; // Discard stale or unmounted response.
       if (state?.settings) setS(state.settings);
       if (state?.lastSyncedAt !== undefined) setLastSyncedAt(state.lastSyncedAt);
+      if (state?.achievements !== undefined) setAchievements(state.achievements);
       setRepoRefreshStatus('done');
       if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
       refreshTimerRef.current = window.setTimeout(() => {
@@ -320,7 +330,7 @@ function App() {
         if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
       };
     }
-    const RELEVANT_KEYS = new Set(['settings', 'auth', 'lastSyncedAt', 'progress', 'queue', 'syncStatus', 'destinationIssue', 'lastError']);
+    const RELEVANT_KEYS = new Set(['settings', 'auth', 'history', 'progressCache', 'achievementRecords', 'lastSyncedAt', 'progress', 'queue', 'syncStatus', 'destinationIssue', 'lastError']);
     const onChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
       if (area !== 'local') return;
       if (!Object.keys(changes).some(k => RELEVANT_KEYS.has(k))) return;
@@ -379,6 +389,8 @@ function App() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [shareCopied, setShareCopied] = useState(false);
+  const [shareCardOpen, setShareCardOpen] = useState(false);
+  const [shareMetrics, setShareMetrics] = useState<{ solved: number; currentStreak: number; longestStreak: number }>();
   const repoCardRef = useRef<HTMLElement | null>(null);
   const repositoryTrigger = useRef<HTMLButtonElement | null>(null);
   const githubCardRef = useRef<HTMLElement | null>(null);
@@ -426,9 +438,10 @@ function App() {
   useEffect(() => {
     if (!hasRuntime) return;
     const onStorage = (changes: Record<string, chrome.storage.StorageChange>, areaName: string) => {
-      if (areaName === 'local' && (changes.history || changes.progressCache || changes.settings)) {
-        void msg({ type: 'GET_SETUP_STATE' }).then(result => {
+      if (areaName === 'local' && (changes.history || changes.progressCache || changes.settings || changes.achievementRecords)) {
+        void msg({ type: 'GET_SETUP_STATE', includeAchievements: true }).then(result => {
           setLastSyncedAt(result?.lastSyncedAt ?? null);
+          if (result?.achievements !== undefined) setAchievements(result.achievements);
         });
         setNow(Date.now());
       }
@@ -444,7 +457,7 @@ function App() {
     const load = async () => {
       const current = ++request;
       clearTimeout(timer);
-      const d = await msg({ type: 'GET_SETUP_STATE' });
+      const d = await msg({ type: 'GET_SETUP_STATE', includeAchievements: true });
       if (!active || current !== request) return;
       if (!d || d.error || !d.settings) {
         setS(defaults);
@@ -458,6 +471,7 @@ function App() {
       writeSeasonalThemesLocal(seasonalEnabled, false);
       setGitHubConnection(d.auth && d.githubConnection?.status === 'finishing' ? { status: 'idle' } : d.githubConnection);
       setLastSyncedAt(d.lastSyncedAt ?? null);
+      if (d.achievements !== undefined) setAchievements(d.achievements);
       document.body.classList.toggle('dark', d.settings?.darkMode !== false);
       if (d.auth) {
         setAuthLogin(d.auth.login || '');
@@ -591,6 +605,25 @@ function App() {
     }
     if (copied) setShareCopied(true);
   };
+
+  const earnedMilestone = achievements?.records
+    ?.filter(record => record.category === 'solution-milestone' && record.state === 'presented' && !record.baseline)
+    .reduce((highest, record) => Math.max(highest, record.threshold), 0) || 0;
+  const shareSnapshot = achievements?.snapshot;
+  useEffect(() => {
+    if (!shareCardOpen || !hasRuntime) return;
+    void msg({ type: 'REFRESH_PROGRESS' }).then(() => msg({ type: 'GET_STATE' })).then(result => {
+      const snapshot = result?.achievements?.snapshot;
+      const records = Array.isArray(result?.progress) ? result.progress.filter((item: any) => item?.status === 'success') : [];
+      const unique = new Set(records.map((item: any) => `${item.submission?.platform || ''}:${String(item.submission?.slug || item.submission?.title || '').toLowerCase()}`));
+      const timestamps: number[] = records.map((item: any) => Number(item.submission?.acceptanceTimestamp || item.submission?.timestamp || item.timestamp)).filter((item: number) => Number.isFinite(item) && item > 0);
+      const days: string[] = Array.from(new Set(timestamps.map((item: number) => new Date(item).toISOString().slice(0, 10)))).sort();
+      let longest = 0; let run = 0; let previous = '';
+      for (const day of days) { const date = new Date(`${day}T00:00:00Z`); const prior = previous ? new Date(`${previous}T00:00:00Z`) : undefined; run = prior && date.getTime() - prior.getTime() === 86_400_000 ? run + 1 : 1; longest = Math.max(longest, run); previous = day; }
+      const today = new Date().toISOString().slice(0, 10); const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10); const currentStreak = days.includes(today) || days.includes(yesterday) ? run : 0;
+      setShareMetrics({ solved: snapshot?.solved != null ? Math.max(unique.size, Number(snapshot.solved)) : unique.size, currentStreak: Math.max(currentStreak, Number(snapshot?.currentStreak || 0)), longestStreak: Math.max(longest, Number(snapshot?.longestStreak || 0)) });
+    });
+  }, [shareCardOpen]);
 
   const recheckDestination = async () => {
     setCheckingDestination(true);
@@ -761,6 +794,7 @@ function App() {
         setRepoError(result.warning);
       }
       void refreshSetupReactive('Updating repository…');
+      window.setTimeout(() => window.location.reload(), 600);
     } catch {
       setRepoError(failureMessage);
     } finally {
@@ -795,9 +829,13 @@ function App() {
       setNewRepoPrivate(false);
       setNewRepoMetadata(true);
       setCandidateRepository('');
+      setRecoveryBranch('');
+      setRecoveryBranches([]);
+      setDestinationIssue(undefined);
       setLinkRepoMetadata(true);
       setCreatedRepo(created.full_name);
       void refreshSetupReactive('Updating repository…');
+      window.setTimeout(() => window.location.reload(), 600);
     } catch {
       setRepoError('Could not confirm repository creation. Check your GitHub repositories before trying again.');
     } finally {
@@ -805,6 +843,14 @@ function App() {
       setCreatingRepo(false);
     }
   };
+
+  const achievementRecords = achievements?.records ?? [];
+  const latestAchievement = [...achievementRecords]
+    .filter(record => record.state === 'presented' && !record.baseline)
+    .sort((a, b) => (b.completedAt ?? b.earnedAt) - (a.completedAt ?? a.earnedAt))[0];
+  const earnedAchievementCount = achievementRecords.filter(record => record.state === 'presented').length;
+  const latestAchievementMessage = latestAchievement ? achievementCopy(latestAchievement).message : '';
+  const nextAchievement = achievements?.next;
 
   return (
     <>
@@ -890,6 +936,7 @@ function App() {
             <button
               type="button"
               className="logout-btn"
+              data-aqua-no-festival
               style={{ position: 'static' }}
               onClick={() => setConfirmDisconnect('logout')}
             >
@@ -954,23 +1001,26 @@ function App() {
           </span>
         </button>
         {setupGuideExpanded && <div id="setup-success-content" className="setup-success-content">
-          <p className="setup-success-title">You&apos;re all set! 🎉</p>
           <p className="setup-success-sub">No further setup required. Aqua handles everything from here.</p>
           <div className="setup-guide-grid">
             <div className="setup-guide-card">
-              <span className="setup-guide-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(14, 165, 233, 0.14)', border: '1px solid rgba(56, 189, 248, 0.32)', boxShadow: '0 4px 14px rgba(14, 165, 233, 0.18)' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="m8 9-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12" />
-                </svg>
-              </span>
-              <div className="setup-guide-body">
+              <div className="setup-guide-card-head">
+                <span className="setup-guide-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', borderRadius: '11px', background: 'rgba(14, 165, 233, 0.14)', border: '1px solid rgba(56, 189, 248, 0.32)', boxShadow: '0 4px 14px rgba(14, 165, 233, 0.18)' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m8 9-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12" />
+                  </svg>
+                </span>
                 <strong>1. Solve a problem</strong>
-                <span>Pick any supported coding platform to start.</span>
+              </div>
+              <div className="setup-guide-body">
+                <ul className="setup-guide-list is-cyan">
+                  <li>Choose from 8 supported coding platforms.</li>
+                </ul>
                 <div className="setup-guide-platforms">
-                  <a href="https://leetcode.com/problemset/" target="_blank" rel="noreferrer" title="LeetCode" aria-label="Open LeetCode"><PlatformMark platform="leetcode" size={24} /></a>
-                  <a href="https://www.hackerrank.com/dashboard" target="_blank" rel="noreferrer" title="HackerRank" aria-label="Open HackerRank"><PlatformMark platform="hackerrank" size={24} /></a>
-                  <a href="https://www.codechef.com/practice" target="_blank" rel="noreferrer" title="CodeChef" aria-label="Open CodeChef"><PlatformMark platform="codechef" size={24} /></a>
-                  <a href="https://www.geeksforgeeks.org/explore" target="_blank" rel="noreferrer" title="GeeksforGeeks" aria-label="Open GeeksforGeeks"><PlatformMark platform="geeksforgeeks" size={24} /></a>
+                  <a href="https://leetcode.com/problemset/" target="_blank" rel="noreferrer" title="LeetCode" aria-label="Open LeetCode"><PlatformMark platform="leetcode" size={22} /></a>
+                  <a href="https://www.geeksforgeeks.org/explore" target="_blank" rel="noreferrer" title="GeeksforGeeks" aria-label="Open GeeksforGeeks"><PlatformMark platform="geeksforgeeks" size={22} /></a>
+                  <a href="https://www.codechef.com/practice" target="_blank" rel="noreferrer" title="CodeChef" aria-label="Open CodeChef"><PlatformMark platform="codechef" size={22} /></a>
+                  <a href="https://www.hackerrank.com/dashboard" target="_blank" rel="noreferrer" title="HackerRank" aria-label="Open HackerRank"><PlatformMark platform="hackerrank" size={22} /></a>
                 </div>
               </div>
               <button
@@ -978,61 +1028,76 @@ function App() {
                 className="setup-guide-pill"
                 onClick={() => document.querySelector('.sync-org-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
               >
-                View platforms
+                View platforms →
               </button>
             </div>
             <div className="setup-guide-card">
-              <span className="setup-guide-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(245, 158, 11, 0.14)', border: '1px solid rgba(251, 191, 36, 0.3)', boxShadow: '0 4px 14px rgba(245, 158, 11, 0.18)' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" fill="rgba(251, 191, 36, 0.22)" />
-                </svg>
-              </span>
-              <div className="setup-guide-body">
+              <div className="setup-guide-card-head">
+                <span className="setup-guide-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', borderRadius: '11px', background: 'rgba(245, 158, 11, 0.14)', border: '1px solid rgba(251, 191, 36, 0.3)', boxShadow: '0 4px 14px rgba(245, 158, 11, 0.18)' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" fill="rgba(251, 191, 36, 0.22)" />
+                  </svg>
+                </span>
                 <strong>2. Submit your solution</strong>
-                <span>Aqua automatically syncs accepted solutions. Click the Aqua pill to check the sync status.</span>
+              </div>
+              <div className="setup-guide-body">
+                <ul className="setup-guide-list is-amber">
+                  <li>Accepted solutions sync automatically.</li>
+                  <li>No manual copying or uploading.</li>
+                </ul>
               </div>
               <button
                 type="button"
                 className="setup-guide-pill"
                 onClick={() => document.querySelector('.sync-org-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
               >
-                Auto-sync
+                Auto-sync →
               </button>
             </div>
             <div className="setup-guide-card">
-              <span className="setup-guide-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(168, 85, 247, 0.14)', border: '1px solid rgba(192, 132, 252, 0.32)', boxShadow: '0 4px 14px rgba(168, 85, 247, 0.18)' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c084fc" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="rgba(192, 132, 252, 0.18)" />
-                  <path d="M8 14l2.5-2.5 2 2L16 10" />
-                </svg>
-              </span>
+              <div className="setup-guide-card-head">
+                <span className="setup-guide-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', borderRadius: '11px', background: 'rgba(168, 85, 247, 0.14)', border: '1px solid rgba(192, 132, 252, 0.32)', boxShadow: '0 4px 14px rgba(168, 85, 247, 0.18)' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c084fc" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="rgba(192, 132, 252, 0.18)" />
+                    <path d="M8 14l2.5-2.5 2 2L16 10" />
+                  </svg>
+                </span>
+                <strong>3. Grow your portfolio</strong>
+              </div>
               <div className="setup-guide-body">
-                <strong>3. Watch your portfolio grow</strong>
-                <span>Visit your connected GitHub repository to see automatically organised solutions and updated README statistics.</span>
+                <ul className="setup-guide-list is-purple">
+                  <li>Automatically organised coding solutions.</li>
+                  <li>Keep README statistics up to date.</li>
+                </ul>
               </div>
               {s.repository ? (
-                <a className="setup-guide-pill" href={`https://github.com/${s.repository}`} target="_blank" rel="noreferrer">View repository</a>
+                <a className="setup-guide-pill" href={`https://github.com/${s.repository}`} target="_blank" rel="noreferrer">View repository →</a>
               ) : (
                 <span className="setup-guide-pill is-static">Repository</span>
               )}
             </div>
             <div className="setup-guide-card is-highlight">
-              <span className="setup-guide-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(34, 197, 94, 0.14)', border: '1px solid rgba(74, 222, 128, 0.34)', boxShadow: '0 4px 14px rgba(34, 197, 94, 0.2)' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="14" width="4" height="7" rx="1" fill="rgba(74, 222, 128, 0.28)" />
-                  <rect x="10" y="9" width="4" height="12" rx="1" fill="rgba(74, 222, 128, 0.45)" />
-                  <rect x="17" y="4" width="4" height="17" rx="1" fill="rgba(74, 222, 128, 0.65)" />
-                  <path d="m3 10 5-3 4 2 7-6" />
-                </svg>
-              </span>
+              <div className="setup-guide-card-head">
+                <span className="setup-guide-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', borderRadius: '11px', background: 'rgba(34, 197, 94, 0.14)', border: '1px solid rgba(74, 222, 128, 0.34)', boxShadow: '0 4px 14px rgba(34, 197, 94, 0.2)' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="14" width="4" height="7" rx="1" fill="rgba(74, 222, 128, 0.28)" />
+                    <rect x="10" y="9" width="4" height="12" rx="1" fill="rgba(74, 222, 128, 0.45)" />
+                    <rect x="17" y="4" width="4" height="17" rx="1" fill="rgba(74, 222, 128, 0.65)" />
+                    <path d="m3 10 5-3 4 2 7-6" />
+                  </svg>
+                </span>
+                <strong>4. Grow GitHub contributions</strong>
+              </div>
               <div className="setup-guide-body">
-                <strong>4. Increase GitHub contribution graph 📈</strong>
-                <span>Build coding consistency. Automatically commit and push solved problems to your repository to grow your green contribution graph and keep your streak alive.</span>
+                <ul className="setup-guide-list is-green">
+                  <li>Build consistency with automatic commits.</li>
+                  <li>Track your daily coding streak.</li>
+                </ul>
               </div>
               {authLogin ? (
-                <a className="setup-guide-pill is-green" href={`https://github.com/${encodeURIComponent(authLogin)}`} target="_blank" rel="noreferrer">GitHub contribution</a>
+                <a className="setup-guide-pill is-green" href={`https://github.com/${encodeURIComponent(authLogin)}`} target="_blank" rel="noreferrer">GitHub contributions →</a>
               ) : (
-                <span className="setup-guide-pill is-static">GitHub contribution</span>
+                <span className="setup-guide-pill is-static">GitHub contributions →</span>
               )}
             </div>
           </div>
@@ -1109,26 +1174,32 @@ function App() {
                       : <span>No solutions synced yet</span>}
                   </div>
                 </div>
-                <span className="gh-profile-ext-btn" aria-label="Open GitHub profile">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M7 17 17 7" />
-                    <path d="M8 7h9v9" />
-                  </svg>
+                <span className="gh-profile-actions">
+                  <AquaShareQrButton onClick={() => setShareCardOpen(true)} />
+                  <span className="gh-profile-ext-btn" aria-label="Open GitHub profile">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M7 17 17 7" />
+                      <path d="M8 7h9v9" />
+                    </svg>
+                  </span>
                 </span>
               </a>
               <p className="card-sub" style={{ margin: '10px 16px 2px', fontSize: '11.5px', lineHeight: 1.45, display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span aria-hidden="true">⭐</span>
                   <span>Eligible commits can appear on your GitHub contribution graph.</span>
               </p>
-              <div className="gh-profile-footer">
-                <span className="gh-oauth-privacy">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <circle cx="7.5" cy="15.5" r="4.5" fill="rgba(14, 165, 233, 0.15)" stroke="currentColor" strokeWidth="1.9" />
+              <div className="gh-profile-footer gh-permissions-row">
+                <span className="gh-oauth-key-icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <circle cx="7.5" cy="15.5" r="4.5" fill="rgba(14, 165, 233, 0.16)" stroke="currentColor" strokeWidth="1.9" />
                     <circle cx="7.5" cy="15.5" r="1.2" fill="currentColor" />
                     <path d="M10.8 12.2 20 3" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
                     <path d="m16.5 6.5 2.5 2.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
                     <path d="m14 9 2 2" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
                   </svg>
+                </span>
+                <span className="gh-oauth-sep" aria-hidden="true" />
+                <span className="gh-oauth-privacy">
                   <span>GitHub grants the <strong>repo</strong> scope. New authorisations may also receive refresh metadata so Aqua can renew expiring tokens without repeated sign-ins.</span>
                 </span>
                 <a
@@ -1140,11 +1211,13 @@ function App() {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '5px',
-                    padding: '4px 10px',
+                    padding: '5px 11px',
                     borderRadius: '9999px',
-                    border: '1px solid rgba(14, 165, 233, 0.28)',
+                    border: '1px solid rgba(14, 165, 233, 0.32)',
                     background: 'rgba(14, 165, 233, 0.08)',
                     fontWeight: 600,
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
                   }}
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1161,6 +1234,7 @@ function App() {
             <button
               type="button"
               className={authLogin ? 'btn-full motion-busy' : 'btn-full gh-connect-btn motion-busy'}
+              data-aqua-no-festival
               style={authLogin ? { background: githubRecovery ? 'linear-gradient(135deg, #b91c1c, #dc2626)' : 'linear-gradient(135deg, #1e293b, #0f172a)', color: '#fff', borderRadius: '9999px' } : undefined}
               disabled={switchingRepo || creatingRepo || openingGitHub || finishing}
               aria-busy={openingGitHub || finishing}
@@ -1193,6 +1267,7 @@ function App() {
               <button
                 type="button"
                 className="btn-full btn-disconnect"
+                data-aqua-no-festival
                 onClick={() => setConfirmDisconnect('disconnect')}
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
@@ -1339,7 +1414,7 @@ function App() {
             />
           </div>
 
-          {!destinationIssue?.recovery && <div className="theme-segmented" style={{ width: '100%', marginBottom: '14px' }}>
+          {!githubRecovery && <div className="theme-segmented" style={{ width: '100%', marginBottom: '14px' }}>
             <button
               type="button"
               className={`theme-seg-btn ${repoSection !== 'create' ? 'active' : ''}`}
@@ -1368,7 +1443,7 @@ function App() {
             </button>
           </div>}
 
-          {repoSection === 'create' && !destinationIssue?.recovery ? (
+          {repoSection === 'create' && !githubRecovery ? (
             <div key="create" className="repo-tab-panel">
               <label className="repo-field-label">
                 Repository name
@@ -1622,11 +1697,11 @@ function App() {
 
               {repositoryRecovery && openMenu !== 'repo' && !candidateRepository && <section className="repo-recovery-note" aria-labelledby="repo-recovery-title">
                 <span className="repo-recovery-info" aria-hidden="true">ⓘ</span>
-                <div>
+                <div className="repo-recovery-copy">
                   <h3 id="repo-recovery-title">Repository unavailable</h3>
-                  <p>Your GitHub account is connected. Reconnect your repository to resume automatic syncing.</p>
-                  <button type="button" className="primary repo-reconnect-action" onClick={openRepositoryRecovery}>Reconnect repository</button>
+                  <p>GitHub is connected. Reconnect to resume syncing.</p>
                 </div>
+                <button type="button" className="primary repo-reconnect-action" data-aqua-no-festival onClick={openRepositoryRecovery}>Reconnect</button>
               </section>}
 
               {authLogin && !destinationIssue?.recovery && <>
@@ -2393,6 +2468,18 @@ function App() {
         </div>
       </div>
     )}
+      <AquaShareCard
+        open={shareCardOpen}
+        onClose={() => setShareCardOpen(false)}
+        login={authLogin || 'aqua-coder'}
+        displayName={authDisplayName}
+        avatarUrl={authAvatar || (authLogin ? `https://github.com/${encodeURIComponent(authLogin)}.png?size=160` : undefined)}
+        solved={shareMetrics?.solved ?? shareSnapshot?.solved ?? 0}
+        currentStreak={shareMetrics?.currentStreak ?? shareSnapshot?.currentStreak ?? 0}
+        longestStreak={shareMetrics?.longestStreak ?? shareSnapshot?.longestStreak ?? 0}
+        milestone={earnedMilestone}
+        firstIntro={shareCardOpen}
+      />
       <WinterEffects variant="page" enabled={seasonalThemes} />
     </>
   );

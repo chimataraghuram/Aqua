@@ -1,5 +1,10 @@
 import type { CodeforcesPendingSubmission, CodeforcesStatusCandidate, Platform, Submission } from '../shared/types';
 
+export function captureTimestamp(): Pick<Submission, 'timestamp' | 'timestampKind' | 'capturedAt'> {
+  const capturedAt = Date.now();
+  return { timestamp: capturedAt, timestampKind: 'capture-estimate', capturedAt };
+}
+
 export interface PlatformAdapter {
   readonly platform: Platform;
   isPage(): boolean;

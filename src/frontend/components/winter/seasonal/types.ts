@@ -11,7 +11,7 @@ import type { LunarFestivalId } from './festival-calendar';
 
 export type SeasonalThemeType = 'winter' | 'new-year' | 'festival' | (string & {});
 
-export type FestivalId = LunarFestivalId | 'new-year' | 'christmas';
+export type FestivalId = LunarFestivalId | 'new-year' | 'christmas' | 'republic-day' | 'independence-day' | 'children-day';
 
 export interface LocalDateTimeParts {
   year: number;

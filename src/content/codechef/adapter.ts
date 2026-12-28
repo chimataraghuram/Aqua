@@ -1,6 +1,6 @@
 import type { Submission } from '../../shared/types';
 import { observeSubmission } from '../observe-submission';
-import { queryText, readEditorCode, type PlatformAdapter } from '../types';
+import { captureTimestamp, queryText, readEditorCode, type PlatformAdapter } from '../types';
 
 const verdictSelectors = [
   '[class*="_run__container_"]:has(a[href*="/viewsolution/"]) [class*="_status__container_"] > span',
@@ -54,7 +54,7 @@ export class CodeChefAdapter implements PlatformAdapter {
           'button[class*="lang"]',
         ]) || 'text',
       code,
-      timestamp: Date.now(),
+      ...captureTimestamp(),
     };
   }
 

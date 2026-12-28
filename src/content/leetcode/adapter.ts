@@ -1,10 +1,14 @@
 import type { Submission } from '../../shared/types';
 import { observeSubmission } from '../observe-submission';
-import { queryText, readEditorCode, type PlatformAdapter } from '../types';
+import { captureTimestamp, queryText, readEditorCode, type PlatformAdapter } from '../types';
 
 const verdictSelectors = [
   '[data-e2e-locator="submission-result"]',
   '[data-cy="submission-result"]',
+  '[data-e2e-locator*="submission"]',
+  '[data-cy*="submission"]',
+  '[class*="submission-result"]',
+  '[role="status"]',
 ];
 
 export class LeetCodeAdapter implements PlatformAdapter {
@@ -12,7 +16,7 @@ export class LeetCodeAdapter implements PlatformAdapter {
 
   isPage(): boolean {
     return (
-      location.hostname === 'leetcode.com' &&
+      (location.hostname === 'leetcode.com' || location.hostname === 'www.leetcode.com') &&
       location.pathname.startsWith('/problems/')
     );
   }
@@ -45,7 +49,7 @@ export class LeetCodeAdapter implements PlatformAdapter {
           'button[class*="lang"]',
         ]) || 'text',
       code,
-      timestamp: Date.now(),
+      ...captureTimestamp(),
     };
   }
 

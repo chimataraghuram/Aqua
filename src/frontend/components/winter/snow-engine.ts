@@ -1,4 +1,5 @@
 import type { WinterVariant } from './config';
+import { drawFestivalTopGarland } from './seasonal/top-garland';
 import type { SeasonalEvent } from './seasonal/types';
 import {
   clamp,
@@ -1258,6 +1259,23 @@ export function createWinterScene(
     const { width, height } = view;
     ctx.clearRect(0, 0, width, height);
     if (reducedMotionHidden()) return;
+
+    if (!modalDialog) {
+      const topScrollY = variant !== 'popup' ? (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0) : 0;
+      if (topScrollY < 200) {
+        ctx.save();
+        if (topScrollY) ctx.translate(0, -topScrollY);
+        drawFestivalTopGarland(
+          ctx,
+          event.festival ?? 'christmas',
+          width,
+          height,
+          reduced ? 0 : time,
+          variant,
+        );
+        ctx.restore();
+      }
+    }
 
     if (accumulationConfig.enabled) {
       const amount = seasonAmount();

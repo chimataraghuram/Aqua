@@ -1,6 +1,6 @@
 import type { Submission } from '../../shared/types';
 import { observeSubmission } from '../observe-submission';
-import { queryText, readEditorCode, type PlatformAdapter } from '../types';
+import { captureTimestamp, queryText, readEditorCode, type PlatformAdapter } from '../types';
 
 const verdictSelectors = [
   '[data-testid="submission-status"]',
@@ -46,7 +46,7 @@ export class GeeksforGeeksAdapter implements PlatformAdapter {
           'select[name*="lang"]',
         ]).replace(/\s*\([^)]*\)\s*$/, '') || 'text',
       code,
-      timestamp: Date.now(),
+      ...captureTimestamp(),
     };
   }
 

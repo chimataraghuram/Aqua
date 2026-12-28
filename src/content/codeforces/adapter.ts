@@ -1,9 +1,21 @@
 import type { CodeforcesPendingSubmission, CodeforcesStatusCandidate, Submission } from '../../shared/types';
-import { queryText, readEditorCode, type PlatformAdapter } from '../types';
+import { captureTimestamp, queryText, readEditorCode, type PlatformAdapter } from '../types';
 
 const problemRoute = /^\/problemset\/problem\/(\d+)\/([A-Za-z0-9]+)\/?$/;
 const submitRoute = /^\/problemset\/submit\/?$/;
 const statusRoute = /^\/problemset\/status\/?$/;
+const currentUrl = () => location.href || `https://${location.hostname}${location.pathname}`;
+
+/** Gym and contest routes deliberately remain outside the eligible practice surface. */
+export function isCodeforcesGymUrl(input: string = currentUrl()): boolean {
+  const url = new URL(input, currentUrl());
+  return url.hostname === 'codeforces.com' && /^\/gym(?:\/|$)/.test(url.pathname);
+}
+
+export function isCodeforcesContestUrl(input: string = currentUrl()): boolean {
+  const url = new URL(input, currentUrl());
+  return url.hostname === 'codeforces.com' && /^\/contest(?:\/|$)/.test(url.pathname);
+}
 
 export function codeforcesProblemFromUrl(input: string = location.href) {
   const url = new URL(input, location.href);
@@ -102,7 +114,8 @@ export class CodeforcesAdapter implements PlatformAdapter {
   readonly platform = 'codeforces' as const;
 
   isPage(): boolean {
-    return location.hostname === 'codeforces.com' && (problemRoute.test(location.pathname) || submitRoute.test(location.pathname) || this.isStatusPage());
+    return location.hostname === 'codeforces.com' && !isCodeforcesGymUrl() && !isCodeforcesContestUrl() &&
+      (problemRoute.test(location.pathname) || submitRoute.test(location.pathname) || this.isStatusPage());
   }
 
   isStatusPage(): boolean {
@@ -123,7 +136,7 @@ export class CodeforcesAdapter implements PlatformAdapter {
       url: problem.url,
       language: language.name,
       code,
-      timestamp: Date.now(),
+      ...captureTimestamp(),
     };
   }
 

@@ -4,6 +4,7 @@ import { mountFestivalCorners } from './seasonal/corners';
 import { mountSeasonalGreeting } from './seasonal/greeting';
 import { SEASONAL_RENDERERS } from './seasonal/renderers';
 import { useActiveSeasonalTheme } from './seasonal/useSeasonalTheme';
+import { mountWaterRipple } from './seasonal/water-ripple';
 import './WinterEffects.css';
 
 export interface WinterEffectsProps {
@@ -16,8 +17,9 @@ export interface WinterEffectsProps {
  * Independent, pointer-transparent seasonal layer. The seasonal engine
  * selects at most one bundled theme from the local date/time; when one is
  * active, its preset renderer owns a single canvas for snowfall, dynamic
- * snow accumulation, brushing, and cursor interaction. When no theme is
- * eligible, or the master switch is off, nothing is mounted at all.
+ * snow accumulation, brushing, and cursor interaction. When no festival
+ * theme is active, the shared normal-day water ripple is mounted instead;
+ * when the master switch is off, nothing is mounted at all.
  */
 export default function WinterEffects({
   enabled = WINTER_EFFECTS_ENABLED,
@@ -26,7 +28,8 @@ export default function WinterEffects({
   const activeTheme = useActiveSeasonalTheme(undefined, enabled);
 
   useEffect(() => {
-    if (!enabled || !activeTheme) return undefined;
+    if (!enabled) return undefined;
+    if (!activeTheme) return mountWaterRipple();
     const renderer = SEASONAL_RENDERERS[activeTheme.effect.preset];
     if (!renderer) return undefined;
     if (document.querySelector('[data-aqua-winter-layer]')) return undefined;

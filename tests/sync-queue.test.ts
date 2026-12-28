@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaults, type Auth, type Message, type Submission, type SyncRecord } from '../src/shared/types';
+import { shouldReplaceExistingSolution } from '../src/backend/versioning';
 
 const settings = {
   ...defaults,
@@ -51,6 +52,17 @@ const originalCommit = '1'.repeat(40);
 const extensionBase = 'chrome-extension://aqua-test/';
 const hubSender = { id: 'aqua-test', url: extensionBase + 'aqua.html' };
 const codingSender = { id: 'aqua-test', url: submission.url, frameId: 0 };
+
+describe('authoritative solution version ordering', () => {
+  it.each([
+    [true, 100, 100, false],
+    [false, 100, 101, true],
+    [false, 101, 100, false],
+    [false, undefined, 101, false],
+  ] as const)('requires a strictly newer acceptance timestamp', (identical, existing, incoming, expected) => {
+    expect(shouldReplaceExistingSolution({ identical, existingAcceptanceAt: existing, incomingAcceptanceAt: incoming })).toBe(expected);
+  });
+});
 function send(message: Message, sender?: object): Promise<unknown> {
   const content = ['GET_CAPTURE_STATE', 'CHECK_PROBLEM', 'SUBMISSION_ACCEPTED', 'LEETCODE_ACCEPTED'].includes(message.type);
   return new Promise(resolve => handler(message, sender ?? (content ? codingSender : hubSender), resolve));
@@ -690,6 +702,25 @@ describe('release privacy boundaries', () => {
 });
 
 describe('pre-existing solutions', () => {
+  it('skips identical source and updates a readable newer same-language source', async () => {
+    offline = false;
+    const fetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (!init?.method && url.includes('/contents/LeetCode/fixture/fixture.py')) {
+        const source = repositoryFiles['LeetCode/fixture/fixture.py'] ?? 'print(1)';
+        return Response.json({ sha: 'fixture-sha', content: Buffer.from(source).toString('base64') });
+      }
+      return fetch(url, init);
+    });
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'success' });
+    const writesAfterFirst = solutionWrites.length;
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'skipped', reason: 'already-solved' });
+    expect(solutionWrites).toHaveLength(writesAfterFirst);
+    const newer = { ...submission, code: 'print(2)', timestamp: submission.timestamp + 1 };
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission: newer })).toMatchObject({ status: 'success' });
+    expect(solutionWrites).toHaveLength(writesAfterFirst + 1);
+    expect(writtenSource).toBe('print(2)');
+  });
   it('preserves the original README reference and imported solution paths without displaying the old link', async () => {
     previousReadme = '| [Fixture](https://leetcode.com/problems/fixture/) | [Code](custom/answer.py) |';
     repositoryFiles['README.md'] = previousReadme;

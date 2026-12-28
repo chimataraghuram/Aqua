@@ -60,4 +60,62 @@ describe('real storage adapter persistence', () => {
     expect(await storage.settings()).not.toHaveProperty('repository');
     expect(await storage.settings()).not.toHaveProperty('branch');
   });
+
+  it('clears repository identity metadata when the GitHub account changes', async () => {
+    const { storage } = await import('../src/backend/storage');
+    local.settings = { ...(local.settings as Record<string, unknown>), repositoryId: 42, defaultBranch: 'main', branchExplicit: true };
+    await storage.saveAuth({ login: 'different-account', token: 'different-token' });
+    expect(await storage.settings()).not.toMatchObject({ repositoryId: 42, defaultBranch: 'main', branchExplicit: true });
+  });
+
+  it('deduplicates identical pending submissions by destination and language identity', async () => {
+    const { storage } = await import('../src/backend/storage');
+    const submission = { platform: 'leetcode' as const, title: 'Two Sum', slug: 'two-sum', url: 'https://leetcode.com/problems/two-sum/', language: 'Python', code: 'print(1)', timestamp: 10 };
+    const destination = { login: 'tester', repository: 'tester/practice', branch: 'solutions' };
+    const first = { id: 'first', submission, destination, status: 'pending' as const, timestamp: 10, path: 'LeetCode/two-sum/two-sum.py' };
+    const second = { ...first, id: 'second' };
+    expect(await storage.savePending(first)).toMatchObject({ id: 'first' });
+    expect(await storage.savePending(second)).toMatchObject({ id: 'first' });
+    expect((await storage.pending()).filter(item => item.submission.slug === 'two-sum')).toHaveLength(1);
+  });
+
+  it('repairs duplicate pending records and records the storage schema on settings writes', async () => {
+    const duplicate = { id: 'duplicate', submission: { platform: 'leetcode', slug: 'two-sum', language: 'Python', code: 'print(1)' }, destination: { login: 'tester', repository: 'tester/practice', branch: 'solutions' } };
+    local.pending = [duplicate, { ...duplicate }];
+    const { storage, INTERNAL_STORAGE_SCHEMA_VERSION } = await import('../src/backend/storage');
+    expect((await storage.pending()).map(item => item.id)).toEqual(['duplicate']);
+    await storage.saveSettings(await storage.settings());
+    expect(local.aquaStorageSchema).toEqual({ version: INTERNAL_STORAGE_SCHEMA_VERSION });
+    local.aquaStorageSchema = { version: INTERNAL_STORAGE_SCHEMA_VERSION + 1 };
+    await storage.saveSettings(await storage.settings());
+    expect(local.aquaStorageSchema).toEqual({ version: INTERNAL_STORAGE_SCHEMA_VERSION + 1 });
+  });
+
+  it('invalidates only the derived progress cache when the destination changes', async () => {
+    const { storage } = await import('../src/backend/storage');
+    await storage.saveSettings({ ...(await storage.settings()), repository: 'tester/other' });
+    expect(local.progressCache).toBeNull();
+    expect((local.settings as Record<string, unknown>).repository).toBe('tester/other');
+  });
+
+  it('rebinds only the verified destination after a repository rename', async () => {
+    local.progressCache = { key: JSON.stringify(['tester', 'tester/practice', 'solutions']), snapshot: { entries: [] } };
+    const { storage } = await import('../src/backend/storage');
+    await storage.rebindRepository('tester/practice', 'tester/renamed');
+    expect((await storage.pending())[0]?.destination?.repository).toBe('tester/renamed');
+    expect((await storage.history())[0]).toEqual({ id: 'completed-1' });
+    expect((local.progressCache as { key: string }).key).toBe(JSON.stringify(['tester', 'tester/renamed', 'solutions']));
+  });
+
+  it('keeps branch identity and unrelated destinations isolated during rebinding', async () => {
+    local.pending = [
+      { id: 'main', destination: { login: 'tester', repository: 'tester/practice', branch: 'main' } } as never,
+      { id: 'other-repo', destination: { login: 'tester', repository: 'tester/other', branch: 'main' } } as never,
+    ];
+    const { storage } = await import('../src/backend/storage');
+    await storage.rebindRepository('tester/practice', 'org/renamed');
+    expect((await storage.pending()).map(item => [item.id, item.destination?.repository, item.destination?.branch])).toEqual([
+      ['main', 'org/renamed', 'main'], ['other-repo', 'tester/other', 'main'],
+    ]);
+  });
 });

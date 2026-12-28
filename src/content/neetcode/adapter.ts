@@ -1,6 +1,6 @@
 import type { Submission } from '../../shared/types';
 import { observeSubmission } from '../observe-submission';
-import { queryText, readEditorCode, type PlatformAdapter } from '../types';
+import { captureTimestamp, queryText, readEditorCode, type PlatformAdapter } from '../types';
 
 const verdictSelectors = [
   'app-console .output-content',
@@ -56,7 +56,7 @@ export class NeetCodeAdapter implements PlatformAdapter {
       difficulty,
       language,
       code,
-      timestamp: Date.now(),
+      ...captureTimestamp(),
     };
   }
 
