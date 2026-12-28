@@ -8,7 +8,7 @@ import { hackerRankLayoutChanged, placeHackerRankPill } from './hackerrank/place
 import { LeetCodeAdapter } from './leetcode/adapter';
 import { CodeforcesAdapter } from './codeforces/adapter';
 import { problemKey } from './observe-submission';
-import { createTrailingFrameScheduler, isCurrentLifecycleRequest, routeSignature, shouldRemountPill, shouldRepairDetachedPill } from './lifecycle';
+import { createTrailingFrameScheduler, isCurrentLifecycleRequest, isNewLogicalProblem, routeSignature, shouldRemountPill, shouldRepairDetachedPill } from './lifecycle';
 import { canShowMotivationalQuote, ENTRY_QUOTE, IDLE_CLICK_QUOTE, festivalGreetingDuration, motivationalKind, stateAfterFestival, type EntryVerification } from './pill-behavior';
 import { contentSeasonalEvent } from './seasonal-calendar';
 import {
@@ -908,9 +908,16 @@ function updateMount(force = false) {
 
   // A real problem change starts a new logical visit. Query/hash churn and
   // DOM remounts keep the same key, so they cannot replay the greeting.
-  const problemChanged = Boolean(currentProblem && problem && currentProblem !== problem);
-  const routeChanged = Boolean(currentRoute && route && currentRoute !== route);
-  if (problemChanged || routeChanged) greetedFestivalProblem = '';
+  const problemChanged = isNewLogicalProblem({
+    previousProblem: currentProblem,
+    nextProblem: problem,
+    previousPlatform: currentAdapter?.platform,
+    nextPlatform: active?.platform,
+  });
+  // Query/hash changes are navigation signals for placement, but are not a
+  // new problem visit. Do not replay seasonal greetings or tear down a live
+  // submission observer merely because LeetCode changed an in-page route.
+  if (problemChanged) greetedFestivalProblem = '';
 
   cleanup?.();
   statusCleanup?.();
@@ -1019,8 +1026,11 @@ function mountCapture(active: PlatformAdapter, problem: string, destinationKey?:
   }
   cleanup = active.observe(submission => {
     const request = ++currentRequest;
-    const requestRoute = currentRoute;
-    const isCurrent = () => currentRequest === request && currentRoute === requestRoute && active.isPage() && problemKey() === problem;
+    const requestProblem = problem;
+    // Query/hash changes are normal SPA transitions on the same problem. Use
+    // the logical problem identity here so a late GitHub response is ignored
+    // only after the user actually navigates to another problem/platform.
+    const isCurrent = () => currentRequest === request && active.isPage() && problemKey() === requestProblem;
     if (!chrome?.runtime?.id) {
       setAquaPushState('error', 'Reload page');
       return;
@@ -1093,14 +1103,34 @@ function updateOnNavigation() {
   const routeChanged = lastRoute !== route;
   const pill = activePill();
   const platform = currentAdapter?.platform;
+  const nextAdapter = adapters.find(adapter => adapter.isPage());
+  const nextProblem = problemKey();
+  const logicalProblemChanged = isNewLogicalProblem({
+    previousProblem: currentProblem,
+    nextProblem,
+    previousPlatform: platform,
+    nextPlatform: nextAdapter?.platform,
+  }) || (!currentAdapter && Boolean(nextAdapter));
   if (pill) refreshFestivalPill(pill, false);
   if (pill && platform === 'leetcode') placeLeetCodePill(pill);
   const replacedHeader = platform === 'leetcode' && cleanup && !pill;
   const newlyMatched = !currentAdapter && adapters.some(adapter => adapter.isPage());
   const pillMissing = !pill && Boolean(currentAdapter || passivePlatform());
-  if (!shouldRemountPill({ routeChanged, replacedHeader: Boolean(replacedHeader), newlyMatched, pillMissing })) return;
+  // LeetCode changes query/hash state during editor, result and discussion
+  // transitions. Those are route notifications, not new problem visits; keep
+  // the observer alive so a pending accepted submission can finish.
+  if (!shouldRemountPill({
+    routeChanged: routeChanged && logicalProblemChanged,
+    replacedHeader: Boolean(replacedHeader),
+    newlyMatched,
+    pillMissing,
+  })) {
+    lastRoute = route;
+    currentRoute = route;
+    return;
+  }
   lastRoute = route;
-  updateMount(routeChanged || Boolean(replacedHeader) || pillMissing);
+  updateMount((routeChanged && logicalProblemChanged) || Boolean(replacedHeader) || pillMissing);
 }
 
 updateMount();

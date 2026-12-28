@@ -5,6 +5,21 @@ export function routeSignature(location: RouteLike): string {
   return `${location.pathname}${location.search}${location.hash}`;
 }
 
+/**
+ * A route can change for tabs, anchors and other SPA UI state without the
+ * user leaving the current coding problem. Those changes must not replay the
+ * festival greeting or cancel an in-flight submission attempt.
+ */
+export function isNewLogicalProblem(input: {
+  previousProblem?: string;
+  nextProblem?: string;
+  previousPlatform?: string;
+  nextPlatform?: string;
+}): boolean {
+  if (!input.previousProblem) return false;
+  return input.previousProblem !== input.nextProblem || input.previousPlatform !== input.nextPlatform;
+}
+
 export function shouldRemountPill(input: {
   routeChanged: boolean;
   replacedHeader: boolean;
