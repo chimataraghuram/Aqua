@@ -2511,18 +2511,8 @@ export function createNewYearScene(
     ctx.clearRect(0, 0, width, height);
     if (reducedMotionHidden()) return;
 
-    for (const cap of activeCaps) {
-      if (!cap.sprite) continue;
-      if (
-        cap.rect.x > width + 3 ||
-        cap.rect.x + cap.rect.w < -3 ||
-        cap.rect.y > height + 3 ||
-        cap.rect.y + cap.rect.h < -3
-      ) {
-        continue;
-      }
-      drawEdgeGlow(cap, time);
-    }
+    // Keep confetti accumulation cleanly aligned with component edges without
+    // drawing detached/stretched horizontal edge-glow lines during scrolling.
 
     if (accumulationConfig.enabled) {
       const amount = seasonAmount();
@@ -2813,7 +2803,12 @@ export function createNewYearScene(
     rectsDirty = true;
     invalidateContentRects();
     resetPointerSegment();
-    if (reduced) requestStaticRender();
+    if (reduced) {
+      requestStaticRender();
+    } else if (running) {
+      updateTargetRects();
+      draw(performance.now());
+    }
   };
 
   const onPointerMove = (event: PointerEvent) => {

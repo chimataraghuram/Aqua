@@ -1,0 +1,53 @@
+name: Update Aqua contributors
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: aqua-contributors
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.user.type != 'Bot' &&
+      !endsWith(github.event.pull_request.user.login, '[bot]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Update version-controlled contributor registry
+        env:
+          AQUA_MERGED_PR: ${{ toJSON(github.event.pull_request) }}
+          AQUA_BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+        run: node scripts/update-contributors.mjs
+      - name: Create contributor update branch
+        id: branch
+        run: |
+          branch="automation/contributors-${GITHUB_RUN_ID}"
+          git switch -c "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/contributors.json README.md
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "docs: recognize merged contributor"
+          git push --set-upstream origin "$branch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+      - name: Open generated update pull request
+        if: steps.branch.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.branch.outputs.branch }}
+        run: gh pr create --base chimataraghuram-dev --head "$BRANCH" --title "docs: update Aqua contributors" --body "Generated from merged pull request metadata; no pull request code was executed."

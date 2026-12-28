@@ -37,6 +37,15 @@ export function classifyContestContext(platform: Platform, input: string): Conte
   return { platform, participation: 'unknown', evidence: 'unknown', capturePermitted: false, externalPublicationPermitted: false };
 }
 
+/** Local retention and external publication are deliberately independent gates. */
+export function canCaptureContestSource(context: ContestContext, platformVerified: boolean) {
+  return Boolean(platformVerified && context.capturePermitted);
+}
+
+export function canPublishContestSource(context: ContestContext, publicationVerified: boolean) {
+  return Boolean(publicationVerified && context.externalPublicationPermitted);
+}
+
 export function canRetainContestSource(context: ContestContext, platformVerified: boolean, externalPublicationVerified: boolean) {
-  return Boolean(platformVerified && context.capturePermitted && externalPublicationVerified && context.externalPublicationPermitted);
+  return canCaptureContestSource(context, platformVerified) && canPublishContestSource(context, externalPublicationVerified);
 }

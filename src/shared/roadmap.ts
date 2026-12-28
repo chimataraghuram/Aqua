@@ -1,6 +1,7 @@
 import type { Platform } from './types';
 import type { ProgressEntry } from '../backend/progress';
 import { buildEquivalenceIndex, equivalentProblem, type VerifiedProblemMapping } from './equivalence';
+import { AQUA_REGISTRY_VERSION, roadmapMembers } from './problem-registry';
 
 export interface RoadmapDefinition {
   id: string;
@@ -9,6 +10,7 @@ export interface RoadmapDefinition {
   members: readonly string[];
   source: string;
   allowsVerifiedEquivalence?: boolean;
+  datasetVersion?: string;
 }
 
 export interface RoadmapProgress {
@@ -39,4 +41,28 @@ export function calculateRoadmapProgress(definition: RoadmapDefinition, entries:
 }
 
 // No verified, redistributable membership files are currently bundled.
-export const VERIFIED_ROADMAPS: readonly RoadmapDefinition[] = [];
+export const VERIFIED_ROADMAPS: readonly RoadmapDefinition[] = [{
+  id: 'aqua-dsa-foundations',
+  name: 'Aqua DSA Foundations',
+  members: roadmapMembers(),
+  source: 'Aqua-maintained registry; LeetCode references only, no problem content redistributed',
+  datasetVersion: AQUA_REGISTRY_VERSION,
+}];
+
+/** Development-time guard for roadmap additions; keeps membership and versions explicit. */
+export function validateRoadmaps(roadmaps: readonly RoadmapDefinition[] = VERIFIED_ROADMAPS): string[] {
+  const errors: string[] = [];
+  const ids = new Set<string>();
+  for (const roadmap of roadmaps) {
+    if (!roadmap.id.trim() || ids.has(roadmap.id)) errors.push(`duplicate or missing roadmap id: ${roadmap.id}`);
+    ids.add(roadmap.id);
+    if (roadmap.datasetVersion !== AQUA_REGISTRY_VERSION) errors.push(`${roadmap.id}: unsupported dataset version ${roadmap.datasetVersion ?? 'missing'}`);
+    const members = new Set<string>();
+    for (const member of roadmap.members) {
+      const normalized = member.trim().toLowerCase();
+      if (!normalized || members.has(normalized)) errors.push(`${roadmap.id}: duplicate or missing membership ${member}`);
+      members.add(normalized);
+    }
+  }
+  return errors;
+}

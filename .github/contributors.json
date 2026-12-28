@@ -1,0 +1,21 @@
+{
+  "approvedBranch": "chimataraghuram-dev",
+  "maxPerRow": 5,
+  "contributors": [
+    {
+      "login": "chimataraghuram",
+      "role": "Owner / Developer",
+      "firstAcceptedAt": "1970-01-01T00:00:00.000Z",
+      "pinned": true,
+      "avatar": "assets/contributors/chimataraghuram.png"
+    },
+    {
+      "login": "techboy02a",
+      "role": "Contributor",
+      "firstAcceptedAt": "1970-01-01T00:00:01.000Z",
+      "pinned": true,
+      "label": "@techboy02a (TechBoy)",
+      "avatar": "assets/contributors/techboy02a.png"
+    }
+  ]
+}
