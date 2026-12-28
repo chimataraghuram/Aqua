@@ -1,4 +1,5 @@
 import type { WinterVariant } from './config';
+import { drawFestivalTopGarland } from './seasonal/top-garland';
 import type { SeasonalEvent } from './seasonal/types';
 import {
   getMidnightCelebrationTime,
@@ -2549,6 +2550,16 @@ export function createNewYearScene(
           stripHeight,
         );
         drawCapHoles(cap);
+        ctx.restore();
+      }
+    }
+
+    if (!modalDialog) {
+      const topScrollY = variant !== 'popup' ? (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0) : 0;
+      if (topScrollY < 200) {
+        ctx.save();
+        if (topScrollY) ctx.translate(0, -topScrollY);
+        drawFestivalTopGarland(ctx, event.festival ?? 'new-year', width, height, time, variant);
         ctx.restore();
       }
     }

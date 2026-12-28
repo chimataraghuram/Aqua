@@ -20,6 +20,12 @@ export interface Settings {
   liquidGlass?: boolean;
   /** Show automatic seasonal festival decorations (defaults to true). */
   seasonalThemes: boolean;
+  /** Verified GitHub repository id, used to survive a safe repository rename. */
+  repositoryId?: number;
+  /** Last verified default branch; an explicitly selected branch is never moved automatically. */
+  defaultBranch?: string;
+  /** True when the user explicitly selected the linked branch. */
+  branchExplicit?: boolean;
 }
 
 export interface Submission {
@@ -36,6 +42,21 @@ export interface Submission {
   runtime?: string;
   memory?: string;
   timestamp: number;
+  /** How the timestamp was obtained. Legacy records omit this field. */
+  timestampKind?: 'verified-acceptance' | 'live-observed' | 'capture-estimate' | 'unavailable';
+  /** Platform-authoritative acceptance time, when exposed by the platform. */
+  acceptanceTimestamp?: number;
+  /** Local time at which Aqua captured the verdict/submission. */
+  capturedAt?: number;
+  /** Canonical internal identity for dialect-sensitive languages (for example SQL:mysql). */
+  dialectIdentity?: string;
+}
+
+/** Returns an activity date for authoritative or directly observed live data. */
+export function acceptedTimestamp(submission: Pick<Submission, 'timestamp' | 'timestampKind' | 'acceptanceTimestamp'>): number {
+  if (submission.timestampKind === 'capture-estimate' || submission.timestampKind === 'unavailable') return 0;
+  const value = submission.acceptanceTimestamp ?? submission.timestamp;
+  return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
 export interface SyncRecord {
@@ -55,7 +76,24 @@ export interface SyncRecord {
   rateLimitedUntil?: number;
   attempts?: number;
   recovery?: SyncRecovery;
+  /** Machine-readable result retained for bounded local diagnostics. */
+  syncOutcome?: SyncOutcomeCode;
+  recoveryClass?: SyncRecoveryClass;
+  /** Last repository outcome confirmed before a later failure (never source/credential data). */
+  lastConfirmedOutcome?: SyncOutcomeCode;
+  /** Set once a dialect-aware path has been resolved; retries must reuse it. */
+  pathResolved?: boolean;
+  dialectIdentity?: string;
 }
+
+/** Stable, non-sensitive outcome codes shared by the background and content layers. */
+export type SyncOutcomeCode =
+  | 'uploaded' | 'already-synced' | 'retryable-network' | 'rate-limited'
+  | 'authentication-required' | 'repository-access' | 'destination-mismatch'
+  | 'concurrent-conflict' | 'invalid-source' | 'unverified-acceptance'
+  | 'capture-disabled' | 'unsupported-submission' | 'contest-restricted' | 'unknown-failure';
+
+export type SyncRecoveryClass = 'automatic-retry' | 'retry-after-delay' | 'user-action' | 'ineligible' | 'resolved';
 
 export interface SyncDestination {
   login: string;
@@ -158,7 +196,7 @@ export const defaults: Settings = {
 
 export type Message =
   | { type: 'GET_STATE' }
-  | { type: 'GET_SETUP_STATE' }
+  | { type: 'GET_SETUP_STATE'; includeAchievements?: boolean }
   | { type: 'REFRESH_PROGRESS' }
   | { type: 'CHECK_DESTINATION'; restore?: boolean }
   | { type: 'CLAIM_RELEASE'; surface: 'aqua' | 'popup' }
@@ -166,6 +204,9 @@ export type Message =
   | { type: 'OPEN_WELCOME_POPUP' }
   | { type: 'REFRESH_TOOLBAR'; tabId: number }
   | { type: 'GET_CAPTURE_STATE' }
+  | { type: 'CLAIM_ACHIEVEMENT'; visible: boolean }
+  | { type: 'ACK_ACHIEVEMENT'; id: string }
+  | { type: 'RELEASE_ACHIEVEMENT'; id: string }
   | { type: 'CHECK_PROBLEM'; url: string }
   | { type: 'SAVE_SETTINGS'; settings: Settings }
   | { type: 'SAVE_APPEARANCE'; darkMode?: boolean; seasonalThemes?: boolean }
@@ -200,16 +241,24 @@ function isSettings(value: unknown): value is Settings {
     platformKeys.every(key => key === 'codeforces' || typeof enabled[key] === 'boolean') &&
     (value.repository === undefined || value.repository === '' || repositoryName(value.repository)) &&
     ['branch', 'rootFolder'].every(key => optionalString(value[key])) &&
-    ['darkMode', 'liquidGlass', 'seasonalThemes'].every(key => value[key] === undefined || typeof value[key] === 'boolean');
+    ['darkMode', 'liquidGlass', 'seasonalThemes', 'branchExplicit'].every(key => value[key] === undefined || typeof value[key] === 'boolean') &&
+    (value.defaultBranch === undefined || nonempty(value.defaultBranch)) &&
+    (value.repositoryId === undefined || typeof value.repositoryId === 'number' && Number.isSafeInteger(value.repositoryId) && value.repositoryId > 0);
 }
 
 function isSubmission(value: unknown): value is Submission {
   return object(value) &&
     ['title', 'slug', 'url', 'language', 'code'].every(key => nonempty(value[key])) &&
+    ['title', 'slug', 'url', 'language'].every(key => String(value[key]).length <= 4096) &&
+    String(value.code).length <= 512 * 1024 &&
     ['id', 'difficulty', 'runtime', 'memory'].every(key => optionalString(value[key])) &&
     (value.tags === undefined || Array.isArray(value.tags) && value.tags.every(nonempty)) &&
     (value.platform === undefined || typeof value.platform === 'string' && platformKeys.includes(value.platform)) &&
-    typeof value.timestamp === 'number' && Number.isFinite(value.timestamp) && value.timestamp > 0;
+    typeof value.timestamp === 'number' && Number.isFinite(value.timestamp) && value.timestamp > 0 &&
+    (value.timestampKind === undefined || value.timestampKind === 'verified-acceptance' || value.timestampKind === 'live-observed' || value.timestampKind === 'capture-estimate' || value.timestampKind === 'unavailable') &&
+    (value.acceptanceTimestamp === undefined || typeof value.acceptanceTimestamp === 'number' && Number.isFinite(value.acceptanceTimestamp) && value.acceptanceTimestamp > 0) &&
+    (value.capturedAt === undefined || typeof value.capturedAt === 'number' && Number.isFinite(value.capturedAt) && value.capturedAt > 0) &&
+    (value.dialectIdentity === undefined || nonempty(value.dialectIdentity));
 }
 
 export function isMessage(value: unknown): value is Message {
@@ -221,8 +270,9 @@ export function isMessage(value: unknown): value is Message {
       return value.restore === undefined || typeof value.restore === 'boolean';
     case 'CLAIM_RELEASE':
       return value.surface === 'aqua' || value.surface === 'popup';
-    case 'GET_STATE':
     case 'GET_SETUP_STATE':
+      return value.includeAchievements === undefined || typeof value.includeAchievements === 'boolean';
+    case 'GET_STATE':
     case 'GET_CAPTURE_STATE':
     case 'REFRESH_PROGRESS':
     case 'CONNECT_GITHUB':
@@ -232,6 +282,11 @@ export function isMessage(value: unknown): value is Message {
       return true;
     case 'CHECK_PROBLEM':
       return nonempty(value.url);
+    case 'CLAIM_ACHIEVEMENT':
+      return typeof value.visible === 'boolean';
+    case 'ACK_ACHIEVEMENT':
+    case 'RELEASE_ACHIEVEMENT':
+      return nonempty(value.id) && value.id.length <= 512;
     case 'OPEN_SYNC_RECOVERY':
       return value.target === 'github' || value.target === 'repository';
     case 'OPEN_WELCOME_POPUP':
@@ -254,7 +309,8 @@ export function isMessage(value: unknown): value is Message {
     case 'RETRY':
       return nonempty(value.id);
     case 'SUBMISSION_ACCEPTED':
-      return isSubmission(value.submission) && optionalString(value.destinationKey);
+      return isSubmission(value.submission) && optionalString(value.destinationKey) &&
+        (value.destinationKey === undefined || value.destinationKey.length <= 512);
     case 'LEETCODE_ACCEPTED':
       return isSubmission(value.submission);
     case 'CODEFORCES_CAPTURED': {

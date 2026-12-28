@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import './style.css';
 import { matchesSyncDestination, type GitHubConnectionState, type Platform, type SyncRecord, type SyncRecovery } from '../../shared/types';
 import { README_PLATFORM_REGISTRY } from '../../shared/readme-theme';
+import { achievementCopy } from '../../shared/achievements';
 import { slugify } from '../../shared/utils';
 import { useEffect, useRef, useState } from 'react';
 import AquaBackground from '../components/AquaBackground';
@@ -223,6 +224,18 @@ function App() {
   const hasTodaySolved = progressStatus === 'ready' && datedSolves.some(record => dayKey(record.timestamp) === todayKey);
   const showSolveReminder = !hasTodaySolved && progressStatus === 'ready';
   const streak = computeStreak(datedSolves);
+  const achievementSummary = data?.achievements as {
+    records?: Array<{ id: string; category: 'solution-milestone' | 'streak-milestone'; threshold: number; state: string; earnedAt: number; completedAt?: number; baseline?: boolean }>;
+    next?: { solution: number; streak: number };
+  } | undefined;
+  const latestAchievement = [...(achievementSummary?.records ?? [])]
+    .filter(record => record.state === 'presented' && !record.baseline)
+    .sort((a, b) => (b.completedAt ?? b.earnedAt) - (a.completedAt ?? a.earnedAt))[0];
+  const milestoneHint = latestAchievement
+    ? achievementCopy(latestAchievement).message
+    : achievementSummary?.next
+      ? `Next: ${formatCount(achievementSummary.next.solution)} problems · ${formatCount(achievementSummary.next.streak)}-day streak`
+      : '';
   const [celebration, setCelebration] = useState<StreakCelebration | null>(null);
   const [celebratedDay, setCelebratedDay] = useState<string | null>();
   const [playedHere, setPlayedHere] = useState(false);
@@ -303,7 +316,7 @@ function App() {
   useEffect(() => {
     if (context !== null) void load();
     const onStorageChanged: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (changes, area) => {
-      if (context !== null && context !== 'privacy' && area === 'local' && (changes.settings || changes.auth || changes.pending)) void load();
+      if (context !== null && context !== 'privacy' && area === 'local' && (changes.settings || changes.auth || changes.pending || changes.achievementRecords)) void load();
     };
     if (hasRuntime) chrome.storage.onChanged.addListener(onStorageChanged);
     return () => {
@@ -505,7 +518,7 @@ function App() {
               {progressStatus === 'failed' ? 'Could not load Aqua.' : 'Loading Aqua…'}
             </p>
             {progressStatus === 'failed' && <>
-              <button className="secondary" onClick={load}>Retry</button>
+              <button className="secondary" data-aqua-no-festival onClick={load}>Retry</button>
                   </>}
           </div>
         </main>
@@ -595,7 +608,7 @@ function App() {
         {pending.length > 0 && recoveryMode !== 'syncing' && <p className="recovery-saved">✓ Your pending solutions are saved.</p>}
       </div>
       <div className="popup-recovery-actions">
-        {showRecoveryAction && <button type="button" className="popup-recovery-action" onClick={() => void msg({ type: 'OPEN_SYNC_RECOVERY', target: 'github' })}><span aria-hidden="true">⌁</span> Reconnect GitHub <span aria-hidden="true">→</span></button>}
+        {showRecoveryAction && <button type="button" className="popup-recovery-action" data-aqua-no-festival onClick={() => void msg({ type: 'OPEN_SYNC_RECOVERY', target: 'github' })}><span aria-hidden="true">⌁</span> Reconnect GitHub <span aria-hidden="true">→</span></button>}
         {recoveryMode === 'interrupted' && <details className="popup-recovery-details">
           <summary>Details <span aria-hidden="true">⌄</span></summary>
           <p>Technical details are available locally. Aqua will retry recoverable failures without exposing credentials.</p>
@@ -771,16 +784,7 @@ function App() {
       {/* ── Top Utility Bar + Centered Brand Header ── */}
       <div className="popup-header-wrap">
         <div className="popup-header-actions">
-          {showSolveReminder && (
-            <div className="pending-alert-pill compact" title="1 Pending Alert">
-              <span className="pending-alert-bell bell-ring-always">
-                🔔
-                <span className="pending-alert-badge">1</span>
-              </span>
-              <span className="pending-alert-text">1 Pending Alert</span>
-            </div>
-          )}
-          <WhatsNew surface="popup" forceCompact={showSolveReminder} />
+          <WhatsNew surface="popup" />
         </div>
         <button
           type="button"
@@ -806,30 +810,31 @@ function App() {
       <div
         className="glass-panel"
         onClick={skipStreakAnimation}
-        style={{ padding: showSolveReminder ? '0 14px 12px' : '14px 14px 12px', marginBottom: 0, overflow: 'hidden', border: showSolveReminder ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}
+        style={{ padding: '12px 14px 12px', marginBottom: 0, overflow: 'hidden', border: showSolveReminder ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}
       >
         {showSolveReminder && (
-          <div
-            className="streak-reminder-banner"
-            style={{
-              margin: '0 -14px 6px',
-              padding: '5px 10px',
-              background: 'linear-gradient(90deg, #f97316, #f59e0b)',
-              color: '#fff',
-              fontSize: '11px',
-              fontWeight: 800,
-              letterSpacing: '0.02em',
-              lineHeight: 1.25,
-              textAlign: 'center',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '5px',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <span aria-hidden="true">🔔</span>
-            <span>Daily Streak Reminder</span>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}>
+            <div
+              className="streak-reminder-banner"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '4px 12px',
+                borderRadius: '9999px',
+                background: 'rgba(245, 158, 11, 0.14)',
+                border: '1px solid rgba(249, 115, 22, 0.55)',
+                boxShadow: '0 0 12px rgba(249, 115, 22, 0.22)',
+                color: '#fdba74',
+                fontSize: '11px',
+                fontWeight: 700,
+                letterSpacing: '0.02em',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span aria-hidden="true">🔔</span>
+              <span>Daily Streak Reminder</span>
+            </div>
           </div>
         )}
         <div className="hero-streak" style={{ padding: '0 0 8px' }} data-celebrating={Boolean(celebration)}>
@@ -864,7 +869,7 @@ function App() {
             </div>
           )}
 
-          <div className="streak-title-row">
+          <div className="streak-title-row" data-streak={streak}>
             <span className="hero-streak-num streak-num-window">
               {celebration ? (
                 <>
@@ -881,9 +886,18 @@ function App() {
             <span className="hero-streak-title" style={{ fontSize: '19px', fontWeight: 800 }}>-Day Streak</span>
           </div>
 
+          <p className="hero-streak-sub popup-streak-msg">
+            {celebration ? (
+              <span className="streak-message-reveal">Streak extended!</span>
+            ) : playedHere ? 'Streak extended! Keep coding, keep growing! 🚀'
+              : hasTodaySolved ? (streak === 1 ? 'Great start! Keep the flame alive. 🔥' : 'Keep coding, keep growing! 🚀')
+                : streak > 0 ? 'Keep your flame alive. Solve a problem today!'
+                  : progressStatus === 'failed' ? 'Could not verify today’s progress.'
+                    : 'Your coding journey starts here.'}
+          </p>
+
           {/* 7-Day Weekly Streak Tracker */}
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '8px 0 6px' }}>
-            <span aria-hidden="true" style={{ position: 'absolute', bottom: '7px', left: '50%', transform: 'translateX(-50%)', width: '150px', height: '2px', background: 'rgba(148,163,184,0.28)', zIndex: 0 }} />
             {weekDays.map((d, i) => {
               const effDone = d.done && !(d.isToday && waitingToCelebrate);
               const showTodayPop = d.isToday && d.done && Boolean(celebration);
@@ -894,21 +908,21 @@ function App() {
                     className={showTodayPop ? 'today-dot-pop' : undefined}
                     style={{
                       position: 'relative',
-                      width: '17px',
-                      height: '17px',
+                      width: '18px',
+                      height: '18px',
                       borderRadius: '9999px',
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       fontSize: '9px',
                       fontWeight: 800,
-                      color: '#fff',
-                      background: effDone ? '#16a34a' : d.isToday ? '#0ea5e9' : d.isPast ? '#ef4444' : '#cbd5e1',
-                      border: !effDone && d.isToday ? '1.5px solid #ffffff' : undefined,
+                      color: effDone ? '#ffffff' : d.isToday ? '#fbbf24' : '#94a3b8',
+                      background: effDone ? '#16a34a' : d.isToday ? 'rgba(245, 158, 11, 0.16)' : d.isPast ? 'rgba(148, 163, 184, 0.16)' : 'transparent',
+                      border: effDone ? '1.5px solid #4ade80' : d.isToday ? '1.5px solid #f59e0b' : d.isPast ? '1px solid rgba(148, 163, 184, 0.34)' : '1px solid rgba(148, 163, 184, 0.45)',
                       boxShadow: d.isToday
                         ? effDone
                           ? '0 0 0 2.5px rgba(22, 163, 74, 0.28)'
-                          : '0 0 0 2.5px rgba(56, 189, 248, 0.45)'
+                          : '0 0 10px rgba(245, 158, 11, 0.38)'
                         : 'none',
                     }}
                   >
@@ -916,11 +930,11 @@ function App() {
                     {effDone ? (
                       '✓'
                     ) : d.isToday ? (
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <polyline points="12 7 12 12 15.5 14.5" />
                       </svg>
                     ) : d.isPast ? (
-                      '✕'
+                      '–'
                     ) : (
                       ''
                     )}
@@ -929,64 +943,58 @@ function App() {
               );
             })}
           </div>
-
-          {showStreakSub && (
-            <p
-              className="hero-streak-sub"
-              style={{
-                margin: 0,
-                color: !hasTodaySolved && !celebration ? 'var(--progress-note, #475569)' : undefined,
-                fontWeight: !hasTodaySolved && !celebration ? 600 : undefined,
-              }}
-            >
-              {celebration ? (
-                <span className="streak-message-reveal">Streak extended!</span>
-              ) : playedHere ? 'Streak extended! Keep coding, keep growing! 🚀'
-                : hasTodaySolved ? 'Keep coding, keep growing! 🚀'
-                  : 'Could not verify today’s progress.'}
-            </p>
-          )}
           </>}
         </div>
 
         {/* ── Unified 3-column Glass Stats Bar + Total Row ── */}
         <div className="unified-stats-bar" style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 12px' }}>
-          <div className="difficulty-stats" data-wide-counts={wideDifficultyCounts}>
-            <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.28)', color: 'var(--accent-success, #15803d)', fontWeight: 800 }}><DifficultyMark level={1} /></span>
-              <div className="ustat-value-group">
-                <div className="ustat-lbl">Easy</div>
-                <div className="ustat-val" style={{ color: 'var(--accent-success, #15803d)' }}>{formatCount(easyCount)}</div>
-              </div>
-            </div>
-            <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.28)', color: 'var(--accent-warning, #a65a05)' }}><DifficultyMark level={2} />
-              </span>
-              <div className="ustat-value-group">
-                <div className="ustat-lbl">Medium</div>
-                <div className="ustat-val" style={{ color: 'var(--accent-warning, #a65a05)' }}>{formatCount(mediumCount)}</div>
-              </div>
-            </div>
-            <div className="unified-stat">
-              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.28)', color: 'var(--accent-danger, #b91c1c)' }}><DifficultyMark level={3} />
-              </span>
-              <div className="ustat-value-group">
-                <div className="ustat-lbl">Hard</div>
-                <div className="ustat-val" style={{ color: 'var(--accent-danger, #b91c1c)' }}>{formatCount(hardCount)}</div>
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', paddingTop: '6px', borderTop: '1px solid rgba(148,163,184,0.2)' }}>
+          <div className="popup-total-row">
             <span className="total-solved-label">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" fill="rgba(2,132,199,0.12)" />
-                <path d="m9 12 2 2 4-4" />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="rgba(14,165,233,0.12)" />
+                <circle cx="12" cy="12" r="4" />
               </svg>
               Total Problems Solved
             </span>
             <span className="total-solved-val">{formatCount(solvedList.length)}</span>
           </div>
+
+          <div className="popup-diff-grid">
+            <div className="unified-stat is-easy">
+              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(16,185,129,0.14)', border: '1px solid rgba(16,185,129,0.32)', color: 'var(--accent-success, #10b981)' }}><DifficultyMark level={1} />
+              </span>
+              <div className="ustat-value-group">
+                <div className="ustat-lbl">Easy</div>
+                <div className="ustat-val" style={{ color: 'var(--accent-success, #10b981)' }}>{formatCount(easyCount)}</div>
+              </div>
+            </div>
+            <div className="unified-stat is-medium">
+              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(245,158,11,0.14)', border: '1px solid rgba(245,158,11,0.32)', color: 'var(--accent-warning, #f59e0b)' }}><DifficultyMark level={2} />
+              </span>
+              <div className="ustat-value-group">
+                <div className="ustat-lbl">Medium</div>
+                <div className="ustat-val" style={{ color: 'var(--accent-warning, #f59e0b)' }}>{formatCount(mediumCount)}</div>
+              </div>
+            </div>
+            <div className="unified-stat is-hard">
+              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(239,68,68,0.14)', border: '1px solid rgba(239,68,68,0.32)', color: 'var(--accent-danger, #ef4444)' }}><DifficultyMark level={3} />
+              </span>
+              <div className="ustat-value-group">
+                <div className="ustat-lbl">Hard</div>
+                <div className="ustat-val" style={{ color: 'var(--accent-danger, #ef4444)' }}>{formatCount(hardCount)}</div>
+              </div>
+            </div>
+          </div>
+
+          {milestoneHint && (
+            <div className="popup-milestones-row">
+              <span className="popup-milestones-icon" aria-hidden="true">🏆</span>
+              <div className="popup-milestones-text">
+                <strong>Next Milestones</strong>
+                <span>{milestoneHint.replace(/^Next:\s*/i, '')}</span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -1043,9 +1051,10 @@ function App() {
         <div className="actions" style={{ marginTop: '14px' }}>
           <button
             className="cta-sync-btn"
+            data-aqua-no-festival
             onClick={() => chrome.runtime.openOptionsPage()}
           >
-            <span>Get Started — Setup GitHub</span>
+            <span>Get Started - Setup GitHub</span>
             <span aria-hidden="true">›</span>
           </button>
         </div>
@@ -1099,6 +1108,7 @@ function App() {
             {!activeRecovery && <button
               type="button"
               className="secondary motion-busy"
+              data-aqua-no-festival
               style={{ padding: '4px 10px', fontSize: '11px' }}
               disabled={!nextRetry || pendingAction !== null}
               aria-busy={pendingAction === 'retry'}
@@ -1121,6 +1131,7 @@ function App() {
               type="button"
               className="secondary motion-busy"
               title="Clear pending syncs"
+              data-aqua-no-festival
               style={{ padding: '4px 8px', fontSize: '11px' }}
               disabled={pendingAction !== null}
               aria-busy={pendingAction === 'clear'}

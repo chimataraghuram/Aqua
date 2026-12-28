@@ -1,6 +1,6 @@
 import type { Submission } from '../../shared/types';
 import { observeSubmission } from '../observe-submission';
-import { queryText, readEditorCode, type PlatformAdapter } from '../types';
+import { captureTimestamp, queryText, readEditorCode, type PlatformAdapter } from '../types';
 
 const verdictSelectors = [
   '[data-testid*="verdict"]',
@@ -20,14 +20,10 @@ export class Code360Adapter implements PlatformAdapter {
 
   isPage(): boolean {
     const onHost =
-      (location.hostname.endsWith('naukri.com') &&
-        location.pathname.includes('/code360/')) ||
-      location.hostname.endsWith('code360.com');
+      (location.hostname.endsWith('naukri.com') && /^\/code360\/problems\/[^/]+/.test(location.pathname)) ||
+      (location.hostname.endsWith('code360.com') && /^\/(?:code360\/)?problems\/[^/]+/.test(location.pathname));
     if (!onHost) return false;
-    return (
-      /\/problems\b/.test(location.pathname) ||
-      Boolean(document.querySelector('.monaco-editor, .ace_editor, .cm-editor'))
-    );
+    return true;
   }
 
   submission(): Submission | null {
@@ -67,7 +63,7 @@ export class Code360Adapter implements PlatformAdapter {
       difficulty,
       language,
       code,
-      timestamp: Date.now(),
+      ...captureTimestamp(),
     };
   }
 

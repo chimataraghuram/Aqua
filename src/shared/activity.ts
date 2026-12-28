@@ -30,11 +30,15 @@ export function codingActivity(entries: ProgressEntry[], now = Date.now(), zone 
   const undated = new Set<string>();
   for (const entry of entries) {
     const key = entry.platform + ':' + entry.slug.toLowerCase();
-    if (!Number.isFinite(entry.timestamp) || entry.timestamp <= 0 || entry.timestamp > now) {
+    const timestamp = entry.timestampKind === 'verified-acceptance'
+      ? (entry.acceptanceTimestamp ?? entry.timestamp)
+      : entry.timestamp;
+    if (entry.timestampKind === 'capture-estimate' || entry.timestampKind === 'unavailable' ||
+        !Number.isFinite(timestamp) || timestamp <= 0 || timestamp > now) {
       undated.add(key);
       continue;
     }
-    firstDates.set(key, Math.min(firstDates.get(key) ?? Infinity, calendarDay(entry.timestamp)));
+    firstDates.set(key, Math.min(firstDates.get(key) ?? Infinity, calendarDay(timestamp)));
   }
   const counts = new Map<number, number>();
   for (const [key, day] of firstDates) {

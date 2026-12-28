@@ -14,6 +14,7 @@ export function problemFromUrl(input: string): Problem | undefined {
     if (url.protocol !== 'https:') return;
     const domains = {
       'leetcode.com': 'leetcode',
+      'www.leetcode.com': 'leetcode',
       'www.geeksforgeeks.org': 'geeksforgeeks',
       'practice.geeksforgeeks.org': 'geeksforgeeks',
       'www.codechef.com': 'codechef',

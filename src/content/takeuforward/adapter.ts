@@ -1,6 +1,6 @@
 import type { Submission } from '../../shared/types';
 import { observeSubmission } from '../observe-submission';
-import { queryText, readEditorCode, type PlatformAdapter } from '../types';
+import { captureTimestamp, queryText, readEditorCode, type PlatformAdapter } from '../types';
 
 const verdictSelectors = [
   '[data-testid*="verdict"]',
@@ -20,10 +20,10 @@ export class TakeYouForwardAdapter implements PlatformAdapter {
 
   isPage(): boolean {
     if (!location.hostname.endsWith('takeuforward.org')) return false;
-    return (
-      /\/(?:problems?|practice)\b/.test(location.pathname) ||
-      Boolean(document.querySelector('.monaco-editor, .ace_editor, .cm-editor'))
-    );
+    // Keep the content script inside coding routes. A generic editor selector
+    // alone would decorate unrelated account/settings pages.
+    return /\/(?:problems?|practice)\b/.test(location.pathname) ||
+      (location.pathname.startsWith('/plus/') && Boolean(document.querySelector('.monaco-editor, .ace_editor, .cm-editor')));
   }
 
   submission(): Submission | null {
@@ -63,7 +63,7 @@ export class TakeYouForwardAdapter implements PlatformAdapter {
       difficulty,
       language,
       code,
-      timestamp: Date.now(),
+      ...captureTimestamp(),
     };
   }
 

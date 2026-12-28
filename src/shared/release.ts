@@ -1,5 +1,5 @@
 export const aquaRelease = {
-  version: '1.5.0',
+  version: '2.0.0',
   publishedOn: null as string | null,
   highlights: [
     { icon: '🔄', title: 'More reliable GitHub connection', detail: 'Improved sign-in recovery and support for refreshing eligible expiring tokens.' },

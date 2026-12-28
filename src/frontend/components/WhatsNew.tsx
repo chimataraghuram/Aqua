@@ -71,20 +71,44 @@ export default function WhatsNew({ surface, forceCompact = false }: { surface: '
         onFocus={() => setFocus(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocus(false); }}>
         <div className="whats-new-panel-content">
           <div className="whats-new-heading">
-            <h2 id={id + '-title'}>What’s New</h2>
-            <span className="whats-new-version">v{aquaRelease.version}</span>
+            <span className="whats-new-header-icon" aria-hidden="true" style={{ fontSize: '18px', lineHeight: 1 }}>✨</span>
+            <div className="whats-new-title-group">
+              <h2 id={id + '-title'}>What’s new in Aqua</h2>
+              <span
+                className="whats-new-version"
+                data-category={/^\d+\.0\.0$/.test(aquaRelease.version) ? 'major' : /\.0$/.test(aquaRelease.version) ? 'milestone' : 'patch'}
+                data-fresh={autoOpened}
+              >
+                v{aquaRelease.version}
+              </span>
+            </div>
             <button type="button" className="secondary whats-new-close" aria-label="Close release notes" onClick={close}>×</button>
           </div>
-          <div className="whats-new-date">
-            {aquaRelease.publishedOn ? <time dateTime={aquaRelease.publishedOn}>{aquaRelease.publishedOn}</time> : 'Release date pending'}
-          </div>
-          <ul>{aquaRelease.highlights.slice(0, 3).map(({ icon, title, detail }) => (
+          <ul className="whats-new-features">{aquaRelease.highlights.slice(0, 3).map(({ title, detail }, index) => (
             <li key={title}>
-              <span className="whats-new-feature-icon" aria-hidden="true">{icon}</span>
-              <div><strong>{title}</strong><p>{detail}</p></div>
+              <span className={`whats-new-feature-icon is-${index === 0 ? 'blue' : index === 1 ? 'green' : 'purple'}`} aria-hidden="true">
+                {index === 0 ? (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+                    <path d="M21 3v5h-5" />
+                  </svg>
+                ) : index === 1 ? (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                ) : (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3Z" />
+                  </svg>
+                )}
+              </span>
+              <div className="whats-new-feature-text"><strong>{title}</strong><p>{detail}</p></div>
             </li>
           ))}</ul>
-          <button type="button" className="whats-new-okay" onClick={close}>Okay</button>
+          <div className="whats-new-footer">
+            <button type="button" className="whats-new-okay" onClick={close}>Got it!</button>
+          </div>
         </div>
       </section>
     </div>

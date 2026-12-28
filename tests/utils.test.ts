@@ -40,6 +40,10 @@ describe('languageExtensions',()=>{
     expect(languageExtensions.mysql).toBe('.sql');
     expect(languageExtensions.postgresql).toBe('.sql');
     expect(languageExtensions.bash).toBe('.sh');
+    expect(languageExtensions['microsoftsqlserver']).toBe('.sql');
+    expect(languageExtensions['t-sql']).toBe('.sql');
+    expect(languageExtensions.cpp17).toBe('.cpp');
+    expect(languageExtensions['java 17']).toBe('.java');
   });
   it('agrees between solutionPath extensions and normalizeLanguageName for spaced/suffixed labels',()=>{
     const cases:Array<[string,string,string]>=[
@@ -82,5 +86,12 @@ describe('languageExtensions',()=>{
       .toBe('GeeksforGeeks/second-highest-salary/second-highest-salary.sql');
     expect(solutionPath({...sqlSub,platform:'codechef',id:'SQL01',title:'SQL Practice',slug:'sql-practice',language:'SQL'},defaults))
       .toBe('CodeChef/sql01-sql-practice/sql01-sql-practice.sql');
+  });
+  it('creates deterministic safe paths for Unicode and reserved problem names',()=>{
+    const unicode: Submission = {...s, id:'問題', slug:'問題', title:'背包 | DP / 测试'};
+    const first = solutionPath(unicode, defaults);
+    expect(first).toMatch(/^LeetCode\/id-[0-9a-f]{8}-problem-[0-9a-f]{8}\/id-[0-9a-f]{8}-problem-[0-9a-f]{8}\.py$/);
+    expect(solutionPath({...unicode, title:'changed title'}, defaults)).toBe(first);
+    expect(solutionPath({...s, id:'CON', slug:'CON', title:'CON'}, defaults)).not.toMatch(/\/con\/|\/con\./i);
   });
 });

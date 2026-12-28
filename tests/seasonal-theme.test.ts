@@ -36,6 +36,19 @@ import {
   writeSeasonalThemesLocal,
 } from '../src/frontend/components/winter/seasonal/preference';
 import type { SeasonalEvent } from '../src/frontend/components/winter/seasonal/types';
+import {
+  clampBurstDelta,
+  FESTIVAL_CLICK_EFFECTS,
+  FESTIVAL_GARLAND,
+  isFestivalClickEligible,
+  PAGE_DROP_LENGTHS,
+  POPUP_DROP_LENGTHS,
+  planPopupGarlandLayout,
+} from '../src/frontend/components/winter/seasonal/corners';
+import {
+  BESPOKE_TOP_GARLAND,
+  TOP_GARLAND_STYLES,
+} from '../src/frontend/components/winter/seasonal/top-garland';
 
 const local = (
   year: number,
@@ -129,7 +142,7 @@ describe('Christmas Winter 2026 schedule', () => {
       millisecond: 0,
     });
     expect(CHRISTMAS_WINTER_2026.schedule.recurrence).toBeUndefined();
-    expect(BUILT_IN_SEASONAL_EVENTS).toHaveLength(16);
+    expect(BUILT_IN_SEASONAL_EVENTS).toHaveLength(24);
     expect(Object.isFrozen(BUILT_IN_SEASONAL_EVENTS)).toBe(true);
     expect(BUILT_IN_SEASONAL_EVENTS[0]).toBe(CHRISTMAS_WINTER_2026);
     expect(BUILT_IN_SEASONAL_EVENTS[1]).toBe(NEW_YEAR_2027);
@@ -622,6 +635,33 @@ describe('annual seasonal theme system', () => {
     expect(isSeasonalEventActive(byId('annual-dussehra'), local(2026, 10, 21, 0, 0))).toBe(false);
   });
 
+  it('resolves every v2.0 addition on its own day, including Diwali-window overlaps', () => {
+    const cases: Array<[Date, string, string]> = [
+      [local(2027, 1, 26, 12), 'annual-republic-day', 'republic-day'],
+      [local(2027, 8, 15, 12), 'annual-independence-day', 'independence-day'],
+      [local(2027, 3, 10, 12), 'annual-eid-ul-fitr', 'eid-ul-fitr'],
+      [local(2027, 5, 20, 12), 'annual-buddha-purnima', 'buddha-purnima'],
+      [local(2027, 9, 12, 12), 'annual-onam', 'onam'],
+      [local(2026, 11, 8, 12), 'annual-diwali', 'diwali'],
+      [local(2026, 11, 10, 12), 'annual-govardhan-puja', 'govardhan-puja'],
+      [local(2026, 11, 11, 12), 'annual-bhai-dooj', 'bhai-dooj'],
+      [local(2027, 11, 14, 12), 'annual-childrens-day', 'children-day'],
+      // 2027 puts Govardhan Puja and Bhai Dooj inside Diwali's five-day window.
+      [local(2027, 10, 29, 12), 'annual-diwali', 'diwali'],
+      [local(2027, 10, 30, 12), 'annual-govardhan-puja', 'govardhan-puja'],
+      [local(2027, 10, 31, 12), 'annual-bhai-dooj', 'bhai-dooj'],
+    ];
+    for (const [at, id, festival] of cases) {
+      const resolved = resolveActiveSeasonalEvent(BUILT_IN_SEASONAL_EVENTS, at);
+      expect(resolved?.id, `${festival} @ ${at.toISOString()}`).toBe(id);
+      expect(resolved?.festival).toBe(festival);
+    }
+    // Fixed-date additions recur for future years.
+    expect(resolveActiveSeasonalEvent(BUILT_IN_SEASONAL_EVENTS, local(2035, 1, 26, 12))?.festival).toBe('republic-day');
+    expect(resolveActiveSeasonalEvent(BUILT_IN_SEASONAL_EVENTS, local(2035, 8, 15, 12))?.festival).toBe('independence-day');
+    expect(resolveActiveSeasonalEvent(BUILT_IN_SEASONAL_EVENTS, local(2035, 11, 14, 12))?.festival).toBe('children-day');
+  });
+
   it('skips unsupported lunar years instead of showing a guessed date', () => {
     expect(getFestivalOccurrenceWindow('ugadi', 2028)).not.toBeNull();
     expect(getFestivalOccurrenceWindow('ugadi', 2029)).not.toBeNull();
@@ -643,7 +683,7 @@ describe('annual seasonal theme system', () => {
 
   it('only ships a verified local date table within its supported range', () => {
     const ids = Object.keys(LUNAR_FESTIVAL_DATES) as LunarFestivalId[];
-    expect(ids).toHaveLength(11);
+    expect(ids).toHaveLength(16);
     expect(FESTIVAL_CALENDAR_FIRST_YEAR).toBe(2026);
     expect(FESTIVAL_CALENDAR_LAST_YEAR).toBe(2031);
     for (const id of ids) {
@@ -657,7 +697,7 @@ describe('annual seasonal theme system', () => {
 
   it('registers all expected festival greetings and excludes unsupported festivals', () => {
     const annualFestivals = BUILT_IN_SEASONAL_EVENTS.filter((event) => event.schedule.festival);
-    expect(annualFestivals).toHaveLength(11);
+    expect(annualFestivals).toHaveLength(16);
     const expectedGreetings: Record<LunarFestivalId, string> = {
       sankranti: '🪁 Happy Sankranti & Pongal 🌾',
       'maha-shivaratri': '🔱 Happy Maha Shivaratri 🌙',
@@ -670,6 +710,11 @@ describe('annual seasonal theme system', () => {
       navaratri: '🪔 Happy Navaratri 💃',
       dussehra: '🏹 Happy Dussehra 🌼',
       diwali: '🪔 Happy Diwali ✨',
+      'eid-ul-fitr': '🌙 Eid Mubarak 🏮',
+      'buddha-purnima': '🪷 Happy Buddha Purnima 🪷',
+      onam: '🚣 Happy Onam 🌼',
+      'govardhan-puja': '🏔️ Happy Govardhan Puja 🌿',
+      'bhai-dooj': '🪔 Happy Bhai Dooj 🪔',
     };
     for (const event of annualFestivals) {
       const festival = event.schedule.festival as LunarFestivalId;
@@ -685,7 +730,7 @@ describe('annual seasonal theme system', () => {
     const ages = annualFestivals.map((event) => event.priority);
     expect(new Set(ages).size).toBe(ages.length);
     const serialized = JSON.stringify(BUILT_IN_SEASONAL_EVENTS).toLowerCase();
-    for (const excluded of ['eid', 'bakrid', 'good-friday', 'republic-day', 'independence-day']) {
+    for (const excluded of ['bakrid', 'good-friday']) {
       expect(serialized).not.toContain(excluded);
     }
   });
@@ -876,5 +921,172 @@ describe('Seasonal Themes preference persistence', () => {
     expect(readSeasonalThemesLocal()).toBe(true);
     expect(() => writeSeasonalThemesLocal(false, false)).not.toThrow();
     expect(await readSeasonalThemesPreference()).toBe(true);
+  });
+});
+
+describe('festival coverage and popup garland placement', () => {
+  const festivalIds = Array.from(
+    new Set(
+      BUILT_IN_SEASONAL_EVENTS.map((event) => event.festival).filter(
+        (id): id is NonNullable<SeasonalEvent['festival']> => Boolean(id),
+      ),
+    ),
+  ).sort();
+
+  it('gives every registered festival its own particle vocabulary and 18–36px popup threads', () => {
+    expect(festivalIds).toEqual(
+      [
+        'christmas',
+        'republic-day',
+        'independence-day',
+        'children-day',
+        'eid-ul-fitr',
+        'buddha-purnima',
+        'onam',
+        'govardhan-puja',
+        'bhai-dooj',
+        'diwali',
+        'dussehra',
+        'ganesh-chaturthi',
+        'holi',
+        'janmashtami',
+        'maha-shivaratri',
+        'navaratri',
+        'new-year',
+        'raksha-bandhan',
+        'rama-navami',
+        'sankranti',
+        'ugadi',
+      ].sort(),
+    );
+    for (const id of festivalIds) {
+      const garland = FESTIVAL_GARLAND[id];
+      expect(garland.left.length, id).toBeGreaterThanOrEqual(4);
+      expect(garland.right.length, id).toBeGreaterThanOrEqual(4);
+      expect(garland.particles.length, id).toBeGreaterThanOrEqual(4);
+      expect(garland.accent, id).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(garland.secondary, id).toMatch(/^#[0-9a-f]{6}$/i);
+    }
+    expect(POPUP_DROP_LENGTHS.every((length) => length >= 18 && length <= 36)).toBe(true);
+    expect(new Set(POPUP_DROP_LENGTHS).size).toBe(POPUP_DROP_LENGTHS.length);
+    expect(PAGE_DROP_LENGTHS.every((length) => length >= 18 && length <= 36)).toBe(true);
+    expect(new Set(PAGE_DROP_LENGTHS).size).toBe(PAGE_DROP_LENGTHS.length);
+
+    for (const id of festivalIds) {
+      const click = FESTIVAL_CLICK_EFFECTS[id];
+      expect(click.emojis, id).toEqual(FESTIVAL_GARLAND[id].particles);
+      expect(click.colors, id).toEqual([
+        FESTIVAL_GARLAND[id].accent,
+        FESTIVAL_GARLAND[id].secondary,
+      ]);
+      // Dashboard bursts: 5-8 particles, 500-800ms, 200-300ms cooldown.
+      expect(click.burstCount.page[0], id).toBeGreaterThanOrEqual(5);
+      expect(click.burstCount.page[1], id).toBeLessThanOrEqual(8);
+      expect(click.durationMs.page, id).toBeGreaterThanOrEqual(500);
+      expect(click.durationMs.page, id).toBeLessThanOrEqual(800);
+      expect(click.cooldownMs.page, id).toBeGreaterThanOrEqual(200);
+      expect(click.cooldownMs.page, id).toBeLessThanOrEqual(300);
+      // Popup bursts: 3-5 particles, 400-600ms, ~300ms cooldown.
+      expect(click.burstCount.popup[0], id).toBeGreaterThanOrEqual(3);
+      expect(click.burstCount.popup[1], id).toBeLessThanOrEqual(5);
+      expect(click.durationMs.popup, id).toBeGreaterThanOrEqual(400);
+      expect(click.durationMs.popup, id).toBeLessThanOrEqual(600);
+      expect(click.cooldownMs.popup, id).toBeGreaterThanOrEqual(250);
+      expect(click.cooldownMs.popup, id).toBeLessThanOrEqual(350);
+      expect(click.maxParticles.popup, id).toBeLessThan(click.maxParticles.page);
+      expect(click.particleSize.popup, id).toBeLessThan(click.particleSize.page);
+      expect(click.intensity.popup, id).toBeLessThan(click.intensity.page);
+    }
+
+    // Particle travel is clamped so compact popup bursts remain inside bounds.
+    expect(clampBurstDelta(350, 750, 60, 60, 8, 8, 348, 752)).toEqual({ dx: -2, dy: 2 });
+    expect(clampBurstDelta(10, 10, -40, -40, 8, 8, 348, 752)).toEqual({ dx: -2, dy: -2 });
+    // Keyboard activation and text selection never produce decorative bursts.
+    expect(isFestivalClickEligible(null, '', 1)).toBe(false);
+    expect(isFestivalClickEligible(null, 'selected', 1)).toBe(false);
+    expect(isFestivalClickEligible(null, '', 0)).toBe(false);
+
+    // Each festival keeps a distinct popup particle vocabulary without using
+    // sacred or national imagery as disposable burst particles, while the
+    // approved garland ornament icons remain intact.
+    const particleKeys = festivalIds.map((id) => FESTIVAL_GARLAND[id].particles.join('|'));
+    expect(new Set(particleKeys).size).toBe(festivalIds.length);
+    expect(FESTIVAL_GARLAND['rama-navami'].left).toEqual(['🪔', '🌸', '🏹', '✨']);
+    expect(FESTIVAL_GARLAND.navaratri.right).toEqual(['✨', '🌺', '🥁', '🪔']);
+    expect(FESTIVAL_GARLAND.dussehra.left).toEqual(['🏹', '🌼', '🔥', '✨']);
+
+    // Every festival gets a full-width top decoration: either a dedicated
+    // toran/bunting routine or the shared top-garland swag configuration.
+    for (const id of festivalIds) {
+      const hasBespoke = BESPOKE_TOP_GARLAND.has(id);
+      const shared = TOP_GARLAND_STYLES[id];
+      expect(hasBespoke || Boolean(shared), id).toBe(true);
+      if (shared) {
+        expect(shared.palette.length, id).toBeGreaterThanOrEqual(4);
+        expect(shared.rope, id).toMatch(/^rgba?\(/);
+      }
+    }
+    expect(TOP_GARLAND_STYLES.christmas?.motif).toBe('ornaments');
+    expect(TOP_GARLAND_STYLES['new-year']?.motif).toBe('stars');
+    expect(TOP_GARLAND_STYLES.holi?.motif).toBe('holi');
+    expect(TOP_GARLAND_STYLES['eid-ul-fitr']?.motif).toBe('lanterns');
+    expect(TOP_GARLAND_STYLES['children-day']?.motif).toBe('balloons');
+  });
+
+  it('packs popup ornaments only into gaps left by header controls and greeting', () => {
+    const itemWidths = Array.from({ length: 8 }, () => 22);
+    const blockedRects = [
+      { left: 10, right: 108, top: 12, bottom: 46 }, // header actions
+      { left: 112, right: 244, top: 12, bottom: 64 }, // centered logo
+      { left: 308, right: 346, top: 12, bottom: 46 }, // settings
+    ];
+    const plan = planPopupGarlandLayout({ viewportWidth: 356, itemWidths, blockedRects });
+    expect(plan.placements.length).toBeGreaterThan(0);
+    for (const placement of plan.placements) {
+      const left = placement.x;
+      const right = left + itemWidths[placement.index];
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(356);
+      for (const rect of blockedRects) {
+        expect(right <= rect.left || left >= rect.right, `item ${placement.index}`).toBe(true);
+      }
+    }
+    expect(plan.placements.length + plan.hidden.length).toBe(itemWidths.length);
+    // The left gap between the actions and centered logo is too narrow, so
+    // those ornaments are hidden rather than overlapping a control.
+    expect(plan.hidden.some((index) => index % 2 === 0)).toBe(true);
+  });
+
+  it('keeps items from overlapping each other and ignores controls below the band', () => {
+    const blockedRects = [
+      { left: 0, right: 120, top: 0, bottom: 44 },
+      { left: 220, right: 356, top: 0, bottom: 44 },
+      { left: 120, right: 220, top: 70, bottom: 140 }, // card content, below garland
+    ];
+    const plan = planPopupGarlandLayout({
+      viewportWidth: 356,
+      itemWidths: [22, 22, 22, 22],
+      blockedRects,
+      gap: 3,
+    });
+    expect(plan.hidden).toEqual([]);
+    expect(plan.placements).toHaveLength(4);
+    for (let i = 1; i < plan.placements.length; i += 1) {
+      const previous = plan.placements[i - 1];
+      const current = plan.placements[i];
+      if (current.x > previous.x) {
+        expect(current.x).toBeGreaterThanOrEqual(previous.x + 22 + 3);
+      }
+    }
+  });
+
+  it('hides all ornaments when no safe horizontal gap exists', () => {
+    const plan = planPopupGarlandLayout({
+      viewportWidth: 180,
+      itemWidths: [22, 22],
+      blockedRects: [{ left: 0, right: 180, top: 0, bottom: 50 }],
+    });
+    expect(plan.placements).toEqual([]);
+    expect(plan.hidden).toEqual([0, 1]);
   });
 });

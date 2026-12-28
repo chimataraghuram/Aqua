@@ -1,4 +1,4 @@
-import type { Platform, SyncRecord } from './types';
+import { acceptedTimestamp, type Platform, type SyncRecord } from './types';
 import {
   README_PLATFORM_REGISTRY,
   normalizeLanguageName,
@@ -103,7 +103,7 @@ export function normalizeCatalogProblems(records: SyncRecord[]): CatalogProblemE
     const langLabel = normalizeLanguageName(r.submission.language || '');
     const tags = (r.submission.tags ?? []).map(normalizeTopicName).filter(Boolean);
     const diff = normalizeDifficulty(r.submission.difficulty);
-    const ts = Number.isFinite(r.submission.timestamp) && r.submission.timestamp > 0 ? r.submission.timestamp : 0;
+    const ts = acceptedTimestamp(r.submission);
 
     const existing = map.get(key);
     if (!existing) {

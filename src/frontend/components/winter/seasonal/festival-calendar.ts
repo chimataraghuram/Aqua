@@ -22,7 +22,12 @@ export type LunarFestivalId =
   | 'navaratri'
   | 'dussehra'
   | 'diwali'
-  | 'sankranti';
+  | 'sankranti'
+  | 'eid-ul-fitr'
+  | 'buddha-purnima'
+  | 'onam'
+  | 'govardhan-puja'
+  | 'bhai-dooj';
 
 export type FestivalDate = readonly [month: number, day: number] | null;
 
@@ -123,6 +128,13 @@ export const LUNAR_FESTIVAL_DATES: Readonly<Record<LunarFestivalId, Readonly<Rec
     2030: [10, 26],
     2031: [11, 14],
   },
+  // Indian convention: New Delhi/India holiday calendars. Eid dates are
+  // provisional because the first Shawwal remains subject to moon sighting.
+  'eid-ul-fitr': { 2026: [3, 20], 2027: [3, 10], 2028: [2, 27], 2029: [2, 15], 2030: [2, 5], 2031: [1, 25] },
+  'buddha-purnima': { 2026: [5, 1], 2027: [5, 20], 2028: [5, 8], 2029: [5, 27], 2030: [5, 17], 2031: [5, 7] },
+  'onam': { 2026: [8, 26], 2027: [9, 12], 2028: [9, 1], 2029: [8, 26], 2030: [9, 9], 2031: [8, 31] },
+  'govardhan-puja': { 2026: [11, 10], 2027: [10, 30], 2028: [10, 18], 2029: [11, 6], 2030: [10, 27], 2031: [11, 15] },
+  'bhai-dooj': { 2026: [11, 11], 2027: [10, 31], 2028: [11, 20], 2029: [11, 9], 2030: [10, 29], 2031: [11, 17] },
 };
 
 export const FESTIVAL_CALENDAR_FIRST_YEAR = 2026;
@@ -192,6 +204,15 @@ export function getFestivalOccurrenceWindow(
     case 'diwali':
       // Two days before through two days after.
       return { start: make(-2), end: make(3) };
+    case 'eid-ul-fitr':
+      // India moon-sighting convention; keep a one-day local observance
+      // window and document that the civil date can move by one day.
+      return { start: make(0), end: make(1) };
+    case 'buddha-purnima':
+    case 'onam':
+    case 'govardhan-puja':
+    case 'bhai-dooj':
+      return { start: make(0), end: make(1) };
     default:
       return null;
   }

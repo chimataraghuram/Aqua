@@ -125,4 +125,18 @@ describe('GitHub OAuth token lifecycle', () => {
     expect(storageMock.saveAuth).not.toHaveBeenCalled();
     expect(current.refreshToken).toBe('network-refresh');
   });
+
+  it('coalesces identical concurrent reads without combining writes', async () => {
+    const fetchMock = vi.fn(async (_input: string, init?: RequestInit) =>
+      init?.method === 'POST' ? Response.json({}) : Response.json({ object: { sha: 'head-sha' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    const client = new GitHubClient(current);
+    await Promise.all([
+      client.createBranch('tester/repo', 'one', 'main'),
+      client.createBranch('tester/repo', 'two', 'main'),
+    ]);
+    const calls = fetchMock.mock.calls;
+    expect(calls.filter(([url]) => String(url).includes('/git/ref/heads/main'))).toHaveLength(1);
+    expect(calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(2);
+  });
 });
