@@ -47,4 +47,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ steps.branch.outputs.branch }}
-        run: gh pr create --base chimataraghuram-dev --head "$BRANCH" --title "docs: update Aqua contributors" --body "Generated from merged pull request metadata; no pull request code was executed."
+        run: |
+          gh pr create --base chimataraghuram-dev --head "$BRANCH" --title "docs: update Aqua contributors" --body "Generated from merged pull request metadata; no pull request code was executed."
