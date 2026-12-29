@@ -19,6 +19,14 @@ const leetcode = (canonicalId: string, name: string, topic: string, id: string, 
   provenance: 'Aqua DSA Foundations v1.0.0: independently selected stable LeetCode reference',
 });
 
+const neetcode = (problem: CanonicalProblem, slug: string): CanonicalProblem => ({
+  ...problem,
+  platforms: {
+    ...problem.platforms,
+    neetcode: { id: slug, slug, url: `https://neetcode.io/problems/${slug}` },
+  },
+});
+
 /**
  * Original Aqua selection of stable problem references. It contains metadata
  * and links only; no statements, hints, editorials or solutions are bundled.
@@ -31,7 +39,7 @@ export const AQUA_DSA_FOUNDATIONS: readonly CanonicalProblem[] = [
   leetcode('aqua-arrays-004', 'Product of Array Except Self', 'Arrays', '238', 'product-of-array-except-self', 'Medium'),
   leetcode('aqua-arrays-005', 'Maximum Subarray', 'Arrays', '53', 'maximum-subarray', 'Medium'),
   // Strings
-  leetcode('aqua-strings-001', 'Valid Anagram', 'Strings', '242', 'valid-anagram', 'Easy'),
+  neetcode(leetcode('aqua-strings-001', 'Valid Anagram', 'Strings', '242', 'valid-anagram', 'Easy'), 'is-anagram'),
   leetcode('aqua-strings-002', 'Valid Palindrome', 'Strings', '125', 'valid-palindrome', 'Easy'),
   leetcode('aqua-strings-003', 'Longest Substring Without Repeating Characters', 'Strings', '3', 'longest-substring-without-repeating-characters', 'Medium'),
   leetcode('aqua-strings-004', 'Longest Palindromic Substring', 'Strings', '5', 'longest-palindromic-substring', 'Medium'),
@@ -68,7 +76,7 @@ export const AQUA_DSA_FOUNDATIONS: readonly CanonicalProblem[] = [
   leetcode('aqua-linked-lists-005', 'Remove Nth Node From End of List', 'Linked lists', '19', 'remove-nth-node-from-end-of-list', 'Medium'),
   // Trees
   leetcode('aqua-trees-001', 'Maximum Depth of Binary Tree', 'Trees', '104', 'maximum-depth-of-binary-tree', 'Easy'),
-  leetcode('aqua-trees-002', 'Invert Binary Tree', 'Trees', '226', 'invert-binary-tree', 'Easy'),
+  neetcode(leetcode('aqua-trees-002', 'Invert Binary Tree', 'Trees', '226', 'invert-binary-tree', 'Easy'), 'invert-a-binary-tree'),
   leetcode('aqua-trees-003', 'Binary Tree Level Order Traversal', 'Trees', '102', 'binary-tree-level-order-traversal', 'Medium'),
   leetcode('aqua-trees-004', 'Validate Binary Search Tree', 'Trees', '98', 'validate-binary-search-tree', 'Medium'),
   leetcode('aqua-trees-005', 'Lowest Common Ancestor of a Binary Tree', 'Trees', '236', 'lowest-common-ancestor-of-a-binary-tree', 'Medium'),
@@ -79,7 +87,7 @@ export const AQUA_DSA_FOUNDATIONS: readonly CanonicalProblem[] = [
   leetcode('aqua-recursion-004', 'Permutations', 'Recursion', '46', 'permutations', 'Medium'),
   leetcode('aqua-recursion-005', 'Letter Combinations of a Phone Number', 'Recursion', '17', 'letter-combinations-of-a-phone-number', 'Medium'),
   // Dynamic programming
-  leetcode('aqua-dp-001', 'Climbing Stairs', 'Dynamic programming', '70', 'climbing-stairs', 'Easy'),
+  neetcode(leetcode('aqua-dp-001', 'Climbing Stairs', 'Dynamic programming', '70', 'climbing-stairs', 'Easy'), 'climbing-stairs'),
   leetcode('aqua-dp-002', 'House Robber', 'Dynamic programming', '198', 'house-robber', 'Medium'),
   leetcode('aqua-dp-003', 'Coin Change', 'Dynamic programming', '322', 'coin-change', 'Medium'),
   leetcode('aqua-dp-004', 'Longest Increasing Subsequence', 'Dynamic programming', '300', 'longest-increasing-subsequence', 'Medium'),
@@ -87,7 +95,11 @@ export const AQUA_DSA_FOUNDATIONS: readonly CanonicalProblem[] = [
 ];
 
 export function roadmapMembers(problems: readonly CanonicalProblem[] = AQUA_DSA_FOUNDATIONS): readonly string[] {
-  return problems.flatMap(problem => Object.entries(problem.platforms).map(([platform, value]) => `${platform}:${value.slug}`));
+  // Roadmap completion is canonical-problem based. Additional platform
+  // references enrich recognition but must not create extra roadmap slots.
+  return problems
+    .map(problem => problem.platforms.leetcode ? `leetcode:${problem.platforms.leetcode.slug}` : '')
+    .filter(Boolean);
 }
 
 export function validateProblemRegistry(problems: readonly CanonicalProblem[] = AQUA_DSA_FOUNDATIONS): string[] {

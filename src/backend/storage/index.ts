@@ -13,9 +13,11 @@ import {
   type StoredAchievement,
 } from '../../shared/achievements';
 import { PROBLEM_MILESTONE_TIERS, STREAK_MILESTONE_TIERS, languageIdentity } from '../../shared/readme-theme';
+import { pruneSubmissionJournal, type SubmissionJournalEntry } from '../../shared/submission-journal';
+import type { ContestHeldSubmission } from '../../shared/contest-release';
 
 const area = chrome.storage.local;
-export const INTERNAL_STORAGE_SCHEMA_VERSION = 2;
+export const INTERNAL_STORAGE_SCHEMA_VERSION = 3;
 export const trustedStorage = area.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' }) ?? Promise.resolve();
 const sameValue = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
 const pendingIdentity = (record: SyncRecord) => {
@@ -92,9 +94,9 @@ export const storage = {
       delete settings.repositoryId;
       delete settings.defaultBranch;
       delete settings.branchExplicit;
-      if (auth) await area.set({ auth, settings, codeforcesPending: [], achievementRecords: [] });
+      if (auth) await area.set({ auth, settings, codeforcesPending: [], contestHeld: [], submissionJournal: [], achievementRecords: [] });
       else await area.set({
-        auth, settings, history: [], pending: [], codeforcesPending: [], progressCache: null,
+        auth, settings, history: [], pending: [], codeforcesPending: [], contestHeld: [], submissionJournal: [], progressCache: null,
         lastCelebratedDate: null, achievementRecords: [],
       });
       return;
@@ -143,6 +145,27 @@ export const storage = {
   async clearPending() {
     await area.set({ pending: [] });
   },
+  /** Durable submission lifecycle journal. It is intentionally separate from
+   * the upload queue so an accepted verdict survives a worker restart even
+   * when a later GitHub write has not started yet. */
+  async submissionJournal(): Promise<SubmissionJournalEntry[]> {
+    const stored = (await area.get('submissionJournal')).submissionJournal;
+    if (!Array.isArray(stored)) return [];
+    const next = pruneSubmissionJournal(stored as SubmissionJournalEntry[]);
+    if (!sameValue(next, stored)) await area.set({ submissionJournal: next });
+    return next;
+  },
+  async saveSubmissionJournal(entry: SubmissionJournalEntry) {
+    const current = await this.submissionJournal();
+    const next = pruneSubmissionJournal([entry, ...current.filter(item => item.id !== entry.id)]);
+    if (!sameValue(next, current)) await area.set({ submissionJournal: next });
+    return entry;
+  },
+  async removeSubmissionJournal(id: string) {
+    const current = await this.submissionJournal();
+    const next = current.filter(item => item.id !== id);
+    if (!sameValue(next, current)) await area.set({ submissionJournal: next });
+  },
   async codeforcesPending(): Promise<CodeforcesPendingSubmission[]> {
     const records = (await area.get('codeforcesPending')).codeforcesPending;
     if (!Array.isArray(records)) return [];
@@ -161,6 +184,21 @@ export const storage = {
   async removeCodeforcesPending(id: string) {
     const pending = await this.codeforcesPending();
     await area.set({ codeforcesPending: pending.filter(item => item.id !== id) });
+  },
+  async contestHeld(): Promise<ContestHeldSubmission[]> {
+    const records = (await area.get('contestHeld')).contestHeld;
+    return Array.isArray(records) ? records.slice(0, 100) as ContestHeldSubmission[] : [];
+  },
+  async saveContestHeld(record: ContestHeldSubmission) {
+    const current = await this.contestHeld();
+    const next = [record, ...current.filter(item => item.id !== record.id)].slice(0, 100);
+    if (!sameValue(next, current)) await area.set({ contestHeld: next });
+    return record;
+  },
+  async removeContestHeld(id: string) {
+    const current = await this.contestHeld();
+    const next = current.filter(item => item.id !== id);
+    if (!sameValue(next, current)) await area.set({ contestHeld: next });
   },
   async progress(key: string): Promise<ProgressSnapshot | undefined> {
     const { progressCache } = await area.get('progressCache');

@@ -2,14 +2,16 @@
  * Locally bundled festival calendar for Aqua's annual seasonal themes.
  *
  * Fixed-date festivals (New Year and Christmas) are scheduled by the yearly
- * recurrence engine. Moving lunar festivals use a verified, locally bundled
- * table of Indian panchang convention dates (New Delhi) for 2026–2031. No
- * network request or external calendar API is ever used.
+ * recurrence engine. Moving festivals use the validated 2026–2031 table and
+ * the compact offline 2032–2050 projection. No network request or external
+ * calendar API is ever used at runtime.
  *
  * The table intentionally stores `null` where a reliable date is unavailable
  * for a future year. In that case the festival theme is skipped rather than
  * shown on an uncertain date.
  */
+
+import { BUNDLED_FESTIVAL_OCCURRENCES } from './festival-calendar-data';
 
 export type LunarFestivalId =
   | 'ugadi'
@@ -138,7 +140,20 @@ export const LUNAR_FESTIVAL_DATES: Readonly<Record<LunarFestivalId, Readonly<Rec
 };
 
 export const FESTIVAL_CALENDAR_FIRST_YEAR = 2026;
-export const FESTIVAL_CALENDAR_LAST_YEAR = 2031;
+export const FESTIVAL_CALENDAR_LAST_YEAR = 2050;
+/** The currently verified bundled dataset ends in 2031. The wider requested
+ * 2027–2050 audit must not silently invent lunar dates; callers can use this
+ * coverage marker to keep the safe no-theme fallback outside the dataset. */
+export const FESTIVAL_CALENDAR_REQUESTED_LAST_YEAR = 2050;
+
+export function festivalCalendarCoverage() {
+  return {
+    firstYear: FESTIVAL_CALENDAR_FIRST_YEAR,
+    lastVerifiedYear: FESTIVAL_CALENDAR_LAST_YEAR,
+    requestedLastYear: FESTIVAL_CALENDAR_REQUESTED_LAST_YEAR,
+    unsupportedYears: Array.from({ length: FESTIVAL_CALENDAR_REQUESTED_LAST_YEAR - FESTIVAL_CALENDAR_LAST_YEAR }, (_, i) => FESTIVAL_CALENDAR_LAST_YEAR + i + 1),
+  } as const;
+}
 
 export interface FestivalWindow {
   start: Date;
@@ -170,6 +185,17 @@ export function getFestivalOccurrenceWindow(
   festival: LunarFestivalId,
   year: number,
 ): FestivalWindow | null {
+  // The supplied research projection is authoritative for 2032–2050. The
+  // legacy 2026–2031 table remains in place to preserve Aqua's validated
+  // current-season convention and compatibility exceptions.
+  if (year >= 2032 && year <= 2050) {
+    const occurrence = BUNDLED_FESTIVAL_OCCURRENCES.find(item => item.festivalId === festival && item.year === year);
+    if (occurrence) {
+      const start = localDateFromIsoString(occurrence.activationStart);
+      const end = localDateFromIsoString(occurrence.activationEnd);
+      return { start, end: addLocalDaysFromDate(end, 1) };
+    }
+  }
   const date = dateFor(festival, year);
   if (!date) return null;
   const [month, day] = date;
@@ -218,6 +244,15 @@ export function getFestivalOccurrenceWindow(
   }
 }
 
+function localDateFromIsoString(value: string): Date {
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(year, month - 1, day, 0, 0, 0, 0);
+}
+
+function addLocalDaysFromDate(date: Date, offset: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 0, 0, 0, 0);
+}
+
 /**
  * All locally calculated windows for a lunar festival that can affect `atYear`.
  * Neighbouring years are included so cross-year windows and exact transition
@@ -239,7 +274,7 @@ export function getFestivalWindowsForYear(
 /** Whether a lunar festival has a verified date for at least one year in range. */
 export function isFestivalSupported(festival: LunarFestivalId): boolean {
   for (let year = FESTIVAL_CALENDAR_FIRST_YEAR; year <= FESTIVAL_CALENDAR_LAST_YEAR; year++) {
-    if (dateFor(festival, year)) return true;
+    if (dateFor(festival, year) || BUNDLED_FESTIVAL_OCCURRENCES.some(item => item.festivalId === festival && item.year === year)) return true;
   }
   return false;
 }

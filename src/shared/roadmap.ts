@@ -1,6 +1,6 @@
 import type { Platform } from './types';
 import type { ProgressEntry } from '../backend/progress';
-import { buildEquivalenceIndex, equivalentProblem, type VerifiedProblemMapping } from './equivalence';
+import { buildEquivalenceIndex, equivalentProblem, VERIFIED_EQUIVALENCE_MAPPINGS, type VerifiedProblemMapping } from './equivalence';
 import { AQUA_REGISTRY_VERSION, roadmapMembers } from './problem-registry';
 
 export interface RoadmapDefinition {
@@ -24,7 +24,7 @@ export interface RoadmapProgress {
 
 const identity = (entry: Pick<ProgressEntry, 'platform' | 'slug'>) => `${entry.platform}:${entry.slug.trim().toLowerCase()}`;
 
-export function calculateRoadmapProgress(definition: RoadmapDefinition, entries: readonly Pick<ProgressEntry, 'platform' | 'slug'>[], mappings: readonly VerifiedProblemMapping[] = []): RoadmapProgress {
+export function calculateRoadmapProgress(definition: RoadmapDefinition, entries: readonly Pick<ProgressEntry, 'platform' | 'slug'>[], mappings: readonly VerifiedProblemMapping[] = VERIFIED_EQUIVALENCE_MAPPINGS): RoadmapProgress {
   const members = new Set(definition.members.map(value => value.trim().toLowerCase()).filter(Boolean));
   const completed = new Set<string>();
   const equivalence = definition.allowsVerifiedEquivalence ? buildEquivalenceIndex(mappings) : new Map<string, string>();
@@ -45,7 +45,8 @@ export const VERIFIED_ROADMAPS: readonly RoadmapDefinition[] = [{
   id: 'aqua-dsa-foundations',
   name: 'Aqua DSA Foundations',
   members: roadmapMembers(),
-  source: 'Aqua-maintained registry; LeetCode references only, no problem content redistributed',
+  source: 'Aqua-maintained registry; canonical LeetCode references with explicit verified NeetCode equivalences, no problem content redistributed',
+  allowsVerifiedEquivalence: true,
   datasetVersion: AQUA_REGISTRY_VERSION,
 }];
 
