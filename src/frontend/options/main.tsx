@@ -1503,7 +1503,6 @@ function App() {
           )}
           {notice && <p className="ok" style={{ marginTop: '8px', fontSize: '12px' }}>{notice}</p>}
           {error && <p className="bad" style={{ marginTop: '8px', fontSize: '12px' }}>{error}</p>}
-          {false && githubRecovery && <div className="auth-recovery-copy" role="status"><strong>GitHub connection interrupted</strong><p>Auto-sync is temporarily paused. Reconnect your GitHub account to resume syncing.</p></div>}
         </section>
 
         <section
@@ -2207,6 +2206,7 @@ function App() {
                           <span className="repo-select-text">{s.branch || 'main'}</span>
                         </span>
                       </div>
+                      {/* eslint-disable-next-line no-constant-binary-expression */}
                       {false && (
                         <div className="repo-dropdown-menu" role="listbox">
                           {branches.map((b) => {

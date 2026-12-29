@@ -1280,6 +1280,7 @@ function App() {
         </div>
       )}
 
+      {/* eslint-disable-next-line no-constant-binary-expression */}
       {false && data.auth && pending.length > 0 && (
         <div
           style={{
