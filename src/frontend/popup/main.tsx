@@ -600,23 +600,111 @@ function App() {
           ? 'Auto-sync is temporarily paused.'
           : 'Aqua couldn’t refresh progress. Try again.';
   const showRecoveryAction = recoveryMode === 'interrupted' && activeRecovery === 'github';
+  const repoHeaderCard = activeRecovery === 'repository' && recoveryMode !== 'interrupted' && (
+    <section className="popup-recovery-card popup-repo-error-card" aria-label="Repository unavailable" role="status">
+      <div className="popup-repo-error-top">
+        <span className="popup-repo-error-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+            <path d="m10 11-2 2 2 2" />
+            <path d="m14 11 2 2-2 2" />
+          </svg>
+          <span className="recovery-warning-mark">!</span>
+        </span>
+        <span className="popup-repo-error-sep" aria-hidden="true" />
+        <div className="popup-recovery-copy" style={{ textAlign: 'left' }}>
+          <strong style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13.5px', whiteSpace: 'nowrap' }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span>Repository unavailable</span>
+          </strong>
+          <p style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="10" y1="15" x2="10" y2="9" />
+              <line x1="14" y1="15" x2="14" y2="9" />
+            </svg>
+            <span>Auto-sync is temporarily paused.</span>
+          </p>
+          {pending.length > 0 && (
+            <p className="recovery-saved" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>Your pending solutions are saved.</span>
+            </p>
+          )}
+        </div>
+      </div>
+      <button
+        type="button"
+        className="popup-repo-open-btn"
+        data-aqua-no-festival
+        onClick={() => void msg({ type: 'OPEN_SYNC_RECOVERY', target: 'repository' })}
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+          <path d="M13 3H7a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4v-6" />
+          <path d="M12 12 21 3" />
+          <path d="M16 3h5v5" />
+        </svg>
+        <span>Open Aqua Page</span>
+      </button>
+    </section>
+  );
   const recoveryCard = recoveryMode && activeRecovery !== 'repository' && (
     <section className="popup-recovery-card" aria-label={recoveryTitle}>
       <span className="popup-recovery-icon" aria-hidden="true">
         <svg className="recovery-github-mark" width="36" height="36" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.6-1.3-1.6-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6A11.5 11.5 0 0 0 12 .7Z" /></svg>
         {recoveryMode === 'interrupted' && <span className="recovery-warning-mark">!</span>}
       </span>
-      <div className="popup-recovery-copy" role="status">
-        <strong>{recoveryTitle}</strong>
-        <p>{recoveryDescription}</p>
-        {pending.length > 0 && recoveryMode !== 'syncing' && <p className="recovery-saved">✓ Your pending solutions are saved.</p>}
+      <div className="popup-recovery-copy" role="status" style={{ textAlign: 'left' }}>
+        <strong style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13.5px', whiteSpace: 'nowrap' }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span>{recoveryTitle}</span>
+        </strong>
+        <p style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="10" y1="15" x2="10" y2="9" />
+            <line x1="14" y1="15" x2="14" y2="9" />
+          </svg>
+          <span>{recoveryDescription}</span>
+        </p>
+        {pending.length > 0 && recoveryMode !== 'syncing' && (
+          <p className="recovery-saved" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>Your pending solutions are saved.</span>
+          </p>
+        )}
       </div>
-      <div className="popup-recovery-actions">
-        {showRecoveryAction && <button type="button" className="popup-recovery-action" data-aqua-no-festival onClick={() => void msg({ type: 'OPEN_SYNC_RECOVERY', target: 'github' })}><span aria-hidden="true">⌁</span> Reconnect GitHub <span aria-hidden="true">→</span></button>}
-        {recoveryMode === 'interrupted' && <details className="popup-recovery-details">
-          <summary>Details <span aria-hidden="true">⌄</span></summary>
-          <p>Technical details are available locally. Aqua will retry recoverable failures without exposing credentials.</p>
-        </details>}
+      <div className="popup-recovery-actions" style={{ gridTemplateColumns: '1fr' }}>
+        {showRecoveryAction && (
+          <button
+            type="button"
+            className="popup-recovery-action gh-reconnect-violet-btn"
+            style={{ width: '100%', marginTop: 0, padding: '9px 14px', fontSize: '13px', fontWeight: 700 }}
+            data-aqua-no-festival
+            onClick={() => void msg({ type: 'OPEN_SYNC_RECOVERY', target: 'github' })}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ transform: 'rotate(45deg)', flexShrink: 0 }} aria-hidden="true">
+              <rect x="8" y="2" width="2.4" height="5.2" rx="1.2" />
+              <rect x="13.6" y="2" width="2.4" height="5.2" rx="1.2" />
+              <path d="M5.5 7.2h13a.8.8 0 0 1 .8.8v1.6a6.5 6.5 0 0 1-5.8 6.46V21a1.5 1.5 0 0 1-3 0v-4.94A6.5 6.5 0 0 1 4.7 9.6V8a.8.8 0 0 1 .8-.8Z" />
+            </svg>
+            <span>Reconnect GitHub</span>
+          </button>
+        )}
       </div>
     </section>
   );
@@ -706,67 +794,75 @@ function App() {
 
           <div className="glass-panel" style={{ padding: '62px 16px 20px', textAlign: 'center', position: 'relative' }}>
             <svg aria-hidden="true" width="220" height="70" viewBox="0 0 220 70" style={{ position: 'absolute', top: '-18px', left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none', zIndex: 1 }}>
-              <line x1="46" y1="18" x2="78" y2="28" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
-              <line x1="36" y1="50" x2="76" y2="42" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
-              <line x1="174" y1="18" x2="142" y2="28" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
-              <line x1="184" y1="50" x2="144" y2="42" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
+              <line x1="42" y1="22" x2="78" y2="30" stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 4" />
+              <line x1="42" y1="56" x2="78" y2="44" stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 4" />
+              <line x1="178" y1="22" x2="142" y2="30" stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 4" />
+              <line x1="178" y1="56" x2="142" y2="44" stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 4" />
             </svg>
             <div className="welcome-logo-plate" style={{ position: 'absolute', top: '-36px', left: '50%', transform: 'translateX(-50%)', width: '116px', height: '56px', borderRadius: '18px', padding: '6px 10px', boxShadow: '0 10px 24px rgba(2,132,199,0.22)', border: '1px solid rgba(148,163,184,0.2)', zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <img src="/images/brand/aqua-logo.png" alt="Aqua" width={96} height={37} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
             </div>
-            <span aria-hidden="true" title="LeetCode" style={{ position: 'absolute', top: '-14px', left: 'calc(50% - 90px)', width: '28px', height: '28px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(245,158,11,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <span className="welcome-plat-badge" aria-hidden="true" title="LeetCode" style={{ position: 'absolute', top: '-4px', left: 'calc(50% - 134px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(245,158,11,0.45)', boxShadow: '0 3px 12px rgba(245,158,11,0.18)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
               <PlatformMark platform="leetcode" />
             </span>
-            <span aria-hidden="true" title="GitHub" style={{ position: 'absolute', top: '20px', left: 'calc(50% - 100px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(15,23,42,0.18)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="#0f172a"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" /></svg>
-            </span>
-            <span aria-hidden="true" title="GeeksforGeeks" style={{ position: 'absolute', top: '-22px', left: 'calc(50% + 66px)', width: '28px', height: '28px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(47,141,70,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <span className="welcome-plat-badge" aria-hidden="true" title="GeeksforGeeks" style={{ position: 'absolute', top: '-4px', left: 'calc(50% - 98px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(47,141,70,0.45)', boxShadow: '0 3px 12px rgba(47,141,70,0.18)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
               <PlatformMark platform="geeksforgeeks" />
             </span>
-            <span aria-hidden="true" title="CodeChef" style={{ position: 'absolute', top: '4px', left: 'calc(50% + 90px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(146,64,14,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <span className="welcome-plat-badge" aria-hidden="true" title="CodeChef" style={{ position: 'absolute', top: '30px', left: 'calc(50% - 134px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(251,191,36,0.38)', boxShadow: '0 3px 12px rgba(146,64,14,0.2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
               <PlatformMark platform="codechef" />
             </span>
-            <span aria-hidden="true" title="HackerRank" style={{ position: 'absolute', top: '30px', left: 'calc(50% + 72px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#0e141e', border: '1px solid rgba(16,185,129,0.4)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <span className="welcome-plat-badge" aria-hidden="true" title="HackerRank" style={{ position: 'absolute', top: '30px', left: 'calc(50% - 98px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#0e141e', border: '1px solid rgba(16,185,129,0.48)', boxShadow: '0 3px 12px rgba(16,185,129,0.2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
               <PlatformMark platform="hackerrank" />
+            </span>
+            <span className="welcome-plat-badge" aria-hidden="true" title="Codeforces" style={{ position: 'absolute', top: '-4px', left: 'calc(50% + 68px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(56,189,248,0.42)', boxShadow: '0 3px 12px rgba(56,189,248,0.18)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
+              <PlatformMark platform="codeforces" />
+            </span>
+            <span className="welcome-plat-badge" aria-hidden="true" title="NeetCode" style={{ position: 'absolute', top: '-4px', left: 'calc(50% + 104px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(168,85,247,0.48)', boxShadow: '0 3px 12px rgba(168,85,247,0.2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
+              <PlatformMark platform="neetcode" />
+            </span>
+            <span className="welcome-plat-badge" aria-hidden="true" title="TakeUForward" style={{ position: 'absolute', top: '30px', left: 'calc(50% + 68px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#0f172a', border: '1px solid rgba(251,146,60,0.45)', boxShadow: '0 3px 12px rgba(251,146,60,0.18)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
+              <PlatformMark platform="takeuforward" />
+            </span>
+            <span className="welcome-plat-badge" aria-hidden="true" title="Code360" style={{ position: 'absolute', top: '30px', left: 'calc(50% + 104px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(14,165,233,0.48)', boxShadow: '0 3px 12px rgba(14,165,233,0.2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
+              <PlatformMark platform="code360" />
             </span>
             <h2 className="welcome-title" style={{ margin: '0 0 4px', fontSize: '19px', fontWeight: 800 }}>Welcome to Aqua</h2>
             <p className="subtitle" style={{ margin: '0 0 14px', fontSize: '10px', letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
               ⚡ Solve More. Code More. Manage Less ⚡
             </p>
-            <div className="welcome-steps-box" style={{ position: 'relative', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '16px', padding: '14px 12px', borderRadius: '14px' }}>
-              <span aria-hidden="true" style={{ position: 'absolute', left: '22.5px', top: '28px', bottom: '28px', width: '1.5px', background: 'rgba(148,163,184,0.28)', zIndex: 0 }} />
-              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <span className="welcome-step-number" style={{ width: '22px', height: '22px', borderRadius: '9999px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>1</span>
-                  <div className="welcome-step-title" style={{ fontSize: '12.5px', fontWeight: 700, paddingTop: '2px' }}>Connect your GitHub account</div>
-                </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="welcome-step-icon" aria-hidden="true" style={{ flexShrink: 0 }}>
+            <div className="welcome-steps-box" style={{ position: 'relative', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '11px', marginBottom: '16px', padding: '14px 12px', borderRadius: '14px' }}>
+              <span aria-hidden="true" style={{ position: 'absolute', left: '22px', top: '28px', bottom: '28px', width: '2px', background: '#0ea5e9', boxShadow: '0 0 8px rgba(56,189,248,0.45)', zIndex: 0 }} />
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span className="welcome-step-number" style={{ width: '22px', height: '22px', borderRadius: '9999px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>1</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="welcome-step-icon" aria-hidden="true" style={{ flexShrink: 0 }}>
                   <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
                 </svg>
-              </div>
-              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <span className="welcome-step-number" style={{ width: '22px', height: '22px', borderRadius: '9999px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>2</span>
-                  <div>
-                    <div className="welcome-step-title" style={{ fontSize: '12.5px', fontWeight: 700 }}>Pick or create a repository</div>
-                    <div className="welcome-step-sub" style={{ fontSize: '11px', marginTop: '2px' }}>Choose where your solutions are saved.</div>
-                  </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="welcome-step-title" style={{ fontSize: '12.5px', fontWeight: 700 }}>Connect your GitHub account</div>
+                  <div className="welcome-step-sub" style={{ fontSize: '11px', marginTop: '1px' }}>Link your GitHub to enable auto-sync.</div>
                 </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }}>
+              </div>
+              <div style={{ height: '1px', marginLeft: '62px', background: 'rgba(148,163,184,0.18)' }} aria-hidden="true" />
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span className="welcome-step-number" style={{ width: '22px', height: '22px', borderRadius: '9999px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>2</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="welcome-step-icon" aria-hidden="true" style={{ flexShrink: 0 }}>
                   <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
                 </svg>
-              </div>
-              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <span className="welcome-step-number" style={{ width: '22px', height: '22px', borderRadius: '9999px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>3</span>
-                  <div>
-                    <div className="welcome-step-title" style={{ fontSize: '12.5px', fontWeight: 700 }}>Solve &amp; Submit — Aqua does the rest</div>
-                    <div className="welcome-step-sub" style={{ fontSize: '11px', marginTop: '2px', lineHeight: 1.35 }}>Sit back and let Aqua automatically sync your accepted solutions to GitHub.</div>
-                  </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="welcome-step-title" style={{ fontSize: '12.5px', fontWeight: 700 }}>Pick or create a repository</div>
+                  <div className="welcome-step-sub" style={{ fontSize: '11px', marginTop: '1px' }}>Choose where your solutions are saved.</div>
                 </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }}>
+              </div>
+              <div style={{ height: '1px', marginLeft: '62px', background: 'rgba(148,163,184,0.18)' }} aria-hidden="true" />
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span className="welcome-step-number" style={{ width: '22px', height: '22px', borderRadius: '9999px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>3</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#fbbf24" stroke="#f59e0b" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                 </svg>
+                <div style={{ minWidth: 0 }}>
+                  <div className="welcome-step-title" style={{ fontSize: '12.5px', fontWeight: 700 }}>Solve &amp; Submit — Aqua does the rest</div>
+                  <div className="welcome-step-sub" style={{ fontSize: '11px', marginTop: '1px', lineHeight: 1.35 }}>Sit back and let Aqua automatically sync your accepted solutions to GitHub.</div>
+                </div>
               </div>
             </div>
             <button
@@ -789,7 +885,8 @@ function App() {
         </main>
       ) : (
       <main className="popup-shell" style={{ padding: '12px 16px 10px' }}>
-      {/* ── Top Utility Bar + Centered Brand Header ── */}
+      {/* ── Top Utility Bar + Centered Brand Header (replaced by recovery card when needed) ── */}
+      {recoveryMode === 'interrupted' ? recoveryCard : activeRecovery === 'repository' ? repoHeaderCard : (
       <div className="popup-header-wrap">
         <div className="popup-header-actions">
           <WhatsNew surface="popup" />
@@ -836,8 +933,9 @@ function App() {
           </p>
         </div>
       </div>
+      )}
 
-      {repositoryAlert}{recoveryCard}
+      {recoveryMode === 'interrupted' || activeRecovery === 'repository' ? null : recoveryCard}
       {/* ── Centered Hero Streak + Weekly Tracker + Stats Card ── */}
       <div
         className="glass-panel"
@@ -1182,7 +1280,7 @@ function App() {
         </div>
       )}
 
-      {data.auth && pending.length > 0 && (
+      {false && data.auth && pending.length > 0 && (
         <div
           style={{
             display: 'flex',
@@ -1204,7 +1302,7 @@ function App() {
                 {waitingRateLimit ? 'GitHub rate-limited this sync. Aqua will retry after the limit resets.'
                   : blockedSync ? 'Your pending solutions are saved.'
                   : waitingDestination
-                  ? `Select ${waitingDestination.repository} (${waitingDestination.branch}) as ${waitingDestination.login} to retry.`
+                  ? `Select ${waitingDestination?.repository} (${waitingDestination?.branch}) as ${waitingDestination?.login} to retry.`
                   : 'Resubmit older pending solutions on the coding site.'}
               </small>
             )}
@@ -1235,7 +1333,7 @@ function App() {
             {!activeRecovery && manualRecoveryTarget && <button type="button" className="secondary" data-aqua-no-festival style={{ padding: '4px 10px', fontSize: '11px' }} onClick={() => void msg({ type: 'OPEN_SYNC_RECOVERY', target: manualRecoveryTarget })}>
               {manualRecoveryTarget === 'github' ? 'Reconnect GitHub' : 'Fix Repository'}
             </button>}
-            {!activeRecovery && sourceRecovery && manualRecovery?.submission.url && <button type="button" className="secondary" data-aqua-no-festival style={{ padding: '4px 10px', fontSize: '11px' }} onClick={() => chrome.tabs.create({ url: manualRecovery.submission.url })}>
+            {!activeRecovery && sourceRecovery && manualRecovery?.submission.url && <button type="button" className="secondary" data-aqua-no-festival style={{ padding: '4px 10px', fontSize: '11px' }} onClick={() => chrome.tabs.create({ url: manualRecovery?.submission.url })}>
               Open Problem
             </button>}
             <button

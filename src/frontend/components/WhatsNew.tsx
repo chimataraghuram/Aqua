@@ -55,6 +55,7 @@ export default function WhatsNew({ surface, forceCompact = false }: { surface: '
     <div className={'whats-new whats-new-' + surface} data-compact={compact} data-open={open} data-fresh={autoOpened}
       onKeyDown={event => { if (event.key === 'Escape' && open) { event.stopPropagation(); close(); } }}>
       <button ref={trigger} type="button" className="secondary whats-new-trigger" aria-label="What’s New"
+        data-release={/^\d+\.(?:0|5)\.0$/.test(aquaRelease.version) ? 'major' : 'standard'}
         aria-expanded={open} aria-controls={id}
         onClick={() => {
           interacted.current = true;

@@ -26,6 +26,7 @@ import {
   LUNAR_FESTIVAL_DATES,
   type LunarFestivalId,
 } from '../src/frontend/components/winter/seasonal/festival-calendar';
+import { BUNDLED_FESTIVAL_OCCURRENCES } from '../src/frontend/components/winter/seasonal/festival-calendar-data';
 import { defaults, isMessage } from '../src/shared/types';
 import {
   readSeasonalThemesLocal,
@@ -511,17 +512,19 @@ describe('annual seasonal theme system', () => {
     return event;
   };
 
-  it('automatically activates New Year Dec 31 through Jan 2 and Christmas Dec 20–26 in future years', () => {
+  it('automatically activates New Year Dec 30 through Jan 3 and Christmas Dec 23–27 in future years', () => {
     const newYear = byId('annual-new-year');
-    expect(isSeasonalEventActive(newYear, local(2027, 12, 30, 23, 59, 59, 999))).toBe(false);
+    expect(isSeasonalEventActive(newYear, local(2027, 12, 30, 23, 59, 59, 999))).toBe(true);
     expect(isSeasonalEventActive(newYear, local(2027, 12, 31, 0, 0))).toBe(true);
     expect(isSeasonalEventActive(newYear, local(2028, 1, 1, 0, 0))).toBe(true);
     expect(isSeasonalEventActive(newYear, local(2028, 1, 2, 23, 59, 59, 999))).toBe(true);
-    expect(isSeasonalEventActive(newYear, local(2028, 1, 3, 0, 0))).toBe(false);
+    expect(isSeasonalEventActive(newYear, local(2028, 1, 3, 0, 0))).toBe(true);
+    expect(isSeasonalEventActive(newYear, local(2028, 1, 4, 0, 0))).toBe(false);
     // Non-leap and leap future years both follow the same fixed Gregorian rule.
     expect(isSeasonalEventActive(newYear, local(2029, 12, 31, 0, 0))).toBe(true);
     expect(isSeasonalEventActive(newYear, local(2030, 1, 2, 12, 0))).toBe(true);
-    expect(isSeasonalEventActive(newYear, local(2030, 1, 3, 0, 0))).toBe(false);
+    expect(isSeasonalEventActive(newYear, local(2030, 1, 3, 0, 0))).toBe(true);
+    expect(isSeasonalEventActive(newYear, local(2030, 1, 4, 0, 0))).toBe(false);
     expect(isSeasonalEventActive(newYear, local(2032, 12, 31, 0, 0))).toBe(true);
     expect(resolveActiveSeasonalEvent(BUILT_IN_SEASONAL_EVENTS, local(2028, 1, 1))?.id).toBe(
       'annual-new-year',
@@ -531,12 +534,12 @@ describe('annual seasonal theme system', () => {
 
     const christmas = byId('annual-christmas');
     expect(isSeasonalEventActive(christmas, local(2027, 12, 19, 23, 59, 59, 999))).toBe(false);
-    expect(isSeasonalEventActive(christmas, local(2027, 12, 20, 0, 0))).toBe(true);
-    expect(isSeasonalEventActive(christmas, local(2027, 12, 26, 23, 59, 59, 999))).toBe(true);
-    expect(isSeasonalEventActive(christmas, local(2027, 12, 27, 0, 0))).toBe(false);
+    expect(isSeasonalEventActive(christmas, local(2027, 12, 23, 0, 0))).toBe(true);
+    expect(isSeasonalEventActive(christmas, local(2027, 12, 27, 23, 59, 59, 999))).toBe(true);
+    expect(isSeasonalEventActive(christmas, local(2027, 12, 28, 0, 0))).toBe(false);
     expect(isSeasonalEventActive(christmas, local(2028, 2, 29, 12, 0))).toBe(false);
     expect(isSeasonalEventActive(christmas, local(2028, 12, 25, 12, 0))).toBe(true);
-    expect(isSeasonalEventActive(christmas, local(2030, 12, 20, 0, 0))).toBe(true);
+    expect(isSeasonalEventActive(christmas, local(2030, 12, 23, 0, 0))).toBe(true);
     expect(christmas.greeting).toBe('🎄 Merry Christmas 🎅');
   });
 
@@ -662,7 +665,7 @@ describe('annual seasonal theme system', () => {
     expect(resolveActiveSeasonalEvent(BUILT_IN_SEASONAL_EVENTS, local(2035, 11, 14, 12))?.festival).toBe('children-day');
   });
 
-  it('skips unsupported lunar years instead of showing a guessed date', () => {
+  it('uses the bundled calendar through 2050 without guessing dates', () => {
     expect(getFestivalOccurrenceWindow('ugadi', 2028)).not.toBeNull();
     expect(getFestivalOccurrenceWindow('ugadi', 2029)).not.toBeNull();
     expect(getFestivalOccurrenceWindow('ugadi', 2030)).not.toBeNull();
@@ -670,10 +673,10 @@ describe('annual seasonal theme system', () => {
     expect(getFestivalOccurrenceWindow('maha-shivaratri', 2031)).not.toBeNull();
     expect(isSeasonalEventActive(byId('annual-ugadi'), local(2028, 3, 27, 12))).toBe(true);
     expect(isSeasonalEventActive(byId('annual-maha-shivaratri'), local(2031, 2, 20, 12))).toBe(true);
-    expect(getFestivalOccurrenceWindow('ugadi', 2032)).toBeNull();
-    expect(getFestivalOccurrenceWindow('maha-shivaratri', 2032)).toBeNull();
-    expect(getSeasonalWindows(byId('annual-diwali'), 2033)).toEqual([]);
-    expect(isSeasonalEventActive(byId('annual-diwali'), local(2032, 11, 1, 12))).toBe(false);
+    expect(getFestivalOccurrenceWindow('ugadi', 2032)).not.toBeNull();
+    expect(getFestivalOccurrenceWindow('maha-shivaratri', 2032)).not.toBeNull();
+    expect(getSeasonalWindows(byId('annual-diwali'), 2033).length).toBeGreaterThan(0);
+    expect(isSeasonalEventActive(byId('annual-diwali'), local(2032, 11, 1, 12))).toBe(true);
     expect(isFestivalSupported('ugadi')).toBe(true);
     expect(isFestivalSupported('maha-shivaratri')).toBe(true);
     // Fixed-date themes continue to repeat for every future year.
@@ -685,14 +688,35 @@ describe('annual seasonal theme system', () => {
     const ids = Object.keys(LUNAR_FESTIVAL_DATES) as LunarFestivalId[];
     expect(ids).toHaveLength(16);
     expect(FESTIVAL_CALENDAR_FIRST_YEAR).toBe(2026);
-    expect(FESTIVAL_CALENDAR_LAST_YEAR).toBe(2031);
+    expect(FESTIVAL_CALENDAR_LAST_YEAR).toBe(2050);
     for (const id of ids) {
       const years = Object.keys(LUNAR_FESTIVAL_DATES[id]).map(Number);
       expect(Math.min(...years)).toBeGreaterThanOrEqual(FESTIVAL_CALENDAR_FIRST_YEAR);
-      expect(Math.max(...years)).toBeLessThanOrEqual(FESTIVAL_CALENDAR_LAST_YEAR);
+      expect(Math.max(...years)).toBeLessThanOrEqual(2031);
     }
     expect(getFestivalWindowsForYear('diwali', 2031).length).toBeGreaterThan(0);
-    expect(getFestivalWindowsForYear('diwali', 2035)).toEqual([]);
+    expect(getFestivalWindowsForYear('diwali', 2035).length).toBeGreaterThan(0);
+  });
+
+  it('exposes the complete bundled audit range', async () => {
+    const calendar = await import('../src/frontend/components/winter/seasonal/festival-calendar');
+    const coverage = calendar.festivalCalendarCoverage();
+    expect(coverage.lastVerifiedYear).toBe(2050);
+    expect(coverage.requestedLastYear).toBe(2050);
+    expect(coverage.unsupportedYears).toEqual([]);
+  });
+
+  it('covers the supplied 20-festival projection through 2050 with inclusive activation boundaries', () => {
+    const localKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    expect(BUNDLED_FESTIVAL_OCCURRENCES).toHaveLength(481);
+    expect(new Set(BUNDLED_FESTIVAL_OCCURRENCES.map((item) => item.festivalId)).size).toBe(20);
+    for (const item of BUNDLED_FESTIVAL_OCCURRENCES.filter((entry) => entry.year === 2050)) {
+      const window = getFestivalOccurrenceWindow(item.festivalId as LunarFestivalId, item.year);
+      expect(window).not.toBeNull();
+      expect(localKey(window!.start)).toBe(item.activationStart);
+      const inclusiveEnd = localKey(new Date(window!.end.getTime() - 86_400_000));
+      expect(inclusiveEnd).toBe(item.activationEnd);
+    }
   });
 
   it('registers all expected festival greetings and excludes unsupported festivals', () => {
@@ -737,7 +761,7 @@ describe('annual seasonal theme system', () => {
 
   it('uses the next start boundary across December–January and future festival dates', () => {
     expect(getNextSeasonalTransition(BUILT_IN_SEASONAL_EVENTS, local(2027, 12, 30, 23, 59))).toEqual(
-      local(2027, 12, 31),
+      local(2028, 1, 4),
     );
     expect(getNextSeasonalTransition(BUILT_IN_SEASONAL_EVENTS, local(2028, 10, 14, 12))).toEqual(
       local(2028, 10, 15),
@@ -748,7 +772,7 @@ describe('annual seasonal theme system', () => {
     expect(getNextSeasonalTransition(BUILT_IN_SEASONAL_EVENTS, local(2028, 10, 20, 0, 0))).not.toEqual(
       local(2028, 10, 20, 0, 0),
     );
-    expect(resolveActiveSeasonalEvent(BUILT_IN_SEASONAL_EVENTS, local(2028, 1, 3, 0, 0))).toBeNull();
+    expect(resolveActiveSeasonalEvent(BUILT_IN_SEASONAL_EVENTS, local(2028, 1, 3, 0, 0))?.id).toBe('annual-new-year');
   });
 
   it('validates and defaults the Seasonal Themes preference in shared settings', () => {

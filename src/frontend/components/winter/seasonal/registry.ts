@@ -249,8 +249,8 @@ export const ANNUAL_NEW_YEAR: SeasonalEvent = festivalEvent(
   90,
   {
     timeZone: 'local',
-    start: { year: 2027, month: 12, day: 31, hour: 0 },
-    end: { year: 2027, month: 1, day: 3, hour: 0 },
+    start: { year: 2027, month: 12, day: 30, hour: 0 },
+    end: { year: 2027, month: 1, day: 4, hour: 0 },
     recurrence: { frequency: 'yearly', fromYear: 2027 },
   },
   'new-year-annual',
@@ -264,8 +264,8 @@ export const ANNUAL_CHRISTMAS: SeasonalEvent = festivalEvent(
   80,
   {
     timeZone: 'local',
-    start: { year: 2027, month: 12, day: 20, hour: 0 },
-    end: { year: 2027, month: 12, day: 27, hour: 0 },
+    start: { year: 2027, month: 12, day: 23, hour: 0 },
+    end: { year: 2027, month: 12, day: 28, hour: 0 },
     recurrence: { frequency: 'yearly', fromYear: 2027 },
   },
   'winter-snow',

@@ -563,17 +563,29 @@ export async function renderAquaSocialImage(snapshot: SocialImageSnapshot): Prom
   qr.addData(snapshot.qrUrl);
   qr.make();
   const count = qr.getModuleCount();
-  const innerPad = 15;
-  const cell = (qrBoxSize - innerPad * 2) / count;
+  // QR quiet zones are specified in modules. Reserve at least four modules on
+  // each side, then rasterise modules as aligned squares so Canvas does not
+  // soften dense payloads through fractional-cell interpolation.
+  const quietModules = 4;
+  const modulePixels = Math.max(1, Math.floor(qrBoxSize / (count + quietModules * 2)));
+  const gridSize = modulePixels * (count + quietModules * 2);
+  const gridX = Math.round(qrX + (qrBoxSize - gridSize) / 2);
+  const gridY = Math.round(qrY + (qrBoxSize - gridSize) / 2);
+  const innerPad = quietModules * modulePixels;
   ctx.fillStyle = '#06243a';
   for (let r = 0; r < count; r++) {
     for (let c = 0; c < count; c++) {
-      if (qr.isDark(r, c)) ctx.fillRect(qrX + innerPad + c * cell, qrY + innerPad + r * cell, cell + 0.25, cell + 0.25);
+      if (qr.isDark(r, c)) ctx.fillRect(gridX + innerPad + c * modulePixels, gridY + innerPad + r * modulePixels, modulePixels, modulePixels);
     }
   }
-  if (iconImg) {
-    const emb = 38, ex = qrX + (qrBoxSize - emb) / 2, ey = qrY + (qrBoxSize - emb) / 2;
-    rr(ctx, ex - 4, ey - 4, emb + 8, emb + 8, 10);
+  // Preserve the original centre brand mark at low density. Reduce it in
+  // proportion to module size, switch to plain square modules for dense QR
+  // symbols, and omit it only when the remaining damage budget is too small.
+  const density = count / qrBoxSize;
+  const emb = density < 0.25 ? 24 : density < 0.31 ? 14 : 0;
+  if (iconImg && emb >= modulePixels * 3) {
+    const ex = qrX + (qrBoxSize - emb) / 2, ey = qrY + (qrBoxSize - emb) / 2;
+    rr(ctx, ex - 3, ey - 3, emb + 6, emb + 6, 8);
     ctx.fillStyle = '#ffffff'; ctx.fill();
     ctx.drawImage(iconImg, ex, ey, emb, emb);
   }

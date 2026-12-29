@@ -135,6 +135,15 @@ export interface CodeforcesStatusCandidate {
   submittedAt: number;
 }
 
+export interface ContestSubmissionContext {
+  contestId: string;
+  contestName?: string;
+  participation: 'active-contest' | 'completed-contest' | 'virtual' | 'private' | 'unknown';
+  evidence: 'platform-marker';
+  capturePermitted: boolean;
+  externalPublicationPermitted: false;
+}
+
 export function matchesSyncDestination(
   destination: SyncDestination | undefined,
   login: string | undefined,
@@ -220,6 +229,7 @@ export type Message =
   | { type: 'CLEAR_PENDING' }
   | { type: 'SUBMISSION_ACCEPTED'; submission: Submission; destinationKey?: string }
   | { type: 'LEETCODE_ACCEPTED'; submission: Submission }
+  | { type: 'CONTEST_SUBMISSION_ACCEPTED'; submission: Submission; context: ContestSubmissionContext; destinationKey?: string }
   | { type: 'CODEFORCES_CAPTURED'; pending: CodeforcesPendingSubmission }
   | { type: 'CODEFORCES_STATUS'; candidates: CodeforcesStatusCandidate[] };
 
@@ -313,6 +323,13 @@ export function isMessage(value: unknown): value is Message {
         (value.destinationKey === undefined || value.destinationKey.length <= 512);
     case 'LEETCODE_ACCEPTED':
       return isSubmission(value.submission);
+    case 'CONTEST_SUBMISSION_ACCEPTED': {
+      const context = value.context as Partial<ContestSubmissionContext>;
+      return isSubmission(value.submission) && optionalString(value.destinationKey) &&
+        nonempty(context?.contestId) && context?.evidence === 'platform-marker' &&
+        ['active-contest', 'completed-contest', 'virtual', 'private', 'unknown'].includes(context?.participation as string) &&
+        context?.capturePermitted === true && context?.externalPublicationPermitted === false;
+    }
     case 'CODEFORCES_CAPTURED': {
       const pending = value.pending as Partial<CodeforcesPendingSubmission>;
       return pending?.platform === 'codeforces' && pending.participation === 'regular-practice' &&

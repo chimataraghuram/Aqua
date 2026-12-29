@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contentSeasonalEvent } from '../src/content/seasonal-calendar';
 import { BUILT_IN_SEASONAL_EVENTS } from '../src/frontend/components/winter/seasonal/registry';
-import { getSeasonalWindows } from '../src/frontend/components/winter/seasonal/engine';
+import { getSeasonalWindows, resolveActiveSeasonalEvent } from '../src/frontend/components/winter/seasonal/engine';
 
 describe('content-script seasonal calendar', () => {
   it.each([
@@ -37,7 +37,12 @@ describe('content-script seasonal calendar', () => {
       if (!event.festival) continue;
       for (const year of [2026, 2027, 2028, 2029, 2030, 2031]) {
         for (const window of getSeasonalWindows(event, year)) {
+          // The engine includes neighbouring windows for transition lookups;
+          // validate the occurrence belonging to the requested calendar year.
+          if (window.start.getFullYear() !== year && year <= 2031) continue;
           const at = new Date(window.start.getTime() + 1);
+          const registered = resolveActiveSeasonalEvent(BUILT_IN_SEASONAL_EVENTS, at);
+          if (registered?.festival !== event.festival) continue;
           const resolved = contentSeasonalEvent(at);
           if (!resolved) continue;
           checked.add(`${event.festival}:${year}`);

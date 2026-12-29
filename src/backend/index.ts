@@ -1,6 +1,6 @@
 import { popupContext, resolvePopupContext } from '../shared/popup-context';
 import { setToolbarIcon } from '../shared/toolbar-icon';
-import { acceptedTimestamp, defaults, formatRepositoryName, isMessage, matchesSyncDestination, validRepositoryName, type Auth, type CodeforcesStatusCandidate, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
+import { acceptedTimestamp, defaults, formatRepositoryName, isMessage, matchesSyncDestination, validRepositoryName, type Auth, type CodeforcesStatusCandidate, type ContestSubmissionContext, type Message, type Settings, type Submission, type SyncDestination, type SyncRecord } from '../shared/types';
 import { storage, trustedStorage } from './storage';
 import { GitHubClient, GitHubError } from './github/client';
 import { disconnectGitHub, githubConnectionState, isGitHubConnectionBusy, startGitHubConnection, verificationNotificationId } from './github/connect';
@@ -10,9 +10,12 @@ import { organizationPlan } from './organize';
 import { retrySchedule, syncFailure } from './retry';
 import { dialectSpecificPath } from './sql-path';
 import { shouldReplaceExistingSolution } from './versioning';
+import { createSubmissionJournalEntry, retainedSourceRecoveryEntries, transitionSubmissionJournal } from '../shared/submission-journal';
+import type { ContestHeldSubmission } from '../shared/contest-release';
 import { aquaChromeWebStoreUrl, commitMessage, languageLabel, platformLabel, portfolioAssets, portfolioAssetPaths, portfolioMetadata, portfolioMetadataPath, readme, repoReadme, safePath, solutionPath, type PortfolioProfile } from '../shared/utils';
 import { activityPath, activitySvg, codingActivity } from '../shared/activity';
 import { achievementSnapshot, nextMilestones } from '../shared/achievements';
+import { AQUA_REPOSITORY_MANIFEST_PATH, isAquaRepositoryManifest, serializeAquaRepositoryManifest } from '../shared/aqua-repository-data';
 import { generateSolvedCatalog } from '../shared/catalog-generator';
 import {
   ACTIVITY_PATHS,
@@ -76,16 +79,20 @@ async function sync(submission: Submission) {
   }
   if (isAquaProject(settings.repository)) throw new Error(protectedRepoError);
 
+  const destination = { login: auth.login, repository: settings.repository, branch: settings.branch };
+  const journal = createSubmissionJournalEntry({ submission, destination });
+  await storage.saveSubmissionJournal(journal);
   const record: SyncRecord = {
-    id: crypto.randomUUID(),
+    id: journal.id,
     submission,
     status: 'pending',
     timestamp: Date.now(),
     path: solutionPath(submission, settings),
-    destination: { login: auth.login, repository: settings.repository, branch: settings.branch },
+    destination,
     dialectIdentity: languageIdentity(submission.language).startsWith('sql:') ? languageIdentity(submission.language) : undefined,
     pathResolved: false,
   };
+  await storage.saveSubmissionJournal(transitionSubmissionJournal(journal, 'ready'));
   const persisted = await storage.savePending(record);
   return syncPending(persisted, settings, auth);
 }
@@ -216,6 +223,11 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
   }
   if (isAquaProject(repository)) throw new Error(protectedRepoError);
   const { submission } = record;
+  const journal = (await storage.submissionJournal()).find(item => item.id === record.id);
+  if (journal && journal.state !== 'synchronising') {
+    const ready = journal.state === 'recovery-required' ? transitionSubmissionJournal(journal, 'ready') : journal;
+    await storage.saveSubmissionJournal(transitionSubmissionJournal(ready, 'synchronising'));
+  }
   const client = new GitHubClient(auth);
   const message = commitMessage(settings.commitTemplate, submission);
   const queuedPath = record.path;
@@ -313,6 +325,8 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
         // Achievement accounting is best-effort and must never fail a saved solution.
       }
     });
+    const syncedJournal = (await storage.submissionJournal()).find(item => item.id === record.id);
+    if (syncedJournal) await storage.saveSubmissionJournal(transitionSubmissionJournal(syncedJournal, 'synchronised'));
     if (record.writeBranch && !record.commitUrl?.includes('/pull/')) {
       await updateProgressReadme(client, destination, settings.rootFolder, progressBranch).catch(() => {});
       const pr = await client.createPr(repository, message, record.writeBranch, baseBranch);
@@ -324,6 +338,8 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
     await storage.savePending({ ...record, attempts, retryAt, rateLimitedUntil: failure.retryAt,
       recovery: failure.recovery, syncOutcome: failure.outcome, recoveryClass: failure.recoveryClass,
       lastConfirmedOutcome: record.lastConfirmedOutcome, status: 'pending', error: detail });
+    const recoveryJournal = (await storage.submissionJournal()).find(item => item.id === record.id);
+    if (recoveryJournal) await storage.saveSubmissionJournal(transitionSubmissionJournal(recoveryJournal, 'recovery-required'));
     await storage.add({ ...record, status: 'failed', error: detail });
     if (settings.notifyFailure) {
       await notify("Aqua couldn't sync", `${submission.title}: ${detail}`).catch(() => {});
@@ -440,6 +456,7 @@ chrome.runtime.onInstalled.addListener(async details => {
 
   // Preserve local data on upgrades. The normal alarm handles retries and maintenance.
   await ensureProgressAlarm().catch(() => {});
+  void retryInBackground(true).catch(() => {});
 });
 
 chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
@@ -548,9 +565,10 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
   const { login, repository } = destination;
   for (let attempt = 0; ; attempt++) {
     const file = await client.conditionalFile(repository, 'README.md', branch);
-    const [shared, catalog] = await Promise.all([
+    const [shared, catalog, manifestFile] = await Promise.all([
       fetchProgress(client, destination, undefined, branch),
       readSolutionCatalog(client, { ...destination, branch }),
+      client.conditionalFile(repository, AQUA_REPOSITORY_MANIFEST_PATH, branch),
     ]);
     const known = mergeProgress(shared.entries, localProgress(await storage.history(), destination));
     const storedPaths = new Set(known.map(entry => entry.path));
@@ -583,6 +601,7 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
       const records = progressRecords(linked, destination);
       const markdown = repoReadme(login, repository, records, { previousReadme, rootFolder, activity, profile });
       const metadata = portfolioMetadata(login, repository, records);
+      const manifestContent = serializeAquaRepositoryManifest(destination);
       const assets = portfolioAssets(login, repository, records, activity, profile);
 
       // Stage 1 dual-theme Hero Header & Stage 2 Coding Overview SVGs (zero external refs)
@@ -661,6 +680,7 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
       const encoder = new TextEncoder();
       const readmeBytes = encoder.encode(markdown).byteLength;
       const managedFiles: Array<{ path: string; content: string }> = [
+        { path: AQUA_REPOSITORY_MANIFEST_PATH, content: manifestContent },
         { path: activityPath, content: svg },
         { path: ACTIVITY_PATHS.dark, content: activityDark },
         { path: ACTIVITY_PATHS.light, content: activityLight },
@@ -678,6 +698,17 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
         { path: portfolioMetadataPath, content: metadata },
         ...catalogBundle.files,
       ];
+      // Never overwrite an ambiguous or user-managed `.aqua/manifest.json`.
+      // Aqua only adopts a file that validates against the current schema and
+      // destination, or creates the file when it is absent.
+      const manifestOwned = manifestFile.status === 'missing' ||
+        (manifestFile.status === 'found' && (() => {
+          try { return isAquaRepositoryManifest(JSON.parse(manifestFile.text || 'null'), destination); } catch { return false; }
+        })());
+      if (!manifestOwned) {
+        const index = managedFiles.findIndex(item => item.path === AQUA_REPOSITORY_MANIFEST_PATH);
+        if (index >= 0) managedFiles.splice(index, 1);
+      }
       if (readmeBytes <= README_SIZE_BUDGET_BYTES) {
         managedFiles.push({ path: 'README.md', content: markdown });
       } else {
@@ -691,7 +722,9 @@ async function updateProgressReadme(client: GitHubClient, destination: SyncDesti
         const expectedSha = await gitBlobSha(candidate.content);
         const existingSha = candidate.path === 'README.md' && file.status === 'found'
           ? file.sha
-          : catalog.files.get(candidate.path)?.sha;
+          : candidate.path === AQUA_REPOSITORY_MANIFEST_PATH && manifestFile.status === 'found'
+            ? manifestFile.sha
+            : catalog.files.get(candidate.path)?.sha;
         if (existingSha !== expectedSha) {
           changed.push(candidate);
         }
@@ -814,6 +847,25 @@ function retryInBackground(restored = false, maintainReadme = false) {
   return serialize(async () => {
     const [settings, auth] = await Promise.all([storage.settings(), storage.auth()]);
     if (!auth) return;
+    // Rehydrate a queue record from the durable journal if a worker/browser
+    // interruption occurred between journal commit and pending-queue commit.
+    const pending = await storage.pending();
+    const pendingIds = new Set(pending.map(record => record.id));
+    for (const journal of retainedSourceRecoveryEntries(await storage.submissionJournal())) {
+      if (pendingIds.has(journal.id) || !matchesSyncDestination(journal.destination, auth.login, settings)) continue;
+      const submission = journal.submission;
+      if (!submission) continue;
+      if (journal.state === 'accepted' || journal.state === 'synchronising') {
+        await storage.saveSubmissionJournal(transitionSubmissionJournal(journal, 'ready'));
+      }
+      const record: SyncRecord = {
+        id: journal.id, submission, status: 'pending', timestamp: journal.updatedAt,
+        path: solutionPath(submission, settings), destination: journal.destination,
+        dialectIdentity: languageIdentity(submission.language).startsWith('sql:') ? languageIdentity(submission.language) : undefined,
+        pathResolved: false,
+      };
+      await storage.savePending(record);
+    }
     await retryAllPending(settings, auth, restored);
     const destination = selectedDestination(auth, settings);
     if (maintainReadme && destination && Date.now() >= nextReadmeCheck) {
@@ -821,6 +873,41 @@ function retryInBackground(restored = false, maintainReadme = false) {
       await ensureRepoReady(new GitHubClient(auth), destination, settings);
     }
   });
+}
+
+/** Retain a platform-verified contest acceptance locally without publishing it. */
+async function captureContestSubmission(submission: Submission, context: ContestSubmissionContext, destinationKey?: string) {
+  if (!submission.code.trim() || submission.code.length > 512 * 1024) throw new Error('Invalid contest source. Aqua did not retain this submission.');
+  if (!context.capturePermitted || context.externalPublicationPermitted || !context.contestId || context.participation === 'private' || context.participation === 'unknown') {
+    return { status: 'blocked', outcome: 'contest-restricted' as const, recoveryClass: 'ineligible' as const };
+  }
+  const settings = await storage.settings();
+  const auth = await storage.auth();
+  const destination = selectedDestination(auth, settings);
+  if (!auth || !destination || (destinationKey && progressKey(destination) !== destinationKey)) {
+    return { status: 'blocked', outcome: 'destination-mismatch' as const, recoveryClass: 'user-action' as const };
+  }
+  const platform = submission.platform ?? 'leetcode';
+  if (settings.enabledPlatforms?.[platform] === false) {
+    return { status: 'disabled', outcome: 'capture-disabled' as const, recoveryClass: 'ineligible' as const };
+  }
+  const journal = createSubmissionJournalEntry({ submission, destination, state: 'accepted' });
+  const held: ContestHeldSubmission = {
+    id: journal.id,
+    platform,
+    contestId: context.contestId,
+    contestName: context.contestName,
+    participation: context.participation,
+    submission,
+    destination,
+    state: context.participation === 'active-contest' || context.participation === 'virtual' ? 'awaiting-completion' : 'awaiting-permission',
+    acceptedAt: submission.acceptanceTimestamp ?? submission.timestamp,
+    updatedAt: Date.now(),
+    attempts: 0,
+  };
+  await storage.saveSubmissionJournal(transitionSubmissionJournal(journal, 'contest-held'));
+  await storage.saveContestHeld(held);
+  return { status: 'held', outcome: 'contest-restricted' as const, recoveryClass: 'resolved' as const, id: held.id };
 }
 
 async function ensureProgressAlarm() {
@@ -1186,6 +1273,8 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         const { description: _description, ...submission } = message.submission;
         return sync(submission);
       });
+    case 'CONTEST_SUBMISSION_ACCEPTED':
+      return serialize(() => captureContestSubmission(message.submission, message.context, message.destinationKey));
   }
 }
 
@@ -1215,7 +1304,7 @@ function canSend(message: Message, sender: chrome.runtime.MessageSender) {
     return extensionPage || (sender.frameId === 0 && Boolean(problemFromUrl(sender.url)));
   }
   if (message.type === 'CHECK_PROBLEM' || message.type === 'GET_CAPTURE_STATE' ||
-      message.type === 'SUBMISSION_ACCEPTED' || message.type === 'LEETCODE_ACCEPTED') {
+      message.type === 'SUBMISSION_ACCEPTED' || message.type === 'LEETCODE_ACCEPTED' || message.type === 'CONTEST_SUBMISSION_ACCEPTED') {
     if (sender.frameId !== 0) return false;
     // The content script can survive a same-origin SPA navigation. For the top
     // frame, prefer Chrome's current tab URL when it matches the sender origin.
