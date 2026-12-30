@@ -23,6 +23,7 @@ import type { CodeforcesPendingSubmission, CodeforcesStatusCandidate, SyncOutcom
 
 let hackerRankPill: HTMLElement | undefined;
 let seasonalTimer: ReturnType<typeof setTimeout> | undefined;
+let seasonalBoundaryAt: number | undefined;
 let seasonalGreetingTimer: ReturnType<typeof setTimeout> | undefined;
 let hoverExpandTimer: ReturnType<typeof setTimeout> | undefined;
 let hoverCollapseTimer: ReturnType<typeof setTimeout> | undefined;
@@ -73,6 +74,12 @@ const FESTIVAL_PILL_STYLES: Record<string, { accent: string; surface: string; ac
 function refreshFestivalPill(pill: HTMLElement, greet = false) {
   // Seasonal decoration is optional. Never let a calendar/style failure block
   // the core pill mount on a coding platform (especially during cold starts).
+  const setStyleIfChanged = (property: string, value: string) => {
+    if (pill.style.getPropertyValue(property) !== value) pill.style.setProperty(property, value);
+  };
+  const removeStyleIfPresent = (property: string) => {
+    if (pill.style.getPropertyValue(property)) pill.style.removeProperty(property);
+  };
   try {
     const now = new Date();
     const event = contentSeasonalEvent(now);
@@ -83,19 +90,20 @@ function refreshFestivalPill(pill: HTMLElement, greet = false) {
       delete pill.dataset.festival;
       delete pill.dataset.festivalAccessory;
       delete pill.dataset.festivalFlag;
-      pill.style.removeProperty('--aqua-festival-accent');
-      pill.style.removeProperty('--aqua-festival-surface');
-      pill.style.removeProperty('--aqua-festival-filter');
+      removeStyleIfPresent('--aqua-festival-accent');
+      removeStyleIfPresent('--aqua-festival-surface');
+      removeStyleIfPresent('--aqua-festival-filter');
       clearTimeout(seasonalTimer);
       seasonalTimer = undefined;
+      seasonalBoundaryAt = undefined;
       return;
     }
-    pill.dataset.festival = festival;
-    pill.dataset.festivalAccessory = style.accessory;
+    if (pill.dataset.festival !== festival) pill.dataset.festival = festival;
+    if (pill.dataset.festivalAccessory !== style.accessory) pill.dataset.festivalAccessory = style.accessory;
     if (festival === 'republic-day') pill.dataset.festivalFlag = 'true'; else delete pill.dataset.festivalFlag;
-    pill.style.setProperty('--aqua-festival-accent', style.accent);
-    pill.style.setProperty('--aqua-festival-surface', style.surface);
-    pill.style.setProperty('--aqua-festival-filter', style.filter);
+    setStyleIfChanged('--aqua-festival-accent', style.accent);
+    setStyleIfChanged('--aqua-festival-surface', style.surface);
+    setStyleIfChanged('--aqua-festival-filter', style.filter);
     const greetingKey = currentProblem || location.pathname;
     if (greet && pill.dataset.state === 'idle' && greetingKey && greetedFestivalProblem !== `${festival}:${greetingKey}`) {
       greetedFestivalProblem = `${festival}:${greetingKey}`;
@@ -105,18 +113,27 @@ function refreshFestivalPill(pill: HTMLElement, greet = false) {
       const greeting = compactFestivalGreeting(festival || '', event.greeting.replace(/2027/g, String(year)));
       setAquaPushState('festival', greeting);
     }
-    clearTimeout(seasonalTimer);
-    const next = event.boundary.getTime() - Date.now();
-    seasonalTimer = setTimeout(() => refreshFestivalPill(pill), Math.max(1000, next));
+    const boundaryAt = event.boundary.getTime();
+    if (seasonalTimer === undefined || seasonalBoundaryAt !== boundaryAt) {
+      clearTimeout(seasonalTimer);
+      seasonalBoundaryAt = boundaryAt;
+      const next = boundaryAt - Date.now();
+      seasonalTimer = setTimeout(() => {
+        seasonalTimer = undefined;
+        seasonalBoundaryAt = undefined;
+        if (pill.isConnected) refreshFestivalPill(pill);
+      }, Math.max(1000, next));
+    }
   } catch {
     delete pill.dataset.festival;
     delete pill.dataset.festivalAccessory;
-    pill.style.removeProperty('--aqua-festival-accent');
-    pill.style.removeProperty('--aqua-festival-surface');
-    pill.style.removeProperty('--aqua-festival-filter');
+    removeStyleIfPresent('--aqua-festival-accent');
+    removeStyleIfPresent('--aqua-festival-surface');
+    removeStyleIfPresent('--aqua-festival-filter');
     delete pill.dataset.festivalFlag;
     clearTimeout(seasonalTimer);
     seasonalTimer = undefined;
+    seasonalBoundaryAt = undefined;
   }
 }
 
@@ -954,6 +971,7 @@ function updateMount(force = false) {
   achievementDelayTimer = undefined;
   achievementRetryTimer = undefined;
   seasonalTimer = undefined;
+  seasonalBoundaryAt = undefined;
   seasonalGreetingTimer = undefined;
   festivalGreetingStartedAt = 0;
   hoverExpandTimer = undefined;
