@@ -1,7 +1,7 @@
 import type { Platform, SyncDestination } from '../shared/types';
 import { languageExtensions, languageLabel, safePath, slugify } from '../shared/utils';
 import { GitHubClient, GitHubError, type GitTreeEntry } from './github/client';
-import { mergeProgress, progressKey, type ProgressEntry } from './progress';
+import { mergeProgress, progressKey, recoverDifficulty, type ProgressEntry } from './progress';
 
 type Problem = { platform: Platform; slug: string; url: string };
 
@@ -230,8 +230,9 @@ export async function readSolutionCatalog(client: GitHubClient, target: SyncDest
 }
 
 export function progressWithCatalog(entries: ProgressEntry[], discovered: ProgressEntry[]): ProgressEntry[] {
-  const dated = new Set(entries.map(problemId));
-  return mergeProgress(entries, discovered.filter(entry => !dated.has(problemId(entry))));
+  const recovered = entries.map(recoverDifficulty);
+  const dated = new Set(recovered.map(problemId));
+  return mergeProgress(recovered, discovered.filter(entry => !dated.has(problemId(entry))).map(recoverDifficulty));
 }
 
 export async function findCatalogProblem(client: GitHubClient, target: SyncDestination, catalog: Catalog, problem: Problem) {

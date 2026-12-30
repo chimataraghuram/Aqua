@@ -899,7 +899,8 @@ const Particles = ({
       );
       gl.deleteVertexArray(dotVao);
       gl.deleteVertexArray(lineVao);
-      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
+      // Buffers, programs, and VAOs are already deleted above; Chromium reclaims
+      // detached WebGL contexts automatically without logging a context-lost warning.
     };
   }, []);
 

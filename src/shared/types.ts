@@ -50,6 +50,8 @@ export interface Submission {
   capturedAt?: number;
   /** Canonical internal identity for dialect-sensitive languages (for example SQL:mysql). */
   dialectIdentity?: string;
+  /** Provenance for recovered difficulty metadata; absent means platform/user supplied. */
+  difficultySource?: 'aqua-registry';
 }
 
 /** Returns an activity date for authoritative or directly observed live data. */

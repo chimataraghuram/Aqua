@@ -162,6 +162,7 @@ function App() {
   const [progressStatus, setProgressStatus] = useState<'checking' | 'ready' | 'failed'>('checking');
   const [showProgressDetails, setShowProgressDetails] = useState(false);
   const [shareCardOpen, setShareCardOpen] = useState(false);
+  const [shareCardLoading, setShareCardLoading] = useState(false);
   const [progressRecovery, setProgressRecovery] = useState<SyncRecovery>();
   const [progressError, setProgressError] = useState('');
   const [recoveryRestored, setRecoveryRestored] = useState(false);
@@ -217,8 +218,33 @@ function App() {
       setProgressStatus('failed');
       return;
     }
-    setData({ ...state, progress: result.progress });
+    setData({ ...state, progress: result.progress, progressStats: result.progressStats || state.progressStats });
     setProgressStatus('ready');
+  };
+
+  // Build the share snapshot from a bounded repository refresh before the
+  // card is mounted.  Opening the QR face must never briefly expose the
+  // previous cached totals; the refresh response is the authoritative input
+  // for this opening.
+  const openShareCard = async () => {
+    if (!hasRuntime || shareCardLoading) {
+      if (!hasRuntime) setShareCardOpen(true);
+      return;
+    }
+    setShareCardLoading(true);
+    try {
+      const refreshed = await msg({ type: 'REFRESH_PROGRESS' });
+      const state = await msg({ type: 'GET_STATE' });
+      if (state && !state.error) {
+        const next = refreshed?.key && refreshed.key === state.progressKey
+          ? { ...state, progress: refreshed.progress, progressStats: refreshed.progressStats || state.progressStats }
+          : state;
+        setData(next);
+      }
+    } finally {
+      setShareCardLoading(false);
+      setShareCardOpen(true);
+    }
   };
 
   const history = (data?.progress ?? data?.history ?? []) as SyncRecord[];
@@ -320,7 +346,7 @@ function App() {
   useEffect(() => {
     if (context !== null) void load();
     const onStorageChanged: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (changes, area) => {
-      if (context !== null && context !== 'privacy' && area === 'local' && (changes.settings || changes.auth || changes.pending || changes.achievementRecords)) void load();
+      if (context !== null && context !== 'privacy' && area === 'local' && (changes.settings || changes.auth || changes.pending || changes.history || changes.progressCache || changes.achievementRecords)) void load();
     };
     if (hasRuntime) chrome.storage.onChanged.addListener(onStorageChanged);
     return () => {
@@ -358,12 +384,12 @@ function App() {
         refreshing = false;
       }
     };
-    const timer = window.setInterval(() => { void refresh(); }, 20_000);
     document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
     return () => {
       stopped = true;
-      window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
     };
   }, [canRefreshProgress, linkedProgressKey]);
 
@@ -776,11 +802,12 @@ function App() {
   const showUrgencyWarning = showSolveReminder && !celebration && isEndOfDayUrgency(now);
   const showStreakSub = Boolean(celebration) || playedHere || hasTodaySolved
     || progressStatus === 'checking' || progressStatus === 'failed';
+  const sharedDifficulty = (data as any)?.progressStats?.difficulty;
   const countDiff = (d: string) =>
     solvedList.filter((r) => (r.submission.difficulty || '').toLowerCase().includes(d)).length;
-  const easyCount = countDiff('easy');
-  const mediumCount = countDiff('medium');
-  const hardCount = countDiff('hard');
+  const easyCount = Number.isFinite(sharedDifficulty?.easy) ? sharedDifficulty.easy : countDiff('easy');
+  const mediumCount = Number.isFinite(sharedDifficulty?.medium) ? sharedDifficulty.medium : countDiff('medium');
+  const hardCount = Number.isFinite(sharedDifficulty?.hard) ? sharedDifficulty.hard : countDiff('hard');
   const wideDifficultyCounts = Math.max(easyCount, mediumCount, hardCount) >= 1000;
   const countPlat = (p: string) =>
     solvedList.filter((r) => (r.submission.platform || 'leetcode') === p).length;
@@ -897,7 +924,9 @@ function App() {
             className="icon-circle-btn popup-qr-btn"
             title="Share My Coding Journey"
             aria-label="Share My Coding Journey"
-            onClick={() => setShareCardOpen(true)}
+            onClick={() => void openShareCard()}
+            disabled={shareCardLoading}
+            aria-busy={shareCardLoading}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="7.5" height="7.5" rx="1.6" />
@@ -1080,9 +1109,12 @@ function App() {
         <div className="unified-stats-bar" style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 12px' }}>
           <div className="popup-total-row">
             <span className="total-solved-label">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" fill="rgba(14,165,233,0.12)" />
-                <circle cx="12" cy="12" r="4" />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="rgba(139,92,246,0.16)" stroke="#a78bfa" />
+                <circle cx="12" cy="12" r="5" stroke="#a78bfa" />
+                <circle cx="12" cy="12" r="1.5" fill="#facc15" stroke="none" />
+                <line x1="12" y1="12" x2="20" y2="4" stroke="#facc15" />
+                <polyline points="16.5 4 20 4 20 7.5" stroke="#facc15" />
               </svg>
               Total Problems Solved
             </span>
@@ -1090,15 +1122,23 @@ function App() {
               <span className="total-solved-val">{formatCount(solvedList.length)}</span>
               <button
                 type="button"
-                className={`popup-progress-chevron${showProgressDetails ? ' is-open' : ''}`}
-                onClick={() => setShowProgressDetails(open => !open)}
-                aria-expanded={showProgressDetails}
-                aria-controls="popup-inline-progress-details"
-                aria-label={showProgressDetails ? 'Hide coding progress details' : 'Show coding progress details'}
-                title={showProgressDetails ? 'Hide progress details' : 'Show progress details'}
+                className="popup-progress-chevron popup-total-arrow"
+                onClick={() => {
+                  const url = typeof chrome !== 'undefined' && chrome.runtime?.getURL
+                    ? chrome.runtime.getURL('aqua.html#progress')
+                    : 'aqua.html#progress';
+                  if (typeof chrome !== 'undefined' && chrome.tabs?.create) {
+                    chrome.tabs.create({ url });
+                  } else {
+                    window.open(url, '_blank');
+                  }
+                }}
+                aria-label="Open Your Progress dashboard"
+                title="Open Your Progress dashboard"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polyline points="6 9 12 15 18 9" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
                 </svg>
               </button>
             </span>
@@ -1132,7 +1172,6 @@ function App() {
           </div>
 
           {showProgressDetails && (() => {
-            const activeDays = weekDays.filter(day => day.done).length;
             const totalSolved = Math.max(1, solvedList.length);
             const platforms: Array<[string, Platform]> = [
               ['LeetCode', 'leetcode'], ['GeeksforGeeks', 'geeksforgeeks'], ['CodeChef', 'codechef'], ['HackerRank', 'hackerrank'],
@@ -1143,18 +1182,6 @@ function App() {
               .filter(p => p.count > 0);
             return (
               <div id="popup-inline-progress-details" className="popup-inline-progress">
-                <div className="popup-inline-weekly">
-                  <span className="popup-inline-weekly-label">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <rect x="3" y="4" width="18" height="18" rx="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                    <span>Weekly Activity</span>
-                  </span>
-                  <span className="popup-inline-weekly-val">{activeDays} / 7 days</span>
-                </div>
                 <div className="popup-inline-platforms">
                   <span className="popup-inline-platforms-title">Platform-wise Progress</span>
                   {activePlatforms.length === 0 ? (
