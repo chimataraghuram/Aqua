@@ -2645,6 +2645,7 @@ function App() {
                 <path d="M3 18V6" stroke="#4285f4" /><path d="M21 18V6" stroke="#34a853" />
                 <path d="m3 6 9 7 9-7" stroke="#ea4335" />
               </svg>
+              <span className="feedback-fab-label">Mail</span>
             </a>
             <a
               href={aquaIdentity.product}
@@ -2660,6 +2661,7 @@ function App() {
                 <path d="M2 12h20" />
                 <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
               </svg>
+              <span className="feedback-fab-label">Website</span>
             </a>
             <a
               href="https://github.com/chimataraghuram"
