@@ -57,6 +57,9 @@ interface ConfettiTarget {
   maxHeight: number;
   sprite: HTMLCanvasElement | null;
   spriteKey: string;
+  capOverlay: HTMLDivElement | null;
+  capOverlayWidth: number;
+  capOverlayHeight: number;
 }
 
 interface ConfettiPiece {
@@ -394,6 +397,7 @@ export function createNewYearScene(
   let yearMarkAnchor: YearMarkAnchor | null = null;
   const capSpriteCache = new Map<string, HTMLCanvasElement>();
   const capStateMap = new WeakMap<Element, ConfettiCapState>();
+  const capOverlayMap = new WeakMap<Element, HTMLDivElement>();
   const headingStateMap = new WeakMap<Element, HeadingState>();
   let seedCounter = 1;
   const ambientSparkles: AmbientSparkle[] = (() => {
@@ -712,6 +716,9 @@ export function createNewYearScene(
       maxHeight: capMaxHeight(kind, rect.w, variant, maxHeightScale),
       sprite: null,
       spriteKey: '',
+      capOverlay: capOverlayMap.get(el) ?? null,
+      capOverlayWidth: 0,
+      capOverlayHeight: -1,
     };
   };
 
@@ -810,6 +817,31 @@ export function createNewYearScene(
     }
     target.sprite = sprite;
     target.spriteKey = key;
+    if (!target.capOverlay) {
+      const host = target.el as HTMLElement;
+      const computed = window.getComputedStyle(host);
+      if (computed.position === 'static') host.style.position = 'relative';
+      const overlay = document.createElement('div');
+      overlay.className = 'aqua-new-year-cap';
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.style.position = 'absolute';
+      overlay.style.inset = '0 auto auto 0';
+      overlay.style.overflow = 'hidden';
+      overlay.style.pointerEvents = 'none';
+      overlay.style.zIndex = '2';
+      const image = document.createElement('img');
+      image.alt = '';
+      image.draggable = false;
+      image.style.display = 'block';
+      image.style.width = '100%';
+      image.style.height = 'auto';
+      image.style.maxWidth = 'none';
+      image.src = sprite.toDataURL();
+      overlay.appendChild(image);
+      host.appendChild(overlay);
+      target.capOverlay = overlay;
+      capOverlayMap.set(target.el, overlay);
+    }
   };
 
   const measureRect = (el: Element): Rect => {
@@ -1387,6 +1419,7 @@ export function createNewYearScene(
   };
 
   const refreshTargets = () => {
+    const previousTargets = activeCaps;
     const nextTargets: ConfettiTarget[] = [];
     if (!accumulationConfig.enabled || maxHeightScale <= 0) {
       activeCaps = nextTargets;
@@ -1406,6 +1439,10 @@ export function createNewYearScene(
         nextTargets.push(buildCapTarget(el, rect));
       }
       activeCaps = nextTargets;
+    }
+    const nextElements = new Set(nextTargets.map(target => target.el));
+    for (const previous of previousTargets) {
+      if (!nextElements.has(previous.el)) previous.capOverlay?.remove();
     }
     for (const target of activeCaps) ensureCapSprite(target);
     collectHeadings();
@@ -2514,33 +2551,19 @@ export function createNewYearScene(
     // Keep confetti accumulation cleanly aligned with component edges without
     // drawing detached/stretched horizontal edge-glow lines during scrolling.
 
-    if (accumulationConfig.enabled) {
-      const amount = seasonAmount();
-      for (const cap of activeCaps) {
-        if (!cap.sprite) continue;
-        const { x, y, w, h } = cap.rect;
-        if (x > width + 2 || x + w < -2 || y > height + 2) continue;
-        const stripHeight = Math.min(h, cap.maxHeight + 4.5);
-        const revealHeight = stripHeight * amount;
-        if (revealHeight <= 0.2) continue;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x, y, w, revealHeight);
-        ctx.clip();
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.drawImage(
-          cap.sprite,
-          0,
-          0,
-          cap.sprite.width,
-          cap.sprite.height,
-          x,
-          y,
-          w,
-          stripHeight,
-        );
-        drawCapHoles(cap);
-        ctx.restore();
+    const amount = seasonAmount();
+    for (const cap of activeCaps) {
+      if (!cap.capOverlay || !cap.sprite) continue;
+      const stripHeight = Math.min(cap.rect.h, cap.maxHeight + 4.5);
+      const width = Math.max(1, cap.rect.w);
+      const height = Math.max(0, stripHeight * amount);
+      if (Math.abs(width - cap.capOverlayWidth) > 0.25) {
+        cap.capOverlay.style.width = `${width}px`;
+        cap.capOverlayWidth = width;
+      }
+      if (Math.abs(height - cap.capOverlayHeight) > 1) {
+        cap.capOverlay.style.height = `${height}px`;
+        cap.capOverlayHeight = height;
       }
     }
 
