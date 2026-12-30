@@ -456,7 +456,7 @@ export default function AquaShareCard({
           <div className="aqua-share-tilt" style={cardStyle}>
             <div className={`aqua-share-card${flipped ? ' is-flipped' : ''}`}>
               {/* FRONT SIDE */}
-              <section className="aqua-share-face aqua-share-front" aria-hidden={flipped}>
+              <section className="aqua-share-face aqua-share-front" aria-hidden={flipped} inert={flipped}>
                 <div className="aqua-share-edge-sweep" aria-hidden="true" />
                 <div className="aqua-share-top-bar">
                   <AquaBrandWordmark />
@@ -604,7 +604,7 @@ export default function AquaShareCard({
               </section>
 
               {/* BACK SIDE */}
-              <section className="aqua-share-face aqua-share-back" aria-hidden={!flipped}>
+              <section className="aqua-share-face aqua-share-back" aria-hidden={!flipped} inert={!flipped}>
                 <div className="aqua-share-top-bar">
                   <AquaBrandWordmark />
                   <button

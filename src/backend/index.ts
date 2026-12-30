@@ -15,6 +15,7 @@ import type { ContestHeldSubmission } from '../shared/contest-release';
 import { aquaChromeWebStoreUrl, commitMessage, languageLabel, platformLabel, portfolioAssets, portfolioAssetPaths, portfolioMetadata, portfolioMetadataPath, readme, repoReadme, safePath, solutionPath, type PortfolioProfile } from '../shared/utils';
 import { activityPath, activitySvg, codingActivity } from '../shared/activity';
 import { achievementSnapshot, nextMilestones } from '../shared/achievements';
+import { progressStats } from '../shared/progress-stats';
 import { AQUA_REPOSITORY_MANIFEST_PATH, isAquaRepositoryManifest, serializeAquaRepositoryManifest } from '../shared/aqua-repository-data';
 import { generateSolvedCatalog } from '../shared/catalog-generator';
 import {
@@ -812,13 +813,19 @@ async function refreshProgress(publishLocal: boolean) {
     }).catch(() => undefined);
     if (published) {
       await saveCurrentProgress(published);
-      return { key, progress: progressRecords(progressWithCatalog(published, catalog), destination), added: Math.max(0, published.length - (cached?.entries.length ?? 0)) };
+      const merged = progressWithCatalog(published, catalog);
+      return { key, progress: progressRecords(merged, destination), progressStats: progressStats(merged, Date.now(), snapshot.timeZone), added: Math.max(0, published.length - (cached?.entries.length ?? 0)) };
     }
   }
-  await saveCurrentProgress(snapshot.entries, snapshot.etag);
+  const merged = progressWithCatalog(mergeProgress(snapshot.entries, local), catalog);
+  // Cache the projected entries as well as the raw remote snapshot so exact
+  // registry-derived difficulty metadata survives the next popup/dashboard
+  // load without another repository scan.
+  await saveCurrentProgress(merged, snapshot.etag);
   return {
     key,
-    progress: progressRecords(progressWithCatalog(mergeProgress(snapshot.entries, local), catalog), destination),
+    progress: progressRecords(merged, destination),
+    progressStats: progressStats(merged, Date.now(), snapshot.timeZone),
     added: Math.max(0, snapshot.entries.length - (cached?.entries.length ?? 0)),
   };
 }
@@ -1004,6 +1011,11 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       const destination = selectedDestination(auth, settings);
       const key = destination && progressKey(destination);
       const cached = key ? await storage.progress(key) : undefined;
+      // Keep the page cache-first, but start the existing bounded repository
+      // refresh whenever Aqua is opened with a selected destination. The
+      // storage change event then updates popup/options without requiring a
+      // manual refresh or a second progress implementation.
+      if (destination) refreshInBackground();
       const entries = message.includeAchievements && destination
         ? progressWithCatalog(mergeProgress(cached?.entries ?? [], localProgress(history, destination)), cached?.catalog ?? [])
         : [];
@@ -1011,10 +1023,11 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         !!destination && matchesSyncDestination(record.destination, destination.login, destination))
         .map(record => record.syncedAt ?? 0);
       const lastSyncedAt = Math.max(0, ...localDates, ...(cached?.entries ?? []).map(entry => entry.syncedAt ?? 0)) || null;
+      const stats = message.includeAchievements ? progressStats(entries, Date.now(), cached?.timeZone) : undefined;
       return {
         settings, auth: auth ? { login: auth.login, displayName: auth.displayName, avatarUrl: auth.avatarUrl } : null,
         lastSyncedAt, githubConnection,
-        ...(message.includeAchievements ? { achievements: achievementSummary(achievementRecords, destination, key, entries) } : {}),
+        ...(message.includeAchievements ? { achievements: achievementSummary(achievementRecords, destination, key, entries), progressStats: stats } : {}),
       };
     }
     case 'GET_STATE': {
@@ -1024,11 +1037,13 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       ]);
       const destination = selectedDestination(auth, settings);
       const key = destination && progressKey(destination);
+      if (destination) refreshInBackground();
       const cached = key ? await storage.progress(key) : undefined;
       const entries = destination
         ? progressWithCatalog(mergeProgress(cached?.entries ?? [], localProgress(history, destination)), cached?.catalog ?? [])
         : [];
       const progress = destination ? progressRecords(entries, destination) : [];
+      const stats = progressStats(entries, Date.now(), cached?.timeZone);
       const withoutCode = (record: SyncRecord) => {
         const { code: _code, description: _description, ...submission } = record.submission;
         return { ...record, submission };
@@ -1038,6 +1053,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         history: history.map(withoutCode), pending: pending.map(withoutCode),
         progress, progressKey: key, progressVerifiedAt: cached?.verifiedAt, githubConnection,
         achievements: achievementSummary(achievementRecords, destination, key, entries),
+        progressStats: stats,
       };
     }
     case 'REFRESH_PROGRESS':

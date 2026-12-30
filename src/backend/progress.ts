@@ -1,6 +1,7 @@
 import { acceptedTimestamp, matchesSyncDestination, type Platform, type SyncDestination, type SyncRecord } from '../shared/types';
 import { GitHubClient, GitHubError } from './github/client';
 import { languageIdentity } from '../shared/readme-theme';
+import { AQUA_DSA_FOUNDATIONS } from '../shared/problem-registry';
 
 export interface ProgressEntry {
   id: string;
@@ -11,6 +12,7 @@ export interface ProgressEntry {
   language: string;
   problemNumber?: string;
   difficulty?: string;
+  difficultySource?: 'aqua-registry';
   tags?: string[];
   path: string;
   timestamp: number;
@@ -67,6 +69,7 @@ export function localProgress(records: SyncRecord[], destination: SyncDestinatio
       language: submission.language,
       problemNumber: submission.id,
       difficulty: submission.difficulty,
+      difficultySource: submission.difficultySource,
       tags: submission.tags,
       path,
       timestamp: acceptedTimestamp(submission),
@@ -111,16 +114,40 @@ export function mergeProgress(...lists: ProgressEntry[][]): ProgressEntry[] {
           path: entry.path || previous.path,
           problemNumber: entry.problemNumber || previous.problemNumber,
           difficulty: entry.difficulty || previous.difficulty,
+          difficultySource: entry.difficultySource || previous.difficultySource,
           tags: entry.tags?.length ? entry.tags : previous.tags,
           dialectIdentity: entry.dialectIdentity || previous.dialectIdentity,
           acceptanceTimestamp: entry.acceptanceTimestamp || previous.acceptanceTimestamp,
           capturedAt: entry.capturedAt || previous.capturedAt,
           syncedAt: entry.syncedAt || previous.syncedAt,
         });
+      } else if (!previous.difficulty && entry.difficulty) {
+        // Fill only missing descriptive metadata from a verified catalogue;
+        // never replace an existing difficulty or timestamp provenance.
+        entries.set(key, {
+          ...previous,
+          difficulty: entry.difficulty,
+          difficultySource: entry.difficultySource || previous.difficultySource,
+        });
       }
     }
   }
   return [...entries.values()].sort((a, b) => b.timestamp - a.timestamp || a.id.localeCompare(b.id));
+}
+
+/** Recover difficulty only from an exact, versioned Aqua registry reference. */
+export function recoverDifficulty(entry: ProgressEntry): ProgressEntry {
+  if (entry.difficulty) return entry;
+  const slug = entry.slug.trim().toLowerCase();
+  const number = entry.problemNumber?.trim();
+  const match = AQUA_DSA_FOUNDATIONS.find(problem => {
+    const reference = problem.platforms[entry.platform];
+    if (!reference || !problem.difficulty) return false;
+    return reference.slug.toLowerCase() === slug || (!!number && reference.id === number);
+  });
+  return match?.difficulty
+    ? { ...entry, difficulty: match.difficulty, difficultySource: 'aqua-registry' }
+    : entry;
 }
 
 export function progressRecords(entries: ProgressEntry[], destination: SyncDestination): SyncRecord[] {
@@ -143,6 +170,7 @@ function isProgressEntry(value: unknown): value is ProgressEntry {
     typeof entry.path === 'string' &&
     typeof entry.timestamp === 'number' && Number.isFinite(entry.timestamp) && entry.timestamp >= 0 &&
     (entry.timestampKind === undefined || entry.timestampKind === 'verified-acceptance' || entry.timestampKind === 'live-observed' || entry.timestampKind === 'capture-estimate' || entry.timestampKind === 'unavailable') &&
+    (entry.difficultySource === undefined || entry.difficultySource === 'aqua-registry') &&
     (entry.acceptanceTimestamp === undefined || typeof entry.acceptanceTimestamp === 'number' && Number.isFinite(entry.acceptanceTimestamp) && entry.acceptanceTimestamp > 0) &&
     (entry.syncedAt === undefined || typeof entry.syncedAt === 'number' && Number.isFinite(entry.syncedAt) && entry.syncedAt > 0) &&
     (entry.dialectIdentity === undefined || typeof entry.dialectIdentity === 'string' && entry.dialectIdentity.length <= 64);

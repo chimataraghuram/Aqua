@@ -62,7 +62,21 @@ export function achievementSnapshot(entries: readonly ProgressEntry[], now = Dat
   const unique = new Map<string, ProgressEntry>();
   for (const entry of entries) {
     const key = `${entry.platform}:${entry.slug.toLowerCase()}`;
-    if (!unique.has(key)) unique.set(key, entry);
+    const previous = unique.get(key);
+    if (!previous) {
+      unique.set(key, entry);
+      continue;
+    }
+    const timeOf = (item: ProgressEntry) => item.timestampKind === 'verified-acceptance'
+      ? (item.acceptanceTimestamp ?? item.timestamp)
+      : item.timestamp;
+    const previousTime = Number.isFinite(timeOf(previous)) && timeOf(previous) > 0 ? timeOf(previous) : Infinity;
+    const incomingTime = Number.isFinite(timeOf(entry)) && timeOf(entry) > 0 ? timeOf(entry) : Infinity;
+    const first = incomingTime < previousTime ? entry : previous;
+    const other = first === entry ? previous : entry;
+    // Keep the first accepted date for streaks while retaining descriptive
+    // metadata discovered later (for example difficulty).
+    unique.set(key, { ...first, difficulty: first.difficulty || other.difficulty, tags: first.tags?.length ? first.tags : other.tags });
   }
   const list = [...unique.values()];
   const activity = codingActivity(list, now, timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');

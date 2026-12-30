@@ -4,6 +4,7 @@ import { defaults, formatRepositoryName, validRepositoryName, type GitHubConnect
 import { aquaChromeWebStoreUrl } from '../../shared/utils';
 import { aquaIdentity } from '../../shared/identity';
 import { achievementCopy } from '../../shared/achievements';
+import { YourProgressCard, INTRODUCTORY_CODING_DAYS_THRESHOLD } from '../components/YourProgressCard';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import AquaBackground from '../components/AquaBackground';
 import WinterEffects from '../components/winter/WinterEffects';
@@ -242,6 +243,66 @@ function App() {
   const [authAvatar, setAuthAvatar] = useState<string>();
   const [githubConnection, setGitHubConnection] = useState<GitHubConnectionState>();
   const [openingGitHub, setOpeningGitHub] = useState(false);
+  const [syncOrgTab, setSyncOrgTab] = useState<'overview' | 'pill' | 'structure'>('overview');
+  const [syncCollapsed, setSyncCollapsed] = useState(false);
+  const [showAllSplitPlatforms, setShowAllSplitPlatforms] = useState(false);
+  const [progressCollapsed, setProgressCollapsed] = useState(false);
+  const [progressHidden, setProgressHidden] = useState(false);
+  const [difficultyCounts, setDifficultyCounts] = useState<{ easy: number; medium: number; hard: number }>({ easy: 0, medium: 0, hard: 0 });
+  const [dashboardProgress, setDashboardProgress] = useState<{ activity?: Record<string, number> }>({});
+  useEffect(() => {
+    try { localStorage.removeItem('aqua:progress-hidden'); } catch {}
+    let active = true;
+    void msg({ type: 'GET_POPUP_DATA' }).then((data: any) => {
+      if (!active || !Array.isArray(data?.history)) return;
+      const seen = new Set<string>();
+      let easy = 0;
+      let medium = 0;
+      let hard = 0;
+      for (const r of data.history) {
+        const sub = r?.submission;
+        if (!sub) continue;
+        const key = `${sub.platform || 'leetcode'}:${sub.slug || sub.title || ''}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const diff = String(sub.difficulty || '').toLowerCase();
+        if (diff.includes('easy')) easy += 1;
+        else if (diff.includes('medium')) medium += 1;
+        else if (diff.includes('hard')) hard += 1;
+      }
+      setDifficultyCounts({ easy, medium, hard });
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  const [progressManuallyOpened, setProgressManuallyOpened] = useState(() => {
+    try { return window.location.hash === '#progress'; } catch { return false; }
+  });
+  useEffect(() => {
+    let attempts = 0;
+    let timer: number | undefined;
+    const scrollToProgress = () => {
+      if (window.location.hash !== '#progress') return;
+      setProgressManuallyOpened(true);
+      const el = document.getElementById('progress');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.focus?.({ preventScroll: true });
+      } else if (attempts < 15) {
+        attempts += 1;
+        timer = window.setTimeout(scrollToProgress, 120);
+      }
+    };
+    scrollToProgress();
+    const onHashChange = () => {
+      attempts = 0;
+      scrollToProgress();
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, []);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [achievements, setAchievements] = useState<{
     records?: Array<{ id: string; category: 'solution-milestone' | 'streak-milestone'; threshold: number; state: string; earnedAt: number; completedAt?: number; baseline?: boolean }>;
@@ -306,6 +367,10 @@ function App() {
       if (state?.settings) setS(state.settings);
       if (state?.lastSyncedAt !== undefined) setLastSyncedAt(state.lastSyncedAt);
       if (state?.achievements !== undefined) setAchievements(state.achievements);
+      if (state?.progressStats) {
+        setDashboardProgress(state.progressStats);
+        setDifficultyCounts(state.progressStats.difficulty || { easy: 0, medium: 0, hard: 0 });
+      }
       setRepoRefreshStatus('done');
       if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
       refreshTimerRef.current = window.setTimeout(() => {
@@ -341,6 +406,17 @@ function App() {
       chrome.storage.onChanged.removeListener(onChanged);
       if (storageDebounceRef.current) window.clearTimeout(storageDebounceRef.current);
       if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
+    };
+  }, [refreshSetupReactive]);
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') void refreshSetupReactive('Returning to dashboard');
+    };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
     };
   }, [refreshSetupReactive]);
   const [onboardingDone, setOnboardingDone] = useState<boolean>(() => {
@@ -389,6 +465,7 @@ function App() {
   const [shareCopied, setShareCopied] = useState(false);
   const [shareCardOpen, setShareCardOpen] = useState(false);
   const [shareMetrics, setShareMetrics] = useState<{ solved: number; currentStreak: number; longestStreak: number }>();
+  const [shareCardLoading, setShareCardLoading] = useState(false);
   const repoCardRef = useRef<HTMLElement | null>(null);
   const repositoryTrigger = useRef<HTMLButtonElement | null>(null);
   const githubCardRef = useRef<HTMLElement | null>(null);
@@ -440,7 +517,11 @@ function App() {
         void msg({ type: 'GET_SETUP_STATE', includeAchievements: true }).then(result => {
           setLastSyncedAt(result?.lastSyncedAt ?? null);
           if (result?.achievements !== undefined) setAchievements(result.achievements);
-        });
+          if (result?.progressStats) {
+            setDashboardProgress(result.progressStats);
+            setDifficultyCounts(result.progressStats.difficulty || { easy: 0, medium: 0, hard: 0 });
+          }
+        }).catch(() => {});
         setNow(Date.now());
       }
     };
@@ -470,6 +551,10 @@ function App() {
       setGitHubConnection(d.auth && d.githubConnection?.status === 'finishing' ? { status: 'idle' } : d.githubConnection);
       setLastSyncedAt(d.lastSyncedAt ?? null);
       if (d.achievements !== undefined) setAchievements(d.achievements);
+      if (d.progressStats) {
+        setDashboardProgress(d.progressStats);
+        setDifficultyCounts(d.progressStats.difficulty || { easy: 0, medium: 0, hard: 0 });
+      }
       document.body.classList.toggle('dark', d.settings?.darkMode !== false);
       if (d.auth) {
         setAuthLogin(d.auth.login || '');
@@ -608,20 +693,38 @@ function App() {
     ?.filter(record => record.category === 'solution-milestone' && record.state === 'presented' && !record.baseline)
     .reduce((highest, record) => Math.max(highest, record.threshold), 0) || 0;
   const shareSnapshot = achievements?.snapshot;
-  useEffect(() => {
-    if (!shareCardOpen || !hasRuntime) return;
-    void msg({ type: 'REFRESH_PROGRESS' }).then(() => msg({ type: 'GET_STATE' })).then(result => {
-      const snapshot = result?.achievements?.snapshot;
-      const records = Array.isArray(result?.progress) ? result.progress.filter((item: any) => item?.status === 'success') : [];
-      const unique = new Set(records.map((item: any) => `${item.submission?.platform || ''}:${String(item.submission?.slug || item.submission?.title || '').toLowerCase()}`));
-      const timestamps: number[] = records.map((item: any) => Number(item.submission?.acceptanceTimestamp || item.submission?.timestamp || item.timestamp)).filter((item: number) => Number.isFinite(item) && item > 0);
-      const days: string[] = Array.from(new Set(timestamps.map((item: number) => new Date(item).toISOString().slice(0, 10)))).sort();
-      let longest = 0; let run = 0; let previous = '';
-      for (const day of days) { const date = new Date(`${day}T00:00:00Z`); const prior = previous ? new Date(`${previous}T00:00:00Z`) : undefined; run = prior && date.getTime() - prior.getTime() === 86_400_000 ? run + 1 : 1; longest = Math.max(longest, run); previous = day; }
-      const today = new Date().toISOString().slice(0, 10); const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10); const currentStreak = days.includes(today) || days.includes(yesterday) ? run : 0;
-      setShareMetrics({ solved: snapshot?.solved != null ? Math.max(unique.size, Number(snapshot.solved)) : unique.size, currentStreak: Math.max(currentStreak, Number(snapshot?.currentStreak || 0)), longestStreak: Math.max(longest, Number(snapshot?.longestStreak || 0)) });
-    });
-  }, [shareCardOpen]);
+  // Refresh before mounting the share card so its immutable URL and QR are
+  // generated from current repository-backed statistics, never from the
+  // previous dashboard cache.
+  const openShareCard = async () => {
+    if (!hasRuntime || shareCardLoading) {
+      if (!hasRuntime) setShareCardOpen(true);
+      return;
+    }
+    setShareCardLoading(true);
+    try {
+      await msg({ type: 'REFRESH_PROGRESS' });
+      const result = await msg({ type: 'GET_STATE' });
+      if (result && !result.error) {
+        if (result.achievements !== undefined) setAchievements(result.achievements);
+        if (result.progressStats) {
+          setDashboardProgress(result.progressStats);
+          setDifficultyCounts(result.progressStats.difficulty || { easy: 0, medium: 0, hard: 0 });
+        }
+        if (result.achievements?.snapshot) {
+          const snapshot = result.achievements.snapshot;
+          setShareMetrics({
+            solved: Number(snapshot.solved) || 0,
+            currentStreak: Number(snapshot.currentStreak) || 0,
+            longestStreak: Number(snapshot.longestStreak) || 0,
+          });
+        }
+      }
+    } finally {
+      setShareCardLoading(false);
+      setShareCardOpen(true);
+    }
+  };
 
   const recheckDestination = async () => {
     setCheckingDestination(true);
@@ -1264,7 +1367,7 @@ function App() {
                   </div>
                 </div>
                 <span className="gh-profile-actions">
-                  <AquaShareQrButton onClick={() => setShareCardOpen(true)} />
+                  <AquaShareQrButton onClick={() => void openShareCard()} />
                   <span className="gh-profile-ext-btn" aria-label="Open GitHub profile">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M7 17 17 7" />
@@ -1352,7 +1455,7 @@ function App() {
               <span>{finishing ? 'Finishing sign-in…' : openingGitHub ? 'Opening GitHub…' : 'Reconnect GitHub'}</span>
             </button>
           )}
-          <div className="actions" style={{ marginTop: githubRecovery ? '4px' : '10px', marginBottom: '2px' }}>
+          <div className="actions" style={{ marginTop: githubRecovery ? '2px' : '4px', marginBottom: '2px' }}>
             <button
               type="button"
               className={authLogin ? 'btn-full motion-busy' : 'btn-full gh-connect-btn motion-busy'}
@@ -1532,7 +1635,7 @@ function App() {
             />
           </div>
 
-          {!githubRecovery && !(repositoryRecovery && !repoSwitcherOpen) && <div className="theme-segmented" style={{ width: '100%', marginBottom: '14px' }}>
+          {!githubRecovery && !repoSwitcherOpen && !repositoryRecovery && <div className="theme-segmented" style={{ width: '100%', marginBottom: '14px' }}>
             <button
               type="button"
               className={`theme-seg-btn ${repoSection !== 'create' ? 'active' : ''}`}
@@ -2368,137 +2471,568 @@ function App() {
           )}
         </section>
 
-        <section className={`card sync-org-card${highlightSyncOrg ? ' onboarding-highlight' : ''}`} style={{ gridColumn: '1 / -1' }}>
-          <div className="card-head">
-            <div className="card-head-left">
-              <span className="card-icon-badge" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                  <path d="M3 3v5h5" />
-                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                  <path d="M16 16h5v5" />
-                </svg>
-              </span>
-              <div>
-                <h2>Sync &amp; Organization</h2>
-              </div>
-            </div>
-            <CardStatusPill ok={syncReady} tone={syncReady ? 'ok' : 'warning'} label={syncReady ? 'Connected' : 'Setup needed'} />
-          </div>
-
-          <div className="sync-platforms-grid">
-            {PLATFORMS.map((p) => (
-              <a
-                key={p.id}
-                href={p.url}
-                target="_blank"
-                rel="noreferrer"
-                className="sync-platform-card"
-                title={`Open ${p.label}`}
-                style={{ textDecoration: 'none', color: 'inherit', cursor: 'pointer' }}
+        {(() => {
+          const isProgressQualified = (achievements?.snapshot?.longestStreak ?? 0) >= INTRODUCTORY_CODING_DAYS_THRESHOLD || progressManuallyOpened;
+          const showProgressCard = isProgressQualified && !progressHidden;
+          const hideProgress = () => {
+            setProgressHidden(true);
+            try { localStorage.setItem('aqua:progress-hidden', '1'); } catch {}
+          };
+          const reopenProgress = () => {
+            setProgressHidden(false);
+            setProgressManuallyOpened(true);
+            setProgressCollapsed(false);
+            try { localStorage.removeItem('aqua:progress-hidden'); } catch {}
+          };
+          return (
+            <>
+              <section
+                id="sync-organization"
+                className={`card sync-org-card${showProgressCard ? ' is-split' : ''}${highlightSyncOrg ? ' onboarding-highlight' : ''}`}
+                style={showProgressCard ? undefined : { gridColumn: '1 / -1' }}
               >
-                <div className="sync-platform-left">
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      width: '30px',
-                      height: '30px',
-                      borderRadius: '9px',
-                      background: p.tileBg,
-                      color: p.tileColor,
-                      flexShrink: 0,
-                      overflow: 'hidden',
-                      boxShadow: `0 4px 12px ${p.color}38`,
-                    }}
-                  >
-                    {p.svg}
-                  </span>
-                  <div className="sync-platform-info">
-                    <span className="sync-platform-name">{p.label}</span>
-                    {syncReady && (
-                      <span className="sync-platform-status" title="Ready to sync accepted solutions to your linked repository">
-                        <span className="sync-platform-dot" aria-hidden="true" /> Ready to sync
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </a>
-            ))}
-          </div>
-
-          <div className="sync-auto-panel">
-            <div>
-              <div className="sync-auto-head">
-                <span className="sync-auto-title">Handled automatically for you</span>
-                <span className="sync-automated-pill">
-                  <svg className="sync-automated-sparkle" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="aquaAutoSpark" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stopColor="#0ea5e9" />
-                        <stop offset="55%" stopColor="#2563eb" />
-                        <stop offset="100%" stopColor="#6366f1" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M11 2.5 13.1 8.9 19.5 11l-6.4 2.1L11 19.5l-2.1-6.4L2.5 11l6.4-2.1L11 2.5Z"
-                      fill="url(#aquaAutoSpark)"
-                    />
-                    <path
-                      d="M19.5 2.5 20.3 4.7 22.5 5.5l-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"
-                      fill="#38bdf8"
-                    />
-                  </svg>
-                  <span className="sync-automated-text">AUTOMATED</span>
-                </span>
-              </div>
-              <div className="sync-feature-list" style={{ gap: '12px' }}>
-                {[
-                  ['Syncs accepted solutions', 'Automatically pushes your code to GitHub after an Accepted verdict.'],
-                  ['Organizes solution files', 'Groups every solve neatly by platform and problem folder.'],
-                  ['Skips duplicate solves', 'Preserves your existing solution and original solve date.'],
-                  ['Updates the root README', 'Keeps your repository stats and problem catalog up to date.'],
-                ].map(([title, desc]) => (
-                  <div key={title} className="sync-feature-item" style={{ alignItems: 'flex-start', gap: '10px' }}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }}>
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="m8.5 12.2 2.3 2.3 4.7-5" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                      <span className="sync-feature-strong" style={{ display: 'block' }}>{title}</span>
-                      <span className="sync-feature-desc" style={{ display: 'block', lineHeight: 1.4 }}>{desc}</span>
+                <div className="card-head">
+                  <div className="card-head-left">
+                    <span className="card-icon-badge" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                        <path d="M16 16h5v5" />
+                      </svg>
+                    </span>
+                    <div>
+                      <h2>Sync &amp; Organization</h2>
+                      {showProgressCard && <p className="card-sub">Sync, organization and in-platform indicators — everything about Aqua.</p>}
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
+                  <div className="aqua-progress-head-actions">
+                    <CardStatusPill ok={syncReady} tone={syncReady ? 'ok' : 'warning'} label={syncReady ? 'Connected' : 'Setup needed'} />
+                  </div>
+                </div>
 
-            <div className="repo-tree-box">
-              <div className="repo-tree-head">
-                <span className="repo-tree-label">REPO STRUCTURE</span>
-                <span className="repo-tree-branch">{s.branch || 'main'}</span>
-              </div>
-              <div className="repo-tree-lines">
-                <div>📁 Repository/</div>
-                <div>
-                  <span className="repo-tree-branch-dim">{'├─ '}</span>📁 LeetCode/
-                </div>
-                <div>
-                  <span className="repo-tree-branch-dim">{'│  └─ '}</span>📁 0001-two-sum/
-                </div>
-                <div>
-                  <span className="repo-tree-branch-dim">{'│     └─ '}</span>
-                  <span style={{ color: '#38bdf8' }}>solution.py</span>
-                </div>
-                <div>
-                  <span className="repo-tree-branch-dim">{'└─ '}</span>
-                  <span style={{ color: '#cbd5e1' }}>README.md</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+                {(
+                  <>
+                    {showProgressCard && (
+                      <div className="aqua-inner-tabs" role="tablist" aria-label="Sync and organization views">
+                        <button type="button" role="tab" aria-selected={syncOrgTab === 'overview'} className={`aqua-inner-tab${syncOrgTab === 'overview' ? ' is-active' : ''}`} onClick={() => setSyncOrgTab('overview')}>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                            <polyline points="2 17 12 22 22 17" />
+                            <polyline points="2 12 12 17 22 12" />
+                          </svg>
+                          <span>Overview</span>
+                        </button>
+                        <button type="button" role="tab" aria-selected={syncOrgTab === 'pill'} className={`aqua-inner-tab${syncOrgTab === 'pill' ? ' is-active' : ''}`} onClick={() => setSyncOrgTab('pill')}>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="#facc15" aria-hidden="true">
+                            <path d="M11 2.5 13.1 8.9 19.5 11l-6.4 2.1L11 19.5l-2.1-6.4L2.5 11l6.4-2.1L11 2.5Z" />
+                            <path d="M19.5 2.5 20.3 4.7 22.5 5.5l-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" />
+                          </svg>
+                          <span>Aqua Pill</span>
+                        </button>
+                        <button type="button" role="tab" aria-selected={syncOrgTab === 'structure'} className={`aqua-inner-tab${syncOrgTab === 'structure' ? ' is-active' : ''}`} onClick={() => setSyncOrgTab('structure')}>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24" aria-hidden="true">
+                            <path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h4.17a2 2 0 0 1 1.42.59L11.5 6H19.5A2.5 2.5 0 0 1 22 8.5v9A2.5 2.5 0 0 1 19.5 20h-15A2.5 2.5 0 0 1 2 17.5v-11Z" />
+                          </svg>
+                          <span>Repo Structure</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {(!showProgressCard || syncOrgTab === 'overview') && (
+                      <>
+                        <div className={`sync-platforms-grid${showProgressCard ? ' is-split' : ''}`}>
+                          {(showProgressCard && !showAllSplitPlatforms ? PLATFORMS.slice(0, 4) : PLATFORMS).map((p) => (
+                            <a
+                              key={p.id}
+                              href={p.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="sync-platform-card"
+                              title={`Open ${p.label}`}
+                              style={{ textDecoration: 'none', color: 'inherit', cursor: 'pointer' }}
+                            >
+                              <div className="sync-platform-left">
+                                <span
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    width: '30px',
+                                    height: '30px',
+                                    borderRadius: '9px',
+                                    background: p.tileBg,
+                                    color: p.tileColor,
+                                    flexShrink: 0,
+                                    overflow: 'hidden',
+                                    boxShadow: `0 4px 12px ${p.color}38`,
+                                  }}
+                                >
+                                  {p.svg}
+                                </span>
+                                <div className="sync-platform-info">
+                                  <span className="sync-platform-name">{p.label}</span>
+                                  {syncReady && (
+                                    <span className="sync-platform-status" title="Ready to sync accepted solutions to your linked repository">
+                                      <span className="sync-platform-dot" aria-hidden="true" /> Ready to sync
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </a>
+                          ))}
+                        </div>
+                        {showProgressCard && PLATFORMS.length > 4 && (
+                          <div style={{ display: 'flex', justifyContent: 'center', margin: '4px 0 12px' }}>
+                            <button
+                              type="button"
+                              className="aqua-platforms-toggle-btn"
+                              onClick={() => setShowAllSplitPlatforms((v) => !v)}
+                              aria-expanded={showAllSplitPlatforms}
+                            >
+                              <span>{showAllSplitPlatforms ? 'Show fewer platforms' : `Show all ${PLATFORMS.length} platforms`}</span>
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ transform: showAllSplitPlatforms ? 'rotate(180deg)' : undefined, transition: 'transform 180ms ease' }} aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9" />
+                              </svg>
+                            </button>
+                          </div>
+                        )}
+
+                        <div className={`sync-auto-panel${showProgressCard ? ' is-split' : ''}`}>
+                          <div>
+                            <div className="sync-auto-head">
+                              <span className="sync-auto-title">Handled automatically for you</span>
+                              <span className="sync-automated-pill">
+                                <svg className="sync-automated-sparkle" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                  <defs>
+                                    <linearGradient id="aquaAutoSpark" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                      <stop offset="0%" stopColor="#0ea5e9" />
+                                      <stop offset="55%" stopColor="#2563eb" />
+                                      <stop offset="100%" stopColor="#6366f1" />
+                                    </linearGradient>
+                                  </defs>
+                                  <path
+                                    d="M11 2.5 13.1 8.9 19.5 11l-6.4 2.1L11 19.5l-2.1-6.4L2.5 11l6.4-2.1L11 2.5Z"
+                                    fill="url(#aquaAutoSpark)"
+                                  />
+                                  <path
+                                    d="M19.5 2.5 20.3 4.7 22.5 5.5l-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"
+                                    fill="#38bdf8"
+                                  />
+                                </svg>
+                                <span className="sync-automated-text">AUTOMATED</span>
+                              </span>
+                            </div>
+                            <div className="sync-feature-list" style={{ gap: '12px' }}>
+                              {[
+                                {
+                                  title: 'Automatically syncs accepted solutions',
+                                  desc: 'Saves your accepted code to GitHub across supported coding platforms.',
+                                  color: '#22d3ee',
+                                  icon: (
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                                      <polyline points="16.5 17.5 22 12 16.5 6.5" />
+                                      <polyline points="7.5 6.5 2 12 7.5 17.5" />
+                                      <line x1="14" y1="4.5" x2="10" y2="19.5" />
+                                    </svg>
+                                  ),
+                                },
+                                {
+                                  title: 'Intelligently organizes your solutions',
+                                  desc: 'Organizes solutions by platform, problem and programming language.',
+                                  color: '#facc15',
+                                  icon: (
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                      <path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h4.17a2 2 0 0 1 1.42.59L11.5 6H19.5A2.5 2.5 0 0 1 22 8.5v9A2.5 2.5 0 0 1 19.5 20h-15A2.5 2.5 0 0 1 2 17.5v-11Z" />
+                                    </svg>
+                                  ),
+                                },
+                                {
+                                  title: 'Prevents duplicates and preserves progress',
+                                  desc: 'Avoids duplicate solutions while preserving your original solve dates.',
+                                  color: '#22c55e',
+                                  icon: (
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                      <path d="M12 2.2 4.5 5.3v6.1c0 5 3.2 9.4 7.5 10.8 4.3-1.4 7.5-5.8 7.5-10.8V5.3L12 2.2Z" fill="#22c55e" />
+                                      <path d="m8.6 12.2 2.3 2.3 4.8-4.9" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                                    </svg>
+                                  ),
+                                },
+                                {
+                                  title: 'Builds and maintains your coding portfolio',
+                                  desc: 'Automatically updates your README with coding progress and organized solution links.',
+                                  color: '#c084fc',
+                                  icon: (
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                      <path d="M2.5 5.5A2.5 2.5 0 0 1 5 3h4.5A2.5 2.5 0 0 1 12 5.5v14.8a3.2 3.2 0 0 0-2.5-1.2H5a2.5 2.5 0 0 1-2.5-2.5V5.5Z" />
+                                      <path d="M21.5 5.5A2.5 2.5 0 0 0 19 3h-4.5A2.5 2.5 0 0 0 12 5.5v14.8a3.2 3.2 0 0 1 2.5-1.2H19a2.5 2.5 0 0 0 2.5-2.5V5.5Z" />
+                                    </svg>
+                                  ),
+                                },
+                              ].map(({ title, desc, color, icon }) => (
+                                <div key={title} className="sync-feature-item" style={{ alignItems: 'center', gap: '12px' }}>
+                                  <svg width="19" height="19" viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true" style={{ flexShrink: 0 }}>
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="m8.5 12.2 2.3 2.3 4.7-5" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                                  </svg>
+                                  <span aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '26px', color, flexShrink: 0 }}>
+                                    {icon}
+                                  </span>
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+                                    <span className="sync-feature-strong" style={{ display: 'block' }}>{title}</span>
+                                    <span className="sync-feature-desc" style={{ display: 'block', lineHeight: 1.4 }}>{desc}</span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {!showProgressCard && (
+                            <div className="repo-tree-box">
+                              <div className="repo-tree-head">
+                                <span className="repo-tree-label">REPO STRUCTURE</span>
+                                <span className="repo-tree-branch">{s.branch || 'main'}</span>
+                              </div>
+                              <div className="repo-tree-lines">
+                                <div>📁 Repository/</div>
+                                <div><span className="repo-tree-branch-dim" style={{ color: '#38bdf8' }}>{'├─ '}</span>📁 .aqua/</div>
+                                <div><span className="repo-tree-branch-dim" style={{ color: '#38bdf8' }}>{'├─ '}</span>📁 LeetCode/</div>
+                                <div><span className="repo-tree-branch-dim" style={{ color: '#38bdf8' }}>{'│  └─ '}</span>📁 0001-two-sum/</div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                  <span className="repo-tree-branch-dim" style={{ color: '#38bdf8' }}>{'│     └─ '}</span>
+                                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                                    <polyline points="16 18 22 12 16 6" />
+                                    <polyline points="8 6 2 12 8 18" />
+                                    <line x1="14" y1="4" x2="10" y2="20" />
+                                  </svg>
+                                  <span style={{ color: '#38bdf8' }}>solution.py</span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                  <span className="repo-tree-branch-dim" style={{ color: '#38bdf8' }}>{'└─ '}</span>
+                                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <line x1="16" y1="13" x2="8" y2="13" />
+                                    <line x1="16" y1="17" x2="8" y2="17" />
+                                  </svg>
+                                  <span style={{ color: '#e2e8f0' }}>README.md</span>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    )}
+
+                    {showProgressCard && syncOrgTab === 'pill' && (
+                      <div className="aqua-progress-panel">
+                        <div className="aqua-progress-box aqua-pill-guide-box">
+                          <div className="aqua-pill-guide-head">
+                            <img src="/images/brand/aqua-icon.png" alt="Aqua" width={28} height={28} style={{ borderRadius: '8px', flexShrink: 0 }} />
+                            <span className="aqua-pill-head-sep" aria-hidden="true" />
+                            <div>
+                              <strong><span style={{ color: '#38bdf8', fontStyle: 'italic' }}>Aqua Pill</span> — In-Platform Indicators</strong>
+                              <span className="aqua-progress-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                <span aria-hidden="true">⚡</span>
+                                <span>See what Aqua is doing in real time while you solve.</span>
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="aqua-pill-guide-list">
+                            {[
+                              {
+                                num: 1,
+                                title: 'Collapsed',
+                                desc: 'Stays out of your way while you code.',
+                                text: '',
+                                bg: 'linear-gradient(135deg, #0c4a6e, #0f172a)',
+                                border: 'rgba(186, 230, 253, 0.72)',
+                                collapsed: true,
+                                iconColor: '#cbd5e1',
+                                icon: (
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+                                    <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+                                    <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+                                    <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                num: 2,
+                                title: 'Ready to sync',
+                                desc: 'Waiting for an accepted solution.',
+                                text: 'Ready when you are. 👍',
+                                bg: 'linear-gradient(135deg, #0e7490, #0284c7)',
+                                border: 'rgba(56, 189, 248, 0.75)',
+                                iconColor: '#22c55e',
+                                icon: (
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                    <polygon points="6 3 20 12 6 21 6 3" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                num: 3,
+                                title: 'Focus on coding',
+                                desc: 'Appears when you click the idle pill.',
+                                text: "Focus on solving. I'll handle the sync. 🤝",
+                                bg: 'linear-gradient(135deg, #6d28d9, #4f46e5)',
+                                border: 'rgba(196, 181, 253, 0.75)',
+                                iconColor: '#a78bfa',
+                                icon: (
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="16 18 22 12 16 6" />
+                                    <polyline points="8 6 2 12 8 18" />
+                                    <line x1="14" y1="4" x2="10" y2="20" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                num: 4,
+                                title: 'Previously solved',
+                                desc: 'Recognises a previously solved problem.',
+                                text: '✓ Already Solved',
+                                bg: 'linear-gradient(135deg, #a16207, #ca8a04)',
+                                border: 'rgba(250, 204, 21, 0.8)',
+                                iconColor: '#facc15',
+                                icon: (
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                    <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                                    <polyline points="2 17 12 22 22 17" />
+                                    <polyline points="2 12 12 17 22 12" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                num: 5,
+                                title: 'Sync in progress',
+                                desc: 'Saving your accepted code to GitHub.',
+                                text: 'Syncing...',
+                                bg: 'linear-gradient(135deg, #0369a1, #2563eb)',
+                                border: 'rgba(96, 165, 250, 0.8)',
+                                syncing: true,
+                                iconColor: '#38bdf8',
+                                icon: (
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                                    <polyline points="21 3 21 9 15 9" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                num: 6,
+                                title: 'Successfully synced',
+                                desc: 'Your solution is safely saved to GitHub.',
+                                text: '✓ Synced 🎉',
+                                bg: 'linear-gradient(135deg, #047857, #16a34a)',
+                                border: 'rgba(74, 222, 128, 0.8)',
+                                iconColor: '#22c55e',
+                                icon: (
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="m9 12 2 2 4-4" />
+                                  </svg>
+                                ),
+                              },
+                            ].map((row) => (
+                              <div key={row.num} className="aqua-pill-guide-row">
+                                <span className="aqua-pill-guide-num" aria-hidden="true">{row.num}</span>
+                                <div className="aqua-pill-guide-preview">
+                                  <span
+                                    className={`aqua-pill-sample${row.collapsed ? ' is-collapsed' : ''}`}
+                                    style={{ background: row.bg, borderColor: row.border }}
+                                  >
+                                    <img src="/images/brand/aqua-icon.png" alt="" width={18} height={18} style={{ borderRadius: '9999px', flexShrink: 0 }} />
+                                    {row.syncing && (
+                                      <svg className="aqua-pill-spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                                        <polyline points="21 3 21 9 15 9" />
+                                      </svg>
+                                    )}
+                                    {!row.collapsed && <span>{row.text}</span>}
+                                  </span>
+                                </div>
+                                <span className="aqua-pill-guide-sep" aria-hidden="true" />
+                                <span className="aqua-pill-guide-icon" style={{ color: row.iconColor }} aria-hidden="true">{row.icon}</span>
+                                <div className="aqua-pill-guide-copy">
+                                  <strong>{row.title}</strong>
+                                  <span>{row.desc}</span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="aqua-pill-festival-strip">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="#facc15" aria-hidden="true" style={{ flexShrink: 0 }}>
+                              <path d="M11 2.5 13.1 8.9 19.5 11l-6.4 2.1L11 19.5l-2.1-6.4L2.5 11l6.4-2.1L11 2.5Z" />
+                            </svg>
+                            <span style={{ whiteSpace: 'nowrap' }}>
+                              Automatically adapts to <strong style={{ color: '#38bdf8' }}>20 festival themes</strong> (Christmas, Diwali &amp; more).
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {showProgressCard && syncOrgTab === 'structure' && (
+                      <div className="aqua-progress-panel">
+                        <div className="repo-tree-box">
+                          <div className="repo-tree-head">
+                            <span className="repo-tree-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', textTransform: 'none', letterSpacing: 'normal', fontSize: '13px', fontWeight: 700, color: '#f8fafc' }}>
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#facc15" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <rect x="9" y="2" width="6" height="5" rx="1" />
+                                <rect x="2" y="17" width="6" height="5" rx="1" />
+                                <rect x="16" y="17" width="6" height="5" rx="1" />
+                                <path d="M12 7v5" />
+                                <path d="M5 17v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3" />
+                              </svg>
+                              <span>Repository Structure</span>
+                            </span>
+                            <span className="repo-tree-branch">{s.branch || 'main'}</span>
+                          </div>
+                          <div className="repo-tree-lines">
+                            <div>📁 {s.repository || 'Repository'}/</div>
+                            <div><span className="repo-tree-branch-dim" style={{ color: '#38bdf8' }}>{'├─ '}</span>📁 .aqua/ <span className="aqua-progress-muted">(metadata &amp; catalog)</span></div>
+                            <div><span className="repo-tree-branch-dim" style={{ color: '#38bdf8' }}>{'├─ '}</span>📁 LeetCode/</div>
+                            <div><span className="repo-tree-branch-dim" style={{ color: '#38bdf8' }}>{'│  └─ '}</span>📁 0001-two-sum/</div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                              <span className="repo-tree-branch-dim" style={{ color: '#38bdf8' }}>{'│     └─ '}</span>
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                                <polyline points="16 18 22 12 16 6" />
+                                <polyline points="8 6 2 12 8 18" />
+                                <line x1="14" y1="4" x2="10" y2="20" />
+                              </svg>
+                              <span style={{ color: '#38bdf8' }}>solution.py</span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                              <span className="repo-tree-branch-dim" style={{ color: '#38bdf8' }}>{'└─ '}</span>
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                                <line x1="16" y1="13" x2="8" y2="13" />
+                                <line x1="16" y1="17" x2="8" y2="17" />
+                              </svg>
+                              <span style={{ color: '#e2e8f0' }}>README.md</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="aqua-progress-box aqua-repo-guide-box">
+                          <div className="aqua-repo-guide-head">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#facc15" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                            </svg>
+                            <div>
+                              <strong>Understanding Your Repository</strong>
+                              <span className="aqua-progress-muted">Everything organised automatically by Aqua.</span>
+                            </div>
+                          </div>
+
+                          <div className="aqua-repo-guide-list">
+                            {[
+                              {
+                                title: '.aqua/',
+                                desc: "Stores Aqua's progress metadata and problem catalogue.",
+                                color: '#22d3ee',
+                                bg: 'rgba(34, 211, 238, 0.14)',
+                                icon: (
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                    <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                                    <polyline points="2 17 12 22 22 17" />
+                                    <polyline points="2 12 12 17 22 12" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                title: 'Platform folders',
+                                desc: 'Keeps solutions organised by coding platform and problem.',
+                                color: '#facc15',
+                                bg: 'rgba(250, 204, 21, 0.14)',
+                                icon: (
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h4.17a2 2 0 0 1 1.42.59L11.5 6H19.5A2.5 2.5 0 0 1 22 8.5v9A2.5 2.5 0 0 1 19.5 20h-15A2.5 2.5 0 0 1 2 17.5v-11Z" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                title: 'Solution files',
+                                desc: 'Preserves your accepted code in its programming language.',
+                                color: '#38bdf8',
+                                bg: 'rgba(56, 189, 248, 0.14)',
+                                icon: (
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="16 18 22 12 16 6" />
+                                    <polyline points="8 6 2 12 8 18" />
+                                    <line x1="14" y1="4" x2="10" y2="20" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                title: 'README.md',
+                                desc: 'Showcases your coding progress and organised solutions.',
+                                color: '#c084fc',
+                                bg: 'rgba(192, 132, 252, 0.14)',
+                                icon: (
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                                  </svg>
+                                ),
+                              },
+                            ].map((item) => (
+                              <div key={item.title} className="aqua-repo-guide-row">
+                                <span className="aqua-repo-guide-icon" style={{ color: item.color, background: item.bg }} aria-hidden="true">
+                                  {item.icon}
+                                </span>
+                                <div className="aqua-repo-guide-copy">
+                                  <strong>{item.title}</strong>
+                                  <span>{item.desc}</span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="aqua-repo-ownership">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                              <path d="m9 12 2 2 4-4" />
+                            </svg>
+                            <span>Your code. Your repository. Your control.</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </section>
+
+              {showProgressCard && (
+                <YourProgressCard
+                  snapshot={{
+                    solved: achievements?.snapshot?.solved ?? 0,
+                    currentStreak: achievements?.snapshot?.currentStreak ?? 0,
+                    longestStreak: achievements?.snapshot?.longestStreak ?? 0,
+                    easy: difficultyCounts.easy,
+                    medium: difficultyCounts.medium,
+                    hard: difficultyCounts.hard,
+                  }}
+                  activity={dashboardProgress.activity}
+                  records={achievements?.records}
+                  next={achievements?.next}
+                  branch={s.branch || 'main'}
+                  repository={s.repository}
+                  collapsed={progressCollapsed}
+                  onToggleCollapse={() => setProgressCollapsed((c) => !c)}
+                  onHide={hideProgress}
+                  onOpenShare={() => void openShareCard()}
+                  showNewBadge={isProgressQualified && !progressHidden}
+                />
+              )}
+            </>
+          );
+        })()}
       </div>
 
       {(notice || error) && (
@@ -2853,18 +3387,17 @@ function App() {
 
           <div id="confirm-disconnect-desc" className="confirm-warning-box">
             <div className="confirm-warning-row">
-              <svg className="confirm-warn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-                <path d="M12 9v4" />
-                <path d="M12 17h.01" />
+              <svg className="confirm-warn-icon" style={{ color: '#facc15', flexShrink: 0 }} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" />
+                <line x1="10" y1="9" x2="10" y2="15" />
+                <line x1="14" y1="9" x2="14" y2="15" />
               </svg>
               <span>Auto-syncing accepted coding solutions will be paused until you reconnect.</span>
             </div>
             <div className="confirm-warning-row">
-              <svg className="confirm-warn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-                <path d="M12 9v4" />
-                <path d="M12 17h.01" />
+              <svg className="confirm-warn-icon" style={{ color: '#22c55e', flexShrink: 0 }} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
               </svg>
               <span>
                 Your coding activity will no longer sync to this{' '}
@@ -2875,14 +3408,13 @@ function App() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="#fb7185" aria-hidden="true">
                       <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
                     </svg>
                     <span>{s.repository.split('/').pop() || s.repository}</span>
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                      <polyline points="15 3 21 3 21 9" />
-                      <line x1="10" y1="14" x2="21" y2="3" />
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <line x1="7" y1="17" x2="17" y2="7" />
+                      <polyline points="8 7 17 7 17 16" />
                     </svg>
                   </a>
                 ) : (
@@ -2892,10 +3424,8 @@ function App() {
               </span>
             </div>
             <div className="confirm-warning-row">
-              <svg className="confirm-warn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-                <path d="M12 9v4" />
-                <path d="M12 17h.01" />
+              <svg className="confirm-warn-icon" style={{ color: '#e9a8ff', flexShrink: 0 }} width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19.36 2.72 20.78 4.14l-5.72 5.72 2.12 2.12a1 1 0 0 1 0 1.42l-.7.7-5.66-5.66.7-.7a1 1 0 0 1 1.42 0l2.12 2.12 4.3-7.14ZM9.76 9.88l4.36 4.36c-1.1 2.2-2.6 4.46-5.62 6.08a1 1 0 0 1-1.14-.14l-.46-.46 1.54-2.32-1.1-.74-2.06 1.88-.68-.68 1.88-2.06-.74-1.1-2.32 1.54-.46-.46a1 1 0 0 1-.14-1.14c1.62-3.02 3.88-4.52 6.08-5.62Z" />
               </svg>
               <span>
                 Logging out clears cached progress, sync history, and pending solutions from this browser. Files already on GitHub stay there.

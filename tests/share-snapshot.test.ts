@@ -12,4 +12,11 @@ describe('Aqua share snapshots', () => {
     expect(decodeAquaShareSnapshot('!'.repeat(30))).toBeNull();
     expect(() => createAquaShareSnapshot({ login: 'bad name', solved: 1, currentStreak: 0, longestStreak: 0 })).toThrow();
   });
+  it('keeps personalised QR destinations distinct by GitHub user', () => {
+    const first = buildAquaShareUrl({ login: 'aqua-one', solved: 10, currentStreak: 2, longestStreak: 4, date: '2026-12-28' });
+    const second = buildAquaShareUrl({ login: 'aqua-two', solved: 10, currentStreak: 2, longestStreak: 4, date: '2026-12-28' });
+    expect(first).not.toBe(second);
+    expect(decodeAquaShareSnapshot(first.split('#')[1])).toMatchObject({ u: 'aqua-one', p: 10 });
+    expect(decodeAquaShareSnapshot(second.split('#')[1])).toMatchObject({ u: 'aqua-two', p: 10 });
+  });
 });
