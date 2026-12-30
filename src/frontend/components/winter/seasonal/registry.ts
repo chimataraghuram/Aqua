@@ -171,7 +171,9 @@ export const NEW_YEAR_2027: SeasonalEvent = {
     densityScale: 1,
     budgets: {
       popup: { min: 14, max: 52, areaPerParticle: 7000 },
-      page: { min: 22, max: 120, areaPerParticle: 6000 },
+      // Keep the New Year identity while capping page-wide particles so the
+      // scrolling dashboard does not compete with normal layout work.
+      page: { min: 12, max: 64, areaPerParticle: 9000 },
     },
     sizeScale: 1,
     speedScale: 1,

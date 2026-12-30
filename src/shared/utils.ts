@@ -269,7 +269,7 @@ export const portfolioMetadata = (login: string, repo: string, records: SyncReco
   return JSON.stringify({
     schemaVersion: 1,
     generator: 'Aqua',
-    generatorVersion: '1.5.0',
+    generatorVersion: '1.6.0',
     brandingTemplateVersion: aquaBranding.templateVersion,
     repository: repo,
     account: login,

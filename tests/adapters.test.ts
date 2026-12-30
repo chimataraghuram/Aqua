@@ -170,7 +170,7 @@ describe('multi-platform sync helpers', () => {
     const first = portfolioMetadata('owner', 'owner/solutions', [record]);
     expect(first).toBe(portfolioMetadata('owner', 'owner/solutions', [record]));
     expect(first).toContain('"schemaVersion": 1');
-    expect(first).toContain('"generatorVersion": "1.5.0"');
+    expect(first).toContain('"generatorVersion": "1.6.0"');
     expect(portfolioMetadataPath).toBe('.aqua/portfolio-metadata.json');
     expect(portfolioAssets('owner', 'owner/solutions', [record])['.aqua/coding-milestones.svg']).toContain('10K');
     expect(repoReadme('owner', 'owner/solutions', [record])).toContain('.aqua/coding-milestones.svg');
