@@ -1012,7 +1012,7 @@ export function createNewYearScene(
 
   const getContentRects = (includeSurfaces = false, force = false): Rect[] => {
     const nowPerf = performance.now();
-    if (force || contentRectsDirty || nowPerf - contentRectsAt > 420) {
+    if (force || (contentRectsDirty && nowPerf - contentRectsAt > 120) || nowPerf - contentRectsAt > 420) {
       const collected = collectContentRects();
       contentRects = collected.sensitive;
       layoutRects = collected.layout;
@@ -1441,7 +1441,14 @@ export function createNewYearScene(
     }
     const nextElements = new Set(nextTargets.map(target => target.el));
     for (const previous of previousTargets) {
-      if (!nextElements.has(previous.el)) previous.capOverlay?.remove();
+      if (!previous.el.isConnected) {
+        previous.capOverlay?.remove();
+        capOverlayMap.delete(previous.el);
+      } else if (!nextElements.has(previous.el)) {
+        // Keep decorations attached to connected containers across scrolling so
+        // they never disappear when moving off-screen and back.
+        nextTargets.push(previous);
+      }
     }
     for (const target of activeCaps) ensureCapSprite(target);
     collectHeadings();
@@ -2745,7 +2752,7 @@ export function createNewYearScene(
 
     if (modalDialog) {
       syncScene(now);
-    } else if (structureDirty || layoutDirty || now - lastStructureSync > 280) {
+    } else if (structureDirty || layoutDirty || now - lastStructureSync > 700) {
       syncScene(now);
     } else if (targetsDirty) {
       if (now - lastTargetRefresh > 120) refreshTargets();
@@ -2816,12 +2823,9 @@ export function createNewYearScene(
   };
 
   const onScroll = () => {
-    // A scroll can move every decorated surface at once. Mark the scene
-    // structure dirty as well as its cached rectangles so the next frame
-    // re-measures the targets before drawing their caps. Without this, a
-    // previously painted cap could briefly remain at its old viewport
-    // coordinate and appear detached from the section it decorates.
-    structureDirty = true;
+    // A scroll moves existing decorated surfaces without changing DOM
+    // structure. Mark cached rectangles dirty so the next animation frame
+    // re-measures positions without forcing a full DOM query on every scroll.
     rectsDirty = true;
     invalidateContentRects();
     resetPointerSegment();
@@ -2962,7 +2966,7 @@ export function createNewYearScene(
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('blur', setPointerInactive);
     document.addEventListener('pointerout', onPointerOut, true);
-    document.addEventListener('scroll', onScroll, true);
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     document.addEventListener('visibilitychange', onVisibilityChange);
     document.addEventListener('click', onClick, { capture: true, passive: true });
     document.addEventListener('pointerdown', onPointerDown, { capture: true, passive: true });

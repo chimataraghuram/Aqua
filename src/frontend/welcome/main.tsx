@@ -243,7 +243,21 @@ function WelcomeApp() {
   }, []);
 
   useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    root.classList.toggle('dark', dark);
     document.body.classList.toggle('dark', dark);
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    root.style.backgroundColor = dark ? '#0b1120' : '#e0f2fe';
+    try {
+      window.localStorage.setItem('aqua_dark_mode', dark ? '1' : '0');
+    } catch {
+      // Ignore storage access errors.
+    }
+    void root.offsetHeight;
+    window.requestAnimationFrame(() => {
+      root.classList.remove('theme-switching');
+    });
   }, [dark]);
 
   useEffect(() => {

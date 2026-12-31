@@ -6,6 +6,7 @@ import { aquaIdentity } from '../../shared/identity';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import AquaBackground from '../components/AquaBackground';
 import WinterEffects from '../components/winter/WinterEffects';
+import NewYearFireworkIntro from '../components/winter/NewYearFireworkIntro';
 import {
   readSeasonalThemesLocal,
   subscribeSeasonalThemesPreference,
@@ -191,6 +192,44 @@ function RepoMetadataChoice({ checked, disabled, onChange, children }: {
   );
 }
 
+const DARK_MODE_STORAGE_KEY = 'aqua_dark_mode';
+
+function readDarkModeLocal(fallback = true): boolean {
+  try {
+    const saved = window.localStorage.getItem(DARK_MODE_STORAGE_KEY);
+    if (saved === '0' || saved === 'false') return false;
+    if (saved === '1' || saved === 'true') return true;
+  } catch {
+    // Ignore storage access errors.
+  }
+  return fallback;
+}
+
+function applyTheme(dark: boolean, suppressTransitions = false): void {
+  const root = document.documentElement;
+  if (suppressTransitions) {
+    root.classList.add('theme-switching');
+  }
+  root.classList.toggle('dark', dark);
+  document.body?.classList.toggle('dark', dark);
+  root.style.colorScheme = dark ? 'dark' : 'light';
+  root.style.backgroundColor = dark ? '#0b1120' : '#e0f2fe';
+  try {
+    window.localStorage.setItem(DARK_MODE_STORAGE_KEY, dark ? '1' : '0');
+  } catch {
+    // Ignore storage access errors.
+  }
+  if (suppressTransitions) {
+    // Force reflow so the new theme paints in a single frame without staggered transitions.
+    void root.offsetHeight;
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+      });
+    });
+  }
+}
+
 function App() {
   const [s, setS] = useState<Settings>();
   const [seasonalThemes, setSeasonalThemes] = useState<boolean>(() => readSeasonalThemesLocal());
@@ -347,7 +386,7 @@ function App() {
       if (!active || current !== request) return;
       if (!d || d.error || !d.settings) {
         setS(defaults);
-        document.body.classList.toggle('dark', defaults.darkMode !== false);
+        applyTheme(defaults.darkMode !== false);
         if (d?.error) setError(String(d.error));
         return;
       }
@@ -357,7 +396,7 @@ function App() {
       writeSeasonalThemesLocal(seasonalEnabled, false);
       setGitHubConnection(d.auth && d.githubConnection?.status === 'finishing' ? { status: 'idle' } : d.githubConnection);
       setLastSyncedAt(d.lastSyncedAt ?? null);
-      document.body.classList.toggle('dark', d.settings?.darkMode !== false);
+      applyTheme(d.settings?.darkMode !== false);
       if (d.auth) {
         setAuthLogin(d.auth.login || '');
         setAuthDisplayName(typeof d.auth.displayName === 'string' ? d.auth.displayName.trim() : '');
@@ -750,7 +789,7 @@ function App() {
                 if (!s.darkMode) return;
                 const updated = { ...s, darkMode: false };
                 setS(updated);
-                document.body.classList.remove('dark');
+                applyTheme(false, true);
                 await msg({ type: 'SAVE_APPEARANCE', darkMode: false });
               }}
             >
@@ -769,7 +808,7 @@ function App() {
                 if (s.darkMode) return;
                 const updated = { ...s, darkMode: true };
                 setS(updated);
-                document.body.classList.add('dark');
+                applyTheme(true, true);
                 await msg({ type: 'SAVE_APPEARANCE', darkMode: true });
               }}
             >
@@ -2288,6 +2327,7 @@ function App() {
       </div>
     )}
       <WinterEffects variant="page" enabled={seasonalThemes} />
+      <NewYearFireworkIntro enabled={seasonalThemes} />
     </>
   );
 }

@@ -1,9 +1,9 @@
 export const aquaRelease = {
-  version: '1.6.0',
-  publishedOn: null as string | null,
+  version: '1.7.0',
+  publishedOn: '2026-12-31' as string | null,
   highlights: [
-    { icon: '🛡️', title: 'Reliability updates', detail: 'Improved connection recovery and safer pending-sync handling.' },
-    { icon: '🎆', title: 'Theme stability fix', detail: 'Improved seasonal rendering and dark-mode consistency.' },
-    { icon: '✨', title: 'Smoother experience', detail: 'Reduced unnecessary updates so Aqua stays responsive.' },
+    { icon: '🛠️', title: 'Bug fixes', detail: 'Fixed the coding platform pill icon, festival emoji spacing, and WebGL cleanup warnings.' },
+    { icon: '⚡', title: 'Stability improvements', detail: 'Eliminated cold-start and theme-toggle flicker with smoother scrolling across all browsers.' },
+    { icon: '🎆', title: 'New Year theme fix', detail: 'Kept section, card, and button decorations persistently anchored while scrolling.' },
   ],
 };

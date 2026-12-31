@@ -278,8 +278,15 @@ function UninstallApp() {
   useEffect(() => subscribeSeasonalThemesPreference(setSeasonalThemes), []);
 
   useEffect(() => {
-    document.documentElement.dataset.aquaUninstallTheme = dark ? 'dark' : 'light';
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    root.dataset.aquaUninstallTheme = dark ? 'dark' : 'light';
+    root.classList.toggle('dark', dark);
     document.body.classList.toggle('dark', dark);
+    void root.offsetHeight;
+    window.requestAnimationFrame(() => {
+      root.classList.remove('theme-switching');
+    });
   }, [dark]);
 
   const chooseTheme = (nextDark: boolean) => {

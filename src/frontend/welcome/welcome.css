@@ -5,7 +5,9 @@ html:has(main.welcome-main) {
   background: #dbeafe;
 }
 
+html.dark,
 html:has(body.dark main.welcome-main) {
+  background-color: #030712;
   background: #030712;
 }
 
@@ -40,8 +42,8 @@ main.welcome-main.options {
   text-align: center;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.68) 100%);
   border: 1px solid rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(16px) saturate(145%);
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(8px) saturate(135%);
+  -webkit-backdrop-filter: blur(8px) saturate(135%);
   box-shadow:
     0 18px 46px rgba(37, 99, 235, 0.11),
     inset 0 1px 0 rgba(255, 255, 255, 0.92),

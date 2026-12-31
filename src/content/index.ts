@@ -1,6 +1,7 @@
 import { CodeChefAdapter } from './codechef/adapter';
 import { GeeksforGeeksAdapter } from './geeksforgeeks/adapter';
 import { HackerRankAdapter } from './hackerrank/adapter';
+import aquaIconUrl from './aqua-icon.png?inline';
 import { hackerRankLayoutChanged, placeHackerRankPill } from './hackerrank/placement';
 import { LeetCodeAdapter } from './leetcode/adapter';
 import { problemKey } from './observe-submission';
@@ -235,7 +236,8 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
       background: linear-gradient(135deg, var(--aqua-festival-surface), rgba(9, 20, 38, .9));
     }
     #aqua-push-pill[data-festival] > img { filter: var(--aqua-festival-filter); }
-    #aqua-push-pill[data-festival]::after { content: attr(data-festival-accessory); position: absolute; right: 5px; top: 50%; transform: translateY(-55%); font-size: 12px; line-height: 1; pointer-events: none; filter: drop-shadow(0 0 3px rgba(255,255,255,.35)); }
+    #aqua-push-pill[data-festival]:not([data-expanded="true"]) { padding-inline: 9px 26px; min-width: 56px; }
+    #aqua-push-pill[data-festival]::after { content: attr(data-festival-accessory); position: absolute; right: 7px; top: 50%; transform: translateY(-55%); font-size: 12px; line-height: 1; pointer-events: none; filter: drop-shadow(0 0 3px rgba(255,255,255,.35)); }
     #aqua-push-pill[data-festival][data-expanded="true"]::after { opacity: .92; right: 7px; }
     #aqua-push-pill[data-festival][data-expanded="true"] #aqua-push-details { padding-inline-end: 20px; }
     #aqua-push-pill[data-festival][data-expanded="true"] #aqua-push-label { padding-inline-end: 0; }
@@ -330,7 +332,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   label.textContent = '';
 
   const img = document.createElement('img');
-  img.src = chrome.runtime.getURL('assets/icons/icon128.png');
+  img.src = aquaIconUrl;
   img.alt = 'Aqua sync status';
   img.width = 22;
   img.height = 22;
