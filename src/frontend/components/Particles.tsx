@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import './Particles.css';
 
 const SHAPES = { circle: 0, square: 1, ring: 2, sparkle: 3 } as const;
@@ -343,6 +343,7 @@ const Particles = ({
 }: ParticlesProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [contextGeneration, setContextGeneration] = useState(0);
   const wakeRef = useRef<(() => void) | null>(null);
   const palette = (Array.isArray(particleColors) ? particleColors : [particleColors])
     .filter(Boolean)
@@ -881,7 +882,26 @@ const Particles = ({
       wake();
     };
 
+    let contextLost = false;
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      contextLost = true;
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    const onContextRestored = () => {
+      // Increment generation so the effect cleanly tears down stale handles and
+      // recreates shaders, programs, buffers, uniforms, and VAOs on the restored context.
+      setContextGeneration((g) => g + 1);
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost, false);
+    canvas.addEventListener('webglcontextrestored', onContextRestored, false);
+
     return () => {
+      canvas.removeEventListener('webglcontextlost', onContextLost, false);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored, false);
       cancelAnimationFrame(raf);
       wakeRef.current = null;
       resizeObserver.disconnect();
@@ -892,17 +912,19 @@ const Particles = ({
       window.removeEventListener('pointercancel', onPointerUp);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
-      gl.deleteProgram(dots.program);
-      gl.deleteProgram(lines.program);
-      [corners, positionBuffer, randomBuffer, colorBuffer, lineBuffer].forEach((buffer) =>
-        gl.deleteBuffer(buffer)
-      );
-      gl.deleteVertexArray(dotVao);
-      gl.deleteVertexArray(lineVao);
-      // Buffers, programs, and VAOs are already deleted above; Chromium reclaims
-      // detached WebGL contexts automatically without logging a context-lost warning.
+      if (!contextLost && !gl.isContextLost()) {
+        gl.deleteProgram(dots.program);
+        gl.deleteProgram(lines.program);
+        [corners, positionBuffer, randomBuffer, colorBuffer, lineBuffer].forEach((buffer) =>
+          gl.deleteBuffer(buffer)
+        );
+        gl.deleteVertexArray(dotVao);
+        gl.deleteVertexArray(lineVao);
+        // All WebGL handles are explicitly deleted while the context is valid;
+        // a lost or detached context is left to browser cleanup.
+      }
     };
-  }, []);
+  }, [contextGeneration]);
 
   useEffect(() => {
     wakeRef.current?.();

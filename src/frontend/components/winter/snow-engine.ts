@@ -1285,7 +1285,7 @@ export function createWinterScene(
         syncDomCap(cap, amount);
       }
       for (const el of Array.from(capOverlays.keys())) {
-        if (!activeSet.has(el) || !el.isConnected) {
+        if (!el.isConnected) {
           removeCapOverlay(el);
         }
       }
@@ -1417,12 +1417,7 @@ export function createWinterScene(
   const onScroll = () => {
     rectsDirty = true;
     resetPointerSegment();
-    if (reduced) {
-      requestStaticRender();
-    } else if (running) {
-      updateTargetRects();
-      draw(performance.now());
-    }
+    if (reduced) requestStaticRender();
   };
 
   const onPointerMove = (event: PointerEvent) => {
@@ -1562,7 +1557,7 @@ export function createWinterScene(
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('blur', setPointerInactive);
     document.addEventListener('pointerout', onPointerOut, true);
-    document.addEventListener('scroll', onScroll, true);
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     document.addEventListener('visibilitychange', onVisibilityChange);
     document.body.addEventListener('transitionend', onScroll, true);
     document.body.addEventListener('animationend', onScroll, true);
