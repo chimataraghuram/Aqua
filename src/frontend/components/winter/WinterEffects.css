@@ -8,6 +8,15 @@
   z-index: 1400;
 }
 
+.winter-effects-layer:not([data-aqua-winter-variant='popup']) {
+  contain: layout style paint;
+  transform: translateZ(0);
+}
+
+.winter-snow-canvas {
+  will-change: transform;
+}
+
 /* In the toolbar popup, leave the fixed layer without its own stacking context
    so each child can be layered independently: the ambient canvas sits behind
    the positioned UI (main has z-index: 1) and never covers buttons, greeting or

@@ -194,7 +194,14 @@ function App() {
       setProgressStatus('failed');
       return;
     }
-    document.body.classList.toggle('dark', state.settings?.darkMode !== false);
+    const isDark = state.settings?.darkMode !== false;
+    document.documentElement.classList.toggle('dark', isDark);
+    document.body.classList.toggle('dark', isDark);
+    try {
+      localStorage.setItem('aqua_dark_mode', isDark ? '1' : '0');
+    } catch {
+      // Ignore storage errors.
+    }
     document.body.classList.toggle('no-glass', state.settings?.liquidGlass === false);
     const seasonalEnabled = state.settings?.seasonalThemes !== false;
     setSeasonalThemes(seasonalEnabled);
@@ -458,7 +465,7 @@ function App() {
     });
     return (
       <main className="popup-privacy-shell">
-        <AquaBackground dark={Boolean(data?.settings?.darkMode)} compact />
+        <AquaBackground dark={data?.settings ? Boolean(data.settings.darkMode) : document.documentElement.classList.contains('dark')} compact />
         <div className="pz-hero-card" style={{ position: 'relative' }}>
           <img
             src="/images/brand/aqua-logo.png"
@@ -815,7 +822,7 @@ function App() {
 
   return (
     <>
-      <AquaBackground dark={Boolean(data?.settings?.darkMode)} compact />
+      <AquaBackground dark={data?.settings ? Boolean(data.settings.darkMode) : document.documentElement.classList.contains('dark')} compact />
       {!data.auth ? (
         <main className="popup-shell" style={{ paddingTop: '62px', paddingBottom: '10px' }}>
 

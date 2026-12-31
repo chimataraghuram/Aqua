@@ -305,6 +305,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
     #aqua-push-pill[data-festival][data-kind="pending"], #aqua-push-pill[data-festival][data-kind="retrying"] { border-color: #f59e0b; background: rgba(180,83,9,.2); color: #ffedd5; box-shadow: 0 0 10px rgba(245,158,11,.18); }
     #aqua-push-pill[data-festival][data-kind="auth-error"], #aqua-push-pill[data-festival][data-kind="repo-error"], #aqua-push-pill[data-festival][data-kind="error"] { border-color: #ef4444; background: rgba(185,28,28,.22); color: #fff1f2; box-shadow: 0 0 10px rgba(239,68,68,.24); }
     #aqua-push-pill[data-festival] > img { filter: var(--aqua-festival-filter); }
+    #aqua-push-pill[data-festival]:not([data-expanded="true"]) { padding-inline: 9px 26px; min-width: 56px; }
     #aqua-push-pill[data-festival]::after { content: attr(data-festival-accessory); position: absolute; z-index: 2; right: 5px; top: 50%; transform: translateY(-55%); font-size: 12px; line-height: 1; pointer-events: none; filter: drop-shadow(0 0 3px rgba(255,255,255,.35)); }
     #aqua-push-pill[data-festival="republic-day"]::after { content: ''; width: 18px; height: 12px; background: url(${chrome.runtime.getURL('images/brand/india-flag.svg')}) center/contain no-repeat; filter: drop-shadow(0 0 3px rgba(255,255,255,.35)); }
     #aqua-push-pill[data-festival][data-expanded="true"]::after { opacity: .92; right: 7px; }
@@ -404,7 +405,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   label.textContent = 'Ready';
 
   const img = document.createElement('img');
-  img.src = chrome.runtime.getURL('assets/icons/icon128.png');
+  img.src = chrome.runtime.getURL('aqua-icon.png');
   img.alt = 'Aqua sync status';
   img.width = 22;
   img.height = 22;
