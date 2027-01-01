@@ -13,11 +13,11 @@ const record = (slug: string, platform: Platform = 'leetcode', language = 'Pytho
 });
 const metadata = (records: SyncRecord[]) => JSON.parse(portfolioMetadata('tester', 'tester/practice', records));
 
-describe('v1.7.0 release contract', () => {
-  it('keeps every browser version and identity aligned with one four-point announcement', () => {
+describe('v1.8.0 release contract', () => {
+  it('keeps every browser version and identity aligned with the three-point announcement', () => {
     const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
     const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
-    expect(pkg.version).toBe('1.7.0');
+    expect(pkg.version).toBe('1.8.0');
     expect(lock.version).toBe(pkg.version);
     expect(lock.packages[''].version).toBe(pkg.version);
     expect(aquaRelease.version).toBe(pkg.version);

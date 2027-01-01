@@ -180,40 +180,13 @@ export function mountFestivalCorners(
   garland.appendChild(buildCluster('right', decor.right));
   host.appendChild(garland);
 
-  const onButtonClick = (e: MouseEvent) => {
-    const target = e.target as HTMLElement | null;
-    const button = target?.closest?.('button');
-    if (!button) return;
-    spawnBurst(e.clientX, e.clientY, decor.particles, isPopup ? 4 : 6);
-  };
-  document.addEventListener('click', onButtonClick, { passive: true });
+  const onButtonClick = () => {};
+  void onButtonClick;
 
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const proximityRadius = isPopup ? 44 : 64;
-  const lastProximitySwing = new WeakMap<HTMLElement, number>();
-  const onPointerMove = (e: PointerEvent) => {
-    if (reducedMotion) return;
-    const drops = garland.querySelectorAll<HTMLElement>('.festival-drop');
-    const now = performance.now();
-    drops.forEach((drop) => {
-      const charm = drop.querySelector<HTMLElement>('.festival-drop-charm');
-      if (!charm) return;
-      const rect = charm.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
-      if (dist <= proximityRadius) {
-        const last = lastProximitySwing.get(drop) ?? 0;
-        if (now - last > 550) {
-          lastProximitySwing.set(drop, now);
-          drop.classList.remove('is-swinging');
-          void drop.offsetWidth;
-          drop.classList.add('is-swinging');
-        }
-      }
-    });
-  };
-  document.addEventListener('pointermove', onPointerMove, { passive: true });
+  const onPointerMove = () => {};
+  void onPointerMove;
+  const reducedMotion = true;
+  void reducedMotion;
 
   return {
     dispose() {

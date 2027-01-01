@@ -1,9 +1,9 @@
 export const aquaRelease = {
-  version: '1.7.0',
-  publishedOn: '2026-12-31' as string | null,
+  version: '1.8.0',
+  publishedOn: null as string | null,
   highlights: [
-    { icon: '🛠️', title: 'Bug fixes', detail: 'Fixed the coding platform pill icon, festival emoji spacing, and WebGL cleanup warnings.' },
-    { icon: '⚡', title: 'Stability improvements', detail: 'Eliminated cold-start and theme-toggle flicker with smoother scrolling across all browsers.' },
-    { icon: '🎆', title: 'New Year theme fix', detail: 'Kept section, card, and button decorations persistently anchored while scrolling.' },
+    { icon: '🎉', title: 'Simplified festive themes', detail: 'Simplified festive themes for a smoother experience.' },
+    { icon: '⚡', title: 'Performance & stability', detail: 'Improved performance, stability and bug fixes.' },
+    { icon: '✨', title: 'Coming in v2.0', detail: 'Full festive themes will return in v2.0 after thorough testing.' },
   ],
 };

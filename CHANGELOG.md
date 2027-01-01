@@ -2,6 +2,12 @@
 
 All notable changes to **Aqua by TechBoy** are documented in this file.
 
+## [1.8.0] — Theme Stability and Performance
+
+- Simplified festive rendering to reduce unnecessary animation and background work.
+- Improved theme rendering stability across repeated interactions, refreshes, and light/dark mode changes.
+- Refined animation performance and responsiveness while retaining the lightweight seasonal presentation.
+
 ## [1.5.0] — Release candidate (not yet published)
 
 Compared with the published v1.4.4 release:

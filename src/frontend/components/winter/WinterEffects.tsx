@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { WINTER_EFFECTS_ENABLED, type WinterVariant } from './config';
 import { mountFestivalCorners } from './seasonal/corners';
 import { mountSeasonalGreeting } from './seasonal/greeting';
-import { SEASONAL_RENDERERS } from './seasonal/renderers';
 import { useActiveSeasonalTheme } from './seasonal/useSeasonalTheme';
 import './WinterEffects.css';
 
@@ -13,11 +12,9 @@ export interface WinterEffectsProps {
 }
 
 /**
- * Independent, pointer-transparent seasonal layer. The seasonal engine
- * selects at most one bundled theme from the local date/time; when one is
- * active, its preset renderer owns a single canvas for snowfall, dynamic
- * snow accumulation, brushing, and cursor interaction. When no theme is
- * eligible, or the master switch is off, nothing is mounted at all.
+ * Minimal, lightweight seasonal layer. Selects at most one bundled theme
+ * automatically from the local date/time and mounts only the festive greeting
+ * pill and top hanging garland without heavy canvas/particle loops.
  */
 export default function WinterEffects({
   enabled = WINTER_EFFECTS_ENABLED,
@@ -27,8 +24,6 @@ export default function WinterEffects({
 
   useEffect(() => {
     if (!enabled || !activeTheme) return undefined;
-    const renderer = SEASONAL_RENDERERS[activeTheme.effect.preset];
-    if (!renderer) return undefined;
     if (document.querySelector('[data-aqua-winter-layer]')) return undefined;
 
     const host = document.createElement('div');
@@ -38,22 +33,15 @@ export default function WinterEffects({
     host.dataset.aquaWinterVariant = variant;
     host.setAttribute('aria-hidden', 'true');
 
-    const canvas = document.createElement('canvas');
-    canvas.className = 'winter-snow-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    host.appendChild(canvas);
-
     document.body.appendChild(host);
 
     const greeting = activeTheme.greeting
       ? mountSeasonalGreeting(host, activeTheme, variant)
       : null;
     const corners = mountFestivalCorners(host, activeTheme, variant);
-    const dispose = renderer(host, canvas, variant, activeTheme);
     return () => {
       greeting?.dispose();
       corners.dispose();
-      dispose();
       host.remove();
     };
   }, [enabled, variant, activeTheme]);
