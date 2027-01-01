@@ -257,7 +257,11 @@ function applyTheme(dark: boolean, suppressTransitions = false): void {
   root.classList.toggle('dark', dark);
   document.body?.classList.toggle('dark', dark);
   root.style.colorScheme = dark ? 'dark' : 'light';
-  root.style.backgroundColor = dark ? '#0b1120' : '#e0f2fe';
+  const bg = dark ? '#030712' : '#e0f2fe';
+  root.style.backgroundColor = bg;
+  if (document.body) {
+    document.body.style.backgroundColor = bg;
+  }
   try {
     window.localStorage.setItem(DARK_MODE_STORAGE_KEY, dark ? '1' : '0');
   } catch {

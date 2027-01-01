@@ -9,12 +9,11 @@
 }
 
 .winter-effects-layer:not([data-aqua-winter-variant='popup']) {
-  contain: layout style paint;
-  transform: translateZ(0);
+  contain: layout style;
 }
 
 .winter-snow-canvas {
-  will-change: transform;
+  display: block;
 }
 
 /* In the toolbar popup, leave the fixed layer without its own stacking context
@@ -580,7 +579,6 @@ body.dark .midnight-greeting::after {
   user-select: none;
   -webkit-user-select: none;
   transform: translate(-50%, -50%);
-  will-change: transform, opacity;
   animation: festivalBurst var(--burst-dur, 680ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 @keyframes festivalBurst {
@@ -656,7 +654,6 @@ body.dark .midnight-greeting::after {
   transform: scale(0.12);
   transform-origin: center;
   pointer-events: none;
-  will-change: transform, opacity;
   animation: aqua-water-ripple-ring var(--aqua-ripple-duration, 640ms) cubic-bezier(0.16, 0.84, 0.32, 1) forwards;
   animation-delay: 0ms;
 }
