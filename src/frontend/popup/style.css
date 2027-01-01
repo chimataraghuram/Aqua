@@ -12286,6 +12286,27 @@ body.dark .switch-dialog-title {
 body.dark .switch-dialog-desc {
   color: #cbd5e1;
 }
+.switch-github-account-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin: 0 auto 18px;
+  color: #0284c7;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.switch-github-account-link:hover {
+  color: #0369a1;
+}
+body.dark .switch-github-account-link {
+  color: #7dd3fc;
+}
+body.dark .switch-github-account-link:hover {
+  color: #bae6fd;
+}
 .switch-account-card {
   display: flex;
   align-items: center;
@@ -12772,6 +12793,29 @@ body.dark .aqua-guide-choice-row {
   width: 34px;
   height: 34px;
   border-radius: 10px;
+}
+
+/* Connected Repository benefits panel icons */
+.repo-benefit-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.repo-benefit-icon.is-teal {
+  color: #14b8a6;
+  background: rgba(20, 184, 166, 0.14);
+}
+.repo-benefit-icon.is-violet {
+  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.15);
+}
+.repo-benefit-icon.is-green {
+  color: #22c55e;
+  background: rgba(34, 197, 94, 0.14);
 }
 .options-grid > .card:nth-child(1) .aqua-guide-copy strong {
   font-size: 13.5px;
