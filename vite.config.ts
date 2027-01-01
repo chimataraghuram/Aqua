@@ -1,4 +1,5 @@
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { buildSync } from 'esbuild';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -65,6 +66,16 @@ export default defineConfig(({ mode }) => {
           });
         }
         writeFileSync(`${outDir}/manifest.json`, JSON.stringify(manifest, null, 2));
+        // MV3 content scripts run as classic scripts and cannot contain top-level
+        // ES `import` statements emitted by Rollup code-splitting.
+        buildSync({
+          entryPoints: ['src/content/index.ts'],
+          bundle: true,
+          format: 'iife',
+          platform: 'browser',
+          minify: true,
+          outfile: `${outDir}/content.js`,
+        });
       },
     }],
     build: {

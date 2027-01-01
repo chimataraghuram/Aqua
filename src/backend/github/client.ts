@@ -9,6 +9,16 @@ let refreshSuppressedToken: string | undefined;
 let refreshTemporaryFailure = false;
 let recentlyRefreshedToken: string | undefined;
 let recentlyRefreshedAt = 0;
+const inFlightReads = new Map<string, Promise<unknown>>();
+
+function tokenFingerprint(token: string) {
+  let hash = 2166136261;
+  for (let index = 0; index < token.length; index += 1) {
+    hash ^= token.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16);
+}
 
 async function storedAuth() {
   return (await import('../storage')).storage.auth();
@@ -144,6 +154,7 @@ export class GitHubClient {
     const token = await this.currentToken();
     const response = await fetch(api + path, {
       ...init,
+      signal: init.signal ?? AbortSignal.timeout(12_000),
       ...(init.method && init.method !== 'GET' ? { redirect: 'manual' as const } : {}),
       headers: {
         Accept: 'application/vnd.github+json',
@@ -189,6 +200,26 @@ export class GitHubClient {
   }
 
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
+    // Only coalesce reads that have no caller-owned abort signal. Writes and
+    // independently cancellable reads must never share a request lifecycle.
+    const canCoalesce = init === undefined;
+    const auth = typeof this.credentials === 'string' ? undefined : this.credentials;
+    const key = canCoalesce && auth ? `${auth.login.toLowerCase()}\u0000${tokenFingerprint(auth.token)}\u0000${path}` : undefined;
+    if (key) {
+      const existing = inFlightReads.get(key) as Promise<T> | undefined;
+      if (existing) return existing;
+      const request = this.requestUncoalesced<T>(path, init);
+      inFlightReads.set(key, request);
+      const cleanup = () => {
+        if (inFlightReads.get(key) === request) inFlightReads.delete(key);
+      };
+      void request.then(cleanup, cleanup);
+      return request;
+    }
+    return this.requestUncoalesced<T>(path, init);
+  }
+
+  private async requestUncoalesced<T>(path: string, init?: RequestInit): Promise<T> {
     const response = await this.fetch(path, init);
     await this.check(response, path === '/user');
     return response.json() as Promise<T>;
@@ -224,6 +255,49 @@ export class GitHubClient {
       { signal: AbortSignal.timeout(8000) },
     );
     return ref.object.sha;
+  }
+
+  async commitFiles(
+    repo: string,
+    branch: string,
+    head: string,
+    files: Array<{ path: string; content: string }>,
+    message: string,
+  ): Promise<{ sha: string; commitUrl: string }> {
+    if (!files.length) return { sha: head, commitUrl: `https://github.com/${repo}/commit/${head}` };
+    const commit = await this.request<{ tree: { sha: string } }>(`/repos/${repo}/git/commits/${head}`, {
+      signal: AbortSignal.timeout(8000),
+    });
+    const tree = await this.request<{ sha: string }>(`/repos/${repo}/git/trees`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        base_tree: commit.tree.sha,
+        tree: files.map(({ path, content }) => ({
+          path,
+          mode: '100644',
+          type: 'blob',
+          content,
+        })),
+      }),
+      signal: AbortSignal.timeout(12_000),
+    });
+    const next = await this.request<{ sha: string; html_url?: string }>(`/repos/${repo}/git/commits`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, tree: tree.sha, parents: [head] }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    await this.request(`/repos/${repo}/git/refs/heads/${encodeURIComponent(branch)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sha: next.sha, force: false }),
+      signal: AbortSignal.timeout(8000),
+    });
+    return {
+      sha: next.sha,
+      commitUrl: next.html_url ?? `https://github.com/${repo}/commit/${next.sha}`,
+    };
   }
 
   async moveFiles(repo: string, branch: string, head: string, moves: { from: string; to: string; sha: string; mode: string }[], placeholders: string[]) {
@@ -272,14 +346,39 @@ export class GitHubClient {
   }
   private async listPages<T>(path: string): Promise<T[]> {
     const result: T[] = [];
-    for (let page = 1; ; page++) {
-      const separator = path.includes('?') ? '&' : '?';
-      const items = await this.request<T[]>(`${path}${separator}per_page=100&page=${page}`, {
+    const seen = new Set<string>();
+    let nextPath = path;
+    // GitHub's Link header is authoritative. The length fallback keeps this
+    // compatible with mocked/older endpoints, while the cap prevents a bad
+    // response from leaving the worker in an endless pagination loop.
+    for (let page = 1; page <= 1000; page++) {
+      const separator = nextPath.includes('?') ? '&' : '?';
+      const pagePath = `${nextPath}${separator}per_page=100${nextPath.includes('page=') ? '' : `&page=${page}`}`;
+      if (seen.has(pagePath)) throw new GitHubError(460, 'GitHub returned a repeated pagination link.');
+      seen.add(pagePath);
+      const response = await this.fetch(pagePath, {
         signal: AbortSignal.timeout(12_000),
       });
+      await this.check(response);
+      const items = await response.json() as T[];
+      if (!Array.isArray(items)) throw new Error('GitHub returned an invalid paginated response.');
       result.push(...items);
-      if (items.length < 100) return result;
+      const link = response.headers.get('Link') ?? '';
+      const nextMatch = link.match(/<([^>]+)>\s*;\s*rel=["']next["']/i);
+      if (!nextMatch) {
+        if (items.length < 100) return result;
+        nextPath = path;
+        continue;
+      }
+      let nextUrl: URL;
+      try { nextUrl = new URL(nextMatch[1], api); } catch { throw new GitHubError(460, 'GitHub returned an invalid pagination link.'); }
+      const baseUrl = new URL(api + path);
+      if (nextUrl.origin !== baseUrl.origin || nextUrl.pathname !== baseUrl.pathname) {
+        throw new GitHubError(460, 'GitHub returned an untrusted pagination link.');
+      }
+      nextPath = nextUrl.pathname + nextUrl.search;
     }
+    throw new GitHubError(460, 'GitHub returned too many pages to process safely.');
   }
 
   user(signal?: AbortSignal) { return this.request<{ login: string; name?: string | null; avatar_url?: string }>('/user', { signal }); }
@@ -289,7 +388,7 @@ export class GitHubClient {
   }
 
   repository(repo: string) {
-    return this.request<{ full_name: string; default_branch: string; private?: boolean; archived?: boolean; permissions?: { push?: boolean } }>(`/repos/${repo}`, {
+    return this.request<{ id?: number; full_name: string; default_branch: string; private?: boolean; archived?: boolean; permissions?: { push?: boolean } }>(`/repos/${repo}`, {
       signal: AbortSignal.timeout(12_000),
     });
   }
@@ -317,7 +416,7 @@ export class GitHubClient {
       if (error instanceof GitHubError && error.status === 403) throw new Error('GitHub denied permission to create this repository. Check your account access.');
       throw error;
     }
-    return response.json() as Promise<{ full_name: string; private: boolean; default_branch: string }>;
+    return response.json() as Promise<{ id?: number; full_name: string; private: boolean; default_branch: string }>;
   }
 
   updateRepoAbout(repo: string, description: string, homepage: string) {

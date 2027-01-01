@@ -3,7 +3,7 @@
   "name": "Aqua by TechBoy - Auto Sync Code to GitHub",
   "short_name": "Aqua",
   "homepage_url": "https://techboy.bbroot.com/aqua/",
-  "version": "1.8.0",
+  "version": "2.0.0",
   "description": "Auto-sync accepted solutions from LeetCode, GeeksforGeeks, CodeChef and HackerRank to GitHub. Free, ad-free and private.",
   "action": {
     "default_popup": "popup.html"
@@ -22,11 +22,23 @@
     {
       "matches": [
         "https://leetcode.com/problems/*",
+        "https://www.leetcode.com/problems/*",
         "https://www.geeksforgeeks.org/problems/*",
         "https://practice.geeksforgeeks.org/problems/*",
         "https://www.codechef.com/problems/*",
         "https://www.codechef.com/*/problems/*",
-        "https://www.hackerrank.com/challenges/*"
+        "https://www.hackerrank.com/challenges/*",
+        "https://codeforces.com/problemset/problem/*",
+        "https://codeforces.com/problemset/submit",
+        "https://codeforces.com/problemset/status*",
+        "https://neetcode.io/*",
+        "https://takeuforward.org/*",
+        "https://www.takeuforward.org/*",
+        "https://www.naukri.com/*",
+        "https://naukri.com/*",
+        "https://code360.com/*",
+        "https://www.code360.com/*",
+        "https://www.interviewbit.com/*"
       ],
       "js": [
         "content.js"
@@ -42,10 +54,20 @@
   ],
   "host_permissions": [
     "https://leetcode.com/*",
+    "https://www.leetcode.com/*",
     "https://www.geeksforgeeks.org/*",
     "https://practice.geeksforgeeks.org/*",
     "https://www.codechef.com/*",
     "https://www.hackerrank.com/*",
+    "https://codeforces.com/*",
+    "https://neetcode.io/*",
+    "https://takeuforward.org/*",
+    "https://www.takeuforward.org/*",
+    "https://www.naukri.com/*",
+    "https://naukri.com/*",
+    "https://code360.com/*",
+    "https://www.code360.com/*",
+    "https://www.interviewbit.com/*",
     "https://api.github.com/*",
     "https://github.com/*"
   ],
@@ -54,7 +76,11 @@
       "id": "aqua@techboy.dev",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
-        "required": ["authenticationInfo", "websiteContent", "websiteActivity"]
+        "required": [
+          "authenticationInfo",
+          "websiteContent",
+          "websiteActivity"
+        ]
       }
     }
   },
@@ -66,13 +92,25 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["assets/icons/icon48.png", "assets/icons/icon128.png"],
+      "resources": [
+        "assets/icons/icon128.png"
+      ],
       "matches": [
         "https://leetcode.com/*",
+        "https://www.leetcode.com/*",
         "https://www.geeksforgeeks.org/*",
         "https://practice.geeksforgeeks.org/*",
         "https://www.codechef.com/*",
-        "https://www.hackerrank.com/*"
+        "https://www.hackerrank.com/*",
+        "https://codeforces.com/*",
+        "https://neetcode.io/*",
+        "https://takeuforward.org/*",
+        "https://www.takeuforward.org/*",
+        "https://www.naukri.com/*",
+        "https://naukri.com/*",
+        "https://code360.com/*",
+        "https://www.code360.com/*",
+        "https://www.interviewbit.com/*"
       ]
     }
   ]

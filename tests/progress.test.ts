@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GitHubClient } from '../src/backend/github/client';
-import { fetchProgress, localProgress, mergeProgress, progressRecords, publishProgress } from '../src/backend/progress';
+import { fetchProgress, localProgress, mergeProgress, progressIdentity, progressRecords, publishProgress } from '../src/backend/progress';
 import type { SyncDestination, SyncRecord } from '../src/shared/types';
 
 const target: SyncDestination = { login: 'FixtureUser', repository: 'owner/practice', branch: 'main' };
@@ -25,6 +25,14 @@ function content(entries: ReturnType<typeof localProgress>, sha = 'test-sha', et
 afterEach(() => vi.unstubAllGlobals());
 
 describe('shared GitHub progress', () => {
+  it('keeps SQL dialects distinct while retaining stable aliases', () => {
+    const mysql = { platform: 'leetcode' as const, slug: 'query', language: 'MySQL' };
+    const postgres = { ...mysql, language: 'PostgreSQL' };
+    const mysqlAlias = { ...mysql, language: 'mysql' };
+    expect(progressIdentity(mysql)).not.toBe(progressIdentity(postgres));
+    expect(progressIdentity(mysql)).toBe(progressIdentity(mysqlAlias));
+  });
+
   it('carries original solve dates across browsers and scopes legacy records to a known destination', () => {
     const original = 1713038400000;
     const entries = localProgress([
@@ -98,5 +106,31 @@ describe('shared GitHub progress', () => {
     vi.stubGlobal('fetch', fetch);
     expect(await publishProgress(client, target, entries)).toEqual(entries);
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('reconciles independent device IDs by stable problem/language identity', () => {
+    const remote = localProgress([sample('remote-id', 1713038400000)], target)[0];
+    const local = localProgress([{ ...sample('remote-id', 1713038400000), id: 'local-id' }], target)[0];
+    expect(progressIdentity(remote)).toBe(progressIdentity(local));
+    expect(mergeProgress([remote], [local])).toHaveLength(1);
+  });
+
+  it('keeps verified provenance over a later live-observed duplicate', () => {
+    const verified = { ...localProgress([sample('verified', 1713038400000)], target)[0], timestampKind: 'verified-acceptance' as const };
+    const live = { ...verified, id: 'live', timestampKind: 'live-observed' as const, timestamp: verified.timestamp + 1000 };
+    expect(mergeProgress([verified], [live])[0].timestampKind).toBe('verified-acceptance');
+  });
+
+  it('preserves trusted paths and descriptions when a newer record is partial', () => {
+    const previous = {
+      id: 'remote', platform: 'leetcode' as const, slug: 'two-sum', title: 'Two Sum',
+      url: 'https://leetcode.com/problems/two-sum/', language: 'Python',
+      path: 'LeetCode/two-sum/two-sum.py', timestamp: 100, timestampKind: 'live-observed' as const,
+    };
+    const newer = { ...previous, id: 'local', title: '', url: '', path: '', timestamp: 101, timestampKind: 'verified-acceptance' as const };
+    expect(mergeProgress([previous], [newer])[0]).toMatchObject({
+      title: 'Two Sum', url: previous.url, path: previous.path, timestamp: 101,
+      timestampKind: 'verified-acceptance',
+    });
   });
 });

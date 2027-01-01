@@ -171,8 +171,7 @@ export const NEW_YEAR_2027: SeasonalEvent = {
     densityScale: 1,
     budgets: {
       popup: { min: 14, max: 52, areaPerParticle: 7000 },
-      // Keep the New Year identity while capping page-wide particles so the
-      // scrolling dashboard does not compete with normal layout work.
+      // Preserve the New Year look while reducing page-wide particle work.
       page: { min: 12, max: 64, areaPerParticle: 9000 },
     },
     sizeScale: 1,
@@ -251,8 +250,8 @@ export const ANNUAL_NEW_YEAR: SeasonalEvent = festivalEvent(
   90,
   {
     timeZone: 'local',
-    start: { year: 2027, month: 12, day: 31, hour: 0 },
-    end: { year: 2027, month: 1, day: 3, hour: 0 },
+    start: { year: 2027, month: 12, day: 30, hour: 0 },
+    end: { year: 2027, month: 1, day: 4, hour: 0 },
     recurrence: { frequency: 'yearly', fromYear: 2027 },
   },
   'new-year-annual',
@@ -266,8 +265,8 @@ export const ANNUAL_CHRISTMAS: SeasonalEvent = festivalEvent(
   80,
   {
     timeZone: 'local',
-    start: { year: 2027, month: 12, day: 20, hour: 0 },
-    end: { year: 2027, month: 12, day: 27, hour: 0 },
+    start: { year: 2027, month: 12, day: 23, hour: 0 },
+    end: { year: 2027, month: 12, day: 28, hour: 0 },
     recurrence: { frequency: 'yearly', fromYear: 2027 },
   },
   'winter-snow',
@@ -363,6 +362,30 @@ export const ANNUAL_DIWALI = lunarEvent(
   69,
 );
 
+export const ANNUAL_REPUBLIC_DAY: SeasonalEvent = festivalEvent(
+  'annual-republic-day', 'Happy Republic Day', 'republic-day', 'Happy Republic Day', 72,
+  { timeZone: 'local', start: { year: 2027, month: 1, day: 26 }, end: { year: 2027, month: 1, day: 27 }, recurrence: { frequency: 'yearly', fromYear: 2027 } },
+);
+
+export const ANNUAL_CHILDREN_DAY: SeasonalEvent = festivalEvent(
+  'annual-childrens-day', "Happy Children's Day", 'children-day', "Happy Children's Day", 71,
+  { timeZone: 'local', start: { year: 2027, month: 11, day: 14 }, end: { year: 2027, month: 11, day: 15 }, recurrence: { frequency: 'yearly', fromYear: 2027 } },
+);
+
+export const ANNUAL_INDEPENDENCE_DAY: SeasonalEvent = festivalEvent(
+  'annual-independence-day', 'Happy Independence Day', 'independence-day', 'Happy Independence Day', 74,
+  { timeZone: 'local', start: { year: 2027, month: 8, day: 15 }, end: { year: 2027, month: 8, day: 16 }, recurrence: { frequency: 'yearly', fromYear: 2027 } },
+);
+
+export const ANNUAL_EID_UL_FITR = lunarEvent('annual-eid-ul-fitr', '🌙 Eid Mubarak 🏮', 'eid-ul-fitr', '🌙 Eid Mubarak 🏮', 73);
+export const ANNUAL_BUDDHA_PURNIMA = lunarEvent('annual-buddha-purnima', '🪷 Happy Buddha Purnima 🪷', 'buddha-purnima', '🪷 Happy Buddha Purnima 🪷', 59);
+export const ANNUAL_ONAM = lunarEvent('annual-onam', '🚣 Happy Onam 🌼', 'onam', '🚣 Happy Onam 🌼', 58);
+// Govardhan Puja and Bhai Dooj fall inside Diwali's multi-day window. Give
+// their single-day observances a higher priority than Diwali so each own day
+// resolves to its own theme, matching the content-script calendar.
+export const ANNUAL_GOVARDHAN_PUJA = lunarEvent('annual-govardhan-puja', '🏔️ Happy Govardhan Puja 🌿', 'govardhan-puja', '🏔️ Happy Govardhan Puja 🌿', 75);
+export const ANNUAL_BHAI_DOOJ = lunarEvent('annual-bhai-dooj', '🪔 Happy Bhai Dooj 🪔', 'bhai-dooj', '🪔 Happy Bhai Dooj 🪔', 76);
+
 /**
  * Registry order is stable; selection is priority-based and never depends on
  * this order. Legacy fixed events remain first for backwards compatibility.
@@ -384,4 +407,12 @@ export const BUILT_IN_SEASONAL_EVENTS: readonly SeasonalEvent[] = Object.freeze(
   ANNUAL_NAVARATRI,
   ANNUAL_DUSSEHRA,
   ANNUAL_DIWALI,
+  ANNUAL_REPUBLIC_DAY,
+  ANNUAL_INDEPENDENCE_DAY,
+  ANNUAL_CHILDREN_DAY,
+  ANNUAL_EID_UL_FITR,
+  ANNUAL_BUDDHA_PURNIMA,
+  ANNUAL_ONAM,
+  ANNUAL_GOVARDHAN_PUJA,
+  ANNUAL_BHAI_DOOJ,
 ]);

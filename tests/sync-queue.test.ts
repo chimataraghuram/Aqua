@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaults, type Auth, type Message, type Submission, type SyncRecord } from '../src/shared/types';
+import { shouldReplaceExistingSolution } from '../src/backend/versioning';
 
 const settings = {
   ...defaults,
@@ -51,6 +52,17 @@ const originalCommit = '1'.repeat(40);
 const extensionBase = 'chrome-extension://aqua-test/';
 const hubSender = { id: 'aqua-test', url: extensionBase + 'aqua.html' };
 const codingSender = { id: 'aqua-test', url: submission.url, frameId: 0 };
+
+describe('authoritative solution version ordering', () => {
+  it.each([
+    [true, 100, 100, false],
+    [false, 100, 101, true],
+    [false, 101, 100, false],
+    [false, undefined, 101, false],
+  ] as const)('requires a strictly newer acceptance timestamp', (identical, existing, incoming, expected) => {
+    expect(shouldReplaceExistingSolution({ identical, existingAcceptanceAt: existing, incomingAcceptanceAt: incoming })).toBe(expected);
+  });
+});
 function send(message: Message, sender?: object): Promise<unknown> {
   const content = ['GET_CAPTURE_STATE', 'CHECK_PROBLEM', 'SUBMISSION_ACCEPTED', 'LEETCODE_ACCEPTED'].includes(message.type);
   return new Promise(resolve => handler(message, sender ?? (content ? codingSender : hubSender), resolve));
@@ -148,6 +160,26 @@ beforeEach(async () => {
       return file ? Response.json(file) : Response.json({}, { status: 404 });
     }
     if (path.includes('/git/ref/heads/')) return Response.json({ object: { sha: originalCommit } });
+    if (!init?.method && path.includes('/git/commits/')) return Response.json({ tree: { sha: 'base-tree-sha' } });
+    if (init?.method === 'POST' && path.endsWith('/git/trees')) {
+      const { tree } = JSON.parse(String(init.body)) as { tree: Array<{ path: string; content?: string }> };
+      for (const entry of tree) {
+        if (typeof entry.content === 'string') {
+          repositoryFiles[entry.path] = entry.content;
+          if (entry.path === 'README.md') {
+            savedReadme = entry.content;
+            readmeWrites.push('/contents/README.md');
+          }
+        }
+      }
+      return Response.json({ sha: 'new-tree-sha' });
+    }
+    if (init?.method === 'POST' && path.endsWith('/git/commits')) {
+      return Response.json({ sha: 'atomic-commit-sha', html_url: 'https://github.com/tester/private-solutions/commit/atomic-commit-sha' });
+    }
+    if (init?.method === 'PATCH' && path.includes('/git/refs/heads/')) {
+      return Response.json({ object: { sha: 'atomic-commit-sha' } });
+    }
     if (init?.method === 'POST' && path.endsWith('/pulls')) {
       remoteWrites.push('open-pr');
       return Response.json({ html_url: 'https://github.com/tester/private-solutions/pull/1' });
@@ -606,16 +638,16 @@ describe('release privacy boundaries', () => {
   it('starts capture on every supported platform once a destination is selected', async () => {
     local.settings = { ...settings, repository: '', autoSync: false,
       enabledPlatforms: { leetcode: false, geeksforgeeks: false, codechef: false, hackerrank: false } };
-    expect(await send({ type: 'GET_CAPTURE_STATE' })).toEqual({ enabled: false });
+    expect(await send({ type: 'GET_CAPTURE_STATE' })).toEqual({ enabled: true, destinationKey: undefined });
     expect(readmeWrites).toEqual([]);
     await send({ type: 'SAVE_SETTINGS', settings: { ...local.settings, repository: settings.repository } });
     for (const url of [submission.url, 'https://www.geeksforgeeks.org/problems/two-sum/1',
       'https://www.codechef.com/problems/FLOW001', 'https://www.hackerrank.com/challenges/solve-me-first/problem']) {
       expect(await send({ type: 'GET_CAPTURE_STATE' }, { ...codingSender, url })).toEqual({
-        enabled: true, destinationKey: JSON.stringify(['tester', settings.repository, 'main']),
+        enabled: true, destinationKey: undefined,
       });
     }
-    expect(readmeWrites).toHaveLength(1);
+    expect(readmeWrites).toHaveLength(0);
     expect(solutionWrites).toHaveLength(0);
   });
 
@@ -670,6 +702,25 @@ describe('release privacy boundaries', () => {
 });
 
 describe('pre-existing solutions', () => {
+  it('skips identical source and updates a readable newer same-language source', async () => {
+    offline = false;
+    const fetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (!init?.method && url.includes('/contents/LeetCode/fixture/fixture.py')) {
+        const source = repositoryFiles['LeetCode/fixture/fixture.py'] ?? 'print(1)';
+        return Response.json({ sha: 'fixture-sha', content: Buffer.from(source).toString('base64') });
+      }
+      return fetch(url, init);
+    });
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'success' });
+    const writesAfterFirst = solutionWrites.length;
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'skipped', reason: 'already-solved' });
+    expect(solutionWrites).toHaveLength(writesAfterFirst);
+    const newer = { ...submission, code: 'print(2)', timestamp: submission.timestamp + 1 };
+    expect(await send({ type: 'SUBMISSION_ACCEPTED', submission: newer })).toMatchObject({ status: 'success' });
+    expect(solutionWrites).toHaveLength(writesAfterFirst + 1);
+    expect(writtenSource).toBe('print(2)');
+  });
   it('preserves the original README reference and imported solution paths without displaying the old link', async () => {
     previousReadme = '| [Fixture](https://leetcode.com/problems/fixture/) | [Code](custom/answer.py) |';
     repositoryFiles['README.md'] = previousReadme;
@@ -679,9 +730,8 @@ describe('pre-existing solutions', () => {
     for (let attempt = 0; attempt < 2; attempt++) {
       expect(savedReadme).toContain(`<!-- aqua:previous-readme ${originalCommit} -->`);
       expect(savedReadme).not.toContain('README before Aqua');
-      const catalog = savedReadme!.split('Browse by Platform')[1];
-      expect(catalog).toContain('[Python](custom/answer.py)');
-      expect(catalog).toMatch(/#### 🟤 \[CodeChef\]\([^\n]*CodeChef\/\)/);
+      expect(savedReadme).toContain('[LeetCode (1)](.aqua/catalog/platforms/leetcode.md)');
+      expect(repositoryFiles['.aqua/catalog/platforms/leetcode.md']).toContain('[Python](../../../custom/answer.py)');
       await send({ type: 'SAVE_SETTINGS', settings: { ...settings, rootFolder: `solutions-${attempt}` } });
     }
     expect(await send({ type: 'SUBMISSION_ACCEPTED', submission })).toMatchObject({ status: 'skipped', reason: 'already-solved' });

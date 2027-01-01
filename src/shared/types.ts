@@ -1,4 +1,4 @@
-export type Platform = 'leetcode' | 'geeksforgeeks' | 'codechef' | 'hackerrank';
+export type Platform = 'leetcode' | 'geeksforgeeks' | 'codechef' | 'hackerrank' | 'codeforces' | 'code360' | 'takeuforward' | 'neetcode';
 
 export interface Settings {
   githubClientId: string;
@@ -6,7 +6,7 @@ export interface Settings {
   branch?: string;
   rootFolder: string;
   platformFolders: boolean;
-  enabledPlatforms: Record<Platform, boolean>;
+  enabledPlatforms: Partial<Record<Platform, boolean>>;
   includeId: boolean;
   includeReadme: boolean;
   languageFolders: boolean;
@@ -20,6 +20,12 @@ export interface Settings {
   liquidGlass?: boolean;
   /** Show automatic seasonal festival decorations (defaults to true). */
   seasonalThemes: boolean;
+  /** Verified GitHub repository id, used to survive a safe repository rename. */
+  repositoryId?: number;
+  /** Last verified default branch; an explicitly selected branch is never moved automatically. */
+  defaultBranch?: string;
+  /** True when the user explicitly selected the linked branch. */
+  branchExplicit?: boolean;
 }
 
 export interface Submission {
@@ -36,6 +42,23 @@ export interface Submission {
   runtime?: string;
   memory?: string;
   timestamp: number;
+  /** How the timestamp was obtained. Legacy records omit this field. */
+  timestampKind?: 'verified-acceptance' | 'live-observed' | 'capture-estimate' | 'unavailable';
+  /** Platform-authoritative acceptance time, when exposed by the platform. */
+  acceptanceTimestamp?: number;
+  /** Local time at which Aqua captured the verdict/submission. */
+  capturedAt?: number;
+  /** Canonical internal identity for dialect-sensitive languages (for example SQL:mysql). */
+  dialectIdentity?: string;
+  /** Provenance for recovered difficulty metadata; absent means platform/user supplied. */
+  difficultySource?: 'aqua-registry';
+}
+
+/** Returns an activity date for authoritative or directly observed live data. */
+export function acceptedTimestamp(submission: Pick<Submission, 'timestamp' | 'timestampKind' | 'acceptanceTimestamp'>): number {
+  if (submission.timestampKind === 'capture-estimate' || submission.timestampKind === 'unavailable') return 0;
+  const value = submission.acceptanceTimestamp ?? submission.timestamp;
+  return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
 export interface SyncRecord {
@@ -55,12 +78,72 @@ export interface SyncRecord {
   rateLimitedUntil?: number;
   attempts?: number;
   recovery?: SyncRecovery;
+  /** Machine-readable result retained for bounded local diagnostics. */
+  syncOutcome?: SyncOutcomeCode;
+  recoveryClass?: SyncRecoveryClass;
+  /** Last repository outcome confirmed before a later failure (never source/credential data). */
+  lastConfirmedOutcome?: SyncOutcomeCode;
+  /** Set once a dialect-aware path has been resolved; retries must reuse it. */
+  pathResolved?: boolean;
+  dialectIdentity?: string;
 }
+
+/** Stable, non-sensitive outcome codes shared by the background and content layers. */
+export type SyncOutcomeCode =
+  | 'uploaded' | 'already-synced' | 'retryable-network' | 'rate-limited'
+  | 'authentication-required' | 'repository-access' | 'destination-mismatch'
+  | 'concurrent-conflict' | 'invalid-source' | 'unverified-acceptance'
+  | 'capture-disabled' | 'unsupported-submission' | 'contest-restricted' | 'unknown-failure';
+
+export type SyncRecoveryClass = 'automatic-retry' | 'retry-after-delay' | 'user-action' | 'ineligible' | 'resolved';
 
 export interface SyncDestination {
   login: string;
   repository: string;
   branch: string;
+}
+
+/** Source captured from a user-initiated regular Codeforces practice submission. */
+export interface CodeforcesPendingSubmission {
+  id: string;
+  platform: 'codeforces';
+  account?: string;
+  contestId: string;
+  problemIndex: string;
+  problemId: string;
+  title: string;
+  problemUrl: string;
+  language: string;
+  languageId?: string;
+  code: string;
+  capturedAt: number;
+  tabId?: number;
+  participation: 'regular-practice';
+  state: 'awaiting-verdict';
+  attempts: number;
+  retryAt?: number;
+  expiresAt: number;
+}
+
+export interface CodeforcesStatusCandidate {
+  submissionId: string;
+  account?: string;
+  contestId: string;
+  problemIndex: string;
+  language: string;
+  languageId?: string;
+  verdict?: string;
+  waiting?: string;
+  submittedAt: number;
+}
+
+export interface ContestSubmissionContext {
+  contestId: string;
+  contestName?: string;
+  participation: 'active-contest' | 'completed-contest' | 'virtual' | 'private' | 'unknown';
+  evidence: 'platform-marker';
+  capturePermitted: boolean;
+  externalPublicationPermitted: false;
 }
 
 export function matchesSyncDestination(
@@ -104,6 +187,10 @@ export const defaults: Settings = {
     geeksforgeeks: true,
     codechef: true,
     hackerrank: true,
+    codeforces: true,
+    code360: true,
+    takeuforward: true,
+    neetcode: true,
   },
   includeId: true,
   includeReadme: true,
@@ -120,7 +207,7 @@ export const defaults: Settings = {
 
 export type Message =
   | { type: 'GET_STATE' }
-  | { type: 'GET_SETUP_STATE' }
+  | { type: 'GET_SETUP_STATE'; includeAchievements?: boolean }
   | { type: 'REFRESH_PROGRESS' }
   | { type: 'CHECK_DESTINATION'; restore?: boolean }
   | { type: 'CLAIM_RELEASE'; surface: 'aqua' | 'popup' }
@@ -128,6 +215,9 @@ export type Message =
   | { type: 'OPEN_WELCOME_POPUP' }
   | { type: 'REFRESH_TOOLBAR'; tabId: number }
   | { type: 'GET_CAPTURE_STATE' }
+  | { type: 'CLAIM_ACHIEVEMENT'; visible: boolean }
+  | { type: 'ACK_ACHIEVEMENT'; id: string }
+  | { type: 'RELEASE_ACHIEVEMENT'; id: string }
   | { type: 'CHECK_PROBLEM'; url: string }
   | { type: 'SAVE_SETTINGS'; settings: Settings }
   | { type: 'SAVE_APPEARANCE'; darkMode?: boolean; seasonalThemes?: boolean }
@@ -140,7 +230,10 @@ export type Message =
   | { type: 'RETRY'; id: string }
   | { type: 'CLEAR_PENDING' }
   | { type: 'SUBMISSION_ACCEPTED'; submission: Submission; destinationKey?: string }
-  | { type: 'LEETCODE_ACCEPTED'; submission: Submission };
+  | { type: 'LEETCODE_ACCEPTED'; submission: Submission }
+  | { type: 'CONTEST_SUBMISSION_ACCEPTED'; submission: Submission; context: ContestSubmissionContext; destinationKey?: string }
+  | { type: 'CODEFORCES_CAPTURED'; pending: CodeforcesPendingSubmission }
+  | { type: 'CODEFORCES_STATUS'; candidates: CodeforcesStatusCandidate[] };
 
 const object = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -157,19 +250,27 @@ function isSettings(value: unknown): value is Settings {
   if (!object(value) || !object(value.enabledPlatforms)) return false;
   const enabled = value.enabledPlatforms;
   return settingsKeys.every(key => typeof value[key] === typeof defaults[key]) &&
-    platformKeys.every(key => typeof enabled[key] === 'boolean') &&
+    platformKeys.every(key => key === 'codeforces' || typeof enabled[key] === 'boolean') &&
     (value.repository === undefined || value.repository === '' || repositoryName(value.repository)) &&
     ['branch', 'rootFolder'].every(key => optionalString(value[key])) &&
-    ['darkMode', 'liquidGlass', 'seasonalThemes'].every(key => value[key] === undefined || typeof value[key] === 'boolean');
+    ['darkMode', 'liquidGlass', 'seasonalThemes', 'branchExplicit'].every(key => value[key] === undefined || typeof value[key] === 'boolean') &&
+    (value.defaultBranch === undefined || nonempty(value.defaultBranch)) &&
+    (value.repositoryId === undefined || typeof value.repositoryId === 'number' && Number.isSafeInteger(value.repositoryId) && value.repositoryId > 0);
 }
 
 function isSubmission(value: unknown): value is Submission {
   return object(value) &&
     ['title', 'slug', 'url', 'language', 'code'].every(key => nonempty(value[key])) &&
+    ['title', 'slug', 'url', 'language'].every(key => String(value[key]).length <= 4096) &&
+    String(value.code).length <= 512 * 1024 &&
     ['id', 'difficulty', 'runtime', 'memory'].every(key => optionalString(value[key])) &&
     (value.tags === undefined || Array.isArray(value.tags) && value.tags.every(nonempty)) &&
     (value.platform === undefined || typeof value.platform === 'string' && platformKeys.includes(value.platform)) &&
-    typeof value.timestamp === 'number' && Number.isFinite(value.timestamp) && value.timestamp > 0;
+    typeof value.timestamp === 'number' && Number.isFinite(value.timestamp) && value.timestamp > 0 &&
+    (value.timestampKind === undefined || value.timestampKind === 'verified-acceptance' || value.timestampKind === 'live-observed' || value.timestampKind === 'capture-estimate' || value.timestampKind === 'unavailable') &&
+    (value.acceptanceTimestamp === undefined || typeof value.acceptanceTimestamp === 'number' && Number.isFinite(value.acceptanceTimestamp) && value.acceptanceTimestamp > 0) &&
+    (value.capturedAt === undefined || typeof value.capturedAt === 'number' && Number.isFinite(value.capturedAt) && value.capturedAt > 0) &&
+    (value.dialectIdentity === undefined || nonempty(value.dialectIdentity));
 }
 
 export function isMessage(value: unknown): value is Message {
@@ -181,8 +282,9 @@ export function isMessage(value: unknown): value is Message {
       return value.restore === undefined || typeof value.restore === 'boolean';
     case 'CLAIM_RELEASE':
       return value.surface === 'aqua' || value.surface === 'popup';
-    case 'GET_STATE':
     case 'GET_SETUP_STATE':
+      return value.includeAchievements === undefined || typeof value.includeAchievements === 'boolean';
+    case 'GET_STATE':
     case 'GET_CAPTURE_STATE':
     case 'REFRESH_PROGRESS':
     case 'CONNECT_GITHUB':
@@ -192,6 +294,11 @@ export function isMessage(value: unknown): value is Message {
       return true;
     case 'CHECK_PROBLEM':
       return nonempty(value.url);
+    case 'CLAIM_ACHIEVEMENT':
+      return typeof value.visible === 'boolean';
+    case 'ACK_ACHIEVEMENT':
+    case 'RELEASE_ACHIEVEMENT':
+      return nonempty(value.id) && value.id.length <= 512;
     case 'OPEN_SYNC_RECOVERY':
       return value.target === 'github' || value.target === 'repository';
     case 'OPEN_WELCOME_POPUP':
@@ -214,9 +321,40 @@ export function isMessage(value: unknown): value is Message {
     case 'RETRY':
       return nonempty(value.id);
     case 'SUBMISSION_ACCEPTED':
-      return isSubmission(value.submission) && optionalString(value.destinationKey);
+      return isSubmission(value.submission) && optionalString(value.destinationKey) &&
+        (value.destinationKey === undefined || value.destinationKey.length <= 512);
     case 'LEETCODE_ACCEPTED':
       return isSubmission(value.submission);
+    case 'CONTEST_SUBMISSION_ACCEPTED': {
+      const context = value.context as Partial<ContestSubmissionContext>;
+      return isSubmission(value.submission) && optionalString(value.destinationKey) &&
+        nonempty(context?.contestId) && context?.evidence === 'platform-marker' &&
+        ['active-contest', 'completed-contest', 'virtual', 'private', 'unknown'].includes(context?.participation as string) &&
+        context?.capturePermitted === true && context?.externalPublicationPermitted === false;
+    }
+    case 'CODEFORCES_CAPTURED': {
+      const pending = value.pending as Partial<CodeforcesPendingSubmission>;
+      return pending?.platform === 'codeforces' && pending.participation === 'regular-practice' &&
+        pending.state === 'awaiting-verdict' && nonempty(pending.id) && nonempty(pending.contestId) &&
+        nonempty(pending.problemIndex) && nonempty(pending.problemId) && nonempty(pending.title) &&
+        nonempty(pending.problemUrl) && nonempty(pending.language) && nonempty(pending.code) &&
+        typeof pending.capturedAt === 'number' && Number.isFinite(pending.capturedAt) &&
+        typeof pending.expiresAt === 'number' && Number.isFinite(pending.expiresAt) &&
+        typeof pending.attempts === 'number' && Number.isInteger(pending.attempts) && pending.attempts >= 0 &&
+        (pending.account === undefined || nonempty(pending.account)) &&
+        (pending.languageId === undefined || nonempty(pending.languageId)) &&
+        (pending.tabId === undefined || (typeof pending.tabId === 'number' && Number.isInteger(pending.tabId) && pending.tabId >= 0));
+    }
+    case 'CODEFORCES_STATUS':
+      return Array.isArray(value.candidates) && value.candidates.length <= 100 && value.candidates.every(candidate => {
+        const item = candidate as Partial<CodeforcesStatusCandidate>;
+        return nonempty(item.submissionId) && nonempty(item.contestId) && nonempty(item.problemIndex) &&
+          nonempty(item.language) && typeof item.submittedAt === 'number' && Number.isFinite(item.submittedAt) &&
+          (item.account === undefined || nonempty(item.account)) &&
+          (item.languageId === undefined || nonempty(item.languageId)) &&
+          (item.verdict === undefined || typeof item.verdict === 'string') &&
+          (item.waiting === undefined || typeof item.waiting === 'string');
+      });
     default:
       return false;
   }

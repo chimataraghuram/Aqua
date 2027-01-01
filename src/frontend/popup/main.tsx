@@ -1,7 +1,11 @@
 import PlatformMark from '../components/PlatformMark';
+import AquaShareCard from '../components/AquaShareCard';
+import DeveloperSignature from '../components/DeveloperSignature';
 import { createRoot } from 'react-dom/client';
 import './style.css';
-import { matchesSyncDestination, type GitHubConnectionState, type SyncRecord, type SyncRecovery } from '../../shared/types';
+import { matchesSyncDestination, type GitHubConnectionState, type Platform, type SyncRecord, type SyncRecovery } from '../../shared/types';
+import { README_PLATFORM_REGISTRY } from '../../shared/readme-theme';
+import { achievementCopy } from '../../shared/achievements';
 import { slugify } from '../../shared/utils';
 import { useEffect, useRef, useState } from 'react';
 import AquaBackground from '../components/AquaBackground';
@@ -15,6 +19,7 @@ import WhatsNew from '../components/WhatsNew';
 import StreakFlame from './StreakFlame';
 import { isSeasonalPopupContext, resolvePopupContext, type PopupContext } from '../../shared/popup-context';
 import { isEndOfDayUrgency } from '../../shared/reminder';
+import { recoveryActionForRecord } from '../../shared/recovery';
 
 const hasRuntime =
   typeof chrome !== 'undefined' && Boolean(chrome?.runtime?.id);
@@ -155,6 +160,9 @@ function App() {
   const [pendingAction, setPendingAction] = useState<'retry' | 'clear' | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [progressStatus, setProgressStatus] = useState<'checking' | 'ready' | 'failed'>('checking');
+  const [showProgressDetails, setShowProgressDetails] = useState(false);
+  const [shareCardOpen, setShareCardOpen] = useState(false);
+  const [shareCardLoading, setShareCardLoading] = useState(false);
   const [progressRecovery, setProgressRecovery] = useState<SyncRecovery>();
   const [progressError, setProgressError] = useState('');
   const [recoveryRestored, setRecoveryRestored] = useState(false);
@@ -217,8 +225,33 @@ function App() {
       setProgressStatus('failed');
       return;
     }
-    setData({ ...state, progress: result.progress });
+    setData({ ...state, progress: result.progress, progressStats: result.progressStats || state.progressStats });
     setProgressStatus('ready');
+  };
+
+  // Build the share snapshot from a bounded repository refresh before the
+  // card is mounted.  Opening the QR face must never briefly expose the
+  // previous cached totals; the refresh response is the authoritative input
+  // for this opening.
+  const openShareCard = async () => {
+    if (!hasRuntime || shareCardLoading) {
+      if (!hasRuntime) setShareCardOpen(true);
+      return;
+    }
+    setShareCardLoading(true);
+    try {
+      const refreshed = await msg({ type: 'REFRESH_PROGRESS' });
+      const state = await msg({ type: 'GET_STATE' });
+      if (state && !state.error) {
+        const next = refreshed?.key && refreshed.key === state.progressKey
+          ? { ...state, progress: refreshed.progress, progressStats: refreshed.progressStats || state.progressStats }
+          : state;
+        setData(next);
+      }
+    } finally {
+      setShareCardLoading(false);
+      setShareCardOpen(true);
+    }
   };
 
   const history = (data?.progress ?? data?.history ?? []) as SyncRecord[];
@@ -228,6 +261,18 @@ function App() {
   const hasTodaySolved = progressStatus === 'ready' && datedSolves.some(record => dayKey(record.timestamp) === todayKey);
   const showSolveReminder = !hasTodaySolved && progressStatus === 'ready';
   const streak = computeStreak(datedSolves);
+  const achievementSummary = data?.achievements as {
+    records?: Array<{ id: string; category: 'solution-milestone' | 'streak-milestone'; threshold: number; state: string; earnedAt: number; completedAt?: number; baseline?: boolean }>;
+    next?: { solution: number; streak: number };
+  } | undefined;
+  const latestAchievement = [...(achievementSummary?.records ?? [])]
+    .filter(record => record.state === 'presented' && !record.baseline)
+    .sort((a, b) => (b.completedAt ?? b.earnedAt) - (a.completedAt ?? a.earnedAt))[0];
+  const milestoneHint = latestAchievement
+    ? achievementCopy(latestAchievement).message
+    : achievementSummary?.next
+      ? `Next: ${formatCount(achievementSummary.next.solution)} problems · ${formatCount(achievementSummary.next.streak)}-day streak`
+      : '';
   const [celebration, setCelebration] = useState<StreakCelebration | null>(null);
   const [celebratedDay, setCelebratedDay] = useState<string | null>();
   const [playedHere, setPlayedHere] = useState(false);
@@ -308,7 +353,7 @@ function App() {
   useEffect(() => {
     if (context !== null) void load();
     const onStorageChanged: Parameters<typeof chrome.storage.onChanged.addListener>[0] = (changes, area) => {
-      if (context !== null && context !== 'privacy' && area === 'local' && (changes.settings || changes.auth || changes.pending)) void load();
+      if (context !== null && context !== 'privacy' && area === 'local' && (changes.settings || changes.auth || changes.pending || changes.history || changes.progressCache || changes.achievementRecords)) void load();
     };
     if (hasRuntime) chrome.storage.onChanged.addListener(onStorageChanged);
     return () => {
@@ -346,12 +391,12 @@ function App() {
         refreshing = false;
       }
     };
-    const timer = window.setInterval(() => { void refresh(); }, 20_000);
     document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
     return () => {
       stopped = true;
-      window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
     };
   }, [canRefreshProgress, linkedProgressKey]);
 
@@ -387,40 +432,37 @@ function App() {
   );
 
   if (context === 'privacy') {
-    const SITES = [
-      {
-        name: 'LeetCode',
-        url: 'https://leetcode.com',
-        color: '#ffffff',
-        svg: (
-          <PlatformMark platform="leetcode" />
-        ),
-      },
-      {
-        name: 'GeeksforGeeks',
-        url: 'https://www.geeksforgeeks.org',
-        color: '#ffffff',
-        svg: (
-          <PlatformMark platform="geeksforgeeks" />
-        ),
-      },
-      {
-        name: 'CodeChef',
-        url: 'https://www.codechef.com',
-        color: '#ffffff',
-        svg: (
-          <PlatformMark platform="codechef" />
-        ),
-      },
-      {
-        name: 'HackerRank',
-        url: 'https://www.hackerrank.com',
-        color: '#0e141e',
-        svg: (
-          <PlatformMark platform="hackerrank" />
-        ),
-      },
+    const PRIVACY_ORDER: readonly Platform[] = [
+      'leetcode',
+      'geeksforgeeks',
+      'codechef',
+      'hackerrank',
+      'codeforces',
+      'neetcode',
+      'takeuforward',
+      'code360',
     ];
+    const PLATFORM_META: Record<Platform, { url: string; color: string; label?: string }> = {
+      leetcode: { url: 'https://leetcode.com', color: '#ffffff' },
+      geeksforgeeks: { url: 'https://www.geeksforgeeks.org', color: '#ffffff' },
+      codechef: { url: 'https://www.codechef.com', color: '#ffffff' },
+      hackerrank: { url: 'https://www.hackerrank.com', color: '#0e141e' },
+      codeforces: { url: 'https://codeforces.com/problemset/problem/4/A', color: '#ffffff' },
+      neetcode: { url: 'https://neetcode.io/practice', color: '#ffffff' },
+      takeuforward: { url: 'https://takeuforward.org/', color: '#000000', label: 'TakeUForward' },
+      code360: { url: 'https://www.naukri.com/code360/problems', color: '#ffffff' },
+    };
+    const SITES = PRIVACY_ORDER.flatMap((id) => {
+      const entry = README_PLATFORM_REGISTRY.find((p) => p.id === id);
+      if (!entry?.supported) return [];
+      const meta = PLATFORM_META[id];
+      return [{
+        name: meta.label ?? entry.name,
+        url: meta.url,
+        color: meta.color,
+        svg: <PlatformMark platform={id} size={18} />,
+      }];
+    });
     return (
       <main className="popup-privacy-shell">
         <AquaBackground dark={data?.settings ? Boolean(data.settings.darkMode) : document.documentElement.classList.contains('dark')} compact />
@@ -496,19 +538,8 @@ function App() {
               </a>
             ))}
           </div>
-          <p className="popup-credit pz-credit">
-            <span className="pz-credit-line">
-              👩‍💻 • Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer —
-            </span>{' '}
-            <span className="pz-credit-line">
-              A student never wants your data.{' '}
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-1px' }}>
-                <rect x="4" y="11" width="16" height="10" rx="2" />
-                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-              </svg>
-            </span>
-          </p>
         </div>
+        <DeveloperSignature className="popup-credit pz-credit" lineClassName="pz-credit-line" />
 
       </main>
     );
@@ -524,11 +555,11 @@ function App() {
               {progressStatus === 'failed' ? 'Could not load Aqua.' : 'Loading Aqua…'}
             </p>
             {progressStatus === 'failed' && <>
-              <button className="secondary" onClick={load}>Retry</button>
+              <button className="secondary" data-aqua-no-festival onClick={load}>Retry</button>
                   </>}
           </div>
         </main>
-        {seasonalLayer}
+      {seasonalLayer}
       </>
     );
 
@@ -543,7 +574,7 @@ function App() {
             <button type="button" className="secondary" onClick={() => chrome.runtime.openOptionsPage()}>Open the Aqua page</button>
               </div>
         </main>
-        {seasonalLayer}
+      {seasonalLayer}
       </>
     );
   }
@@ -602,23 +633,111 @@ function App() {
           ? 'Auto-sync is temporarily paused.'
           : 'Aqua couldn’t refresh progress. Try again.';
   const showRecoveryAction = recoveryMode === 'interrupted' && activeRecovery === 'github';
-  const recoveryCard = recoveryMode && recoveryMode !== 'failed' && activeRecovery !== 'repository' && (
+  const repoHeaderCard = activeRecovery === 'repository' && recoveryMode !== 'interrupted' && (
+    <section className="popup-recovery-card popup-repo-error-card" aria-label="Repository unavailable" role="status">
+      <div className="popup-repo-error-top">
+        <span className="popup-repo-error-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+            <path d="m10 11-2 2 2 2" />
+            <path d="m14 11 2 2-2 2" />
+          </svg>
+          <span className="recovery-warning-mark">!</span>
+        </span>
+        <span className="popup-repo-error-sep" aria-hidden="true" />
+        <div className="popup-recovery-copy" style={{ textAlign: 'left' }}>
+          <strong style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13.5px', whiteSpace: 'nowrap' }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span>Repository unavailable</span>
+          </strong>
+          <p style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="10" y1="15" x2="10" y2="9" />
+              <line x1="14" y1="15" x2="14" y2="9" />
+            </svg>
+            <span>Auto-sync is temporarily paused.</span>
+          </p>
+          {pending.length > 0 && (
+            <p className="recovery-saved" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>Your pending solutions are saved.</span>
+            </p>
+          )}
+        </div>
+      </div>
+      <button
+        type="button"
+        className="popup-repo-open-btn"
+        data-aqua-no-festival
+        onClick={() => void msg({ type: 'OPEN_SYNC_RECOVERY', target: 'repository' })}
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+          <path d="M13 3H7a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4v-6" />
+          <path d="M12 12 21 3" />
+          <path d="M16 3h5v5" />
+        </svg>
+        <span>Open Aqua Page</span>
+      </button>
+    </section>
+  );
+  const recoveryCard = recoveryMode && activeRecovery !== 'repository' && (
     <section className="popup-recovery-card" aria-label={recoveryTitle}>
       <span className="popup-recovery-icon" aria-hidden="true">
         <svg className="recovery-github-mark" width="36" height="36" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.6-1.3-1.6-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6A11.5 11.5 0 0 0 12 .7Z" /></svg>
         {recoveryMode === 'interrupted' && <span className="recovery-warning-mark">!</span>}
       </span>
-      <div className="popup-recovery-copy" role="status">
-        <strong>{recoveryTitle}</strong>
-        <p>{recoveryDescription}</p>
-        {pending.length > 0 && recoveryMode !== 'syncing' && <p className="recovery-saved">✓ Your pending solutions are saved.</p>}
+      <div className="popup-recovery-copy" role="status" style={{ textAlign: 'left' }}>
+        <strong style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13.5px', whiteSpace: 'nowrap' }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span>{recoveryTitle}</span>
+        </strong>
+        <p style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="10" y1="15" x2="10" y2="9" />
+            <line x1="14" y1="15" x2="14" y2="9" />
+          </svg>
+          <span>{recoveryDescription}</span>
+        </p>
+        {pending.length > 0 && recoveryMode !== 'syncing' && (
+          <p className="recovery-saved" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>Your pending solutions are saved.</span>
+          </p>
+        )}
       </div>
-      <div className="popup-recovery-actions">
-        {showRecoveryAction && <button type="button" className="popup-recovery-action" onClick={() => void msg({ type: 'OPEN_SYNC_RECOVERY', target: 'github' })}><span aria-hidden="true">⌁</span> Reconnect GitHub <span aria-hidden="true">→</span></button>}
-        {recoveryMode === 'interrupted' && <details className="popup-recovery-details">
-          <summary>Details <span aria-hidden="true">⌄</span></summary>
-          <p>Technical details are available locally. Aqua will retry recoverable failures without exposing credentials.</p>
-        </details>}
+      <div className="popup-recovery-actions" style={{ gridTemplateColumns: '1fr' }}>
+        {showRecoveryAction && (
+          <button
+            type="button"
+            className="popup-recovery-action gh-reconnect-violet-btn"
+            style={{ width: '100%', marginTop: 0, padding: '9px 14px', fontSize: '13px', fontWeight: 700 }}
+            data-aqua-no-festival
+            onClick={() => void msg({ type: 'OPEN_SYNC_RECOVERY', target: 'github' })}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ transform: 'rotate(45deg)', flexShrink: 0 }} aria-hidden="true">
+              <rect x="8" y="2" width="2.4" height="5.2" rx="1.2" />
+              <rect x="13.6" y="2" width="2.4" height="5.2" rx="1.2" />
+              <path d="M5.5 7.2h13a.8.8 0 0 1 .8.8v1.6a6.5 6.5 0 0 1-5.8 6.46V21a1.5 1.5 0 0 1-3 0v-4.94A6.5 6.5 0 0 1 4.7 9.6V8a.8.8 0 0 1 .8-.8Z" />
+            </svg>
+            <span>Reconnect GitHub</span>
+          </button>
+        )}
       </div>
     </section>
   );
@@ -629,7 +748,7 @@ function App() {
           <div className="whats-new-setup"><WhatsNew surface="popup" /></div>
           {repositoryAlert}{recoveryCard}
         </main>
-        {seasonalLayer}
+      {seasonalLayer}
       </>
     );
     if (data.auth) return (
@@ -638,7 +757,7 @@ function App() {
           <div className="whats-new-setup"><WhatsNew surface="popup" /></div>
           {recoveryCard}
         </main>
-        {seasonalLayer}
+      {seasonalLayer}
       </>
     );
     return (
@@ -651,14 +770,18 @@ function App() {
             </p>
           </div>
         </main>
-        {seasonalLayer}
+      {seasonalLayer}
       </>
     );
   }
   const matchedPending = pending.filter(record => matchesSyncDestination(record.destination, data.auth?.login, data.settings));
-  const nextRetry = !activeRecovery && matchedPending.find(record => !record.recovery && (record.rateLimitedUntil ?? 0) <= Date.now());
+  const nextRetry = !activeRecovery && matchedPending.find(record => recoveryActionForRecord(record) === 'retry-sync');
   const waitingRateLimit = matchedPending.find(record => (record.rateLimitedUntil ?? 0) > Date.now());
   const waitingDestination = pending.find(record => record.destination)?.destination;
+  const manualRecovery = matchedPending.find(record => ['reconnect-github', 'fix-repository', 'open-problem'].includes(recoveryActionForRecord(record)));
+  const manualRecoveryAction = manualRecovery && recoveryActionForRecord(manualRecovery);
+  const manualRecoveryTarget = manualRecoveryAction === 'reconnect-github' ? 'github' : manualRecoveryAction === 'fix-repository' ? 'repository' : undefined;
+  const sourceRecovery = manualRecoveryAction === 'open-problem';
   const solved = new Map<string, SyncRecord>();
 
   for (const rec of history) {
@@ -686,11 +809,12 @@ function App() {
   const showUrgencyWarning = showSolveReminder && !celebration && isEndOfDayUrgency(now);
   const showStreakSub = Boolean(celebration) || playedHere || hasTodaySolved
     || progressStatus === 'checking' || progressStatus === 'failed';
+  const sharedDifficulty = (data as any)?.progressStats?.difficulty;
   const countDiff = (d: string) =>
     solvedList.filter((r) => (r.submission.difficulty || '').toLowerCase().includes(d)).length;
-  const easyCount = countDiff('easy');
-  const mediumCount = countDiff('medium');
-  const hardCount = countDiff('hard');
+  const easyCount = Number.isFinite(sharedDifficulty?.easy) ? sharedDifficulty.easy : countDiff('easy');
+  const mediumCount = Number.isFinite(sharedDifficulty?.medium) ? sharedDifficulty.medium : countDiff('medium');
+  const hardCount = Number.isFinite(sharedDifficulty?.hard) ? sharedDifficulty.hard : countDiff('hard');
   const wideDifficultyCounts = Math.max(easyCount, mediumCount, hardCount) >= 1000;
   const countPlat = (p: string) =>
     solvedList.filter((r) => (r.submission.platform || 'leetcode') === p).length;
@@ -704,67 +828,75 @@ function App() {
 
           <div className="glass-panel" style={{ padding: '62px 16px 20px', textAlign: 'center', position: 'relative' }}>
             <svg aria-hidden="true" width="220" height="70" viewBox="0 0 220 70" style={{ position: 'absolute', top: '-18px', left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none', zIndex: 1 }}>
-              <line x1="46" y1="18" x2="78" y2="28" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
-              <line x1="36" y1="50" x2="76" y2="42" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
-              <line x1="174" y1="18" x2="142" y2="28" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
-              <line x1="184" y1="50" x2="144" y2="42" stroke="rgba(148,163,184,0.55)" strokeWidth="1.4" strokeDasharray="3 3" />
+              <line x1="42" y1="22" x2="78" y2="30" stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 4" />
+              <line x1="42" y1="56" x2="78" y2="44" stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 4" />
+              <line x1="178" y1="22" x2="142" y2="30" stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 4" />
+              <line x1="178" y1="56" x2="142" y2="44" stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="3 4" />
             </svg>
             <div className="welcome-logo-plate" style={{ position: 'absolute', top: '-36px', left: '50%', transform: 'translateX(-50%)', width: '116px', height: '56px', borderRadius: '18px', padding: '6px 10px', boxShadow: '0 10px 24px rgba(2,132,199,0.22)', border: '1px solid rgba(148,163,184,0.2)', zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <img src="/images/brand/aqua-logo.png" alt="Aqua" width={96} height={37} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
             </div>
-            <span aria-hidden="true" title="LeetCode" style={{ position: 'absolute', top: '-14px', left: 'calc(50% - 90px)', width: '28px', height: '28px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(245,158,11,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <span className="welcome-plat-badge" aria-hidden="true" title="LeetCode" style={{ position: 'absolute', top: '-4px', left: 'calc(50% - 134px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(245,158,11,0.45)', boxShadow: '0 3px 12px rgba(245,158,11,0.18)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
               <PlatformMark platform="leetcode" />
             </span>
-            <span aria-hidden="true" title="GitHub" style={{ position: 'absolute', top: '20px', left: 'calc(50% - 100px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(15,23,42,0.18)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="#0f172a"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" /></svg>
-            </span>
-            <span aria-hidden="true" title="GeeksforGeeks" style={{ position: 'absolute', top: '-22px', left: 'calc(50% + 66px)', width: '28px', height: '28px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(47,141,70,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <span className="welcome-plat-badge" aria-hidden="true" title="GeeksforGeeks" style={{ position: 'absolute', top: '-4px', left: 'calc(50% - 98px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(47,141,70,0.45)', boxShadow: '0 3px 12px rgba(47,141,70,0.18)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
               <PlatformMark platform="geeksforgeeks" />
             </span>
-            <span aria-hidden="true" title="CodeChef" style={{ position: 'absolute', top: '4px', left: 'calc(50% + 90px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(146,64,14,0.35)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <span className="welcome-plat-badge" aria-hidden="true" title="CodeChef" style={{ position: 'absolute', top: '30px', left: 'calc(50% - 134px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(251,191,36,0.38)', boxShadow: '0 3px 12px rgba(146,64,14,0.2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
               <PlatformMark platform="codechef" />
             </span>
-            <span aria-hidden="true" title="HackerRank" style={{ position: 'absolute', top: '30px', left: 'calc(50% + 72px)', width: '26px', height: '26px', borderRadius: '9999px', background: '#0e141e', border: '1px solid rgba(16,185,129,0.4)', boxShadow: '0 3px 10px rgba(15,23,42,0.08)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <span className="welcome-plat-badge" aria-hidden="true" title="HackerRank" style={{ position: 'absolute', top: '30px', left: 'calc(50% - 98px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#0e141e', border: '1px solid rgba(16,185,129,0.48)', boxShadow: '0 3px 12px rgba(16,185,129,0.2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
               <PlatformMark platform="hackerrank" />
+            </span>
+            <span className="welcome-plat-badge" aria-hidden="true" title="Codeforces" style={{ position: 'absolute', top: '-4px', left: 'calc(50% + 68px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(56,189,248,0.42)', boxShadow: '0 3px 12px rgba(56,189,248,0.18)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
+              <PlatformMark platform="codeforces" />
+            </span>
+            <span className="welcome-plat-badge" aria-hidden="true" title="NeetCode" style={{ position: 'absolute', top: '-4px', left: 'calc(50% + 104px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(168,85,247,0.48)', boxShadow: '0 3px 12px rgba(168,85,247,0.2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
+              <PlatformMark platform="neetcode" />
+            </span>
+            <span className="welcome-plat-badge" aria-hidden="true" title="TakeUForward" style={{ position: 'absolute', top: '30px', left: 'calc(50% + 68px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#0f172a', border: '1px solid rgba(251,146,60,0.45)', boxShadow: '0 3px 12px rgba(251,146,60,0.18)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
+              <PlatformMark platform="takeuforward" />
+            </span>
+            <span className="welcome-plat-badge" aria-hidden="true" title="Code360" style={{ position: 'absolute', top: '30px', left: 'calc(50% + 104px)', width: '30px', height: '30px', borderRadius: '9999px', background: '#fff', border: '1px solid rgba(14,165,233,0.48)', boxShadow: '0 3px 12px rgba(14,165,233,0.2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', zIndex: 2 }}>
+              <PlatformMark platform="code360" />
             </span>
             <h2 className="welcome-title" style={{ margin: '0 0 4px', fontSize: '19px', fontWeight: 800 }}>Welcome to Aqua</h2>
             <p className="subtitle" style={{ margin: '0 0 14px', fontSize: '10px', letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
               ⚡ Solve More. Code More. Manage Less ⚡
             </p>
-            <div className="welcome-steps-box" style={{ position: 'relative', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '16px', padding: '14px 12px', borderRadius: '14px' }}>
-              <span aria-hidden="true" style={{ position: 'absolute', left: '22.5px', top: '28px', bottom: '28px', width: '1.5px', background: 'rgba(148,163,184,0.28)', zIndex: 0 }} />
-              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <span className="welcome-step-number" style={{ width: '22px', height: '22px', borderRadius: '9999px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>1</span>
-                  <div className="welcome-step-title" style={{ fontSize: '12.5px', fontWeight: 700, paddingTop: '2px' }}>Connect your GitHub account</div>
-                </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="welcome-step-icon" aria-hidden="true" style={{ flexShrink: 0 }}>
+            <div className="welcome-steps-box" style={{ position: 'relative', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '11px', marginBottom: '16px', padding: '14px 12px', borderRadius: '14px' }}>
+              <span aria-hidden="true" style={{ position: 'absolute', left: '22px', top: '28px', bottom: '28px', width: '2px', background: '#0ea5e9', boxShadow: '0 0 8px rgba(56,189,248,0.45)', zIndex: 0 }} />
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span className="welcome-step-number" style={{ width: '22px', height: '22px', borderRadius: '9999px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>1</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="welcome-step-icon" aria-hidden="true" style={{ flexShrink: 0 }}>
                   <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
                 </svg>
-              </div>
-              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <span className="welcome-step-number" style={{ width: '22px', height: '22px', borderRadius: '9999px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>2</span>
-                  <div>
-                    <div className="welcome-step-title" style={{ fontSize: '12.5px', fontWeight: 700 }}>Pick or create a repository</div>
-                    <div className="welcome-step-sub" style={{ fontSize: '11px', marginTop: '2px' }}>Choose where your solutions are saved.</div>
-                  </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="welcome-step-title" style={{ fontSize: '12.5px', fontWeight: 700 }}>Connect your GitHub account</div>
+                  <div className="welcome-step-sub" style={{ fontSize: '11px', marginTop: '1px' }}>Link your GitHub to enable auto-sync.</div>
                 </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }}>
+              </div>
+              <div style={{ height: '1px', marginLeft: '62px', background: 'rgba(148,163,184,0.18)' }} aria-hidden="true" />
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span className="welcome-step-number" style={{ width: '22px', height: '22px', borderRadius: '9999px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>2</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="welcome-step-icon" aria-hidden="true" style={{ flexShrink: 0 }}>
                   <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
                 </svg>
-              </div>
-              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <span className="welcome-step-number" style={{ width: '22px', height: '22px', borderRadius: '9999px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>3</span>
-                  <div>
-                    <div className="welcome-step-title" style={{ fontSize: '12.5px', fontWeight: 700 }}>Solve &amp; Submit — Aqua does the rest</div>
-                    <div className="welcome-step-sub" style={{ fontSize: '11px', marginTop: '2px', lineHeight: 1.35 }}>Sit back and let Aqua automatically sync your accepted solutions to GitHub.</div>
-                  </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="welcome-step-title" style={{ fontSize: '12.5px', fontWeight: 700 }}>Pick or create a repository</div>
+                  <div className="welcome-step-sub" style={{ fontSize: '11px', marginTop: '1px' }}>Choose where your solutions are saved.</div>
                 </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: '2px' }}>
+              </div>
+              <div style={{ height: '1px', marginLeft: '62px', background: 'rgba(148,163,184,0.18)' }} aria-hidden="true" />
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span className="welcome-step-number" style={{ width: '22px', height: '22px', borderRadius: '9999px', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>3</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#fbbf24" stroke="#f59e0b" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                 </svg>
+                <div style={{ minWidth: 0 }}>
+                  <div className="welcome-step-title" style={{ fontSize: '12.5px', fontWeight: 700 }}>Solve &amp; Submit — Aqua does the rest</div>
+                  <div className="welcome-step-sub" style={{ fontSize: '11px', marginTop: '1px', lineHeight: 1.35 }}>Sit back and let Aqua automatically sync your accepted solutions to GitHub.</div>
+                </div>
               </div>
             </div>
             <button
@@ -782,42 +914,54 @@ function App() {
               <span aria-hidden="true">→</span>
             </button>
             {githubConnection?.status === 'error' && <p role="status" className="bad">{githubConnection.error}</p>}
-            <p className="popup-credit" style={{ margin: '12px 0 0', fontSize: '10px', fontWeight: 500 }}>
-              👩‍💻 • Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer — A student never wants your data{' '}
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-1px' }}>
-              <rect x="4" y="11" width="16" height="10" rx="2" />
-              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-            </svg>
-            </p>
+            <DeveloperSignature className="popup-credit" lineClassName="popup-credit-line" style={{ margin: '12px 0 0', fontSize: '10px', fontWeight: 500 }} />
           </div>
         </main>
       ) : (
       <main className="popup-shell" style={{ padding: '12px 16px 10px' }}>
-      {/* ── Top Utility Bar + Centered Brand Header ── */}
+      {/* ── Top Utility Bar + Centered Brand Header (replaced by recovery card when needed) ── */}
+      {recoveryMode === 'interrupted' ? recoveryCard : activeRecovery === 'repository' ? repoHeaderCard : (
       <div className="popup-header-wrap">
         <div className="popup-header-actions">
-          {showSolveReminder && (
-            <div className="pending-alert-pill compact" title="1 Pending Alert">
-              <span className="pending-alert-bell bell-ring-always">
-                🔔
-                <span className="pending-alert-badge">1</span>
-              </span>
-              <span className="pending-alert-text">1 Pending Alert</span>
-            </div>
-          )}
-          <WhatsNew surface="popup" forceCompact={showSolveReminder} />
+          <WhatsNew surface="popup" />
         </div>
-        <button
-          type="button"
-          className="icon-circle-btn popup-settings-btn"
-          title="Settings"
-          onClick={() => chrome.runtime.openOptionsPage()}
-        >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-        </button>
+        <div style={{ position: 'absolute', top: 0, right: 0, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+          <button
+            type="button"
+            className="icon-circle-btn popup-qr-btn"
+            title="Share My Coding Journey"
+            aria-label="Share My Coding Journey"
+            onClick={() => void openShareCard()}
+            disabled={shareCardLoading}
+            aria-busy={shareCardLoading}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7.5" height="7.5" rx="1.6" />
+              <rect x="5.75" y="5.75" width="2" height="2" rx="0.4" fill="currentColor" stroke="none" />
+              <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6" />
+              <rect x="16.25" y="5.75" width="2" height="2" rx="0.4" fill="currentColor" stroke="none" />
+              <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6" />
+              <rect x="5.75" y="16.25" width="2" height="2" rx="0.4" fill="currentColor" stroke="none" />
+              <rect x="13.5" y="13.5" width="2.4" height="2.4" rx="0.4" fill="currentColor" stroke="none" />
+              <rect x="18.6" y="13.5" width="2.4" height="2.4" rx="0.4" fill="currentColor" stroke="none" />
+              <rect x="16.05" y="16.05" width="2.4" height="2.4" rx="0.4" fill="currentColor" stroke="none" />
+              <rect x="13.5" y="18.6" width="2.4" height="2.4" rx="0.4" fill="currentColor" stroke="none" />
+              <rect x="18.6" y="18.6" width="2.4" height="2.4" rx="0.4" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="icon-circle-btn popup-settings-btn"
+            style={{ position: 'static' }}
+            title="Settings"
+            onClick={() => chrome.runtime.openOptionsPage()}
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
         <div className="popup-header-brand">
           <img src="/images/brand/aqua-logo.png" alt="Aqua" width={124} height={47} className="popup-logo" style={{ width: '124px', height: '47px', objectFit: 'contain', margin: '0 auto 6px', display: 'block', filter: 'drop-shadow(0 4px 12px rgba(2,132,199,0.22))' }} />
           <p className="subtitle popup-brand-tagline">
@@ -825,36 +969,38 @@ function App() {
           </p>
         </div>
       </div>
+      )}
 
-      {repositoryAlert}{recoveryCard}
+      {recoveryMode === 'interrupted' || activeRecovery === 'repository' ? null : recoveryCard}
       {/* ── Centered Hero Streak + Weekly Tracker + Stats Card ── */}
       <div
         className="glass-panel"
         onClick={skipStreakAnimation}
-        style={{ padding: showSolveReminder ? '0 14px 12px' : '14px 14px 12px', marginBottom: 0, overflow: 'hidden', border: showSolveReminder ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}
+        style={{ padding: '12px 14px 12px', marginBottom: 0, overflow: 'hidden', border: showSolveReminder ? '1.5px solid rgba(249,115,22,0.55)' : undefined }}
       >
         {showSolveReminder && (
-          <div
-            className="streak-reminder-banner"
-            style={{
-              margin: '0 -14px 6px',
-              padding: '5px 10px',
-              background: 'linear-gradient(90deg, #f97316, #f59e0b)',
-              color: '#fff',
-              fontSize: '11px',
-              fontWeight: 800,
-              letterSpacing: '0.02em',
-              lineHeight: 1.25,
-              textAlign: 'center',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '5px',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <span aria-hidden="true">🔔</span>
-            <span>Daily Streak Reminder</span>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}>
+            <div
+              className="streak-reminder-banner"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '4px 12px',
+                borderRadius: '9999px',
+                background: 'rgba(245, 158, 11, 0.14)',
+                border: '1px solid rgba(249, 115, 22, 0.55)',
+                boxShadow: '0 0 12px rgba(249, 115, 22, 0.22)',
+                color: '#fdba74',
+                fontSize: '11px',
+                fontWeight: 700,
+                letterSpacing: '0.02em',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span aria-hidden="true">🔔</span>
+              <span>Daily Streak Reminder</span>
+            </div>
           </div>
         )}
         <div className="hero-streak" style={{ padding: '0 0 8px' }} data-celebrating={Boolean(celebration)}>
@@ -889,7 +1035,7 @@ function App() {
             </div>
           )}
 
-          <div className="streak-title-row">
+          <div className="streak-title-row" data-streak={streak}>
             <span className="hero-streak-num streak-num-window">
               {celebration ? (
                 <>
@@ -906,9 +1052,18 @@ function App() {
             <span className="hero-streak-title" style={{ fontSize: '19px', fontWeight: 800 }}>-Day Streak</span>
           </div>
 
+          <p className="hero-streak-sub popup-streak-msg">
+            {celebration ? (
+              <span className="streak-message-reveal">Streak extended!</span>
+            ) : playedHere ? 'Streak extended! Keep coding, keep growing! 🚀'
+              : hasTodaySolved ? (streak === 1 ? 'Great start! Keep the flame alive. 🔥' : 'Keep coding, keep growing! 🚀')
+                : streak > 0 ? 'Keep your flame alive. Solve a problem today!'
+                  : progressStatus === 'failed' ? 'Could not verify today’s progress.'
+                    : 'Your coding journey starts here.'}
+          </p>
+
           {/* 7-Day Weekly Streak Tracker */}
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '8px 0 6px' }}>
-            <span aria-hidden="true" style={{ position: 'absolute', bottom: '7px', left: '50%', transform: 'translateX(-50%)', width: '150px', height: '2px', background: 'rgba(148,163,184,0.28)', zIndex: 0 }} />
             {weekDays.map((d, i) => {
               const effDone = d.done && !(d.isToday && waitingToCelebrate);
               const showTodayPop = d.isToday && d.done && Boolean(celebration);
@@ -919,21 +1074,21 @@ function App() {
                     className={showTodayPop ? 'today-dot-pop' : undefined}
                     style={{
                       position: 'relative',
-                      width: '17px',
-                      height: '17px',
+                      width: '18px',
+                      height: '18px',
                       borderRadius: '9999px',
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       fontSize: '9px',
                       fontWeight: 800,
-                      color: '#fff',
-                      background: effDone ? '#16a34a' : d.isToday ? '#0ea5e9' : d.isPast ? '#ef4444' : '#cbd5e1',
-                      border: !effDone && d.isToday ? '1.5px solid #ffffff' : undefined,
+                      color: effDone ? '#ffffff' : d.isToday ? '#fbbf24' : '#94a3b8',
+                      background: effDone ? '#16a34a' : d.isToday ? 'rgba(245, 158, 11, 0.16)' : d.isPast ? 'rgba(148, 163, 184, 0.16)' : 'transparent',
+                      border: effDone ? '1.5px solid #4ade80' : d.isToday ? '1.5px solid #f59e0b' : d.isPast ? '1px solid rgba(148, 163, 184, 0.34)' : '1px solid rgba(148, 163, 184, 0.45)',
                       boxShadow: d.isToday
                         ? effDone
                           ? '0 0 0 2.5px rgba(22, 163, 74, 0.28)'
-                          : '0 0 0 2.5px rgba(56, 189, 248, 0.45)'
+                          : '0 0 10px rgba(245, 158, 11, 0.38)'
                         : 'none',
                     }}
                   >
@@ -941,11 +1096,11 @@ function App() {
                     {effDone ? (
                       '✓'
                     ) : d.isToday ? (
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <polyline points="12 7 12 12 15.5 14.5" />
                       </svg>
                     ) : d.isPast ? (
-                      '✕'
+                      '–'
                     ) : (
                       ''
                     )}
@@ -954,64 +1109,133 @@ function App() {
               );
             })}
           </div>
-
-          {showStreakSub && (
-            <p
-              className="hero-streak-sub"
-              style={{
-                margin: 0,
-                color: !hasTodaySolved && !celebration ? 'var(--progress-note, #475569)' : undefined,
-                fontWeight: !hasTodaySolved && !celebration ? 600 : undefined,
-              }}
-            >
-              {celebration ? (
-                <span className="streak-message-reveal">Streak extended!</span>
-              ) : playedHere ? 'Streak extended! Keep coding, keep growing! 🚀'
-                : hasTodaySolved ? 'Keep coding, keep growing! 🚀'
-                  : 'Could not verify today’s progress.'}
-            </p>
-          )}
           </>}
         </div>
 
         {/* ── Unified 3-column Glass Stats Bar + Total Row ── */}
         <div className="unified-stats-bar" style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 12px' }}>
-          <div className="difficulty-stats" data-wide-counts={wideDifficultyCounts}>
-            <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.28)', color: 'var(--accent-success, #15803d)', fontWeight: 800 }}><DifficultyMark level={1} /></span>
+          <div className="popup-total-row">
+            <span className="total-solved-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="rgba(139,92,246,0.16)" stroke="#a78bfa" />
+                <circle cx="12" cy="12" r="5" stroke="#a78bfa" />
+                <circle cx="12" cy="12" r="1.5" fill="#facc15" stroke="none" />
+                <line x1="12" y1="12" x2="20" y2="4" stroke="#facc15" />
+                <polyline points="16.5 4 20 4 20 7.5" stroke="#facc15" />
+              </svg>
+              Total Problems Solved
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+              <span className="total-solved-val">{formatCount(solvedList.length)}</span>
+              <button
+                type="button"
+                className="popup-progress-chevron popup-total-arrow"
+                onClick={() => {
+                  const url = typeof chrome !== 'undefined' && chrome.runtime?.getURL
+                    ? chrome.runtime.getURL('aqua.html#progress')
+                    : 'aqua.html#progress';
+                  if (typeof chrome !== 'undefined' && chrome.tabs?.create) {
+                    chrome.tabs.create({ url });
+                  } else {
+                    window.open(url, '_blank');
+                  }
+                }}
+                aria-label="Open Your Progress dashboard"
+                title="Open Your Progress dashboard"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+            </span>
+          </div>
+
+          <div className="popup-diff-grid">
+            <div className="unified-stat is-easy">
+              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(16,185,129,0.14)', border: '1px solid rgba(16,185,129,0.32)', color: 'var(--accent-success, #10b981)' }}><DifficultyMark level={1} />
+              </span>
               <div className="ustat-value-group">
                 <div className="ustat-lbl">Easy</div>
-                <div className="ustat-val" style={{ color: 'var(--accent-success, #15803d)' }}>{formatCount(easyCount)}</div>
+                <div className="ustat-val" style={{ color: 'var(--accent-success, #10b981)' }}>{formatCount(easyCount)}</div>
               </div>
             </div>
-            <div className="unified-stat" style={{ borderRight: '1px solid rgba(148,163,184,0.2)', paddingRight: '6px' }}>
-              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.28)', color: 'var(--accent-warning, #a65a05)' }}><DifficultyMark level={2} />
+            <div className="unified-stat is-medium">
+              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(245,158,11,0.14)', border: '1px solid rgba(245,158,11,0.32)', color: 'var(--accent-warning, #f59e0b)' }}><DifficultyMark level={2} />
               </span>
               <div className="ustat-value-group">
                 <div className="ustat-lbl">Medium</div>
-                <div className="ustat-val" style={{ color: 'var(--accent-warning, #a65a05)' }}>{formatCount(mediumCount)}</div>
+                <div className="ustat-val" style={{ color: 'var(--accent-warning, #f59e0b)' }}>{formatCount(mediumCount)}</div>
               </div>
             </div>
-            <div className="unified-stat">
-              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.28)', color: 'var(--accent-danger, #b91c1c)' }}><DifficultyMark level={3} />
+            <div className="unified-stat is-hard">
+              <span className="ustat-icon" aria-hidden="true" style={{ background: 'rgba(239,68,68,0.14)', border: '1px solid rgba(239,68,68,0.32)', color: 'var(--accent-danger, #ef4444)' }}><DifficultyMark level={3} />
               </span>
               <div className="ustat-value-group">
                 <div className="ustat-lbl">Hard</div>
-                <div className="ustat-val" style={{ color: 'var(--accent-danger, #b91c1c)' }}>{formatCount(hardCount)}</div>
+                <div className="ustat-val" style={{ color: 'var(--accent-danger, #ef4444)' }}>{formatCount(hardCount)}</div>
               </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', paddingTop: '6px', borderTop: '1px solid rgba(148,163,184,0.2)' }}>
-            <span className="total-solved-label">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" fill="rgba(2,132,199,0.12)" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-              Total Problems Solved
-            </span>
-            <span className="total-solved-val">{formatCount(solvedList.length)}</span>
-          </div>
+          {showProgressDetails && (() => {
+            const totalSolved = Math.max(1, solvedList.length);
+            const platforms: Array<[string, Platform]> = [
+              ['LeetCode', 'leetcode'], ['GeeksforGeeks', 'geeksforgeeks'], ['CodeChef', 'codechef'], ['HackerRank', 'hackerrank'],
+              ['Codeforces', 'codeforces'], ['NeetCode', 'neetcode'], ['TakeUForward', 'takeuforward'], ['Code360', 'code360'],
+            ];
+            const activePlatforms = platforms
+              .map(([name, id]) => ({ name, id, count: countPlat(id) }))
+              .filter(p => p.count > 0);
+            return (
+              <div id="popup-inline-progress-details" className="popup-inline-progress">
+                <div className="popup-inline-platforms">
+                  <span className="popup-inline-platforms-title">Platform-wise Progress</span>
+                  {activePlatforms.length === 0 ? (
+                    <span className="popup-inline-empty">No platform activity yet</span>
+                  ) : (
+                    activePlatforms.map(p => (
+                      <div key={p.id} className="popup-inline-plat-item">
+                        <div className="popup-inline-plat-row">
+                          <span className="popup-inline-plat-name">
+                            <PlatformMark platform={p.id} />
+                            <span>{p.name}</span>
+                          </span>
+                          <span className="popup-inline-plat-count">{formatCount(p.count)}</span>
+                        </div>
+                        <div className="popup-inline-bar-track" aria-hidden="true">
+                          <span
+                            className="popup-inline-bar-fill"
+                            style={{ width: `${Math.min(100, Math.max(8, Math.round((p.count / Math.max(10, totalSolved)) * 100)))}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+
+          {milestoneHint && (
+            <div
+              className="popup-milestones-row"
+              style={{ cursor: hasTodaySolved ? 'default' : 'pointer' }}
+              onClick={hasTodaySolved ? undefined : () => chrome.runtime.openOptionsPage()}
+              role={hasTodaySolved ? undefined : 'button'}
+              tabIndex={hasTodaySolved ? undefined : 0}
+              onKeyDown={hasTodaySolved ? undefined : (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chrome.runtime.openOptionsPage(); } }}
+            >
+              <span className="popup-milestones-icon" aria-hidden="true">🏆</span>
+              <div className="popup-milestones-text" style={{ flex: 1 }}>
+                <strong>Next Milestones</strong>
+                <span>{milestoneHint.replace(/^Next:\s*/i, '')}</span>
+              </div>
+              <span className="popup-milestones-end" aria-hidden="true" style={{ marginLeft: 'auto', fontSize: hasTodaySolved ? '16px' : '18px', opacity: hasTodaySolved ? 1 : 0.72, lineHeight: 1 }}>
+                {hasTodaySolved ? '🎉' : '›'}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -1029,10 +1253,10 @@ function App() {
               justifyContent: 'center',
               gap: '8px',
               background: hasTodaySolved
-                ? 'linear-gradient(135deg, #0ea5e9, #2563eb)'
+                ? 'linear-gradient(135deg, #10b981, #16a34a)'
                 : 'linear-gradient(135deg, #f43f5e, #f97316)',
               boxShadow: hasTodaySolved
-                ? '0 8px 20px rgba(37, 99, 235, 0.35)'
+                ? '0 8px 20px rgba(16, 185, 129, 0.36)'
                 : '0 6px 16px rgba(249, 115, 22, 0.28)',
             }}
             onClick={() => {
@@ -1043,23 +1267,23 @@ function App() {
               chrome.tabs.create({ url: 'https://leetcode.com/problemset/' });
             }}
           >
-            <span>
-              {hasTodaySolved ? (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9.5" />
-                    <path d="m8.5 12.5 2.5 2.5 4.5-5" />
-                  </svg>
-                  Today&apos;s Goal Completed
-                </span>
-              ) : (
+            {hasTodaySolved ? (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                <span>Today&apos;s Goal Completed</span>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" fill="rgba(255, 255, 255, 0.22)" stroke="rgba(255, 255, 255, 0.72)" strokeWidth="1.6" />
+                  <path d="m8 12.4 2.7 2.7 5.3-5.6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            ) : (
+              <>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
                   <span className="bell-ring-always" aria-hidden="true">🔔</span>
                   Solve Today&apos;s Problem
                 </span>
-              )}
-            </span>
-            <span aria-hidden="true">→</span>
+                <span aria-hidden="true">→</span>
+              </>
+            )}
           </button>
         </div>
       )}
@@ -1068,28 +1292,14 @@ function App() {
         <div className="actions" style={{ marginTop: '14px' }}>
           <button
             className="cta-sync-btn"
+            data-aqua-no-festival
             onClick={() => chrome.runtime.openOptionsPage()}
           >
-            <span>Get Started — Setup GitHub</span>
+            <span>Get Started - Setup GitHub</span>
             <span aria-hidden="true">›</span>
           </button>
         </div>
       )}
-
-      <p className="popup-credit popup-credit-balanced">
-        <span className="popup-credit-line">
-          👩‍💻 • Built by an <svg width="14" height="10" viewBox="0 0 18 12" aria-label="Indian" role="img" style={{ display: 'inline-block', verticalAlign: 'middle', borderRadius: '1.5px', margin: '0 2px' }}><rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" /><rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" /></svg> Indian student developer —
-        </span>{' '}
-        <span className="popup-credit-line">
-          A student never wants your data.{' '}
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-1px' }}>
-            <rect x="4" y="11" width="16" height="10" rx="2" />
-            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-          </svg>
-        </span>
-      </p>
-
-
 
       {!hasRuntime && (
         <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'center' }}>
@@ -1104,7 +1314,8 @@ function App() {
         </div>
       )}
 
-      {data.auth && pending.length > 0 && (
+      {/* eslint-disable-next-line no-constant-binary-expression */}
+      {false && data.auth && pending.length > 0 && (
         <div
           style={{
             display: 'flex',
@@ -1126,15 +1337,16 @@ function App() {
                 {waitingRateLimit ? 'GitHub rate-limited this sync. Aqua will retry after the limit resets.'
                   : blockedSync ? 'Your pending solutions are saved.'
                   : waitingDestination
-                  ? `Select ${waitingDestination.repository} (${waitingDestination.branch}) as ${waitingDestination.login} to retry.`
+                  ? `Select ${waitingDestination?.repository} (${waitingDestination?.branch}) as ${waitingDestination?.login} to retry.`
                   : 'Resubmit older pending solutions on the coding site.'}
               </small>
             )}
           </span>
           <div style={{ display: 'flex', gap: '6px' }}>
-            {!activeRecovery && <button
+            {!activeRecovery && nextRetry && <button
               type="button"
               className="secondary motion-busy"
+              data-aqua-no-festival
               style={{ padding: '4px 10px', fontSize: '11px' }}
               disabled={!nextRetry || pendingAction !== null}
               aria-busy={pendingAction === 'retry'}
@@ -1151,12 +1363,19 @@ function App() {
                 }
               }}
             >
-              {pendingAction === 'retry' ? 'Retrying…' : '↻ Retry'}
+              {pendingAction === 'retry' ? 'Retrying…' : 'Retry Sync'}
+            </button>}
+            {!activeRecovery && manualRecoveryTarget && <button type="button" className="secondary" data-aqua-no-festival style={{ padding: '4px 10px', fontSize: '11px' }} onClick={() => void msg({ type: 'OPEN_SYNC_RECOVERY', target: manualRecoveryTarget })}>
+              {manualRecoveryTarget === 'github' ? 'Reconnect GitHub' : 'Fix Repository'}
+            </button>}
+            {!activeRecovery && sourceRecovery && manualRecovery?.submission.url && <button type="button" className="secondary" data-aqua-no-festival style={{ padding: '4px 10px', fontSize: '11px' }} onClick={() => chrome.tabs.create({ url: manualRecovery?.submission.url })}>
+              Open Problem
             </button>}
             <button
               type="button"
               className="secondary motion-busy"
               title="Clear pending syncs"
+              data-aqua-no-festival
               style={{ padding: '4px 8px', fontSize: '11px' }}
               disabled={pendingAction !== null}
               aria-busy={pendingAction === 'clear'}
@@ -1179,8 +1398,23 @@ function App() {
       )}
 
       {error && <p className="bad" style={{ marginTop: '8px', textAlign: 'center' }}>{error}</p>}
+      <DeveloperSignature className="popup-credit popup-credit-balanced" lineClassName="popup-credit-line" />
     </main>
       )}
+      <div className="popup-share-overlay">
+        <AquaShareCard
+          open={shareCardOpen}
+          onClose={() => setShareCardOpen(false)}
+          login={data?.auth?.login || 'aqua-coder'}
+          displayName={data?.auth?.name}
+          avatarUrl={data?.auth?.avatar_url || (data?.auth?.login ? `https://github.com/${encodeURIComponent(data.auth.login)}.png?size=160` : undefined)}
+          solved={solvedList.length}
+          currentStreak={streak}
+          longestStreak={streak}
+          firstIntro={shareCardOpen}
+        />
+      </div>
+
       {seasonalLayer}
     </>
   );

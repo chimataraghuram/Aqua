@@ -1,11 +1,11 @@
 import type { Platform, SyncDestination } from '../shared/types';
 import { languageExtensions, languageLabel, safePath, slugify } from '../shared/utils';
 import { GitHubClient, GitHubError, type GitTreeEntry } from './github/client';
-import { mergeProgress, progressKey, type ProgressEntry } from './progress';
+import { mergeProgress, progressKey, recoverDifficulty, type ProgressEntry } from './progress';
 
 type Problem = { platform: Platform; slug: string; url: string };
 
-const platforms: Platform[] = ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank'];
+const platforms: Platform[] = ['leetcode', 'geeksforgeeks', 'codechef', 'hackerrank', 'codeforces'];
 const extensions = new Set([...Object.values(languageExtensions), '.txt']);
 
 export function problemFromUrl(input: string): Problem | undefined {
@@ -14,17 +14,37 @@ export function problemFromUrl(input: string): Problem | undefined {
     if (url.protocol !== 'https:') return;
     const domains = {
       'leetcode.com': 'leetcode',
+      'www.leetcode.com': 'leetcode',
       'www.geeksforgeeks.org': 'geeksforgeeks',
       'practice.geeksforgeeks.org': 'geeksforgeeks',
       'www.codechef.com': 'codechef',
       'www.hackerrank.com': 'hackerrank',
+      'codeforces.com': 'codeforces',
+      'www.naukri.com': 'code360',
+      'naukri.com': 'code360',
+      'www.code360.com': 'code360',
+      'code360.com': 'code360',
+      'takeuforward.org': 'takeuforward',
+      'www.takeuforward.org': 'takeuforward',
+      'neetcode.io': 'neetcode',
+      'www.neetcode.io': 'neetcode',
     } as const;
     const platform = domains[url.hostname as keyof typeof domains];
     if (!platform) return;
-    const routes = { leetcode: /^\/problems\/([^/]+)/, geeksforgeeks: /^\/problems\/([^/]+)/,
-      codechef: /\/(?:problems|submit)\/([^/]+)/, hackerrank: /^\/challenges\/([^/]+)/ };
+    const routes = {
+      leetcode: /^\/problems\/([^/]+)/,
+      geeksforgeeks: /^\/problems\/([^/]+)/,
+      codechef: /\/(?:problems|submit)\/([^/]+)/,
+      hackerrank: /^\/challenges\/([^/]+)/,
+      codeforces: /^\/problemset\/problem\/(\d+\/[^/]+)/,
+      code360: /^\/(?:code360\/)?(?:[^/]+\/)*([^/]+)\/?$/,
+      takeuforward: /^\/(?:[^/]+\/)*([^/]+)\/?$/,
+      neetcode: /^\/problems\/([^/]+)/,
+    };
     const name = url.pathname.match(routes[platform])?.[1];
-    const slug = name && slugify(decodeURIComponent(name));
+    const slug = platform === 'codeforces' && name
+      ? slugify(decodeURIComponent(name).replace('/', ''))
+      : name && slugify(decodeURIComponent(name));
     if (slug) return { platform, slug, url: `${url.origin}${url.pathname}` };
   } catch {
     return;
@@ -78,6 +98,13 @@ function knownProblem(platform: Platform, slug: string): Problem {
     geeksforgeeks: `https://www.geeksforgeeks.org/problems/${slug}/1`,
     codechef: `https://www.codechef.com/problems/${slug.toUpperCase()}`,
     hackerrank: `https://www.hackerrank.com/challenges/${slug}/problem`,
+    codeforces: (() => {
+      const match = slug.match(/^(\d+)([a-z][a-z0-9]*)$/i);
+      return match ? `https://codeforces.com/problemset/problem/${match[1]}/${match[2]}` : `https://codeforces.com/problemset/problem/${slug}`;
+    })(),
+    code360: `https://www.naukri.com/code360/problems/${slug}`,
+    takeuforward: `https://takeuforward.org/data-structure/${slug}/`,
+    neetcode: `https://neetcode.io/problems/${slug}`,
   };
   return { platform, slug, url: urls[platform] };
 }
@@ -86,7 +113,27 @@ function isSolutionPath(path: string) {
   return !path.startsWith('.') && extensions.has(path.slice(path.lastIndexOf('.')).toLowerCase());
 }
 
-function catalogLinks(markdown: string, target: SyncDestination, files: Map<string, GitTreeEntry>, solves: Map<string, ProgressEntry>) {
+function resolveRepoRelativePath(sourceFilePath: string, rawHref: string): string | null {
+  const baseParts = sourceFilePath.includes('/')
+    ? sourceFilePath.slice(0, sourceFilePath.lastIndexOf('/')).split('/').filter(Boolean)
+    : [];
+  const relParts = rawHref.split('/');
+  const resolved = [...baseParts];
+  for (const part of relParts) {
+    if (!part || part === '.') continue;
+    if (part === '..') {
+      if (resolved.length === 0) return null; // Reject path escaping repo root.
+      resolved.pop();
+    } else {
+      resolved.push(part);
+    }
+  }
+  const result = resolved.join('/');
+  if (!result || result.startsWith('.aqua/')) return null;
+  return result;
+}
+
+function catalogLinks(markdown: string, target: SyncDestination, files: Map<string, GitTreeEntry>, solves: Map<string, ProgressEntry>, sourceFilePath = 'README.md') {
   for (const line of markdown.split('\n')) {
     if (!/^\s*(\||[-*]\s|\d+\.\s)/.test(line)) continue;
     const links = [...line.matchAll(/\[([^\]]+)\]\(<?([^)>]+)>?\)/g)];
@@ -98,11 +145,15 @@ function catalogLinks(markdown: string, target: SyncDestination, files: Map<stri
     const { problem, title } = challenges[0];
     for (const link of links) {
       try {
-        let relative = decodeURIComponent(link[2].split('#', 1)[0]).replace(/^\.\//, '');
+        let relative = decodeURIComponent(link[2].split('#', 1)[0]);
         if (relative.startsWith('https://github.com/')) {
           const prefix = `https://github.com/${target.repository}/blob/${target.branch}/`;
           if (!relative.startsWith(prefix)) continue;
           relative = relative.slice(prefix.length);
+        } else {
+          const resolved = resolveRepoRelativePath(sourceFilePath, relative);
+          if (!resolved) continue;
+          relative = resolved;
         }
         if (/^[a-z][a-z\d+.-]*:/i.test(relative) || relative.startsWith('/')) continue;
         const path = safePath(relative);
@@ -137,6 +188,11 @@ export async function readSolutionCatalog(client: GitHubClient, target: SyncDest
   const solves = new Map<string, ProgressEntry>();
   const readme = files.get('README.md');
   if (readme) catalogLinks(await client.readBlob(target.repository, readme.sha), target, files, solves);
+  for (const [path, entry] of files) {
+    if (path.startsWith('.aqua/catalog/all/') && path.endsWith('.md')) {
+      catalogLinks(await client.readBlob(target.repository, entry.sha), target, files, solves, path);
+    }
+  }
   const documented = new Set([...solves.values()].map(entry => entry.path));
   const unlabelled = new Map<string, string[]>();
   for (const path of files.keys()) {
@@ -174,8 +230,9 @@ export async function readSolutionCatalog(client: GitHubClient, target: SyncDest
 }
 
 export function progressWithCatalog(entries: ProgressEntry[], discovered: ProgressEntry[]): ProgressEntry[] {
-  const dated = new Set(entries.map(problemId));
-  return mergeProgress(entries, discovered.filter(entry => !dated.has(problemId(entry))));
+  const recovered = entries.map(recoverDifficulty);
+  const dated = new Set(recovered.map(problemId));
+  return mergeProgress(recovered, discovered.filter(entry => !dated.has(problemId(entry))).map(recoverDifficulty));
 }
 
 export async function findCatalogProblem(client: GitHubClient, target: SyncDestination, catalog: Catalog, problem: Problem) {

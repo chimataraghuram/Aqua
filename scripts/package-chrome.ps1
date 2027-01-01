@@ -26,9 +26,17 @@ if ($Browser -eq 'chrome') {
   $baselineText = & git -C $project show 'v1.4.4:manifest/manifest.chrome.json'
   if ($LASTEXITCODE -ne 0) { throw 'Cannot read the published v1.4.4 manifest baseline.' }
   $baseline = ($baselineText -join "`n") | ConvertFrom-Json
+  if (Compare-Object @($baseline.permissions | Sort-Object) @($manifest.permissions | Sort-Object)) {
+    throw 'The Chrome API permissions differ from the published v1.4.4 baseline. Review before packaging.'
+  }
+  $approvedPermissionsPath = Join-Path $project 'scripts/permission-baseline.chrome.json'
+  if (!(Test-Path -LiteralPath $approvedPermissionsPath -PathType Leaf)) {
+    throw 'The approved Chrome permission baseline is missing.'
+  }
+  $approvedPermissions = Get-Content $approvedPermissionsPath -Raw | ConvertFrom-Json
   foreach ($field in @('permissions', 'host_permissions')) {
-    if (Compare-Object @($baseline.$field | Sort-Object) @($manifest.$field | Sort-Object)) {
-      throw "The Chrome $field differ from the published v1.4.4 baseline. Review before packaging."
+    if (Compare-Object @($approvedPermissions.$field | Sort-Object) @($manifest.$field | Sort-Object)) {
+      throw "The Chrome $field differ from the approved v2 permission baseline. Review before packaging."
     }
   }
   if ($manifest.key -ne $baseline.key -or $manifest.update_url -ne $baseline.update_url) {

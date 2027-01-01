@@ -1,9 +1,10 @@
 export const aquaRelease = {
-  version: '1.8.0',
+  version: '2.0.0',
   publishedOn: null as string | null,
   highlights: [
-    { icon: '🎉', title: 'Simplified festive themes', detail: 'Simplified festive themes for a smoother experience.' },
-    { icon: '⚡', title: 'Performance & stability', detail: 'Improved performance, stability and bug fixes.' },
-    { icon: '✨', title: 'Coming in v2.0', detail: 'Full festive themes will return in v2.0 after thorough testing.' },
+    { icon: '🔄', title: 'More reliable GitHub connection', detail: 'Improved sign-in recovery and support for refreshing eligible expiring tokens.' },
+    { icon: '🛡️', title: 'Safer sync recovery', detail: 'Saved pending solutions keep their original repository and branch while syncing is paused.' },
+    { icon: '✨', title: 'Polished coding experience', detail: 'Refined status pills, popup loading and automatic seasonal themes.' },
+    { icon: '🌐', title: 'Part of TechBoy', detail: 'Find Aqua’s official website and explore More from TechBoy in settings.' },
   ],
 };

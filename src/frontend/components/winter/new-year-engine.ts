@@ -1,4 +1,5 @@
 import type { WinterVariant } from './config';
+import { drawFestivalTopGarland } from './seasonal/top-garland';
 import type { SeasonalEvent } from './seasonal/types';
 import {
   getMidnightCelebrationTime,
@@ -2548,7 +2549,15 @@ export function createNewYearScene(
     ctx.restore();
   };
 
-  const syncCapOverlays = () => {
+  const draw = (now: number) => {
+    const time = reduced ? 0 : now / 1000;
+    const { width, height } = view;
+    ctx.clearRect(0, 0, width, height);
+    if (reducedMotionHidden()) return;
+
+    // Keep confetti accumulation cleanly aligned with component edges without
+    // drawing detached/stretched horizontal edge-glow lines during scrolling.
+
     const amount = seasonAmount();
     for (const cap of activeCaps) {
       if (!cap.capOverlay || !cap.sprite) continue;
@@ -2564,18 +2573,16 @@ export function createNewYearScene(
         cap.capOverlayHeight = height;
       }
     }
-  };
 
-  const draw = (now: number) => {
-    const time = reduced ? 0 : now / 1000;
-    const { width, height } = view;
-    ctx.clearRect(0, 0, width, height);
-    if (reducedMotionHidden()) return;
-
-    // Surface caps are DOM-anchored children of their decorated elements, so
-    // scrolling moves them with the parent instead of leaving viewport-sized
-    // canvas strips behind. Keep the shared canvas for ambient effects only.
-    syncCapOverlays();
+    if (!modalDialog) {
+      const topScrollY = variant !== 'popup' ? (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0) : 0;
+      if (topScrollY < 200) {
+        ctx.save();
+        if (topScrollY) ctx.translate(0, -topScrollY);
+        drawFestivalTopGarland(ctx, event.festival ?? 'new-year', width, height, time, variant);
+        ctx.restore();
+      }
+    }
 
     drawAmbientSparkles(time);
     drawHeadingSparkles(time);
@@ -2829,7 +2836,12 @@ export function createNewYearScene(
     rectsDirty = true;
     invalidateContentRects();
     resetPointerSegment();
-    if (reduced) requestStaticRender();
+    if (reduced) {
+      requestStaticRender();
+    } else if (running) {
+      updateTargetRects();
+      draw(performance.now());
+    }
   };
 
   const onPointerMove = (event: PointerEvent) => {

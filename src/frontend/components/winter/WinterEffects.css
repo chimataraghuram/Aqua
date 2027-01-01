@@ -68,7 +68,7 @@
   max-width: min(100%, calc(100vw - 16px));
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 3px 12px;
+  padding: 5px 15px;
   border-radius: 9999px;
   pointer-events: none;
   user-select: none;
@@ -76,9 +76,9 @@
   white-space: nowrap;
   text-align: center;
   font-family: inherit;
-  font-size: clamp(11px, 1.35vw, 13px);
+  font-size: clamp(13px, 1.55vw, 16px);
   font-weight: 750;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.02em;
   line-height: 1.25;
   color: #0f172a;
   background: rgba(255, 255, 255, 0.88);
@@ -180,6 +180,62 @@
   box-shadow: 0 3px 16px rgba(245, 158, 11, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
+.seasonal-greeting-pill[data-festival='republic-day'] {
+  color: #0c4a6e;
+  background: linear-gradient(120deg, #ffedd5 0%, #ffffff 42%, #dcfce7 100%);
+  border-color: rgba(56, 189, 248, 0.4);
+  box-shadow: 0 3px 14px rgba(14, 165, 233, 0.17), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.seasonal-greeting-pill[data-festival='independence-day'] {
+  color: #14532d;
+  background: linear-gradient(120deg, #ffedd5 0%, #ffffff 46%, #bbf7d0 100%);
+  border-color: rgba(22, 163, 74, 0.36);
+  box-shadow: 0 3px 14px rgba(22, 163, 74, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.seasonal-greeting-pill[data-festival='children-day'] {
+  color: #831843;
+  background: linear-gradient(120deg, #fce7f3 0%, #bae6fd 52%, #fef3c7 100%);
+  border-color: rgba(244, 114, 182, 0.38);
+  box-shadow: 0 3px 14px rgba(244, 114, 182, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.seasonal-greeting-pill[data-festival='eid-ul-fitr'] {
+  color: #134e4a;
+  background: linear-gradient(120deg, #ccfbf1 0%, #fef9c3 55%, #fde68a 100%);
+  border-color: rgba(20, 184, 166, 0.36);
+  box-shadow: 0 3px 14px rgba(20, 184, 166, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.seasonal-greeting-pill[data-festival='buddha-purnima'] {
+  color: #4c1d95;
+  background: linear-gradient(120deg, #f3e8ff 0%, #fae8ff 52%, #fce7f3 100%);
+  border-color: rgba(168, 85, 247, 0.34);
+  box-shadow: 0 3px 14px rgba(168, 85, 247, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.seasonal-greeting-pill[data-festival='onam'] {
+  color: #14532d;
+  background: linear-gradient(120deg, #dcfce7 0%, #fef9c3 55%, #fde68a 100%);
+  border-color: rgba(34, 197, 94, 0.34);
+  box-shadow: 0 3px 14px rgba(34, 197, 94, 0.17), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.seasonal-greeting-pill[data-festival='govardhan-puja'] {
+  color: #1a2e05;
+  background: linear-gradient(120deg, #ecfccb 0%, #dcfce7 55%, #fef3c7 100%);
+  border-color: rgba(132, 204, 22, 0.4);
+  box-shadow: 0 3px 14px rgba(132, 204, 22, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.seasonal-greeting-pill[data-festival='bhai-dooj'] {
+  color: #881337;
+  background: linear-gradient(120deg, #ffe4e6 0%, #fecdd3 48%, #fde68a 100%);
+  border-color: rgba(244, 63, 94, 0.32);
+  box-shadow: 0 3px 14px rgba(244, 63, 94, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
 .seasonal-greeting-pill[data-festival='christmas'],
 .seasonal-greeting-pill.christmas-greeting {
   color: #0c4a6e;
@@ -271,6 +327,62 @@ body.dark .seasonal-greeting-pill[data-festival='diwali'] {
   background: linear-gradient(120deg, rgba(120, 53, 15, 0.9) 0%, rgba(180, 83, 9, 0.86) 56%, rgba(217, 119, 6, 0.84) 100%);
   border-color: rgba(253, 230, 138, 0.44);
   box-shadow: 0 3px 18px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='republic-day'] {
+  color: #f0f9ff;
+  background: linear-gradient(120deg, rgba(154, 52, 18, 0.9) 0%, rgba(30, 58, 138, 0.88) 48%, rgba(22, 101, 52, 0.88) 100%);
+  border-color: rgba(125, 211, 252, 0.42);
+  box-shadow: 0 3px 16px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='independence-day'] {
+  color: #f0fdf4;
+  background: linear-gradient(120deg, rgba(154, 52, 18, 0.9) 0%, rgba(22, 101, 52, 0.88) 52%, rgba(21, 94, 117, 0.86) 100%);
+  border-color: rgba(134, 239, 172, 0.42);
+  box-shadow: 0 3px 16px rgba(34, 197, 94, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='children-day'] {
+  color: #fdf2f8;
+  background: linear-gradient(120deg, rgba(131, 24, 67, 0.9) 0%, rgba(30, 64, 175, 0.86) 52%, rgba(180, 83, 9, 0.82) 100%);
+  border-color: rgba(249, 168, 212, 0.42);
+  box-shadow: 0 3px 16px rgba(236, 72, 153, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='eid-ul-fitr'] {
+  color: #ecfeff;
+  background: linear-gradient(120deg, rgba(19, 78, 74, 0.92) 0%, rgba(15, 118, 110, 0.88) 52%, rgba(146, 64, 14, 0.84) 100%);
+  border-color: rgba(94, 234, 212, 0.42);
+  box-shadow: 0 3px 16px rgba(20, 184, 166, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='buddha-purnima'] {
+  color: #faf5ff;
+  background: linear-gradient(120deg, rgba(76, 29, 149, 0.92) 0%, rgba(112, 26, 117, 0.88) 52%, rgba(131, 24, 67, 0.84) 100%);
+  border-color: rgba(216, 180, 254, 0.42);
+  box-shadow: 0 3px 16px rgba(168, 85, 247, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='onam'] {
+  color: #f0fdf4;
+  background: linear-gradient(120deg, rgba(20, 83, 45, 0.92) 0%, rgba(22, 101, 52, 0.88) 52%, rgba(146, 64, 14, 0.84) 100%);
+  border-color: rgba(134, 239, 172, 0.42);
+  box-shadow: 0 3px 16px rgba(34, 197, 94, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='govardhan-puja'] {
+  color: #f7fee7;
+  background: linear-gradient(120deg, rgba(20, 83, 45, 0.92) 0%, rgba(63, 98, 18, 0.88) 52%, rgba(113, 63, 18, 0.84) 100%);
+  border-color: rgba(190, 242, 100, 0.42);
+  box-shadow: 0 3px 16px rgba(132, 204, 22, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.dark .seasonal-greeting-pill[data-festival='bhai-dooj'] {
+  color: #fff1f2;
+  background: linear-gradient(120deg, rgba(136, 19, 55, 0.92) 0%, rgba(154, 52, 18, 0.88) 52%, rgba(180, 83, 9, 0.84) 100%);
+  border-color: rgba(253, 164, 175, 0.42);
+  box-shadow: 0 3px 16px rgba(244, 63, 94, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 body.dark .seasonal-greeting-pill[data-festival='christmas'],
@@ -373,12 +485,20 @@ body.dark .midnight-greeting::after {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 0 24px;
+  padding: 0 18px;
   pointer-events: none;
   box-shadow: none;
 }
 .festival-garland.is-popup {
   padding: 0 10px;
+}
+/* Dashboard headers switch to a compact, edge-to-edge control cluster below
+   900px, leaving no safe top-corner band for hanging charms. The festival
+   canvas accents, greeting and click effects remain active. */
+@media (max-width: 900px) {
+  .festival-garland:not(.is-popup) {
+    display: none;
+  }
 }
 .festival-garland-cluster {
   display: flex;
@@ -408,8 +528,7 @@ body.dark .midnight-greeting::after {
   flex-direction: column;
   align-items: center;
   transform-origin: top center;
-  pointer-events: auto;
-  cursor: pointer;
+  pointer-events: none;
   animation: festivalDropSway 4.2s ease-in-out infinite;
   animation-delay: var(--sway-delay, 0s);
 }
@@ -420,6 +539,8 @@ body.dark .midnight-greeting::after {
   transform: scale(1.18);
 }
 .festival-drop-charm {
+  pointer-events: auto;
+  cursor: pointer;
   transition: transform 0.18s ease, filter 0.18s ease;
 }
 @keyframes festivalDropSwing {
@@ -435,7 +556,7 @@ body.dark .midnight-greeting::after {
   background: linear-gradient(180deg, rgba(251, 191, 36, 0.9), color-mix(in srgb, var(--festival-accent, #dc2626) 75%, transparent));
 }
 .festival-drop-charm {
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
   font-weight: 800;
   color: #f8fafc;
@@ -451,19 +572,31 @@ body.dark .midnight-greeting::after {
 .festival-burst-particle {
   position: fixed;
   z-index: 9999;
-  font-size: 14px;
+  font-size: var(--burst-size, 14px);
   line-height: 1;
+  color: var(--burst-color, #fbbf24);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--burst-color, #fbbf24) 55%, transparent);
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
   transform: translate(-50%, -50%);
-  animation: festivalBurst 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  animation: festivalBurst var(--burst-dur, 680ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 @keyframes festivalBurst {
-  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.15); }
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.58) rotate(0deg); }
+  70% { opacity: 0.92; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.08) rotate(var(--burst-rot, 0deg));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .festival-drop,
+  .festival-drop {
+    animation: none !important;
+  }
   .festival-burst-particle {
+    display: none;
     animation: none !important;
   }
 }
@@ -480,9 +613,15 @@ body.dark .midnight-greeting::after {
   gap: 8px;
 }
 .festival-garland.is-popup .festival-drop {
-  pointer-events: auto;
-  cursor: pointer;
-  padding: 0 3px 4px;
+  padding: 0 2px 4px;
+}
+
+/* The safe-layout garland positions each ornament absolutely inside the
+   reserved top band, so give the otherwise empty fixed layer its measured
+   height for viewport/proximity checks without affecting page layout. */
+.festival-garland.is-popup.is-safe-layout {
+  height: 60px;
+  overflow: visible;
 }
 .festival-garland.is-popup .festival-drop-cord {
   height: var(--drop-len, 24px);
@@ -491,4 +630,151 @@ body.dark .midnight-greeting::after {
   font-size: 16px;
   line-height: 1;
   filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--festival-accent, #dc2626) 45%, transparent));
+}
+
+/* Normal-day Aqua water ripple (only mounted when no festival is active) */
+.aqua-water-ripple {
+  position: fixed;
+  left: var(--aqua-ripple-x, 0);
+  top: var(--aqua-ripple-y, 0);
+  width: var(--aqua-ripple-size, 112px);
+  height: var(--aqua-ripple-size, 112px);
+  margin-left: calc(var(--aqua-ripple-size, 112px) / -2);
+  margin-top: calc(var(--aqua-ripple-size, 112px) / -2);
+  pointer-events: none;
+  z-index: 9998;
+}
+
+.aqua-water-ripple-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.25px solid rgba(6, 182, 212, 0.48);
+  background: transparent;
+  box-shadow: 0 0 4px rgba(34, 211, 238, 0.16);
+  opacity: 0;
+  transform: scale(0.12);
+  transform-origin: center;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: aqua-water-ripple-ring var(--aqua-ripple-duration, 640ms) cubic-bezier(0.16, 0.84, 0.32, 1) forwards;
+  animation-delay: 0ms;
+}
+
+.aqua-water-ripple-ring.is-secondary {
+  border-width: 1px;
+  border-color: rgba(56, 189, 248, 0.34);
+  box-shadow: 0 0 3px rgba(56, 189, 248, 0.12);
+  animation-delay: var(--aqua-ripple-delay, 85ms);
+}
+
+body.dark .aqua-water-ripple-ring {
+  border-color: rgba(34, 211, 238, 0.56);
+  box-shadow: 0 0 5px rgba(34, 211, 238, 0.2);
+}
+
+body.dark .aqua-water-ripple-ring.is-secondary {
+  border-color: rgba(56, 189, 248, 0.42);
+  box-shadow: 0 0 4px rgba(56, 189, 248, 0.16);
+}
+
+@keyframes aqua-water-ripple-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.12);
+  }
+  14% {
+    opacity: 0.62;
+  }
+  55% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aqua-water-ripple {
+    display: none;
+  }
+  .aqua-water-ripple-ring {
+    animation: none;
+  }
+}
+
+/* Normal-day Aqua water ripple — luminous 3-ring droplet */
+.aqua-water-ripple {
+  position: fixed;
+  left: var(--aqua-ripple-x);
+  top: var(--aqua-ripple-y);
+  width: var(--aqua-ripple-size, 168px);
+  height: var(--aqua-ripple-size, 168px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 9999;
+}
+.aqua-water-ripple-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #cffafe 0%, #67e8f9 55%, rgba(6, 182, 212, 0) 100%);
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: aqua-droplet-flash 360ms ease-out both;
+}
+.aqua-water-ripple-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: transparent;
+  border: 2.5px solid #0284c7;
+  box-shadow: 0 0 12px rgba(2, 132, 199, 0.35), inset 0 0 8px rgba(14, 165, 233, 0.18);
+  opacity: 0;
+  transform: scale(0.12);
+  animation: aqua-ripple-ring-expand var(--aqua-ripple-duration, 860ms) cubic-bezier(0.16, 0.84, 0.44, 1) both;
+}
+body.dark .aqua-water-ripple-ring {
+  border-color: #67e8f9;
+  box-shadow: 0 0 14px rgba(6, 182, 212, 0.55), inset 0 0 10px rgba(34, 211, 238, 0.25);
+}
+.aqua-water-ripple-ring.is-secondary {
+  border-color: #0ea5e9;
+  border-width: 2.2px;
+  animation-delay: var(--aqua-ripple-delay, 85ms);
+}
+body.dark .aqua-water-ripple-ring.is-secondary {
+  border-color: #22d3ee;
+}
+.aqua-water-ripple-ring.is-tertiary {
+  border-color: #38bdf8;
+  border-width: 2px;
+  animation-delay: calc(var(--aqua-ripple-delay, 85ms) * 2);
+}
+body.dark .aqua-water-ripple-ring.is-tertiary {
+  border-color: #06b6d4;
+}
+@keyframes aqua-droplet-flash {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.4); }
+  45% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.25); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+}
+@keyframes aqua-ripple-ring-expand {
+  0% { opacity: 0.92; transform: scale(0.12); }
+  65% { opacity: 0.42; }
+  100% { opacity: 0; transform: scale(1); }
+}
+@media (max-width: 460px) {
+  .aqua-water-ripple { width: 120px; height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aqua-water-ripple,
+  .aqua-water-ripple-core,
+  .aqua-water-ripple-ring {
+    animation: none !important;
+    display: none !important;
+  }
 }

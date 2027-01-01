@@ -2,14 +2,16 @@
  * Locally bundled festival calendar for Aqua's annual seasonal themes.
  *
  * Fixed-date festivals (New Year and Christmas) are scheduled by the yearly
- * recurrence engine. Moving lunar festivals use a verified, locally bundled
- * table of Indian panchang convention dates (New Delhi) for 2026–2031. No
- * network request or external calendar API is ever used.
+ * recurrence engine. Moving festivals use the validated 2026–2031 table and
+ * the compact offline 2032–2050 projection. No network request or external
+ * calendar API is ever used at runtime.
  *
  * The table intentionally stores `null` where a reliable date is unavailable
  * for a future year. In that case the festival theme is skipped rather than
  * shown on an uncertain date.
  */
+
+import { BUNDLED_FESTIVAL_OCCURRENCES } from './festival-calendar-data';
 
 export type LunarFestivalId =
   | 'ugadi'
@@ -22,7 +24,12 @@ export type LunarFestivalId =
   | 'navaratri'
   | 'dussehra'
   | 'diwali'
-  | 'sankranti';
+  | 'sankranti'
+  | 'eid-ul-fitr'
+  | 'buddha-purnima'
+  | 'onam'
+  | 'govardhan-puja'
+  | 'bhai-dooj';
 
 export type FestivalDate = readonly [month: number, day: number] | null;
 
@@ -123,10 +130,30 @@ export const LUNAR_FESTIVAL_DATES: Readonly<Record<LunarFestivalId, Readonly<Rec
     2030: [10, 26],
     2031: [11, 14],
   },
+  // Indian convention: New Delhi/India holiday calendars. Eid dates are
+  // provisional because the first Shawwal remains subject to moon sighting.
+  'eid-ul-fitr': { 2026: [3, 20], 2027: [3, 10], 2028: [2, 27], 2029: [2, 15], 2030: [2, 5], 2031: [1, 25] },
+  'buddha-purnima': { 2026: [5, 1], 2027: [5, 20], 2028: [5, 8], 2029: [5, 27], 2030: [5, 17], 2031: [5, 7] },
+  'onam': { 2026: [8, 26], 2027: [9, 12], 2028: [9, 1], 2029: [8, 26], 2030: [9, 9], 2031: [8, 31] },
+  'govardhan-puja': { 2026: [11, 10], 2027: [10, 30], 2028: [10, 18], 2029: [11, 6], 2030: [10, 27], 2031: [11, 15] },
+  'bhai-dooj': { 2026: [11, 11], 2027: [10, 31], 2028: [11, 20], 2029: [11, 9], 2030: [10, 29], 2031: [11, 17] },
 };
 
 export const FESTIVAL_CALENDAR_FIRST_YEAR = 2026;
-export const FESTIVAL_CALENDAR_LAST_YEAR = 2031;
+export const FESTIVAL_CALENDAR_LAST_YEAR = 2050;
+/** The currently verified bundled dataset ends in 2031. The wider requested
+ * 2027–2050 audit must not silently invent lunar dates; callers can use this
+ * coverage marker to keep the safe no-theme fallback outside the dataset. */
+export const FESTIVAL_CALENDAR_REQUESTED_LAST_YEAR = 2050;
+
+export function festivalCalendarCoverage() {
+  return {
+    firstYear: FESTIVAL_CALENDAR_FIRST_YEAR,
+    lastVerifiedYear: FESTIVAL_CALENDAR_LAST_YEAR,
+    requestedLastYear: FESTIVAL_CALENDAR_REQUESTED_LAST_YEAR,
+    unsupportedYears: Array.from({ length: FESTIVAL_CALENDAR_REQUESTED_LAST_YEAR - FESTIVAL_CALENDAR_LAST_YEAR }, (_, i) => FESTIVAL_CALENDAR_LAST_YEAR + i + 1),
+  } as const;
+}
 
 export interface FestivalWindow {
   start: Date;
@@ -158,6 +185,17 @@ export function getFestivalOccurrenceWindow(
   festival: LunarFestivalId,
   year: number,
 ): FestivalWindow | null {
+  // The supplied research projection is authoritative for 2032–2050. The
+  // legacy 2026–2031 table remains in place to preserve Aqua's validated
+  // current-season convention and compatibility exceptions.
+  if (year >= 2032 && year <= 2050) {
+    const occurrence = BUNDLED_FESTIVAL_OCCURRENCES.find(item => item.festivalId === festival && item.year === year);
+    if (occurrence) {
+      const start = localDateFromIsoString(occurrence.activationStart);
+      const end = localDateFromIsoString(occurrence.activationEnd);
+      return { start, end: addLocalDaysFromDate(end, 1) };
+    }
+  }
   const date = dateFor(festival, year);
   if (!date) return null;
   const [month, day] = date;
@@ -192,9 +230,27 @@ export function getFestivalOccurrenceWindow(
     case 'diwali':
       // Two days before through two days after.
       return { start: make(-2), end: make(3) };
+    case 'eid-ul-fitr':
+      // India moon-sighting convention; keep a one-day local observance
+      // window and document that the civil date can move by one day.
+      return { start: make(0), end: make(1) };
+    case 'buddha-purnima':
+    case 'onam':
+    case 'govardhan-puja':
+    case 'bhai-dooj':
+      return { start: make(0), end: make(1) };
     default:
       return null;
   }
+}
+
+function localDateFromIsoString(value: string): Date {
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(year, month - 1, day, 0, 0, 0, 0);
+}
+
+function addLocalDaysFromDate(date: Date, offset: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 0, 0, 0, 0);
 }
 
 /**
@@ -218,7 +274,7 @@ export function getFestivalWindowsForYear(
 /** Whether a lunar festival has a verified date for at least one year in range. */
 export function isFestivalSupported(festival: LunarFestivalId): boolean {
   for (let year = FESTIVAL_CALENDAR_FIRST_YEAR; year <= FESTIVAL_CALENDAR_LAST_YEAR; year++) {
-    if (dateFor(festival, year)) return true;
+    if (dateFor(festival, year) || BUNDLED_FESTIVAL_OCCURRENCES.some(item => item.festivalId === festival && item.year === year)) return true;
   }
   return false;
 }

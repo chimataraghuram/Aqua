@@ -13,15 +13,15 @@ const record = (slug: string, platform: Platform = 'leetcode', language = 'Pytho
 });
 const metadata = (records: SyncRecord[]) => JSON.parse(portfolioMetadata('tester', 'tester/practice', records));
 
-describe('v1.8.0 release contract', () => {
-  it('keeps every browser version and identity aligned with the three-point announcement', () => {
+describe('v2.0.0 local release contract', () => {
+  it('keeps every browser version and identity aligned with one four-point announcement', () => {
     const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
     const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
-    expect(pkg.version).toBe('1.8.0');
+    expect(pkg.version).toBe('2.0.0');
     expect(lock.version).toBe(pkg.version);
     expect(lock.packages[''].version).toBe(pkg.version);
     expect(aquaRelease.version).toBe(pkg.version);
-    expect(aquaRelease.highlights).toHaveLength(3);
+    expect(aquaRelease.highlights).toHaveLength(4);
     for (const name of readdirSync('manifest')) {
       const manifest = JSON.parse(readFileSync(`manifest/${name}`, 'utf8'));
       expect(manifest.version, name).toBe(pkg.version);

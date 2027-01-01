@@ -6,13 +6,13 @@
 
 ### ⚡ Solve More. Code More. Manage Less. ⚡
 
-Aqua is a free, privacy-first browser extension that automatically syncs accepted coding solutions from **LeetCode, GeeksforGeeks, CodeChef, and HackerRank** directly to GitHub.
+Aqua is a free, privacy-first browser extension that automatically syncs accepted coding solutions from **LeetCode, GeeksforGeeks, CodeChef, and HackerRank** (established), plus **Codeforces, NeetCode, TakeUForward, and Code360** (new v2.0 integrations under verification), directly to GitHub.
 
 **Focus on solving problems. Let Aqua handle the organization.**
 
 **Build a structured GitHub coding portfolio, automatically.**
 
-🇮🇳 Built by an Indian student developer.
+✦ 👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data. 🔒&#xFE0E;
 
 Free · Ad-free · Tracker-free · Source-available
 
@@ -32,13 +32,13 @@ Free · Ad-free · Tracker-free · Source-available
 
 </div>
 
-> ⭐ **Release status:** `v1.5.0` is the release candidate under review. Published builds are listed separately on the [Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi) and [GitHub Releases](https://github.com/chimataraghuram/Aqua/releases).
+> ⭐ **Release status:** `v1.5.0` is the published/submitted release baseline. **`v2.0` is currently under development and pending final live verification** (8 platform implementations in progress; TypeScript passing, 11 browser build targets built, 205/207 tests passing in the latest read-only audit; known functional/UI items remain open). Published builds are listed separately on the [Chrome Web Store](https://chromewebstore.google.com/detail/ihemjdjhpfjjmemggbpdpiajijhaonbi) and [GitHub Releases](https://github.com/chimataraghuram/Aqua/releases).
 
 ---
 
 ## What is Aqua?
 
-Aqua by TechBoy is a browser extension for students and developers practising on LeetCode, GeeksforGeeks, CodeChef and HackerRank. It saves accepted solutions to a chosen GitHub repository and branch, organises files, and maintains a coding portfolio with recorded statistics and solution links.
+Aqua by TechBoy is a browser extension for students and developers practising on LeetCode, GeeksforGeeks, CodeChef and HackerRank (established), with new v2.0 integrations for Codeforces, NeetCode, TakeUForward and Code360 undergoing verification. It saves accepted solutions to a chosen GitHub repository and branch, organises files, and maintains a coding portfolio with recorded statistics and solution links.
 
 Connect GitHub, confirm a destination and solve problems. Aqua handles supported accepted submissions directly from your browser, reducing manual copying, file organisation and progress updates. Your solution code remains yours.
 
@@ -165,7 +165,7 @@ On identified unrelated pages, the Privacy Zone popup shows a lock and says **�
 
 ## Features
 
-| Area | Available in the v1.5.0 source |
+| Area | Established (v1.5.0) & new v2.0 capabilities |
 | --- | --- |
 | **Automatic Solution Syncing** | Submitted source is captured on supported routes and uploaded only after a fresh accepted verdict. Recognised existing problems are skipped. |
 | **Repository Organisation** | Platform/problem folders, configurable paths, branch selection, optional problem documentation and optional About updates. |
@@ -181,16 +181,33 @@ These are source capabilities. Build success does not establish live acceptance 
 
 ## Supported Platforms
 
-| Platform | Auto-Sync | Aqua Pill (Syncing & Synced) | Problem `README.md` | Already Solved Detection |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="public/images/platforms/leetcode.png" width="22" height="22" alt="LeetCode" /><br />[**LeetCode**](https://leetcode.com/) | ✅ | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/gfg.png" width="22" height="22" alt="GeeksforGeeks" /><br />[**GeeksforGeeks**](https://www.geeksforgeeks.org/) | ✅ | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/codechef.png" width="22" height="22" alt="CodeChef" /><br />[**CodeChef**](https://www.codechef.com/) | ✅ | ✅ | ✅ | ✅ |
-| <img src="public/images/platforms/hackerrank.png" width="22" height="22" alt="HackerRank" /><br />[**HackerRank**](https://www.hackerrank.com/) | ✅ | ✅ | ✅ | ✅ |
+> **Original 4 platforms** have established support (default repository folders). **New v2.0 integrations** (on-demand folders) are initial implementations undergoing live verification — do not assume full compatibility yet.
+
+| Platform | Status | Auto-Sync | Aqua Pill | Problem `README.md` | Already Solved Detection |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="public/images/platforms/leetcode.png" width="22" height="22" alt="LeetCode" /><br />[**LeetCode**](https://leetcode.com/) | Established (v1.5.0) | ✅ | ✅ Standard pill | ✅ | ✅ |
+| <img src="public/images/platforms/gfg.png" width="22" height="22" alt="GeeksforGeeks" /><br />[**GeeksforGeeks**](https://www.geeksforgeeks.org/) | Established (v1.5.0) | ✅ | ✅ Standard pill | ✅ | ✅ |
+| <img src="public/images/platforms/codechef.png" width="22" height="22" alt="CodeChef" /><br />[**CodeChef**](https://www.codechef.com/) | Established (v1.5.0) | ✅ | ✅ Standard pill | ✅ | ✅ |
+| <img src="public/images/platforms/hackerrank.png" width="22" height="22" alt="HackerRank" /><br />[**HackerRank**](https://www.hackerrank.com/) | Established (v1.5.0) | ✅ | ✅ Standard pill | ✅ | ✅ |
+| <img src="public/images/platforms/codeforces.png" width="22" height="22" alt="Codeforces" /><br />[**Codeforces**](https://codeforces.com/) | 🚧 v2.0 (under verification) | 🚧 Complete functional verification pending | ⭕ Circular pill implemented | 🚧 | 🚧 |
+| <img src="public/images/platforms/neetcode.png" width="22" height="22" alt="NeetCode" /><br />[**NeetCode**](https://neetcode.io/) | 🚧 v2.0 (under verification) | ✅ Sync working | 🚧 Pill UI consistency pending | 🚧 | 🚧 Pending |
+| <img src="public/images/platforms/takeuforward.png" width="22" height="22" alt="TakeUForward" /><br />[**TakeUForward**](https://takeuforward.org/) | 🚧 v2.0 (under verification) | ✅ Syncing & Synced working | 🚧 Pill UI consistency pending | 🚧 | 🚧 Immediate detection pending |
+| <img src="public/images/platforms/code360.png" width="22" height="22" alt="Code360" /><br />[**Code360**](https://www.naukri.com/code360) | 🚧 v2.0 (under verification) | ✅ Syncing & Synced working (MCQs excluded) | 🚧 Pill UI consistency pending | 🚧 | ✅ Working |
+
+**Platform notes (v2.0 development):**
+- **Codeforces:** Uses a dedicated **circular Aqua pill** design. Initial support targets regular practice problemset routes (`/problemset/problem/...` and `/problemset/submit`) with verdict tracking on `/problemset/status`. Live contests, virtual participation, and Gym submissions are not yet covered by a completed contest-aware sync engine.
+- **On-demand folders:** New v2.0 platforms (`Codeforces`, `NeetCode`, `TakeUForward`, `Code360`) do not create empty repository folders until the first verified accepted solution is written.
+- **Independent project:** Aqua is not affiliated with, endorsed by, or officially connected to LeetCode, GeeksforGeeks, CodeChef, HackerRank, Codeforces, NeetCode, TakeUForward, or Code360.
 
 The Aqua sync pill scales down in narrow browser windows. On LeetCode it stays in the Code header when there’s room and moves to the upper right if the header is too narrow or offscreen.
 
-The popup shows connection and repository setup, the streak and progress dashboard, or Privacy Zone as appropriate. GitHub verification and sync results can appear in browser notifications. The Aqua, welcome, and goodbye pages offer Light and Dark controls. The UI uses labelled controls, live status announcements for changing state, and reduced-motion handling for some animations. The maintainer reports manual accessibility and dark-mode checks. [Popup](src/frontend/popup/main.tsx) · [Aqua page](src/frontend/options/main.tsx) · [UI styles](src/frontend/popup/style.css)
+The popup shows connection and repository setup, the streak and progress dashboard, or Privacy Zone as appropriate. GitHub verification and sync results can appear in browser notifications. The Aqua, welcome, and goodbye pages offer Light and Dark controls. The UI uses labelled controls, live status announcements for changing state, and reduced-motion handling for some animations. The maintainer reports manual accessibility and dark-mode checks.
+
+<p>
+  <a href="src/frontend/popup/main.tsx"><img src="https://img.shields.io/badge/Popup-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Popup" /></a>
+  <a href="src/frontend/options/main.tsx"><img src="https://img.shields.io/badge/Aqua_Page-2563EB?style=for-the-badge&logo=react&logoColor=white" alt="Aqua page" /></a>
+  <a href="src/frontend/popup/style.css"><img src="https://img.shields.io/badge/UI_Styles-334155?style=for-the-badge&logo=css3&logoColor=white" alt="UI styles" /></a>
+</p>
 
 ---
 
@@ -214,7 +231,7 @@ Review the complete [Privacy & Security disclosures](#privacy--security) and [Gi
 
 ## Your Coding Portfolio
 
-The current implementation generates a personalised header, coding overview cards, platform statistics, difficulty distribution, language statistics, activity heatmap, current and longest streaks, milestones, recently solved problems and expandable problem catalogues. Existing graphics use locally generated SVG files under `.aqua/`; native links and expandable navigation remain functional. The complete user-repository README redesign is deferred to v2.0; v1.5.0 preserves the current generator and focuses on stability.
+The current v2.0 implementation generates a nine-section user-repository README with dual-theme (light/dark) SVG assets under `.aqua/`, coding overview cards, platform statistics (default 4 platforms plus active v2.0 platforms), difficulty distribution, language statistics, activity heatmap, current and longest streaks, milestones, recently solved problems, paginated expandable problem catalogues, and a self-contained footer without external badge services. Final live GitHub rendering verification is still pending.
 
 Aqua organises accepted code into platform/problem folders and maintains the linked branch's README. Linking an existing repository can organise identifiable legacy files; unrelated files stay in place.
 
@@ -228,7 +245,7 @@ Repository recovery validates the destination. Pending solutions remain tied to 
 
 ![Recorded overview and platform statistics in the maintainer's actual GitHub-rendered portfolio](assets/screenshots/v1.5.0/portfolio-overview.jpg)
 
-The portfolio includes native expandable catalogues and browser Find. Interactive search, dropdown filters and static pagination for very large histories are not implemented. This capture shows recorded data from the existing portfolio; earlier illustrations remain in the [historical screenshot collection](assets/screenshots/).
+The portfolio includes native expandable catalogues, static byte-budgeted pagination for large histories (`128 KiB` per page in `src/shared/catalog-generator.ts`), and browser Find. Interactive search and dropdown filters are not supported in static GitHub Markdown. This capture shows recorded data from the existing portfolio; earlier illustrations remain in the [historical screenshot collection](assets/screenshots/).
 
 Platform indexes and optional problem documentation link to saved code. Normal maintenance regenerates managed README, metadata and visual assets, skipping unchanged content. Repairs only match files Aqua can identify; missing historical dates and difficulty remain unknown. Eligible commits can contribute under [GitHub's rules](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions), with no guarantee of contributions or employment.
 
@@ -237,7 +254,7 @@ Platform indexes and optional problem documentation link to saved code. Normal m
 ## Privacy & Security
 
 > ⭐ **Your GitHub credentials stay in your browser and are sent only to GitHub.** <br />
-> ⭐ **👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data**
+> ✦ **👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data. 🔒&#xFE0E;**
 
 - Aqua reads submitted code on supported problem pages and uploads accepted solutions and available problem metadata directly to GitHub. On LeetCode and HackerRank, it can also read the source-code field in the submission request.
 - No developer-operated backend, analytics, advertising trackers or telemetry; the developer does not receive or sell user data.
@@ -315,7 +332,13 @@ For browser-specific steps:
 
 ## Documentation & Support
 
-[TechBoy website](https://techboy.bbroot.com/) · [Aqua product page](https://techboy.bbroot.com/aqua/) · [Online documentation](https://techboy.bbroot.com/aqua/docs) · [Website privacy overview](https://techboy.bbroot.com/aqua/privacy) · [Online support](https://techboy.bbroot.com/aqua/support)
+<p>
+  <a href="https://techboy.bbroot.com/"><img src="https://img.shields.io/badge/TechBoy_Website-0F172A?style=for-the-badge&logo=googlechrome&logoColor=white" alt="TechBoy website" /></a>
+  <a href="https://techboy.bbroot.com/aqua/"><img src="https://img.shields.io/badge/Aqua_Product_Page-0EA5E9?style=for-the-badge&logo=rocket&logoColor=white" alt="Aqua product page" /></a>
+  <a href="https://techboy.bbroot.com/aqua/docs"><img src="https://img.shields.io/badge/Online_Docs-2563EB?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Online documentation" /></a>
+  <a href="https://techboy.bbroot.com/aqua/privacy"><img src="https://img.shields.io/badge/Privacy_Overview-16A34A?style=for-the-badge&logo=shield&logoColor=white" alt="Website privacy overview" /></a>
+  <a href="https://techboy.bbroot.com/aqua/support"><img src="https://img.shields.io/badge/Online_Support-7C3AED?style=for-the-badge&logo=helpdesk&logoColor=white" alt="Online support" /></a>
+</p>
 
 Product email: [techboy02a@gmail.com](mailto:techboy02a@gmail.com). Keep credentials, verification codes and private code out of public reports.
 
@@ -418,14 +441,15 @@ If Aqua makes your coding journey easier, consider giving this repository a **�
 - **Share your ideas:** Found a bug, have a suggestion, or want a new feature? [Open a GitHub Issue](https://github.com/chimataraghuram/Aqua/issues).
 - **Build with us:** Improve the code, documentation, or platform integrations by submitting a [Pull Request](https://github.com/chimataraghuram/Aqua/pulls). Read our [Contribution Guidelines](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) to get started.
 
-### Contributors
+<h3 align="center">Thanks to all contributors ❤️</h3>
 
-<a href="https://github.com/chimataraghuram/Aqua/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=chimataraghuram/Aqua" alt="Contributors" />
-</a>
-
-<sub>`Owner / Developer`</sub><br />
-<sub>**[@chimataraghuram](https://github.com/chimataraghuram)**</sub>
+<!-- AQUA-CONTRIBUTORS:START -->
+<p align="center">
+  <a href="https://github.com/chimataraghuram"><img src="assets/contributors/chimataraghuram.png" width="80" height="80" alt="chimataraghuram" /></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://github.com/techboy02a"><img src="assets/contributors/techboy02a.png" width="80" height="80" alt="techboy02a" /></a><br />
+  <a href="https://github.com/chimataraghuram"><sub><strong>@chimataraghuram</strong></sub></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://github.com/techboy02a"><sub><strong>@techboy02a (TechBoy)</strong></sub></a><br />
+  <sub><code>Owner / Developer</code></sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<sub><code>Contributor</code></sub>
+</p>
+<!-- AQUA-CONTRIBUTORS:END -->
 
 <p align="center"><strong>Learn. Build. Contribute. Grow.</strong></p>
 
@@ -448,7 +472,7 @@ The license restricts redistribution and carries no claim of OSI approval.
 - Unauthorized distribution of modified or rebranded editions.
 
 ### Independent Project
-Aqua is an independently developed browser extension and is not officially affiliated with, endorsed by, or sponsored by GitHub, LeetCode, GeeksforGeeks, CodeChef, HackerRank, or their respective organizations.
+Aqua is an independently developed browser extension and is not officially affiliated with, endorsed by, or sponsored by GitHub, LeetCode, GeeksforGeeks, CodeChef, HackerRank, Codeforces, NeetCode, TakeUForward, Code360, or their respective organizations.
 
 [Versions previously distributed under MIT](https://github.com/chimataraghuram/Aqua/blob/b1286cd7d49e80254007eedffb2bcf31f651129f/LICENSE) retain their original permissions. Third-party components retain their own licenses.
 
@@ -464,7 +488,7 @@ See [Disclaimer](docs/disclaimer.md) and [Third-Party Notices](docs/third-party-
 
 ### CHIMATA RAGHURAM (TechBoy)
 
-*🇮🇳 Built by an Indian student developer — A student never wants your data.*
+*✦ 👨‍💻 Built by an <img src="https://flagcdn.com/w20/in.png" width="16" alt="India" /> Indian student developer — A student never wants your data. 🔒&#xFE0E;*
 
 <table>
   <tr>

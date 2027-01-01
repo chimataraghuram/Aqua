@@ -1,0 +1,27 @@
+{
+  "permissions": [
+    "alarms",
+    "storage",
+    "notifications",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://leetcode.com/*",
+    "https://www.leetcode.com/*",
+    "https://www.geeksforgeeks.org/*",
+    "https://practice.geeksforgeeks.org/*",
+    "https://www.codechef.com/*",
+    "https://www.hackerrank.com/*",
+    "https://codeforces.com/*",
+    "https://neetcode.io/*",
+    "https://takeuforward.org/*",
+    "https://www.takeuforward.org/*",
+    "https://www.naukri.com/*",
+    "https://naukri.com/*",
+    "https://code360.com/*",
+    "https://www.code360.com/*",
+    "https://www.interviewbit.com/*",
+    "https://api.github.com/*",
+    "https://github.com/*"
+  ]
+}

@@ -1,5 +1,6 @@
 import type { WinterVariant } from './config';
 import { clamp, mulberry32, TWO_PI } from './scene-shared';
+import { drawFestivalTopGarland } from './seasonal/top-garland';
 import type { FestivalId, SeasonalEvent } from './seasonal/types';
 
 type Dispose = () => void;
@@ -268,11 +269,18 @@ function drawKite(ctx: CanvasRenderingContext2D, k: Kite, time: number, dark: bo
   ctx.restore();
 }
 
-function drawCrescent(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, angle: number) {
+function drawCrescent(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  angle: number,
+  color = 'rgba(224, 231, 255, 0.72)',
+) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  ctx.fillStyle = 'rgba(224, 231, 255, 0.72)';
+  ctx.fillStyle = color;
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, TWO_PI);
   ctx.fill();
@@ -570,6 +578,633 @@ function drawModak(ctx: CanvasRenderingContext2D, x: number, y: number, r: numbe
   ctx.restore();
 }
 
+function drawJasmineToran(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  time: number,
+  variant: WinterVariant,
+) {
+  const swags = variant === 'popup' ? 2 : Math.max(2, Math.min(5, Math.round(width / 300)));
+  const span = width / swags;
+  const sag = clamp(height * 0.032, 13, 26);
+  const step = 18;
+  ctx.save();
+  ctx.globalAlpha = 0.86;
+  for (let s = 0; s < swags; s++) {
+    const x0 = s * span;
+    const x1 = Math.min(width, (s + 1) * span);
+    ctx.strokeStyle = 'rgba(180, 83, 9, 0.36)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = x0; x <= x1; x += 4) {
+      const t = (x - x0) / Math.max(1, x1 - x0);
+      const y = Math.sin(Math.PI * t) * sag + 3 + Math.sin(time * 1.05 + x * 0.04) * 0.55;
+      if (x === x0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    let index = 0;
+    for (let x = x0 + 9; x < x1 - 4; x += step) {
+      const t = (x - x0) / Math.max(1, x1 - x0);
+      const y = Math.sin(Math.PI * t) * sag + 6 + Math.sin(time * 1.05 + x * 0.04) * 0.55;
+      ctx.save();
+      if (index % 2 === 0) {
+        ctx.globalAlpha = 0.7;
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath();
+        ctx.ellipse(x - 4, y + 3, 4.8, 1.7, -0.62, 0, TWO_PI);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(x + 4, y + 4, 4.4, 1.6, 0.68, 0, TWO_PI);
+        ctx.fill();
+      }
+      const px = x + (index % 3 === 0 ? 2.5 : 0);
+      const py = y - 1;
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = '#fffdf5';
+      for (let p = 0; p < 5; p++) {
+        const a = (p / 5) * TWO_PI + index * 0.37;
+        ctx.beginPath();
+        ctx.ellipse(px + Math.cos(a) * 2.5, py + Math.sin(a) * 2.5, 2.35, 1.5, a, 0, TWO_PI);
+        ctx.fill();
+      }
+      ctx.fillStyle = index % 4 === 0 ? '#fbbf24' : '#fde68a';
+      ctx.beginPath();
+      ctx.arc(px, py, 1.45, 0, TWO_PI);
+      ctx.fill();
+      if (index % 4 === 2) {
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.ellipse(px + 1, py + 5.5, 3.2, 2.2, 0.4, 0, TWO_PI);
+        ctx.fill();
+      }
+      ctx.restore();
+      index++;
+    }
+  }
+  ctx.restore();
+}
+
+function drawBowEmblem(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  angle: number,
+  alpha: number,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.globalAlpha *= alpha;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  ctx.strokeStyle = '#b45309';
+  ctx.lineWidth = Math.max(1.4, size * 0.14);
+  ctx.beginPath();
+  ctx.moveTo(-size, -size * 0.24);
+  ctx.quadraticCurveTo(-size * 0.46, -size * 0.95, 0, 0);
+  ctx.quadraticCurveTo(size * 0.46, -size * 0.95, size, -size * 0.24);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(120, 53, 15, 0.55)';
+  ctx.lineWidth = Math.max(0.7, size * 0.06);
+  ctx.beginPath();
+  ctx.moveTo(-size, -size * 0.24);
+  ctx.lineTo(0, size * 0.72);
+  ctx.lineTo(size, -size * 0.24);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#d97706';
+  ctx.lineWidth = Math.max(1.1, size * 0.1);
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.82, size * 0.58);
+  ctx.lineTo(size * 0.82, -size * 0.52);
+  ctx.stroke();
+
+  ctx.fillStyle = '#f59e0b';
+  ctx.beginPath();
+  ctx.moveTo(size * 0.98, -size * 0.66);
+  ctx.lineTo(size * 0.66, -size * 0.5);
+  ctx.lineTo(size * 0.84, -size * 0.22);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = Math.max(0.8, size * 0.07);
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.78, size * 0.56);
+  ctx.lineTo(-size * 0.98, size * 0.48);
+  ctx.moveTo(-size * 0.78, size * 0.56);
+  ctx.lineTo(-size * 0.94, size * 0.72);
+  ctx.stroke();
+
+  ctx.fillStyle = '#fef3c7';
+  ctx.beginPath();
+  ctx.arc(0, 0, size * 0.22, 0, TWO_PI);
+  ctx.fill();
+  ctx.fillStyle = '#f97316';
+  ctx.beginPath();
+  ctx.arc(0, 0, size * 0.1, 0, TWO_PI);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawDandiyaPair(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  angle: number,
+  time: number,
+  alpha: number,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle + Math.sin(time * 1.25 + x) * 0.025);
+  ctx.globalAlpha *= alpha;
+  ctx.lineCap = 'round';
+  const drawStick = (lean: number, color: string, accent: string) => {
+    ctx.save();
+    ctx.rotate(lean);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(2.4, size * 0.34);
+    ctx.beginPath();
+    ctx.moveTo(0, size * 0.45);
+    ctx.lineTo(0, -size * 1.65);
+    ctx.stroke();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = Math.max(1.3, size * 0.18);
+    for (const t of [0.32, 0.68, 1.04]) {
+      const bandY = size * 0.45 - t * size * 2.1;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.17, bandY);
+      ctx.lineTo(size * 0.17, bandY);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.arc(0, -size * 1.78, size * 0.21, 0, TWO_PI);
+    ctx.fill();
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.arc(0, -size * 1.78, size * 0.1, 0, TWO_PI);
+    ctx.fill();
+    ctx.restore();
+  };
+  drawStick(-0.46, '#e11d48', '#fbbf24');
+  drawStick(0.46, '#2563eb', '#fde68a');
+  ctx.restore();
+}
+
+function drawDussehraToran(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  time: number,
+  variant: WinterVariant,
+) {
+  const swags = variant === 'popup' ? 2 : Math.max(2, Math.min(5, Math.round(width / 300)));
+  const span = width / swags;
+  const sag = clamp(height * 0.038, 15, 29);
+  const step = 16;
+  ctx.save();
+  ctx.globalAlpha = 0.88;
+  for (let s = 0; s < swags; s++) {
+    const x0 = s * span;
+    const x1 = Math.min(width, (s + 1) * span);
+    ctx.strokeStyle = 'rgba(146, 64, 14, 0.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = x0; x <= x1; x += 4) {
+      const t = (x - x0) / Math.max(1, x1 - x0);
+      const y = Math.sin(Math.PI * t) * sag + 3 + Math.sin(time * 0.95 + x * 0.035) * 0.5;
+      if (x === x0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    let index = 0;
+    for (let x = x0 + 9; x < x1 - 3; x += step) {
+      const t = (x - x0) / Math.max(1, x1 - x0);
+      const y = Math.sin(Math.PI * t) * sag + 5 + Math.sin(time * 0.95 + x * 0.035) * 0.5;
+      ctx.save();
+      if (index % 3 === 0) {
+        ctx.globalAlpha = 0.68;
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath();
+        ctx.ellipse(x + 4, y + 4, 4.8, 1.7, 0.58, 0, TWO_PI);
+        ctx.fill();
+      }
+      if (index % 2 === 0) {
+        const petal = index % 4 === 0 ? '#fb923c' : '#f59e0b';
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = petal;
+        for (let p = 0; p < 6; p++) {
+          const a = (p / 6) * TWO_PI;
+          ctx.beginPath();
+          ctx.arc(x + Math.cos(a) * 3.1, y + 1 + Math.sin(a) * 3.1, 2.1, 0, TWO_PI);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath();
+        ctx.arc(x, y + 1, 1.7, 0, TWO_PI);
+        ctx.fill();
+      }
+      if (index % 3 === 1) {
+        ctx.globalAlpha = 0.78;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, y + 3);
+        ctx.lineTo(x + Math.sin(time * 1.1 + x) * 0.9, y + 10);
+        ctx.stroke();
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(x + Math.sin(time * 1.1 + x) * 0.9, y + 11, 1.7, 0, TWO_PI);
+        ctx.fill();
+      }
+      ctx.restore();
+      index++;
+    }
+  }
+  ctx.restore();
+}
+
+function drawVictoryTorch(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  time: number,
+  alpha: number,
+) {
+  const flicker = 0.86 + 0.14 * Math.sin(time * 5.6 + x * 0.3);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha *= alpha;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#92400e';
+  ctx.lineWidth = Math.max(2.4, size * 0.26);
+  ctx.beginPath();
+  ctx.moveTo(0, size * 1.45);
+  ctx.lineTo(0, size * 0.28);
+  ctx.stroke();
+  ctx.fillStyle = '#b45309';
+  ctx.beginPath();
+  ctx.ellipse(0, size * 0.2, size * 0.5, size * 0.22, 0, 0, TWO_PI);
+  ctx.fill();
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath();
+  ctx.ellipse(0, size * 0.13, size * 0.38, size * 0.11, 0, 0, TWO_PI);
+  ctx.fill();
+
+  const tip = -size * (1.1 + flicker * 0.28);
+  const flame = ctx.createLinearGradient(0, tip, 0, size * 0.15);
+  flame.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+  flame.addColorStop(0.55, 'rgba(251, 146, 60, 0.9)');
+  flame.addColorStop(1, 'rgba(239, 68, 68, 0.48)');
+  ctx.fillStyle = flame;
+  ctx.beginPath();
+  ctx.moveTo(0, tip);
+  ctx.quadraticCurveTo(size * 0.46, -size * 0.35, size * 0.24, size * 0.12);
+  ctx.quadraticCurveTo(0, size * 0.25, -size * 0.24, size * 0.12);
+  ctx.quadraticCurveTo(-size * 0.46, -size * 0.35, 0, tip);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(254, 249, 195, 0.72)';
+  ctx.beginPath();
+  ctx.ellipse(0, -size * 0.18, size * 0.11, size * 0.46, 0, 0, TWO_PI);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawTricolorBunting(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  time: number,
+  variant: WinterVariant,
+  tone: 'republic' | 'independence',
+) {
+  const isPopup = variant === 'popup';
+  const swags = isPopup ? 2 : Math.max(2, Math.min(5, Math.round(width / 320)));
+  const span = width / swags;
+  const sag = isPopup ? 12 : clamp(height * 0.03, 12, 24);
+  // Keep the bunting anchored along the top edge on both surfaces so every
+  // festival shares the same top-decoration language in the popup as well.
+  const baseY = 2;
+  const colors = tone === 'republic'
+    ? ['#f97316', '#f8fafc', '#16a34a', '#38bdf8']
+    : ['#f97316', '#f8fafc', '#16a34a', '#fbbf24'];
+  ctx.save();
+  for (let s = 0; s < swags; s++) {
+    const x0 = s * span;
+    const x1 = Math.min(width, (s + 1) * span);
+    ctx.strokeStyle = 'rgba(100, 116, 139, 0.38)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = x0; x <= x1; x += 4) {
+      const t = (x - x0) / Math.max(1, x1 - x0);
+      const y = Math.sin(Math.PI * t) * sag + baseY + Math.sin(time * 0.9 + x * 0.03) * 0.4;
+      if (x === x0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    let index = 0;
+    for (let x = x0 + 14; x < x1 - 8; x += 26) {
+      const t = (x - x0) / Math.max(1, x1 - x0);
+      const y = Math.sin(Math.PI * t) * sag + baseY;
+      const color = colors[index % colors.length];
+      ctx.globalAlpha = isPopup ? 0.8 : 0.72;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x - 7, y);
+      ctx.lineTo(x + 7, y);
+      ctx.lineTo(x + Math.sin(time * 1.1 + x * 0.05) * 1.2, y + 12);
+      ctx.closePath();
+      ctx.fill();
+      if (color === '#f8fafc') {
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      }
+      index += 1;
+    }
+  }
+  ctx.restore();
+}
+
+function drawEidLanterns(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  time: number,
+  variant: WinterVariant,
+) {
+  const drawLantern = (
+    x: number,
+    y: number,
+    scale: number,
+    alpha: number,
+    glow: boolean,
+  ) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+    if (glow) {
+      const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
+      halo.addColorStop(0, 'rgba(253, 224, 71, 0.36)');
+      halo.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, 32, 0, TWO_PI);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 8.5, 11, 0, 0, TWO_PI);
+    ctx.fill();
+    ctx.fillStyle = '#14b8a6';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 5.2, 7.4, 0, 0, TWO_PI);
+    ctx.fill();
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(-6, -13, 12, 3);
+    ctx.fillRect(-5, 10, 10, 3);
+    ctx.strokeStyle = 'rgba(20, 184, 166, 0.6)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(0, -16, 2.8, Math.PI, TWO_PI);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  if (variant === 'popup') {
+    const y = height - 62;
+    const bob = Math.sin(time * 1.05) * 1.4;
+    drawLantern(34, y + bob, 1.05, 0.82, true);
+    drawLantern(width - 34, y - bob, 1.05, 0.82, true);
+    const moonR = clamp(width * 0.03, 11, 17);
+    drawCrescent(ctx, width / 2, height - 66, moonR, -0.2 + Math.sin(time * 0.3) * 0.04, 'rgba(253, 230, 138, 0.8)');
+    return;
+  }
+
+  const inset = 28;
+  const positions: Array<[number, number]> = [[inset, 0], [width - inset, 1]];
+  for (const [x, phase] of positions) {
+    const sway = Math.sin(time * 1.05 + phase * 1.6) * 2.2;
+    ctx.save();
+    ctx.globalAlpha = 0.8;
+    ctx.strokeStyle = 'rgba(20, 184, 166, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + sway, 2);
+    ctx.lineTo(x + sway * 0.5, 24);
+    ctx.stroke();
+    ctx.restore();
+    drawLantern(x + sway * 0.5, 36, 1, 0.8, false);
+  }
+  const moonR = clamp(width * 0.024, 12, 22);
+  drawCrescent(ctx, width * 0.13, height * 0.22, moonR, -0.25, 'rgba(253, 230, 138, 0.68)');
+  drawCrescent(ctx, width * 0.87, height * 0.3, moonR * 0.8, 0.28, 'rgba(253, 230, 138, 0.58)');
+}
+
+function drawLotus(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  alpha: number,
+  time: number,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha *= alpha;
+  ctx.rotate(Math.sin(time * 0.7 + x * 0.02) * 0.03);
+  const petals = 7;
+  for (let i = 0; i < petals; i += 1) {
+    const a = -Math.PI * 0.92 + (i / (petals - 1)) * Math.PI * 0.84;
+    const cx = Math.cos(a) * size * 0.52;
+    const cy = Math.sin(a) * size * 0.52;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(a + Math.PI / 2);
+    ctx.fillStyle = i % 2 === 0 ? '#e879f9' : '#f0abfc';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size * 0.22, size * 0.54, 0, 0, TWO_PI);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle = '#fde68a';
+  ctx.beginPath();
+  ctx.arc(0, -size * 0.18, size * 0.24, 0, TWO_PI);
+  ctx.fill();
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath();
+  ctx.arc(0, -size * 0.18, size * 0.12, 0, TWO_PI);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPookalam(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  alpha: number,
+  time: number,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha *= alpha;
+  ctx.rotate(time * 0.04);
+  const rings: Array<[number, string, number]> = [
+    [1, '#f97316', 14],
+    [0.74, '#facc15', 10],
+    [0.5, '#22c55e', 8],
+  ];
+  for (const [scale, color, petals] of rings) {
+    for (let i = 0; i < petals; i += 1) {
+      const a = (i / petals) * TWO_PI;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(
+        Math.cos(a) * radius * scale * 0.74,
+        Math.sin(a) * radius * scale * 0.74,
+        radius * scale * 0.2,
+        radius * scale * 0.08,
+        a,
+        0,
+        TWO_PI,
+      );
+      ctx.fill();
+    }
+  }
+  ctx.fillStyle = '#fb7185';
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.16, 0, TWO_PI);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawGovardhanHills(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  time: number,
+  variant: WinterVariant,
+) {
+  const span = Math.min(width * (variant === 'popup' ? 0.34 : 0.24), variant === 'popup' ? 120 : 220);
+  const layers: Array<[number, string, number]> = [
+    [0.38, 'rgba(74, 222, 128, 0.16)', 0.9],
+    [0.27, 'rgba(163, 230, 53, 0.18)', 1.2],
+    [0.17, 'rgba(250, 204, 21, 0.16)', 1.5],
+  ];
+  const drawSide = (originX: number, dir: 1 | -1) => {
+    ctx.save();
+    ctx.translate(originX, height);
+    ctx.scale(dir, 1);
+    for (const [hScale, color, sway] of layers) {
+      const hillHeight = clamp(height * hScale, 42, 170);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(
+        span * 0.22,
+        -hillHeight * 0.86,
+        span * 0.62 + Math.sin(time * 0.35 + sway) * 2,
+        -hillHeight,
+        span,
+        0,
+      );
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+  drawSide(0, 1);
+  drawSide(width, -1);
+}
+
+function drawBalloons(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  time: number,
+  variant: WinterVariant,
+) {
+  const scale = variant === 'popup' ? 0.72 : 1;
+  const colors = ['#f472b6', '#38bdf8', '#facc15', '#4ade80'];
+  const anchors: Array<[number, number, number]> = [
+    [variant === 'popup' ? 24 : 38, height * 0.7, 0],
+    [variant === 'popup' ? 42 : 66, height * 0.8, 1],
+    [width - (variant === 'popup' ? 24 : 38), height * 0.68, 2],
+    [width - (variant === 'popup' ? 42 : 66), height * 0.78, 3],
+  ];
+  ctx.save();
+  for (const [x, y, i] of anchors) {
+    const bob = Math.sin(time * 1.2 + i * 1.3) * 4;
+    ctx.save();
+    ctx.translate(x, y + bob);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = 0.72;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(0, 14);
+    ctx.quadraticCurveTo(6, 28, -2, 42);
+    ctx.stroke();
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 11, 14.5, 0, 0, TWO_PI);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-3.4, -5, 2.6, 4, -0.4, 0, TWO_PI);
+    ctx.fill();
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.beginPath();
+    ctx.moveTo(-3, 14);
+    ctx.lineTo(3, 14);
+    ctx.lineTo(0, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawBhaiDoojTilak(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  alpha: number,
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha *= alpha;
+  ctx.strokeStyle = '#e11d48';
+  ctx.lineWidth = Math.max(1.4, size * 0.16);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, -size * 0.12, size * 0.52, 0.16 * Math.PI, 0.84 * Math.PI);
+  ctx.stroke();
+  ctx.fillStyle = '#facc15';
+  ctx.beginPath();
+  ctx.arc(0, size * 0.06, size * 0.22, 0, TWO_PI);
+  ctx.fill();
+  ctx.fillStyle = '#e11d48';
+  ctx.beginPath();
+  ctx.arc(0, size * 0.06, size * 0.09, 0, TWO_PI);
+  ctx.fill();
+  ctx.restore();
+}
+
 function createRuntime(festival: FestivalId, variant: WinterVariant, width: number, height: number, reduced: boolean): ThemeRuntime {
   const rng = mulberry32(
     festival.split('').reduce((acc, char) => (acc * 31 + char.charCodeAt(0)) >>> 0, 7) + (variant === 'popup' ? 91 : 17),
@@ -805,6 +1440,42 @@ function createRuntime(festival: FestivalId, variant: WinterVariant, width: numb
       }
       break;
     }
+    case 'republic-day':
+    case 'independence-day':
+    case 'children-day':
+    case 'eid-ul-fitr':
+    case 'buddha-purnima':
+    case 'onam':
+    case 'govardhan-puja':
+    case 'bhai-dooj': {
+      // Restrained accent field for the v2.0 additions. Each festival keeps
+      // its own palette, faller mix and corner motifs while the garland
+      // registry supplies the identity ornaments.
+      const palettes: Record<string, readonly string[]> = {
+        'republic-day': ['#ff9933', '#f8fafc', '#138808', '#38bdf8'],
+        'independence-day': ['#ff9933', '#f8fafc', '#138808', '#fbbf24'],
+        'children-day': ['#f472b6', '#38bdf8', '#facc15', '#4ade80'],
+        'eid-ul-fitr': ['#2dd4bf', '#facc15', '#fde68a'],
+        'buddha-purnima': ['#c084fc', '#f0abfc', '#fbcfe8'],
+        onam: ['#4ade80', '#facc15', '#fb923c'],
+        'govardhan-puja': ['#4ade80', '#a3e635', '#facc15'],
+        'bhai-dooj': ['#fb7185', '#f59e0b', '#fde68a'],
+      };
+      const palette = palettes[festival] ?? ['#4ade80', '#facc15', '#38bdf8'];
+      const petalMix = festival === 'onam' || festival === 'buddha-purnima' || festival === 'bhai-dooj' || festival === 'children-day';
+      const n = count(38, 11, 50);
+      for (let i = 0; i < n; i++) {
+        addFaller({
+          shape: i % 4 === 0 ? 'spark' : petalMix && i % 2 === 0 ? 'petal' : 'glow',
+          color: pick(palette, rng),
+          size: 1.8 + rng() * 2.4,
+          vy: 4 + rng() * 9,
+          vx: -4 + rng() * 8,
+          alpha: 0.32 + rng() * 0.36,
+        });
+      }
+      break;
+    }
     default:
       break;
   }
@@ -998,6 +1669,18 @@ export function createFestivalScene(
     if (reducedHidden()) return;
 
     // Background motif layers drawn before particles so text stays legible.
+    // Every festival without a dedicated toran/bunting gets the shared
+    // full-width top swag so top decoration coverage is consistent.
+    // On the dashboard ('page'), scroll the horizontal top garland away with
+    // the navbar while keeping the left/right hanging bells and ambient layers fixed.
+    const topScrollY = variant !== 'popup' ? (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0) : 0;
+    if (topScrollY < 200) {
+      ctx.save();
+      if (topScrollY) ctx.translate(0, -topScrollY);
+      drawFestivalTopGarland(ctx, festival, width, height, time, variant);
+      ctx.restore();
+    }
+
     if (festival === 'sankranti') {
       // subtle rangoli-like corner dots
       ctx.save();
@@ -1045,18 +1728,86 @@ export function createFestivalScene(
       }
     }
 
-    if (festival === 'ugadi') {
+    if (festival === 'ugadi' && topScrollY < 200) {
+      ctx.save();
+      if (topScrollY) ctx.translate(0, -topScrollY);
       drawLeafGarland(ctx, width, height, time, variant, 'mango');
+      ctx.restore();
     }
 
     if (festival === 'ganesh-chaturthi') {
-      drawLeafGarland(ctx, width, height, time, variant, 'marigold');
+      if (topScrollY < 200) {
+        ctx.save();
+        if (topScrollY) ctx.translate(0, -topScrollY);
+        drawLeafGarland(ctx, width, height, time, variant, 'marigold');
+        ctx.restore();
+      }
       drawModak(ctx, 26, height - 30, isPopup ? 7 : 10, false);
       drawModak(ctx, width - 30, height - 34, isPopup ? 7 : 10, true);
       if (!isPopup) {
         drawModak(ctx, 48, height - 22, 7, false);
         drawModak(ctx, width - 52, height - 24, 7, true);
       }
+    }
+
+    if (festival === 'rama-navami') {
+      drawJasmineToran(ctx, width, height, time, variant);
+      const bowSize = isPopup ? 12 : 18;
+      const bowAlpha = dark() ? 0.38 : 0.34;
+      drawBowEmblem(ctx, isPopup ? 22 : 34, height - (isPopup ? 22 : 30), bowSize, -0.35, bowAlpha);
+      drawBowEmblem(ctx, width - (isPopup ? 22 : 34), height - (isPopup ? 22 : 30), bowSize, 0.35, bowAlpha);
+    }
+
+    if (festival === 'navaratri') {
+      const dandiyaSize = isPopup ? 9 : 14;
+      const dandiyaAlpha = dark() ? 0.54 : 0.46;
+      drawDandiyaPair(ctx, isPopup ? 22 : 34, height - (isPopup ? 18 : 22), dandiyaSize, 0.26, time, dandiyaAlpha);
+      drawDandiyaPair(ctx, width - (isPopup ? 22 : 34), height - (isPopup ? 18 : 22), dandiyaSize, -0.26, time + 0.8, dandiyaAlpha);
+    }
+
+    if (festival === 'dussehra') {
+      drawDussehraToran(ctx, width, height, time, variant);
+      const torchSize = isPopup ? 8 : 12;
+      const torchAlpha = dark() ? 0.5 : 0.42;
+      drawVictoryTorch(ctx, isPopup ? 22 : 34, height - (isPopup ? 14 : 18), torchSize, time, torchAlpha);
+      drawVictoryTorch(ctx, width - (isPopup ? 22 : 34), height - (isPopup ? 14 : 18), torchSize, time + 0.9, torchAlpha);
+    }
+
+    if (festival === 'republic-day' || festival === 'independence-day') {
+      drawTricolorBunting(ctx, width, height, time, variant, festival === 'republic-day' ? 'republic' : 'independence');
+    }
+
+    if (festival === 'children-day') {
+      drawBalloons(ctx, width, height, time, variant);
+    }
+
+    if (festival === 'eid-ul-fitr') {
+      drawEidLanterns(ctx, width, height, time, variant);
+    }
+
+    if (festival === 'buddha-purnima') {
+      const lotusSize = isPopup ? 20 : 30;
+      const lotusAlpha = dark() ? 0.58 : 0.46;
+      drawLotus(ctx, isPopup ? 30 : 48, height - (isPopup ? 22 : 28), lotusSize, lotusAlpha, time);
+      drawLotus(ctx, width - (isPopup ? 30 : 48), height - (isPopup ? 22 : 28), lotusSize, lotusAlpha, time + 0.9);
+    }
+
+    if (festival === 'onam') {
+      const pookalamRadius = isPopup ? 20 : 30;
+      const pookalamAlpha = dark() ? 0.62 : 0.52;
+      drawPookalam(ctx, isPopup ? 28 : 44, height - (isPopup ? 26 : 34), pookalamRadius, pookalamAlpha, time);
+      drawPookalam(ctx, width - (isPopup ? 28 : 44), height - (isPopup ? 26 : 34), pookalamRadius, pookalamAlpha, time + 0.9);
+    }
+
+    if (festival === 'govardhan-puja') {
+      drawGovardhanHills(ctx, width, height, time, variant);
+    }
+
+    if (festival === 'bhai-dooj') {
+      const tilakSize = isPopup ? 9 : 13;
+      drawDiyas(ctx, width, height, time, variant);
+      drawBhaiDoojTilak(ctx, isPopup ? 30 : 44, height - (isPopup ? 46 : 54), tilakSize, dark() ? 0.5 : 0.42);
+      drawBhaiDoojTilak(ctx, width - (isPopup ? 30 : 44), height - (isPopup ? 46 : 54), tilakSize, dark() ? 0.5 : 0.42);
     }
 
     if (festival === 'raksha-bandhan') {
@@ -1095,7 +1846,12 @@ export function createFestivalScene(
     }
 
     if (festival === 'diwali') {
-      drawStringLights(ctx, width, variant, time);
+      if (topScrollY < 200) {
+        ctx.save();
+        if (topScrollY) ctx.translate(0, -topScrollY);
+        drawStringLights(ctx, width, variant, time);
+        ctx.restore();
+      }
       drawDiyas(ctx, width, height, time, variant);
     }
 

@@ -920,6 +920,8 @@ const Particles = ({
         );
         gl.deleteVertexArray(dotVao);
         gl.deleteVertexArray(lineVao);
+        // All WebGL handles are explicitly deleted while the context is valid;
+        // a lost or detached context is left to browser cleanup.
       }
     };
   }, [contextGeneration]);

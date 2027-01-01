@@ -66,7 +66,7 @@ describe('HackerRank editor placement', () => {
     expect(pill.nextElementSibling).toBe(normal.themeControl);
     normal.editor.visible = false;
     update();
-    expect(pill.parentElement).toBeNull();
+    expect(pill.dataset.placement).toBe('hackerrank-pending');
   });
 
   it('falls back beside the editor while its toolbar is unavailable', () => {
