@@ -1547,9 +1547,9 @@ function App() {
             <div className="gh-oauth-box">
               <div className="gh-oauth-body">
                 <div className="gh-oauth-title">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" fill="rgba(56,189,248,0.16)" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: '#38bdf8' }}>
+                    <rect x="4" y="10" width="16" height="12" rx="2" />
+                    <path d="M8 10V6a4 4 0 0 1 8 0v4 M12 15v3" />
                   </svg>
                   <span>Quick, secure GitHub sign-in</span>
                 </div>
@@ -1569,10 +1569,9 @@ function App() {
                   <div className="aqua-guide-step">
                     <span className="gh-oauth-step-num">2</span>
                     <span className="aqua-guide-icon-box" aria-hidden="true">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="7.5" cy="15.5" r="4.5" />
-                        <path d="m21 2-9.6 9.6" />
-                        <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#38bdf8' }}>
+                        <circle cx="8" cy="8" r="5" />
+                        <path d="m12 12 9 9m-4-4 3-3m-6 0 3-3" />
                       </svg>
                     </span>
                     <div className="aqua-guide-copy">
@@ -1583,9 +1582,8 @@ function App() {
                   <div className="aqua-guide-step">
                     <span className="gh-oauth-step-num">3</span>
                     <span className="aqua-guide-icon-box" aria-hidden="true">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="rgba(56,189,248,0.14)" />
-                        <path d="m9 12 2 2 4-4" />
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#38bdf8' }}>
+                        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z M9 12l2 2 4-4" />
                       </svg>
                     </span>
                     <div className="aqua-guide-copy">
@@ -1615,9 +1613,9 @@ function App() {
                 >
                   {justClearedLocalData ? (
                     <>
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="m9 12 2 2 4-4" />
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="m8 12 3 3 5-6" />
                       </svg>
                       <span>Local data cleared</span>
                     </>
@@ -1693,19 +1691,22 @@ function App() {
             <button
               type="button"
               className={`theme-seg-btn ${repoSection !== 'create' ? 'active' : ''}`}
-              style={{ flex: 1, fontWeight: 600 }}
+              style={{ flex: 1, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '7px' }}
               disabled={creatingRepo || switchingRepo}
               onClick={() => {
                 setOpenMenu(null);
                 setRepoSection('existing');
               }}
             >
-              Use existing
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 7V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2M3 7v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-1.5L23 10H7L3 19" />
+              </svg>
+              <span>Use Existing</span>
             </button>
             <button
               type="button"
               className={`theme-seg-btn ${repoSection === 'create' ? 'active' : ''}`}
-              style={{ flex: 1, fontWeight: 600 }}
+              style={{ flex: 1, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '7px' }}
               disabled={creatingRepo || switchingRepo}
               onClick={() => {
                 setOpenMenu(null);
@@ -1714,7 +1715,12 @@ function App() {
                 setRepoSection('create');
               }}
             >
-              + Create new
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3.5l2.5 3h8a2 2 0 0 1 2 2v2H3" />
+                <path d="M18 14v8" />
+                <path d="M14 18h8" />
+              </svg>
+              <span>Create New</span>
             </button>
           </div>}
 
@@ -2143,7 +2149,16 @@ function App() {
                 aria-busy={creatingRepo}
                 aria-describedby="repo-create-disclosure"
               >
-                {creatingRepo ? <RepositoryActivity label="Creating repository" /> : '+ Create & enable sync'}
+                {creatingRepo ? <RepositoryActivity label="Creating repository" /> : (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3.5l2.5 3h8a2 2 0 0 1 2 2v2H3" />
+                      <path d="M18 14v8" />
+                      <path d="M14 18h8" />
+                    </svg>
+                    <span>Create &amp; Connect</span>
+                  </span>
+                )}
               </button>
             </div>
           ) : (
@@ -2440,16 +2455,33 @@ function App() {
                   </button>
                   <div className="repo-benefits-box">
                     <div className="repo-benefit-item">
-                      <span className="repo-benefit-check" aria-hidden="true">✓</span>
-                      <span>Automatically syncs accepted solutions to your linked repository.</span>
+                      <span className="repo-benefit-icon is-teal" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M20 7a9 9 0 0 0-15-2L2 8m0-5v5h5 M4 17a9 9 0 0 0 15 2l3-3m0 5v-5h-5" />
+                        </svg>
+                      </span>
+                      <span>Automatically syncs your accepted solutions.</span>
                     </div>
                     <div className="repo-benefit-item">
-                      <span className="repo-benefit-check" aria-hidden="true">✓</span>
+                      <span className="repo-benefit-icon is-violet" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                          <path d="M14 2v6h6" />
+                          <line x1="8" y1="13" x2="16" y2="13" />
+                          <line x1="8" y1="17" x2="13" y2="17" />
+                        </svg>
+                      </span>
                       <span>Keeps your coding portfolio and README up to date.</span>
                     </div>
                     <div className="repo-benefit-item">
-                      <span className="repo-benefit-check" aria-hidden="true">✓</span>
-                      <span>Helps grow your GitHub contribution graph with every eligible commit.</span>
+                      <span className="repo-benefit-icon is-green" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <line x1="6" y1="20" x2="6" y2="14" />
+                          <line x1="12" y1="20" x2="12" y2="9" />
+                          <line x1="18" y1="20" x2="18" y2="4" />
+                        </svg>
+                      </span>
+                      <span>Helps build your GitHub contribution graph.</span>
                     </div>
                   </div>
                 </>
@@ -2472,8 +2504,8 @@ function App() {
                       }
                     }}
                   >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M3 7V5a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2M3 7v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-1.5L23 10H7L3 19" />
                     </svg>
                     <span>Select Repository</span>
                   </button>
@@ -2499,10 +2531,10 @@ function App() {
                             <span>OR</span>
                           </div>
                           <div className="aqua-guide-choice-row">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="M12 10v6" />
-                              <path d="M9 13h6" />
-                              <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: '#38bdf8' }}>
+                              <path d="M12 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3.5l2.5 3h8a2 2 0 0 1 2 2v2H3" />
+                              <path d="M18 14v8" />
+                              <path d="M14 18h8" />
                             </svg>
                             <strong>Create a new repository</strong>
                           </div>
@@ -2511,11 +2543,11 @@ function App() {
                       <div className="aqua-guide-step">
                         <span className="gh-oauth-step-num">2</span>
                         <span className="aqua-guide-icon-box" aria-hidden="true">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="6" y1="3" x2="6" y2="15" />
-                            <circle cx="18" cy="6" r="3" />
-                            <circle cx="6" cy="18" r="3" />
-                            <path d="M18 9a9 9 0 0 1-9 9" />
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#38bdf8' }}>
+                            <circle cx="6" cy="5" r="3" />
+                            <circle cx="6" cy="19" r="3" />
+                            <circle cx="18" cy="5" r="3" />
+                            <path d="M6 8v8m12-8c0 6-12 2-12 8" />
                           </svg>
                         </span>
                         <div className="aqua-guide-copy">
@@ -2526,11 +2558,8 @@ function App() {
                       <div className="aqua-guide-step">
                         <span className="gh-oauth-step-num">3</span>
                         <span className="aqua-guide-icon-box" aria-hidden="true">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-                            <path d="M21 3v5h-5" />
-                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-                            <path d="M8 16H3v5" />
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#38bdf8' }}>
+                            <path d="M20 7a9 9 0 0 0-15-2L2 8m0-5v5h5 M4 17a9 9 0 0 0 15 2l3-3m0 5v-5h-5" />
                           </svg>
                         </span>
                         <div className="aqua-guide-copy">
@@ -3375,7 +3404,7 @@ function App() {
           <span className="switch-title-accent">Switch</span> GitHub Account?
         </h3>
         <p id="switch-description" className="switch-dialog-desc">
-          Switch accounts on GitHub.com first if needed, then approve the device code to connect the new account.
+          Aqua cannot change your GitHub.com session. Choose the account you want on GitHub first, then return here and continue. If GitHub is still signed in as {authLogin}, it will reconnect that same account.
         </p>
         {authLogin && (
           <div className="switch-account-card">
@@ -3402,13 +3431,17 @@ function App() {
             </div>
           </div>
         )}
+        <a className="switch-github-account-link" href="https://github.com/" target="_blank" rel="noreferrer">
+          Open GitHub to choose another account
+          <span aria-hidden="true"> ↗</span>
+        </a>
         <div className="switch-dialog-actions">
           <button type="button" className="switch-btn-cancel" autoFocus
             onClick={() => setConfirmSwitch(null)}>Cancel</button>
           <button type="button" className="switch-btn-primary" onClick={() => {
             setConfirmSwitch(null);
             void connectGitHub();
-          }}>Switch Account</button>
+          }}>Continue to verification</button>
         </div>
       </dialog>
     )}

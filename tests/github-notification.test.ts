@@ -6,11 +6,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it.each(['normal', 'basic', 'stalled', 'existing Aqua tab', 'temporary account failure', 'logout while finishing'])('handles device sign-in with %s', async (mode) => {
+it.each(['normal', 'basic', 'stalled', 'existing Aqua tab', 'temporary account failure', 'logout while finishing', 'switching accounts'])('handles device sign-in with %s', async (mode) => {
   const basicOnly = mode === 'basic';
   vi.useFakeTimers();
   vi.resetModules();
-  const saved: Record<string, unknown> = {};
+  const saved: Record<string, unknown> = mode === 'switching accounts'
+    ? { auth: { login: 'previous-user', token: 'previous-token' } }
+    : {};
   const order: string[] = [];
   const event = { addListener: vi.fn() };
   const onButtonClicked = { addListener: vi.fn() };
@@ -101,7 +103,11 @@ it.each(['normal', 'basic', 'stalled', 'existing Aqua tab', 'temporary account f
     active: true,
     url: 'chrome-extension://aqua/aqua.html?connected=1',
   });
-  expect(saved.auth).toBeUndefined();
+  if (mode === 'switching accounts') {
+    expect(saved.auth).toEqual({ login: 'previous-user', token: 'previous-token' });
+  } else {
+    expect(saved.auth).toBeUndefined();
+  }
   expect(await githubConnectionState()).toEqual({ status: 'finishing' });
   if (mode === 'logout while finishing') {
     await disconnectGitHub();
