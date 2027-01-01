@@ -658,7 +658,7 @@ function UninstallApp() {
         </section>
       </main>
 
-      <WinterEffects variant="page" enabled={seasonalThemes} />
+      <WinterEffects variant="page" enabled={seasonalThemes} decorationsOnly />
     </>
   );
 }

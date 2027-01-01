@@ -7,6 +7,8 @@ import './WinterEffects.css';
 
 export interface WinterEffectsProps {
   enabled?: boolean;
+  /** Keep the seasonal garland while omitting the festival greeting surface. */
+  decorationsOnly?: boolean;
   /** Toolbar popups use a slightly lighter density than full-page surfaces. */
   variant?: WinterVariant;
 }
@@ -18,6 +20,7 @@ export interface WinterEffectsProps {
  */
 export default function WinterEffects({
   enabled = WINTER_EFFECTS_ENABLED,
+  decorationsOnly = false,
   variant = 'page',
 }: WinterEffectsProps) {
   const activeTheme = useActiveSeasonalTheme(undefined, enabled);
@@ -35,7 +38,7 @@ export default function WinterEffects({
 
     document.body.appendChild(host);
 
-    const greeting = activeTheme.greeting
+    const greeting = !decorationsOnly && activeTheme.greeting
       ? mountSeasonalGreeting(host, activeTheme, variant)
       : null;
     const corners = mountFestivalCorners(host, activeTheme, variant);
@@ -44,7 +47,7 @@ export default function WinterEffects({
       corners.dispose();
       host.remove();
     };
-  }, [enabled, variant, activeTheme]);
+  }, [enabled, decorationsOnly, variant, activeTheme]);
 
   return null;
 }
