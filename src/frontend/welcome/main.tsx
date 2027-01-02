@@ -360,6 +360,32 @@ function WelcomeApp() {
         </div>
       </main>
 
+      <div className="welcome-pin-hint" role="note" aria-label="Pin Aqua from the extensions menu">
+        <svg className="welcome-pin-arrow" width="54" height="44" viewBox="0 0 54 44" fill="none" aria-hidden="true">
+          <path
+            d="M8 40C20 34 28 24 38 10"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeDasharray="4 4"
+          />
+          <path
+            d="M30 11L39 8L40 17"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span className="welcome-pin-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 17v5" />
+            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+          </svg>
+          <span>Pin Aqua here</span>
+        </span>
+      </div>
+
       <WinterEffects variant="page" enabled={seasonalThemes} />
     </>
   );
