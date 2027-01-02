@@ -138,7 +138,7 @@ export function createSankrantiScene(
   });
 
   const resize = () => {
-    dpr = clamp(window.devicePixelRatio || 1, 1, 2);
+    dpr = variant === 'popup' ? clamp(window.devicePixelRatio || 1, 1, 1.5) : 1;
     width = Math.max(1, window.innerWidth);
     height = Math.max(1, window.innerHeight);
     canvas.width = Math.round(width * dpr);

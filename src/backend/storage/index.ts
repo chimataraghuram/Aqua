@@ -1,9 +1,11 @@
 import { defaults, type Auth, type CodeforcesPendingSubmission, type Settings, type SyncRecord } from '../../shared/types';
-import type { ProgressSnapshot } from '../progress';
+import type { ProgressEntry, ProgressSnapshot } from '../progress';
 import {
   acknowledgeAchievement,
+  achievementCrossingDate,
   baselineAchievements,
   claimAchievement,
+  achievementEarnedAt,
   earnedAchievementEvents,
   mergeEarnedAchievements,
   recoverAchievements,
@@ -217,8 +219,9 @@ export const storage = {
     return records.filter((record: Partial<StoredAchievement>) =>
       typeof record?.id === 'string' && typeof record.account === 'string' &&
       typeof record.scope === 'string' &&
-      (record.category === 'solution-milestone' || record.category === 'streak-milestone') &&
+      (record.category === 'solution-milestone' || record.category === 'coding-days-milestone' || record.category === 'streak-milestone') &&
       typeof record.threshold === 'number' && Number.isFinite(record.threshold) &&
+      (record.earnedAt === null || typeof record.earnedAt === 'number' && Number.isFinite(record.earnedAt)) &&
       (record.state === 'queued' || record.state === 'claimed' || record.state === 'presented'));
   },
   async saveAchievementRecords(records: StoredAchievement[]) {
@@ -230,13 +233,16 @@ export const storage = {
     scope: string;
     before: AchievementSnapshot;
     after: AchievementSnapshot;
+    beforeEntries?: ProgressEntry[];
+    entries?: ProgressEntry[];
+    timeZone?: string;
     now?: number;
   }) {
     const records = await this.achievementRecords();
     const scoped = records.filter(record => record.account === input.account && record.scope === input.scope);
     const base = scoped.length
       ? records
-      : [...records, ...baselineAchievements({ account: input.account, scope: input.scope, snapshot: input.before, now: input.now })];
+      : [...records, ...baselineAchievements({ account: input.account, scope: input.scope, snapshot: input.before, now: input.now, entries: input.beforeEntries, timeZone: input.timeZone })];
     const events = earnedAchievementEvents({
       account: input.account,
       scope: input.scope,
@@ -244,7 +250,12 @@ export const storage = {
       solved: input.after.solved,
       previousStreak: input.before.longestStreak,
       streak: input.after.longestStreak,
+      previousCodingDays: input.before.codingDays,
+      codingDays: input.after.codingDays,
       earnedAt: input.now,
+      earnedAtFor: input.entries && input.beforeEntries
+        ? (category, threshold) => achievementCrossingDate(input.beforeEntries!, input.entries!, category, threshold, input.now, input.timeZone)
+        : input.entries ? (category, threshold) => achievementEarnedAt(input.entries!, category, threshold, input.now, input.timeZone) : undefined,
     });
     if (!events.length && base === records) return records;
     const merged = mergeEarnedAchievements(base, events, input.now);

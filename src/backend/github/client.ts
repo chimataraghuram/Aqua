@@ -261,25 +261,27 @@ export class GitHubClient {
     repo: string,
     branch: string,
     head: string,
-    files: Array<{ path: string; content: string }>,
+    files: Array<{ path: string; content: string } | { path: string; contentBase64: string }>,
     message: string,
   ): Promise<{ sha: string; commitUrl: string }> {
     if (!files.length) return { sha: head, commitUrl: `https://github.com/${repo}/commit/${head}` };
     const commit = await this.request<{ tree: { sha: string } }>(`/repos/${repo}/git/commits/${head}`, {
       signal: AbortSignal.timeout(8000),
     });
+    const treeEntries = await Promise.all(files.map(async file => {
+      if ('content' in file) return { path: file.path, mode: '100644', type: 'blob', content: file.content };
+      const blob = await this.request<{ sha: string }>(`/repos/${repo}/git/blobs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: file.contentBase64, encoding: 'base64' }),
+        signal: AbortSignal.timeout(12_000),
+      });
+      return { path: file.path, mode: '100644', type: 'blob', sha: blob.sha };
+    }));
     const tree = await this.request<{ sha: string }>(`/repos/${repo}/git/trees`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        base_tree: commit.tree.sha,
-        tree: files.map(({ path, content }) => ({
-          path,
-          mode: '100644',
-          type: 'blob',
-          content,
-        })),
-      }),
+      body: JSON.stringify({ base_tree: commit.tree.sha, tree: treeEntries }),
       signal: AbortSignal.timeout(12_000),
     });
     const next = await this.request<{ sha: string; html_url?: string }>(`/repos/${repo}/git/commits`, {
@@ -464,6 +466,22 @@ export class GitHubClient {
         headers: { 'Content-Type': 'application/json' },
       },
     );
+    if (response.status === 403 || response.status === 422) {
+      const details = await response.clone().json().catch(() => null) as { message?: string } | null;
+      if (/protected branch|repository rule violations|through a pull request/i.test(details?.message ?? '')) {
+        throw new GitHubError(response.status, 'GitHub branch rules require a pull request.', true);
+      }
+    }
+    await this.check(response);
+    return response.json() as Promise<{ commit: { sha: string; html_url?: string }; content?: { html_url?: string } }>;
+  }
+
+  async putBinaryOnce(repo: string, path: string, branch: string, contentBase64: string, message: string, sha?: string) {
+    const response = await this.fetch(contentsPath(repo, path), {
+      method: 'PUT',
+      body: JSON.stringify({ message, content: contentBase64, branch, sha }),
+      headers: { 'Content-Type': 'application/json' },
+    });
     if (response.status === 403 || response.status === 422) {
       const details = await response.clone().json().catch(() => null) as { message?: string } | null;
       if (/protected branch|repository rule violations|through a pull request/i.test(details?.message ?? '')) {

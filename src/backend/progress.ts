@@ -2,6 +2,7 @@ import { acceptedTimestamp, matchesSyncDestination, type Platform, type SyncDest
 import { GitHubClient, GitHubError } from './github/client';
 import { languageIdentity } from '../shared/readme-theme';
 import { AQUA_DSA_FOUNDATIONS } from '../shared/problem-registry';
+import { buildAchievementBackup, type AchievementBackup } from '../shared/achievements';
 
 export interface ProgressEntry {
   id: string;
@@ -29,6 +30,7 @@ export interface ProgressSnapshot {
   etag?: string;
   catalog?: ProgressEntry[];
   timeZone?: string;
+  achievementState?: AchievementBackup;
 }
 
 export function progressKey(destination: SyncDestination) {
@@ -181,7 +183,7 @@ async function readProgress(client: GitHubClient, target: SyncDestination, etag?
   if (response.status === 'unchanged') return response;
   if (response.status === 'missing') return { status: 'missing', entries: [] as ProgressEntry[], etag: undefined, sha: undefined } as const;
 
-  let decoded: { version?: unknown; entries?: unknown; timeZone?: unknown } | null;
+  let decoded: { version?: unknown; entries?: unknown; timeZone?: unknown; achievementState?: unknown } | null;
   try {
     decoded = JSON.parse(response.text ?? 'null');
   } catch {
@@ -191,33 +193,61 @@ async function readProgress(client: GitHubClient, target: SyncDestination, etag?
     throw new GitHubError(460, 'The repository’s Aqua progress file is unreadable. Restore it from Git history or reconnect a working repository.');
   }
   const timeZone = typeof decoded.timeZone === 'string' ? decoded.timeZone : undefined;
-  return { status: 'found', entries: decoded.entries, etag: response.etag, sha: response.sha, timeZone } as const;
+  let achievementState: AchievementBackup | undefined;
+  if (decoded.achievementState !== undefined) {
+    const value = decoded.achievementState as Partial<AchievementBackup> | null;
+    const records = value?.records;
+    const validRecords = Array.isArray(records) && records.every(record => {
+      const item = record as Partial<AchievementBackup['records'][number]>;
+      return typeof item.id === 'string' && typeof item.account === 'string' && typeof item.scope === 'string' &&
+        (item.category === 'solution-milestone' || item.category === 'coding-days-milestone') &&
+        Number.isSafeInteger(item.threshold) && (item.earnedAt === null || Number.isFinite(item.earnedAt));
+    });
+    if (value?.version !== 1 || typeof value.dashboardUnlocked !== 'boolean' || !validRecords) {
+      throw new GitHubError(460, 'The repository’s Aqua achievement backup is unreadable. Restore it from Git history or reconnect a working repository.');
+    }
+    achievementState = { version: 1, dashboardUnlocked: value.dashboardUnlocked, records: records as AchievementBackup['records'] };
+  }
+  return { status: 'found', entries: decoded.entries, etag: response.etag, sha: response.sha, timeZone, achievementState } as const;
 }
 
 export async function fetchProgress(client: GitHubClient, destination: SyncDestination, cached?: ProgressSnapshot, ref = destination.branch): Promise<ProgressSnapshot> {
   const result = await readProgress(client, destination, cached?.etag, ref);
   if (result.status === 'unchanged' && cached) return cached;
-  if (result.status === 'found') return { entries: result.entries, etag: result.etag, timeZone: result.timeZone };
+  if (result.status === 'found') return { entries: result.entries, etag: result.etag, timeZone: result.timeZone, achievementState: result.achievementState };
   if (result.status === 'missing' && !cached?.entries.length) return { entries: [] };
   // A missing file can also mean that an existing private repository is inaccessible.
   throw new Error('Shared progress is unavailable on GitHub.');
 }
 
-export async function publishProgress(client: GitHubClient, destination: SyncDestination, updates: ProgressEntry[], ref = destination.branch, onMerged?: (previous: ProgressEntry[], entries: ProgressEntry[]) => void | Promise<void>): Promise<ProgressEntry[]> {
+export async function publishProgress(client: GitHubClient, destination: SyncDestination, updates: ProgressEntry[], ref = destination.branch, onMerged?: (previous: ProgressEntry[], entries: ProgressEntry[], timeZone?: string) => void | Promise<void>): Promise<ProgressEntry[]> {
   for (let attempt = 0; ; attempt++) {
     const current = await readProgress(client, destination, undefined, ref);
     if (current.status === 'unchanged') throw new Error('GitHub did not return the shared progress file.');
     const entries = mergeProgress(current.entries, updates);
+    const timeZone = current.status === 'found' ? current.timeZone || 'UTC' : Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const achievementState = buildAchievementBackup({
+      previous: current.status === 'found' ? current.achievementState : undefined,
+      previousEntries: current.entries,
+      account: destination.login,
+      scope: progressKey(destination),
+      entries,
+      now: Date.now(),
+      timeZone,
+    });
     const unchanged = entries.length === current.entries.length &&
-      entries.every((entry, index) => JSON.stringify(entry) === JSON.stringify(current.entries[index]));
-    if (unchanged) { await onMerged?.(current.entries, entries); return entries; }
+      entries.every((entry, index) => JSON.stringify(entry) === JSON.stringify(current.entries[index])) &&
+      (current.status === 'found' && current.achievementState
+        ? JSON.stringify(achievementState) === JSON.stringify(current.achievementState)
+        : !achievementState.dashboardUnlocked && achievementState.records.length === 0);
+    if (unchanged) { await onMerged?.(current.entries, entries, timeZone); return entries; }
     try {
       const lines = [...entries].sort((a, b) => a.id.localeCompare(b.id)).map(entry => JSON.stringify(entry));
       await client.putOnce(
         destination.repository, progressPath(destination), ref,
-        `{"version":1,"timeZone":${JSON.stringify(current.status === 'found' ? current.timeZone || 'UTC' : Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC')},"entries":[\n${lines.join(',\n')}\n]}\n`, 'chore(aqua): record synced practice progress', current.sha,
+        `{"version":1,"timeZone":${JSON.stringify(timeZone)},"achievementState":${JSON.stringify(achievementState)},"entries":[\n${lines.join(',\n')}\n]}\n`, 'chore(aqua): record synced practice progress', current.sha,
       );
-      await onMerged?.(current.entries, entries);
+      await onMerged?.(current.entries, entries, current.status === 'found' ? current.timeZone : undefined);
       return entries;
     } catch (error) {
       if (!(error instanceof GitHubError) || ![409, 422].includes(error.status) || attempt === 2) throw error;

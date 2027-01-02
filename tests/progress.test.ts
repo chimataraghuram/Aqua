@@ -89,6 +89,24 @@ describe('shared GitHub progress', () => {
     expect(JSON.parse(Buffer.from(write.content, 'base64').toString('utf8')).entries).toEqual(result);
   });
 
+  it('restores repository-backed achievement dates and unlock state when local browser storage is empty', async () => {
+    const earnedAt = Date.now() - 24 * 60 * 60 * 1000;
+    const state = {
+      version: 1,
+      dashboardUnlocked: true,
+      records: [{
+        id: `FixtureUser:${JSON.stringify(['fixtureuser', 'owner/practice', 'main'])}:solution-milestone:5`,
+        account: 'FixtureUser', scope: JSON.stringify(['fixtureuser', 'owner/practice', 'main']),
+        category: 'solution-milestone', threshold: 5, earnedAt,
+      }],
+    };
+    const bytes = Buffer.from(JSON.stringify({ version: 1, entries: [], achievementState: state }), 'utf8');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ sha: 'restore', content: bytes.toString('base64') })));
+
+    const restored = await fetchProgress(client, target);
+    expect(restored.achievementState).toEqual(state);
+  });
+
   it('reads a large progress file by its immutable Git blob SHA', async () => {
     const entries = localProgress([sample('large-file-solve', 1713038400000)], target);
     const fetch = vi.fn()
@@ -106,6 +124,28 @@ describe('shared GitHub progress', () => {
     vi.stubGlobal('fetch', fetch);
     expect(await publishProgress(client, target, entries)).toEqual(entries);
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('backs up earned achievement dates and the permanent dashboard unlock with the selected branch progress', async () => {
+    const firstActivity = Date.now() - 10 * 24 * 60 * 60 * 1000;
+    const entries = localProgress(Array.from({ length: 5 }, (_, index) => {
+      const timestamp = firstActivity + index * 24 * 60 * 60 * 1000;
+      return sample(`milestone-${index}`, timestamp);
+    }), target);
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(Response.json({ commit: { sha: 'achievement-backup' } }, { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    await publishProgress(client, target, entries);
+    const write = JSON.parse(fetch.mock.calls[1][1].body);
+    const remote = JSON.parse(Buffer.from(write.content, 'base64').toString('utf8'));
+    const earnedAt = entries.at(-1)?.timestamp;
+    expect(remote.achievementState.dashboardUnlocked).toBe(true);
+    expect(remote.achievementState.records).toEqual(expect.arrayContaining([
+      expect.objectContaining({ category: 'solution-milestone', threshold: 5, earnedAt }),
+      expect.objectContaining({ category: 'coding-days-milestone', threshold: 5, earnedAt }),
+    ]));
+    expect(remote.entries).toEqual(entries);
   });
 
   it('reconciles independent device IDs by stable problem/language identity', () => {

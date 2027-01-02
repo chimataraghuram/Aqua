@@ -80,11 +80,9 @@
   letter-spacing: 0.02em;
   line-height: 1.25;
   color: #0f172a;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(148, 163, 184, 0.34);
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.1);
-  backdrop-filter: blur(10px) saturate(140%);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
 }
 
 .seasonal-greeting-pill[data-variant='popup'] {
@@ -559,7 +557,7 @@ body.dark .midnight-greeting::after {
   line-height: 1;
   font-weight: 800;
   color: #f8fafc;
-  filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--festival-accent, #dc2626) 55%, transparent));
+  text-shadow: 0 2px 6px color-mix(in srgb, var(--festival-accent, #dc2626) 45%, transparent);
 }
 .festival-garland.is-popup .festival-drop-charm {
   font-size: 12px;
@@ -627,7 +625,7 @@ body.dark .midnight-greeting::after {
 .festival-garland.is-popup .festival-drop-charm {
   font-size: 16px;
   line-height: 1;
-  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--festival-accent, #dc2626) 45%, transparent));
+  text-shadow: 0 2px 4px color-mix(in srgb, var(--festival-accent, #dc2626) 40%, transparent);
 }
 
 /* Normal-day Aqua water ripple (only mounted when no festival is active) */
@@ -701,13 +699,40 @@ body.dark .aqua-water-ripple-ring.is-secondary {
   }
 }
 
-/* Normal-day Aqua water ripple — luminous 3-ring droplet */
+/* Interactive festival surface charms (locked to cards & buttons, brush off on hover) */
+.aqua-surface-charm {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  user-select: none;
+  pointer-events: auto;
+  cursor: default;
+  z-index: 4;
+  transition: transform 950ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 900ms ease-out;
+  will-change: transform, opacity;
+}
+
+.aqua-surface-charm.is-falling {
+  pointer-events: none;
+  opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aqua-surface-charm {
+    transition: none !important;
+  }
+}
+
+/* Normal-day Aqua water ripple — modern liquid-glass concentric waves */
 .aqua-water-ripple {
   position: fixed;
   left: var(--aqua-ripple-x);
   top: var(--aqua-ripple-y);
   width: var(--aqua-ripple-size, 168px);
   height: var(--aqua-ripple-size, 168px);
+  margin: 0;
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 9999;
@@ -716,52 +741,82 @@ body.dark .aqua-water-ripple-ring.is-secondary {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 14px;
-  height: 14px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: radial-gradient(circle, #cffafe 0%, #67e8f9 55%, rgba(6, 182, 212, 0) 100%);
-  transform: translate(-50%, -50%) scale(0.4);
-  animation: aqua-droplet-flash 360ms ease-out both;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(56, 189, 248, 0.42) 38%,
+    rgba(14, 165, 233, 0) 72%
+  );
+  transform: translate(-50%, -50%) scale(0.25);
+  animation: aqua-droplet-flash 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+body.dark .aqua-water-ripple-core {
+  background: radial-gradient(
+    circle,
+    rgba(207, 250, 254, 0.8) 0%,
+    rgba(34, 211, 238, 0.36) 42%,
+    rgba(6, 182, 212, 0) 74%
+  );
 }
 .aqua-water-ripple-ring {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: transparent;
-  border: 2.5px solid #0284c7;
-  box-shadow: 0 0 12px rgba(2, 132, 199, 0.35), inset 0 0 8px rgba(14, 165, 233, 0.18);
+  background: radial-gradient(
+    circle,
+    rgba(14, 165, 233, 0) 56%,
+    rgba(56, 189, 248, 0.14) 84%,
+    rgba(14, 165, 233, 0) 100%
+  );
+  border: 1.5px solid rgba(2, 132, 199, 0.65);
+  box-shadow: 0 0 10px rgba(14, 165, 233, 0.2);
   opacity: 0;
-  transform: scale(0.12);
-  animation: aqua-ripple-ring-expand var(--aqua-ripple-duration, 860ms) cubic-bezier(0.16, 0.84, 0.44, 1) both;
+  transform: scale(0.08);
+  animation: aqua-ripple-ring-expand var(--aqua-ripple-duration, 860ms) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 body.dark .aqua-water-ripple-ring {
-  border-color: #67e8f9;
-  box-shadow: 0 0 14px rgba(6, 182, 212, 0.55), inset 0 0 10px rgba(34, 211, 238, 0.25);
+  background: radial-gradient(
+    circle,
+    rgba(34, 211, 238, 0) 56%,
+    rgba(103, 232, 249, 0.14) 84%,
+    rgba(34, 211, 238, 0) 100%
+  );
+  border-color: rgba(103, 232, 249, 0.72);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.28);
 }
 .aqua-water-ripple-ring.is-secondary {
-  border-color: #0ea5e9;
-  border-width: 2.2px;
+  border-width: 1.25px;
+  border-color: rgba(14, 165, 233, 0.45);
+  box-shadow: none;
   animation-delay: var(--aqua-ripple-delay, 85ms);
 }
 body.dark .aqua-water-ripple-ring.is-secondary {
-  border-color: #22d3ee;
+  border-color: rgba(56, 189, 248, 0.48);
+  box-shadow: none;
 }
 .aqua-water-ripple-ring.is-tertiary {
-  border-color: #38bdf8;
-  border-width: 2px;
+  border-width: 1px;
+  border-color: rgba(56, 189, 248, 0.32);
+  background: transparent;
+  box-shadow: none;
   animation-delay: calc(var(--aqua-ripple-delay, 85ms) * 2);
 }
 body.dark .aqua-water-ripple-ring.is-tertiary {
-  border-color: #06b6d4;
+  border-color: rgba(34, 211, 238, 0.32);
+  background: transparent;
+  box-shadow: none;
 }
 @keyframes aqua-droplet-flash {
-  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.4); }
-  45% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.25); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.25); }
+  40% { opacity: 0.55; transform: translate(-50%, -50%) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1); }
 }
 @keyframes aqua-ripple-ring-expand {
-  0% { opacity: 0.92; transform: scale(0.12); }
-  65% { opacity: 0.42; }
+  0% { opacity: 0.85; transform: scale(0.08); }
+  55% { opacity: 0.36; }
   100% { opacity: 0; transform: scale(1); }
 }
 @media (max-width: 460px) {

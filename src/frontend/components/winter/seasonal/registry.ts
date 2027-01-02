@@ -92,7 +92,7 @@ function lunarEvent(
 
 export const CHRISTMAS_WINTER_2026: SeasonalEvent = {
   id: 'christmas-winter-2026',
-  name: 'Christmas Winter Edition',
+  name: 'Christmas',
   type: 'winter',
   enabled: true,
   priority: 100,
@@ -100,6 +100,7 @@ export const CHRISTMAS_WINTER_2026: SeasonalEvent = {
     timeZone: 'local',
     start: { year: 2026, month: 12, day: 19, hour: 0, minute: 0, second: 0, millisecond: 0 },
     end: { year: 2026, month: 12, day: 31, hour: 0, minute: 0, second: 0, millisecond: 0 },
+    recurrence: { frequency: 'yearly', fromYear: 2026 },
     autoActivate: true,
     autoExpire: true,
   },
@@ -150,7 +151,7 @@ export const CHRISTMAS_WINTER_2026: SeasonalEvent = {
 
 export const NEW_YEAR_2027: SeasonalEvent = {
   id: 'new-year-2027',
-  name: 'Midnight Celebration Edition',
+  name: 'Happy New Year',
   type: 'new-year',
   enabled: true,
   priority: 110,
@@ -158,6 +159,7 @@ export const NEW_YEAR_2027: SeasonalEvent = {
     timeZone: 'local',
     start: { year: 2026, month: 12, day: 31, hour: 0, minute: 0, second: 0, millisecond: 0 },
     end: { year: 2027, month: 1, day: 4, hour: 0, minute: 0, second: 0, millisecond: 0 },
+    recurrence: { frequency: 'yearly', fromYear: 2026 },
     autoActivate: true,
     autoExpire: true,
   },
@@ -224,10 +226,7 @@ export const SANKRANTI_2027: SeasonalEvent = {
   priority: 120,
   schedule: {
     timeZone: 'local',
-    start: { year: 2027, month: 1, day: 12, hour: 0, minute: 0, second: 0, millisecond: 0 },
-    end: { year: 2027, month: 1, day: 18, hour: 0, minute: 0, second: 0, millisecond: 0 },
-    autoActivate: true,
-    autoExpire: true,
+    festival: 'sankranti',
   },
   effect: {
     preset: 'sankranti-harvest',
@@ -241,46 +240,7 @@ export const SANKRANTI_2027: SeasonalEvent = {
   accessibility: FESTIVAL_ACCESSIBILITY,
 };
 
-/* Annual fixed-date themes (Gregorian recurrence, no year-specific updates). */
-export const ANNUAL_NEW_YEAR: SeasonalEvent = festivalEvent(
-  'annual-new-year',
-  'Happy New Year',
-  'new-year',
-  '🎉 Happy New Year 🎆',
-  90,
-  {
-    timeZone: 'local',
-    start: { year: 2027, month: 12, day: 30, hour: 0 },
-    end: { year: 2027, month: 1, day: 4, hour: 0 },
-    recurrence: { frequency: 'yearly', fromYear: 2027 },
-  },
-  'new-year-annual',
-);
-
-export const ANNUAL_CHRISTMAS: SeasonalEvent = festivalEvent(
-  'annual-christmas',
-  'Merry Christmas',
-  'christmas',
-  '🎄 Merry Christmas 🎅',
-  80,
-  {
-    timeZone: 'local',
-    start: { year: 2027, month: 12, day: 23, hour: 0 },
-    end: { year: 2027, month: 12, day: 28, hour: 0 },
-    recurrence: { frequency: 'yearly', fromYear: 2027 },
-  },
-  'winter-snow',
-);
-
 /* Annual lunar festival themes (verified local calendar table, 2026–2031). */
-export const ANNUAL_SANKRANTI: SeasonalEvent = lunarEvent(
-  'annual-sankranti',
-  '🪁 Happy Sankranti & Pongal 🌾',
-  'sankranti',
-  '🪁 Happy Sankranti & Pongal 🌾',
-  70,
-  'sankranti-harvest',
-);
 
 export const ANNUAL_MAHA_SHIVARATRI = lunarEvent(
   'annual-maha-shivaratri',
@@ -394,9 +354,6 @@ export const BUILT_IN_SEASONAL_EVENTS: readonly SeasonalEvent[] = Object.freeze(
   CHRISTMAS_WINTER_2026,
   NEW_YEAR_2027,
   SANKRANTI_2027,
-  ANNUAL_NEW_YEAR,
-  ANNUAL_CHRISTMAS,
-  ANNUAL_SANKRANTI,
   ANNUAL_MAHA_SHIVARATRI,
   ANNUAL_HOLI,
   ANNUAL_UGADI,

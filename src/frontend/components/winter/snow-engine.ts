@@ -465,7 +465,7 @@ export function createWinterScene(
       height = rect.height;
     }
 
-    const dpr = clamp(window.devicePixelRatio || 1, 1, 2);
+    const dpr = variant === 'popup' ? clamp(window.devicePixelRatio || 1, 1, 1.5) : 1;
     const prevDpr = view.dpr;
     const pixelWidth = Math.max(1, Math.round(width * dpr));
     const pixelHeight = Math.max(1, Math.round(height * dpr));

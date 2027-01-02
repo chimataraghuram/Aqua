@@ -1,8 +1,11 @@
 import { acceptedTimestamp, type Platform, type Settings, type Submission, type SyncRecord } from './types';
-import { activityPath, type codingActivity } from './activity';
+import { activityPath, codingActivity, type codingActivity as CodingActivity } from './activity';
 import { aquaIdentity } from './identity';
 import { CATALOG_INDEX_PATH, generateSolvedCatalog } from './catalog-generator';
-import { ACTIVITY_PATHS, HERO_HEADER_PATHS, MILESTONES_PATHS, OVERVIEW_PATHS, PLATFORMS_PATHS, TOPICS_LANGUAGES_PATHS, aggregateTopicsAndLanguages, normalizeLanguageName, selectMilestones, themedPicture } from './readme-theme';
+import type { ProgressEntry } from '../backend/progress';
+import { ACHIEVEMENTS, type StoredAchievement } from './achievements';
+import { progressStats, type ProgressStats } from './progress-stats';
+import { ACTIVITY_PATHS, HERO_HEADER_PATHS, PORTFOLIO_DIFFICULTY_PATHS, PORTFOLIO_LANGUAGES_PATHS, PORTFOLIO_OVERVIEW_PATHS, MILESTONES_PATHS, OVERVIEW_PATHS, PLATFORMS_PATHS, TOPICS_LANGUAGES_PATHS, README_PLATFORM_REGISTRY, aggregateTopicsAndLanguages, normalizeLanguageName, selectMilestones, themedPicture } from './readme-theme';
 
 export const languageExtensions: Record<string, string> = {
   python: '.py',
@@ -412,7 +415,7 @@ ${contents}
 </div>`;
 }
 
-export const repoReadme = (
+export const repoReadmeLegacy = (
   login: string,
   repo: string,
   records: SyncRecord[] = [],
@@ -893,3 +896,288 @@ ${accessibleSummary}
 ${footer}
 `;
 };
+
+const README_MANAGED_START = '<!-- aqua:managed-content:start -->';
+const README_MANAGED_END = '<!-- aqua:managed-content:end -->';
+export const README_LEGACY_BACKUP_PATH = '.aqua/portfolio/legacy-readme-before-v3.md';
+
+export interface RepositoryReadmeOptions {
+  previousReadme?: string;
+  rootFolder?: string;
+  activity?: CodingActivity;
+  profile?: PortfolioProfile;
+  stats?: ProgressStats;
+  achievements?: readonly Pick<StoredAchievement, 'category' | 'threshold' | 'earnedAt'>[];
+  legacyReadmePath?: string;
+}
+
+function progressEntriesForReadme(records: readonly SyncRecord[]): ProgressEntry[] {
+  return records.filter(record => record.status === 'success').map(record => ({
+    id: record.id,
+    platform: record.submission.platform || 'leetcode',
+    slug: record.submission.slug,
+    title: record.submission.title,
+    url: record.submission.url,
+    language: record.submission.language,
+    problemNumber: record.submission.id,
+    difficulty: record.submission.difficulty,
+    difficultySource: record.submission.difficultySource,
+    path: record.path || '',
+    timestamp: acceptedTimestamp(record.submission),
+    timestampKind: record.submission.timestampKind,
+    acceptanceTimestamp: record.submission.acceptanceTimestamp,
+    capturedAt: record.submission.capturedAt,
+  }));
+}
+
+function compareFirstAccepted(a: SyncRecord, b: SyncRecord): number {
+  const first = acceptedTimestamp(a.submission);
+  const second = acceptedTimestamp(b.submission);
+  if (first > 0 && second <= 0) return -1;
+  if (second > 0 && first <= 0) return 1;
+  return first - second || a.submission.language.localeCompare(b.submission.language, 'en') || a.id.localeCompare(b.id);
+}
+
+function markdownLinkList(items: readonly { name: string; count: number; path?: string }[], empty: string): string {
+  if (!items.length) return empty;
+  return items.map(item => item.path
+    ? `- [${item.name} (${item.count.toLocaleString('en-US')})](${item.path})`
+    : `- ${item.name} (${item.count.toLocaleString('en-US')})`).join('\n');
+}
+
+/** Build the managed, portable GitHub portfolio using the shared progress projection. */
+export const repoReadme = (
+  login: string,
+  repo: string,
+  records: SyncRecord[] = [],
+  readmeOptions: RepositoryReadmeOptions = {},
+) => {
+  const timeZone = readmeOptions.activity?.timeZone || 'UTC';
+  const progressEntries = progressEntriesForReadme(records);
+  const stats = readmeOptions.stats || progressStats(progressEntries, Date.now(), timeZone);
+  const catalog = generateSolvedCatalog(records, timeZone);
+  const total = catalog.totalUnique;
+  const sourceRecords = records.filter(record => record.status === 'success').slice().sort(compareFirstAccepted);
+  const uniqueByProblem = new Map<string, SyncRecord>();
+  for (const record of sourceRecords) {
+    const key = `${record.submission.platform || 'leetcode'}:${slugify(record.submission.slug).toLowerCase()}`;
+    if (!uniqueByProblem.has(key)) uniqueByProblem.set(key, record);
+  }
+  const primaryLanguageCounts = new Map<string, number>();
+  const platformUsed = new Set<string>();
+  for (const record of uniqueByProblem.values()) {
+    primaryLanguageCounts.set(normalizeLanguageName(languageLabel(record.submission.language, record.path)),
+      (primaryLanguageCounts.get(normalizeLanguageName(languageLabel(record.submission.language, record.path))) || 0) + 1);
+    platformUsed.add(record.submission.platform || 'leetcode');
+  }
+  const languages = [...primaryLanguageCounts.entries()].map(([label, count]) => ({ label, count }));
+  const primaryLanguage = languages.slice().sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'en'))[0]?.label || 'Unknown';
+  const activity = readmeOptions.activity || codingActivity(progressEntries, Date.now(), timeZone);
+  const repoTitle = htmlText(repo.split('/').filter(Boolean).at(-1) || 'Coding Portfolio');
+  const previous = readmeOptions.previousReadme
+    ? `\n<p><sub><a href="https://github.com/${repo.split('/').map(encodeURIComponent).join('/')}/blob/${readmeOptions.previousReadme}/README.md">View the README preserved before Aqua began managing this file.</a></sub></p>`
+    : '';
+  const picture = (dark: string, light: string, alt: string) => themedPicture(dark, light, alt);
+  const overviewAlt = `Coding overview: ${stats.solved} problems solved, ${stats.codingDays} accumulated active coding days, primary language ${primaryLanguage}, ${platformUsed.size} of ${README_PLATFORM_REGISTRY.length} supported platforms used.`;
+  const difficultyAlt = `Difficulty: ${stats.difficulty.easy} Easy, ${stats.difficulty.medium} Medium, ${stats.difficulty.hard} Hard, ${stats.difficulty.unknown} unknown out of ${stats.solved} unique problems.`;
+  const languageAlt = languages.length
+    ? `Programming languages, counted by each problem's earliest accepted saved solution: ${languages.map(item => `${item.label} ${item.count}`).join(', ')}.`
+    : 'No recorded programming language data.';
+  const heatmapAlt = `Coding activity during the rolling 12-month period, ${activity.active} active days. Time zone ${activity.timeZone}.`;
+  const overview = picture(PORTFOLIO_OVERVIEW_PATHS.dark, PORTFOLIO_OVERVIEW_PATHS.light, overviewAlt);
+  const difficulty = picture(PORTFOLIO_DIFFICULTY_PATHS.dark, PORTFOLIO_DIFFICULTY_PATHS.light, difficultyAlt);
+  const languageChart = picture(PORTFOLIO_LANGUAGES_PATHS.dark, PORTFOLIO_LANGUAGES_PATHS.light, languageAlt);
+  const heatmap = picture(ACTIVITY_PATHS.dark, ACTIVITY_PATHS.light, heatmapAlt);
+  const percent = (count: number) => total ? `${(count / total * 100).toFixed(1)}%` : '0.0%';
+  const difficulties = [
+    ['Easy', stats.difficulty.easy], ['Medium', stats.difficulty.medium],
+    ['Hard', stats.difficulty.hard], ['Unknown / Unclassified', stats.difficulty.unknown],
+  ] as const;
+  const difficultyText = difficulties.map(([label, count]) => `| ${label} | ${count.toLocaleString('en-US')} | ${percent(count)} |`).join('\n');
+  const languageText = languages.slice().sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'en'))
+    .map(item => `| ${item.label.replaceAll('|', '\\|')} | ${item.count.toLocaleString('en-US')} | ${percent(item.count)} |`).join('\n') || '| No language data | 0 | 0.0% |';
+  const platformOfficial: Record<string, string> = {
+    leetcode: 'https://leetcode.com/', geeksforgeeks: 'https://www.geeksforgeeks.org/',
+    codechef: 'https://www.codechef.com/', hackerrank: 'https://www.hackerrank.com/',
+    codeforces: 'https://codeforces.com/', neetcode: 'https://neetcode.io/',
+    takeuforward: 'https://takeuforward.org/', code360: 'https://www.naukri.com/code360/',
+  };
+  const platformCounts = new Map(catalog.platformCounts.map(item => [item.id, item]));
+  const platformMarkup = README_PLATFORM_REGISTRY.map(platform => {
+    const count = platformCounts.get(platform.id);
+    const target = count?.path ? `./${count.path}` : platformOfficial[platform.id];
+    const iconExt = platform.id === 'codeforces' ? 'svg' : 'png';
+    const iconPath = `.aqua/assets/platforms/${platform.id}.${iconExt}`;
+    const name = platform.id === 'takeuforward' ? 'TakeUForward' : platform.name;
+    return `<a href="${target}"><img src="${iconPath}" alt="${htmlText(name)}" width="28" height="28" /></a> <a href="${target}">${htmlText(name)}</a>`;
+  }).join(' &nbsp; · &nbsp;\n');
+  const earnedById = new Map<string, Pick<StoredAchievement, 'category' | 'threshold' | 'earnedAt'>>();
+  for (const record of readmeOptions.achievements || []) {
+    if (ACHIEVEMENTS.some(item => item.category === record.category && item.threshold === record.threshold)) {
+      earnedById.set(`${record.category}:${record.threshold}`, record);
+    }
+  }
+  const earnedSolution = ACHIEVEMENTS.filter(item => item.category === 'solution-milestone' && earnedById.has(`${item.category}:${item.threshold}`));
+  const earnedDays = ACHIEVEMENTS.filter(item => item.category === 'coding-days-milestone' && earnedById.has(`${item.category}:${item.threshold}`));
+  const badgeSection = earnedById.size ? `
+## Achievements
+
+${[
+  ['Problems Solved', earnedSolution], ['Coding Days', earnedDays],
+].filter(([, items]) => items.length).map(([label, items]) => {
+    const definitions = items as typeof ACHIEVEMENTS[number][];
+    return `### ${label}\n\n<div align="center">\n${definitions.map(item => {
+      const earned = earnedById.get(`${item.category}:${item.threshold}`)!;
+      const dateNote = earned.earnedAt ? ` Earned ${new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone }).format(earned.earnedAt)}.` : '';
+      return `<img src=".aqua/assets/achievements/${item.image}-front.png" alt="Earned Aqua ${item.title} achievement.${dateNote}" width="144" height="144" />`;
+    }).join('\n')}\n</div>`;
+  }).join('\n\n')}
+` : '';
+  const achievementSummary = earnedById.size
+    ? `\n| Earned achievements | ${earnedById.size} |` : '';
+  const dateRange = activity.first <= activity.today
+    ? `${new Date(activity.first * 86_400_000).toISOString().slice(0, 10)} to ${new Date(activity.today * 86_400_000).toISOString().slice(0, 10)}`
+    : 'No recorded activity dates';
+  const activityText = `The heatmap covers **${dateRange}** using **${activity.timeZone}**. It counts unique accepted problems with reliable acceptance dates; ${activity.undated} saved problem(s) with unavailable dates are excluded. Intensity shows the count of unique accepted problems on each date.`;
+  const catalogByDifficulty = markdownLinkList(catalog.difficultyCounts.map(item => ({ name: item.label, count: item.count, path: item.path })), 'No categorized problems yet.');
+  const catalogByLanguage = markdownLinkList(catalog.languageCounts.map(item => ({ name: item.label, count: item.count, path: item.path })), 'No programming languages recorded yet.');
+  const catalogByPlatform = markdownLinkList(catalog.platformCounts.map(item => ({ name: item.name, count: item.count, path: item.path })), 'No platform records yet.');
+  const solvedIndex = catalog.files.find(file => file.path === '.aqua/catalog/all/all.md');
+  const catalogLink = solvedIndex?.path || '.aqua/catalog/all/all.md';
+  const archive = readmeOptions.legacyReadmePath
+    ? `\n<details><summary>View the README saved during this layout update</summary>\n\n[Open saved README](${readmeOptions.legacyReadmePath})\n\n</details>\n`
+    : '';
+  const footer = `<div align="center">\n\n<img src=".aqua/assets/aqua-logo.png" alt="Aqua by TechBoy" width="64" height="64" />\n\n<strong>Maintained by <a href="${aquaIdentity.product}">Aqua</a></strong>\n\nAutomated coding portfolio for students &amp; developers.\n\n<em>Solve More. Code More. Manage Less.</em>\n\n<strong>COOKED BY AQUA ❤️</strong>\n\n</div>`;
+  return `<!-- aqua:managed-readme -->
+<!-- aqua:metadata ${portfolioMetadataPath} schema=3 -->
+${readmeOptions.previousReadme ? `<!-- aqua:previous-readme ${readmeOptions.previousReadme} -->\n` : ''}${README_MANAGED_START}
+# ${repoTitle}
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="${HERO_HEADER_PATHS.dark}" />
+  <source media="(prefers-color-scheme: light)" srcset="${HERO_HEADER_PATHS.light}" />
+  <img src="${HERO_HEADER_PATHS.light}" alt="${htmlText(repoTitle)} coding portfolio for @${htmlText(login)}, automatically maintained by Aqua." width="100%" />
+</picture>
+
+<p align="center"><strong>DSA</strong> &nbsp; · &nbsp; <strong>Problem Solving</strong> &nbsp; · &nbsp; <strong>Competitive Programming</strong> &nbsp; · &nbsp; <strong>Coding Practice</strong></p>
+
+## Coding Overview
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="${PORTFOLIO_OVERVIEW_PATHS.dark}" />
+  <source media="(prefers-color-scheme: light)" srcset="${PORTFOLIO_OVERVIEW_PATHS.light}" />
+  <img src="${PORTFOLIO_OVERVIEW_PATHS.light}" alt="${htmlText(overviewAlt)}" width="100%" />
+</picture>
+
+| Problems solved | Accumulated active coding days | Primary language | Platforms used |
+| ---: | ---: | :--- | ---: |
+| ${stats.solved} | ${stats.codingDays} | ${primaryLanguage.replaceAll('|', '\\|')} | ${platformUsed.size} / ${README_PLATFORM_REGISTRY.length} |
+
+## Difficulty Breakdown
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="${PORTFOLIO_DIFFICULTY_PATHS.dark}" />
+  <source media="(prefers-color-scheme: light)" srcset="${PORTFOLIO_DIFFICULTY_PATHS.light}" />
+  <img src="${PORTFOLIO_DIFFICULTY_PATHS.light}" alt="${htmlText(difficultyAlt)}" width="100%" />
+</picture>
+
+| Difficulty | Unique problems | Share |
+| :--- | ---: | ---: |
+${difficultyText}
+
+## Programming Languages
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="${PORTFOLIO_LANGUAGES_PATHS.dark}" />
+  <source media="(prefers-color-scheme: light)" srcset="${PORTFOLIO_LANGUAGES_PATHS.light}" />
+  <img src="${PORTFOLIO_LANGUAGES_PATHS.light}" alt="${htmlText(languageAlt)}" width="100%" />
+</picture>
+
+Each unique problem is credited to the language of its earliest accepted saved solution. Additional language versions remain linked in the full catalog.
+
+| Language | Problems | Share |
+| :--- | ---: | ---: |
+${languageText}
+
+## Supported Coding Platforms
+
+<div align="center">\n${platformMarkup}\n</div>
+
+## Coding Activity
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="${ACTIVITY_PATHS.dark}" />
+  <source media="(prefers-color-scheme: light)" srcset="${ACTIVITY_PATHS.light}" />
+  <img src="${ACTIVITY_PATHS.light}" alt="${htmlText(heatmapAlt)}" width="100%" />
+</picture>
+
+${activityText}
+${badgeSection}
+## Solved Problems Catalog (${total.toLocaleString('en-US')} Problems)
+
+Explore my coding solutions across platforms, programming languages and difficulty levels.
+
+<details>
+<summary>Browse by Difficulty</summary>
+
+${catalogByDifficulty}
+
+</details>
+
+<details>
+<summary>Browse by Language</summary>
+
+${catalogByLanguage}
+
+</details>
+
+<details>
+<summary>Browse by Platform</summary>
+
+${catalogByPlatform}
+
+</details>
+
+<details>
+<summary>View All Solved Problems (${total.toLocaleString('en-US')})</summary>
+
+[Open the complete, paginated solved-problem catalog](${catalogLink})
+
+</details>
+
+<details>
+<summary>Accessible Statistics</summary>
+
+| Statistic | Value |
+| :--- | ---: |
+| Problems solved | ${stats.solved} |
+| Accumulated coding days | ${stats.codingDays} |
+| Easy / Medium / Hard / Unknown | ${stats.difficulty.easy} / ${stats.difficulty.medium} / ${stats.difficulty.hard} / ${stats.difficulty.unknown} |
+| Supported platforms used | ${platformUsed.size} / ${README_PLATFORM_REGISTRY.length} |${achievementSummary}
+
+</details>
+${archive}${previous}
+<hr />
+
+${footer}
+${README_MANAGED_END}
+`;
+};
+
+/** Replace only Aqua's explicit region and keep all surrounding user Markdown byte-for-byte. */
+export function mergeManagedReadme(current: string | undefined, generated: string, legacyBackupPath = README_LEGACY_BACKUP_PATH): { content: string; legacyContent?: string } {
+  if (!current) return { content: generated };
+  const currentStart = current.indexOf(README_MANAGED_START);
+  const currentEnd = current.indexOf(README_MANAGED_END);
+  const nextStart = generated.indexOf(README_MANAGED_START);
+  const nextEnd = generated.indexOf(README_MANAGED_END);
+  if (nextStart < 0 || nextEnd < nextStart) throw new Error('Generated README is missing Aqua managed-region markers.');
+  const nextBlock = generated.slice(nextStart, nextEnd + README_MANAGED_END.length);
+  if (currentStart >= 0 && currentEnd > currentStart) {
+    return { content: `${current.slice(0, currentStart)}${nextBlock}${current.slice(currentEnd + README_MANAGED_END.length)}` };
+  }
+  if (current.includes('<!-- aqua:managed-readme -->')) {
+    return { content: generated.replace(README_MANAGED_END, `${README_MANAGED_END}\n`), legacyContent: current };
+  }
+  return { content: `${generated}\n\n<!-- aqua:user-content:start -->\n${current}\n<!-- aqua:user-content:end -->\n` };
+}

@@ -3,6 +3,7 @@ import { achievementSnapshot } from './achievements';
 
 export interface ProgressStats {
   solved: number;
+  codingDays: number;
   currentStreak: number;
   longestStreak: number;
   difficulty: { easy: number; medium: number; hard: number; unknown: number };
@@ -78,6 +79,7 @@ export function progressStats(entries: readonly ProgressEntry[], now = Date.now(
   const snapshot = achievementSnapshot(entries, now, zone);
   return {
     solved: snapshot.solved,
+    codingDays: snapshot.codingDays,
     currentStreak: snapshot.currentStreak,
     longestStreak: snapshot.longestStreak,
     difficulty: { easy, medium, hard, unknown: Math.max(0, list.length - easy - medium - hard) },
