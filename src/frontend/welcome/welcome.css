@@ -29,7 +29,7 @@ main.welcome-main.options {
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: clamp(8px, 1.4vh, 16px) clamp(14px, 2.4vw, 28px);
+  padding: clamp(6px, 1vh, 12px) clamp(12px, 2vw, 24px);
   box-sizing: border-box;
   text-align: center;
   animation: none;
@@ -52,6 +52,12 @@ main.welcome-main.options {
   box-shadow:
     0 20px 50px rgba(37, 99, 235, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+@media (min-width: 720px) {
+  .welcome-shell {
+    zoom: 0.9;
+  }
 }
 
 body.dark .welcome-shell {
