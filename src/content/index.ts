@@ -405,7 +405,7 @@ function mountAquaPushPill(platform: string, onManualPush?: () => void) {
   label.textContent = 'Ready';
 
   const img = document.createElement('img');
-  img.src = chrome.runtime.getURL('aqua-icon.png');
+  img.src = chrome.runtime.getURL('assets/icons/icon128.png');
   img.alt = 'Aqua sync status';
   img.width = 22;
   img.height = 22;

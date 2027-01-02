@@ -1,4 +1,5 @@
 import type { WinterVariant } from '../config';
+import { getNewYearTargetYear } from './engine';
 import type { SeasonalEvent } from './types';
 
 export interface SeasonalGreetingHandle {
@@ -38,8 +39,12 @@ export function mountSeasonalGreeting(
   event: SeasonalEvent,
   variant: WinterVariant,
 ): SeasonalGreetingHandle | null {
-  const text = event.greeting?.trim();
-  if (!text) return null;
+  const rawText = event.greeting?.trim();
+  if (!rawText) return null;
+  const text =
+    event.festival === 'new-year'
+      ? `🎉 Happy New Year ${getNewYearTargetYear(new Date())} 🎆`
+      : rawText;
 
   const pill = document.createElement('div');
   pill.className = 'seasonal-greeting-pill';

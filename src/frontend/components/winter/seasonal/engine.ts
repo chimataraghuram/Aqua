@@ -32,6 +32,15 @@ export function localDateFromParts(parts: LocalDateTimeParts): Date {
   );
 }
 
+/**
+ * Target year displayed by New Year greetings and decorations for a local date:
+ * December shows the upcoming year (e.g. Dec 31, 2027 -> 2028), while January
+ * onward shows the current year (e.g. Jan 1-3, 2028 -> 2028).
+ */
+export function getNewYearTargetYear(at: Date): number {
+  return at.getMonth() === 11 ? at.getFullYear() + 1 : at.getFullYear();
+}
+
 function partsForYear(parts: LocalDateTimeParts, year: number): LocalDateTimeParts {
   return { ...parts, year };
 }

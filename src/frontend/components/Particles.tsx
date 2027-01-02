@@ -32,6 +32,8 @@ interface ParticleSeed {
   r2: number;
   r3: number;
   color: string;
+  ox: number;
+  oy: number;
 }
 
 export interface ParticlesProps {
@@ -132,7 +134,7 @@ const Particles = ({
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const view = { width: 1, height: 1, ratio: 1 };
-    const pointer = { nx: 0, ny: 0, inside: false };
+    const pointer = { nx: 0, ny: 0, px: -9999, py: -9999, inside: false };
     const state = { clock: 0, spin: 0, offsetX: 0, offsetY: 0 };
 
     let cloudKey = '';
@@ -168,6 +170,8 @@ const Particles = ({
           r2: next(),
           r3: next(),
           color: s.colors[Math.floor(next() * s.colors.length)],
+          ox: 0,
+          oy: 0,
         });
       }
       particles = list;
@@ -203,6 +207,7 @@ const Particles = ({
       const aspect = view.width / Math.max(1, view.height);
       const time = state.clock;
       const glowScale = s.lightMode ? s.glow * 0.35 : s.glow;
+      const projected: Array<{ x: number; y: number; r: number; alpha: number; color: string; kind: number }> = [];
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -219,48 +224,132 @@ const Particles = ({
         if (ahead < NEAR || ahead > FAR) continue;
 
         const dist = Math.hypot(wx, wy, ahead);
-        const screenX = ((wx * FOCAL) / aspect / ahead) * 0.5 * view.width + view.width * 0.5;
-        const screenY = ((wy * FOCAL) / ahead) * 0.5 * view.height + view.height * 0.5;
+        const baseScreenX = ((wx * FOCAL) / aspect / ahead) * 0.5 * view.width + view.width * 0.5;
+        const baseScreenY = ((wy * FOCAL) / ahead) * 0.5 * view.height + view.height * 0.5;
         const diameter = s.randomness <= 0
           ? s.size
           : (s.size * (1 + s.randomness * (p.r0 - 0.5))) / Math.max(1, dist);
         const radius = Math.max(1.2, diameter * 0.5);
-        if (
-          screenX + radius * 3 < 0 ||
-          screenX - radius * 3 > view.width ||
-          screenY + radius * 3 < 0 ||
-          screenY - radius * 3 > view.height
-        ) {
-          continue;
+
+        // Smooth mouse-repel (particles run away when the cursor approaches)
+        if (s.mouse && pointer.inside && !reduce) {
+          const curX = baseScreenX + p.ox;
+          const curY = baseScreenY + p.oy;
+          const dx = curX - pointer.px;
+          const dy = curY - pointer.py;
+          const distSq = dx * dx + dy * dy;
+          const repelRadius = view.width < 520 ? 90 : 155;
+          if (distSq > 0.01 && distSq < repelRadius * repelRadius) {
+            const d = Math.sqrt(distSq);
+            const force = (1 - d / repelRadius) * 18;
+            p.ox += (dx / d) * force;
+            p.oy += (dy / d) * force;
+          }
         }
+        p.ox *= 0.91;
+        p.oy *= 0.91;
+        if (Math.abs(p.ox) < 0.05) p.ox = 0;
+        if (Math.abs(p.oy) < 0.05) p.oy = 0;
+
+        // Keep particles always inside the visible viewport
+        const margin = Math.max(6, radius + 2);
+        const screenX = clamp(baseScreenX + p.ox, margin, Math.max(margin, view.width - margin));
+        const screenY = clamp(baseScreenY + p.oy, margin, Math.max(margin, view.height - margin));
 
         const edge = clamp((ahead - 1) / 3, 0, 1);
         const far = clamp((FAR - ahead) / (FAR * 0.1), 0, 1);
         const twinkleWave =
           1 - s.twinkle * 0.6 * (0.5 + 0.5 * Math.sin(time * (6 + p.r1 * 14) + p.r3 * 40));
-        const alpha = clamp(edge * far * twinkleWave * s.opacity * 0.72, 0, 1);
+        const alpha = clamp(edge * far * twinkleWave * s.opacity * 0.8, 0, 1);
         if (alpha < 0.01) continue;
 
+        // Kind: 0 = jewel orb (65%), 1 = delicate ring (20%), 2 = 4-point sparkle (15%)
+        const kind = p.r3 > 0.85 ? 2 : p.r3 > 0.65 ? 1 : 0;
+        projected.push({ x: screenX, y: screenY, r: radius, alpha, color: p.color, kind });
+      }
+
+      // Subtle depth wisps connecting very close neighbors
+      const maxLinkDist = view.width < 520 ? 84 : 114;
+      const maxLinkDistSq = maxLinkDist * maxLinkDist;
+      ctx.lineWidth = 0.75;
+      for (let i = 0; i < projected.length; i++) {
+        const a = projected[i];
+        if (a.alpha < 0.16) continue;
+        for (let j = i + 1; j < projected.length; j++) {
+          const b = projected[j];
+          if (b.alpha < 0.16) continue;
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq > maxLinkDistSq) continue;
+          const falloff = 1 - Math.sqrt(distSq) / maxLinkDist;
+          ctx.globalAlpha = falloff * Math.min(a.alpha, b.alpha) * (s.lightMode ? 0.16 : 0.22);
+          ctx.strokeStyle = a.color;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      for (let i = 0; i < projected.length; i++) {
+        const { x: screenX, y: screenY, r: radius, alpha, color, kind } = projected[i];
+
         // Soft outer glow halo
-        if (glowScale > 0) {
-          const haloRadius = radius * 2.4;
+        if (glowScale > 0 && kind !== 1) {
+          const haloRadius = radius * (kind === 2 ? 2.8 : 2.5);
           const grad = ctx.createRadialGradient(screenX, screenY, 0, screenX, screenY, haloRadius);
-          grad.addColorStop(0, p.color);
-          grad.addColorStop(0.35, p.color);
+          grad.addColorStop(0, color);
+          grad.addColorStop(0.35, color);
           grad.addColorStop(1, 'transparent');
-          ctx.globalAlpha = alpha * Math.min(0.65, glowScale * 0.75);
+          ctx.globalAlpha = alpha * Math.min(0.68, glowScale * 0.78);
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(screenX, screenY, haloRadius, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Crisp glowing core
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(screenX, screenY, radius * 0.65, 0, Math.PI * 2);
-        ctx.fill();
+        if (kind === 1) {
+          // Delicate translucent bokeh ring
+          ctx.globalAlpha = alpha * 0.72;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = clamp(radius * 0.24, 0.85, 1.5);
+          ctx.beginPath();
+          ctx.arc(screenX, screenY, radius * 0.9, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (kind === 2) {
+          // Crisp 4-point star sparkle
+          const outer = radius * 1.35;
+          const inner = radius * 0.34;
+          ctx.globalAlpha = alpha * 0.92;
+          ctx.fillStyle = s.lightMode ? color : '#e0f2fe';
+          ctx.beginPath();
+          for (let k = 0; k < 8; k++) {
+            const rad = k % 2 === 0 ? outer : inner;
+            const ang = (k * Math.PI) / 4;
+            const sx = screenX + Math.cos(ang) * rad;
+            const sy = screenY + Math.sin(ang) * rad;
+            if (k === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // Crisp glowing jewel orb with bright center glint
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(screenX, screenY, radius * 0.68, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (!s.lightMode && radius > 1.8) {
+            ctx.globalAlpha = alpha * 0.68;
+            ctx.fillStyle = '#e0f2fe';
+            ctx.beginPath();
+            ctx.arc(screenX, screenY, radius * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
       }
       ctx.globalAlpha = 1;
     };
@@ -313,6 +402,8 @@ const Particles = ({
       const rect = container.getBoundingClientRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
+      pointer.px = x;
+      pointer.py = y;
       pointer.inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
       pointer.nx = (x / Math.max(1, rect.width)) * 2 - 1;
       pointer.ny = -((y / Math.max(1, rect.height)) * 2 - 1);

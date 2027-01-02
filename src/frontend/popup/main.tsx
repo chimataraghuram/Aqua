@@ -262,16 +262,16 @@ function App() {
   const showSolveReminder = !hasTodaySolved && progressStatus === 'ready';
   const streak = computeStreak(datedSolves);
   const achievementSummary = data?.achievements as {
-    records?: Array<{ id: string; category: 'solution-milestone' | 'streak-milestone'; threshold: number; state: string; earnedAt: number; completedAt?: number; baseline?: boolean }>;
-    next?: { solution: number; streak: number };
+    records?: Array<{ id: string; category: 'solution-milestone' | 'coding-days-milestone' | 'streak-milestone'; threshold: number; state: string; earnedAt: number | null; completedAt?: number; baseline?: boolean }>;
+    next?: { solution: number; codingDays: number; streak: number };
   } | undefined;
   const latestAchievement = [...(achievementSummary?.records ?? [])]
     .filter(record => record.state === 'presented' && !record.baseline)
-    .sort((a, b) => (b.completedAt ?? b.earnedAt) - (a.completedAt ?? a.earnedAt))[0];
+    .sort((a, b) => (b.completedAt ?? b.earnedAt ?? 0) - (a.completedAt ?? a.earnedAt ?? 0))[0];
   const milestoneHint = latestAchievement
     ? achievementCopy(latestAchievement).message
     : achievementSummary?.next
-      ? `Next: ${formatCount(achievementSummary.next.solution)} problems · ${formatCount(achievementSummary.next.streak)}-day streak`
+      ? `Next: ${formatCount(achievementSummary.next.solution)} problems · ${formatCount(achievementSummary.next.codingDays ?? achievementSummary.next.streak)} coding days`
       : '';
   const [celebration, setCelebration] = useState<StreakCelebration | null>(null);
   const [celebratedDay, setCelebratedDay] = useState<string | null>();

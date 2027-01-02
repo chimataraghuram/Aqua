@@ -170,7 +170,7 @@ export default function GitHubVerificationCode({
           )}
 
           <p className="gh-verify-footnote-v2">
-        GitHub authorizes the account currently selected in this browser. To connect a different account, use GitHub’s profile menu to switch accounts before approving this code. Aqua does not switch or sign out of GitHub for you.
+            Switch accounts in GitHub first if you want to connect a different account.
           </p>
         </>
       )}

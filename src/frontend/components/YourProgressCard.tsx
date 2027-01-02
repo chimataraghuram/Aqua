@@ -1,22 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AchievementGallery } from './AchievementExperience';
+import type { AchievementEvent, StoredAchievement } from '../../shared/achievements';
 
 export type ProgressTab = 'dashboard' | 'achievements' | 'roadmap';
 
-export interface ProgressAchievementRecord {
-  id: string;
-  category: 'solution-milestone' | 'streak-milestone';
-  threshold: number;
-  state: string;
-  earnedAt: number;
-  completedAt?: number;
-  baseline?: boolean;
-}
-
 export interface YourProgressCardProps {
-  snapshot?: { solved: number; longestStreak: number; currentStreak: number; easy?: number; medium?: number; hard?: number };
+  snapshot?: { solved: number; codingDays?: number; longestStreak: number; currentStreak: number; easy?: number; medium?: number; hard?: number };
   activity?: Record<string, number>;
-  records?: ProgressAchievementRecord[];
-  next?: { solution: number; streak: number };
+  records?: StoredAchievement[];
+  next?: { solution: number; codingDays?: number; streak: number };
+  userName?: string;
+  onClaimAchievement?: () => Promise<Pick<AchievementEvent, 'id' | 'category' | 'threshold' | 'earnedAt'> | undefined>;
+  onAcknowledgeAchievement?: (id: string) => void;
   branch?: string;
   repository?: string;
   collapsed: boolean;
@@ -37,7 +32,7 @@ const DEFAULT_ROADMAP_TOPICS = [
   { id: 'dp', label: 'Dynamic Programming', target: 20 },
 ];
 
-export const INTRODUCTORY_CODING_DAYS_THRESHOLD = 3;
+export const INTRODUCTORY_CODING_DAYS_THRESHOLD = 5;
 
 export function YourProgressCard({
   snapshot,
@@ -50,9 +45,11 @@ export function YourProgressCard({
   defaultTab = 'dashboard',
   showNewBadge = false,
   activity = {},
+  userName = 'Aqua learner',
+  onClaimAchievement,
+  onAcknowledgeAchievement,
 }: YourProgressCardProps) {
   const [tab, setTab] = useState<ProgressTab>(defaultTab);
-  const [showAllLocked, setShowAllLocked] = useState(false);
 
   const solved = snapshot?.solved ?? 0;
   const currentStreak = snapshot?.currentStreak ?? 0;
@@ -70,32 +67,11 @@ export function YourProgressCard({
     ? `conic-gradient(#22c55e 0% ${easyPct}%, #f59e0b ${easyPct}% ${easyPct + mediumPct}%, #ef4444 ${easyPct + mediumPct}% ${easyPct + mediumPct + hardPct}%, #94a3b8 ${easyPct + mediumPct + hardPct}% 100%)`
     : 'conic-gradient(rgba(148,163,184,0.28) 0% 100%)';
 
-  const earnedRecords = useMemo(
-    () => records.filter((r) => r.state === 'earned' || r.earnedAt > 0),
-    [records],
-  );
-
-  const nextSolutionTarget = next?.solution || 10;
-  const nextStreakTarget = next?.streak || 7;
+  const codingDays = snapshot?.codingDays ?? 0;
+  const nextSolutionTarget = next?.solution ?? 5;
+  const nextStreakTarget = next?.codingDays ?? next?.streak ?? 5;
   const solutionPct = Math.min(100, Math.round((solved / Math.max(1, nextSolutionTarget)) * 100));
-  const streakPct = Math.min(100, Math.round((currentStreak / Math.max(1, nextStreakTarget)) * 100));
-
-  const lockedMilestones = useMemo(() => {
-    const thresholds = [
-      { id: 'sol-10', label: '10 Problems Solved', kind: 'solution', target: 10 },
-      { id: 'sol-25', label: '25 Problems Solved', kind: 'solution', target: 25 },
-      { id: 'sol-50', label: '50 Problems Solved', kind: 'solution', target: 50 },
-      { id: 'sol-100', label: '100 Problems Solved', kind: 'solution', target: 100 },
-      { id: 'str-7', label: '7-Day Streak', kind: 'streak', target: 7 },
-      { id: 'str-30', label: '30-Day Streak', kind: 'streak', target: 30 },
-    ];
-    return thresholds.filter((item) => {
-      if (item.kind === 'solution') return solved < item.target;
-      return bestStreak < item.target;
-    });
-  }, [solved, bestStreak]);
-
-  const visibleLocked = showAllLocked ? lockedMilestones : lockedMilestones.slice(0, 3);
+  const streakPct = Math.min(100, Math.round((codingDays / Math.max(1, nextStreakTarget)) * 100));
 
   const currentYear = new Date().getFullYear();
   const activityYears = useMemo(() => {
@@ -521,8 +497,8 @@ export function YourProgressCard({
                 </div>
                 <div className="aqua-milestone-row" style={{ marginTop: '10px' }}>
                   <div className="aqua-milestone-meta">
-                    <span>{nextStreakTarget}-Day Streak</span>
-                    <strong>{currentStreak} / {nextStreakTarget}</strong>
+                    <span>{nextStreakTarget.toLocaleString()} Accumulated Coding Days</span>
+                    <strong>{codingDays.toLocaleString()} / {nextStreakTarget.toLocaleString()}</strong>
                   </div>
                   <div className="aqua-meter is-amber"><span style={{ width: `${streakPct}%` }} /></div>
                 </div>
@@ -530,49 +506,11 @@ export function YourProgressCard({
 
               <div className="aqua-progress-box">
                 <div className="aqua-progress-box-head">
-                  <strong>Earned Badges</strong>
-                  <span className="aqua-progress-muted">{earnedRecords.length} earned</span>
+                  <strong>Achievements &amp; Badges</strong>
+                  <span className="aqua-progress-muted">20 milestones</span>
                 </div>
-                {earnedRecords.length > 0 ? (
-                  <div className="aqua-badge-grid">
-                    {earnedRecords.map((rec) => (
-                      <div key={rec.id} className="aqua-badge-item is-earned">
-                        <span aria-hidden="true">{rec.category === 'streak-milestone' ? '🔥' : '🏆'}</span>
-                        <div>
-                          <strong>{rec.threshold} {rec.category === 'streak-milestone' ? 'Day Streak' : 'Solved'}</strong>
-                          <span>Earned</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="aqua-progress-note">Your first earned badges will appear here automatically. Previously earned badges stay preserved even if a streak breaks.</p>
-                )}
+                <AchievementGallery solved={solved} codingDays={codingDays} records={records} userName={userName} onClaimAchievement={onClaimAchievement} onAcknowledgeAchievement={onAcknowledgeAchievement} />
               </div>
-
-              {lockedMilestones.length > 0 && (
-                <div className="aqua-progress-box">
-                  <div className="aqua-progress-box-head">
-                    <strong>Upcoming Badges</strong>
-                    {lockedMilestones.length > 3 && (
-                      <button type="button" className="aqua-progress-link-btn" onClick={() => setShowAllLocked((v) => !v)}>
-                        {showAllLocked ? 'Show Less' : 'Show More'}
-                      </button>
-                    )}
-                  </div>
-                  <div className="aqua-badge-grid">
-                    {visibleLocked.map((item) => (
-                      <div key={item.id} className="aqua-badge-item is-locked">
-                        <span aria-hidden="true">🔒</span>
-                        <div>
-                          <strong>{item.label}</strong>
-                          <span>Locked</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           )}
 

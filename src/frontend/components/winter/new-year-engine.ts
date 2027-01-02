@@ -3,6 +3,7 @@ import { drawFestivalTopGarland } from './seasonal/top-garland';
 import type { SeasonalEvent } from './seasonal/types';
 import {
   getMidnightCelebrationTime,
+  getNewYearTargetYear,
   shouldTriggerMidnightCelebration,
 } from './seasonal/engine';
 import {
@@ -820,7 +821,10 @@ export function createNewYearScene(
     if (!target.capOverlay) {
       const host = target.el as HTMLElement;
       const computed = window.getComputedStyle(host);
-      if (computed.position === 'static') host.style.position = 'relative';
+      if (computed.position === 'static') {
+        host.dataset.aquaNewYearPos = 'static';
+        host.style.position = 'relative';
+      }
       const overlay = document.createElement('div');
       overlay.className = 'aqua-new-year-cap';
       overlay.setAttribute('aria-hidden', 'true');
@@ -1398,7 +1402,7 @@ export function createNewYearScene(
       height = rect.height;
     }
 
-    const dpr = clamp(window.devicePixelRatio || 1, 1, 2);
+    const dpr = variant === 'popup' ? clamp(window.devicePixelRatio || 1, 1, 1.5) : 1;
     const prevDpr = view.dpr;
     const pixelWidth = Math.max(1, Math.round(width * dpr));
     const pixelHeight = Math.max(1, Math.round(height * dpr));
@@ -2107,7 +2111,7 @@ export function createNewYearScene(
     const greeting = document.createElement('div');
     greeting.className = 'midnight-greeting';
     greeting.dataset.aquaMidnightGreeting = 'true';
-    greeting.textContent = celebrationConfig.greeting;
+    greeting.textContent = `🎉 Happy New Year ${getNewYearTargetYear(new Date())} 🎆`;
     greeting.setAttribute('aria-hidden', 'true');
     host.appendChild(greeting);
     greetingEl = greeting;
@@ -2517,7 +2521,7 @@ export function createNewYearScene(
     ctx.fillStyle = dark
       ? `rgba(255, 232, 176, ${pulse + 0.08})`
       : `rgba(150, 101, 22, ${pulse + 0.1})`;
-    ctx.fillText('2027', x + w, y + h / 2 + 0.5);
+    ctx.fillText(String(getNewYearTargetYear(new Date())), x + w, y + h / 2 + 0.5);
     if (!reduced) {
       drawStar(x + 6, y + h / 2, 2.1, PALETTE[theme][1], 0.32 + pulse * 0.4, time * 0.12);
     }
@@ -3048,6 +3052,15 @@ export function createNewYearScene(
     sparks.length = 0;
     fireworkParticles.length = 0;
     rings.length = 0;
+    for (const cap of activeCaps) {
+      cap.capOverlay?.remove();
+      cap.capOverlay = null;
+    }
+    document.querySelectorAll<HTMLElement>('.aqua-new-year-cap').forEach((el) => el.remove());
+    document.querySelectorAll<HTMLElement>('[data-aqua-new-year-pos="static"]').forEach((el) => {
+      el.style.position = '';
+      delete el.dataset.aquaNewYearPos;
+    });
     activeCaps = [];
     activeHeadings = [];
     yearMarkAnchor = null;

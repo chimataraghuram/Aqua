@@ -1226,7 +1226,7 @@ function createRuntime(festival: FestivalId, variant: WinterVariant, width: numb
     const depth = 0.55 + rng() * 0.55;
     const faller: Faller = {
       x: rng() * width,
-      y: reduced ? rng() * height : -12 - rng() * height * 0.4,
+      y: rng() * height,
       vx: 0,
       vy: 16 + rng() * 18,
       size: 3 + rng() * 2,
@@ -1290,6 +1290,19 @@ function createRuntime(festival: FestivalId, variant: WinterVariant, width: numb
           depth,
         });
       }
+      const fallerCount = count(36, 12, 46);
+      for (let i = 0; i < fallerCount; i++) {
+        const isMarigold = i % 3 === 0;
+        addFaller({
+          shape: isMarigold ? 'marigold' : 'confetti',
+          color: pick(isMarigold ? PALETTES.gold : ['#fbbf24', '#fb7185', '#38bdf8', '#4ade80', '#f97316'], rng),
+          size: isMarigold ? 2.6 + rng() * 2.0 : 2.8 + rng() * 2.2,
+          vy: 18 + rng() * 18,
+          vx: -8 + rng() * 16,
+          alpha: 0.65 + rng() * 0.28,
+          spin: (rng() - 0.5) * 1.1,
+        });
+      }
       break;
     }
     case 'maha-shivaratri': {
@@ -1307,11 +1320,24 @@ function createRuntime(festival: FestivalId, variant: WinterVariant, width: numb
           color: pick(PALETTES.shivaratri, rng),
         });
       }
+      const leafCount = count(30, 10, 40);
+      for (let i = 0; i < leafCount; i++) {
+        const isSpark = i % 4 === 0;
+        addFaller({
+          shape: isSpark ? 'spark' : 'petal',
+          color: pick(isSpark ? ['#e2e8f0', '#cbd5e1', '#bae6fd'] : ['#86efac', '#4ade80', '#94a3b8', '#a7f3d0'], rng),
+          size: isSpark ? 2.2 + rng() * 1.8 : 2.8 + rng() * 2.2,
+          vy: isSpark ? 12 + rng() * 12 : 16 + rng() * 16,
+          vx: -5 + rng() * 10,
+          alpha: 0.58 + rng() * 0.3,
+          spin: (rng() - 0.5) * 0.8,
+        });
+      }
       break;
     }
     case 'holi': {
       const palette = PALETTES.holi;
-      const n = count(46, 18, 62);
+      const n = count(34, 14, 46);
       for (let i = 0; i < n; i++) {
         const edgeBias = i % 3 === 0;
         addFaller({
@@ -1328,18 +1354,33 @@ function createRuntime(festival: FestivalId, variant: WinterVariant, width: numb
           spin: (rng() - 0.5) * 0.3,
         });
       }
+      const dropCount = count(42, 14, 54);
+      for (let i = 0; i < dropCount; i++) {
+        const isConfetti = i % 3 === 0;
+        addFaller({
+          shape: isConfetti ? 'confetti' : 'petal',
+          color: pick(palette, rng),
+          size: isConfetti ? 2.6 + rng() * 2.2 : 2.8 + rng() * 2.6,
+          vy: 18 + rng() * 18,
+          vx: -8 + rng() * 16,
+          alpha: 0.62 + rng() * 0.28,
+          spin: (rng() - 0.5) * 1.4,
+        });
+      }
       break;
     }
     case 'ugadi': {
-      const n = count(44, 12, 52);
+      const n = count(54, 14, 64);
       for (let i = 0; i < n; i++) {
+        const isMarigold = i % 7 === 0;
         addFaller({
-          shape: i % 5 === 0 ? 'marigold' : 'petal',
-          color: pick(i % 5 === 0 ? PALETTES.gold : PALETTES.petalsGreen, rng),
-          size: 2.4 + rng() * 2.2,
-          vy: 18 + rng() * 18,
-          vx: -5 + rng() * 10,
-          alpha: 0.6 + rng() * 0.3,
+          shape: isMarigold ? 'marigold' : 'petal',
+          color: pick(isMarigold ? PALETTES.gold : PALETTES.petalsGreen, rng),
+          size: isMarigold ? 2.6 + rng() * 2.0 : 3.4 + rng() * 3.0,
+          vy: isMarigold ? 16 + rng() * 14 : 20 + rng() * 20,
+          vx: -8 + rng() * 16,
+          alpha: 0.72 + rng() * 0.24,
+          spin: (rng() - 0.5) * 1.1,
         });
       }
       break;
@@ -1359,47 +1400,50 @@ function createRuntime(festival: FestivalId, variant: WinterVariant, width: numb
       break;
     }
     case 'raksha-bandhan': {
-      const n = count(44, 12, 52);
+      const n = count(44, 14, 54);
       for (let i = 0; i < n; i++) {
+        const isSpark = i % 4 === 0;
         addFaller({
-          shape: i % 4 === 0 ? 'spark' : 'glow',
-          color: pick(PALETTES.gold, rng),
-          size: i % 4 === 0 ? 2.2 + rng() * 2 : 1.6 + rng() * 2.2,
-          vy: i % 4 === 0 ? 6 + rng() * 8 : 4 + rng() * 6,
-          vx: -5 + rng() * 10,
-          alpha: 0.35 + rng() * 0.4,
-          sway: 10 + rng() * 18,
+          shape: isSpark ? 'spark' : 'petal',
+          color: pick(isSpark ? PALETTES.gold : ['#f43f5e', '#fb7185', '#fda4af', '#fbbf24'], rng),
+          size: isSpark ? 2.4 + rng() * 2 : 2.6 + rng() * 2.2,
+          vy: isSpark ? 14 + rng() * 12 : 16 + rng() * 16,
+          vx: -6 + rng() * 12,
+          alpha: 0.58 + rng() * 0.32,
+          sway: 10 + rng() * 16,
           swayFreq: 0.4 + rng() * 0.8,
         });
       }
       break;
     }
     case 'janmashtami': {
-      const n = count(42, 11, 48);
+      const n = count(44, 14, 54);
       for (let i = 0; i < n; i++) {
+        const isSpark = i % 3 === 0;
         addFaller({
-          shape: i % 3 === 0 ? 'spark' : 'glow',
+          shape: isSpark ? 'spark' : 'petal',
           color: pick(PALETTES.janmashtami, rng),
-          size: i % 3 === 0 ? 2.2 + rng() * 2.2 : 1.8 + rng() * 2.6,
-          vy: 5 + rng() * 8,
-          vx: -4 + rng() * 8,
-          alpha: 0.34 + rng() * 0.38,
-          sway: 12 + rng() * 20,
+          size: isSpark ? 2.4 + rng() * 2.0 : 2.6 + rng() * 2.4,
+          vy: isSpark ? 14 + rng() * 12 : 16 + rng() * 16,
+          vx: -6 + rng() * 12,
+          alpha: 0.56 + rng() * 0.32,
+          sway: 12 + rng() * 18,
           swayFreq: 0.35 + rng() * 0.7,
         });
       }
       break;
     }
     case 'ganesh-chaturthi': {
-      const n = count(38, 10, 44);
+      const n = count(44, 14, 54);
       for (let i = 0; i < n; i++) {
+        const isSpark = i % 4 === 0;
         addFaller({
-          shape: i % 2 === 0 ? 'spark' : 'glow',
+          shape: isSpark ? 'spark' : i % 2 === 0 ? 'marigold' : 'petal',
           color: pick(PALETTES.ganesh, rng),
-          size: i % 2 === 0 ? 2.2 + rng() * 2.2 : 1.8 + rng() * 2.4,
-          vy: 5 + rng() * 8,
-          vx: -4 + rng() * 8,
-          alpha: 0.32 + rng() * 0.38,
+          size: isSpark ? 2.4 + rng() * 2.0 : 2.8 + rng() * 2.2,
+          vy: isSpark ? 14 + rng() * 12 : 17 + rng() * 16,
+          vx: -6 + rng() * 12,
+          alpha: 0.58 + rng() * 0.32,
           sway: 10 + rng() * 16,
           swayFreq: 0.4 + rng() * 0.8,
         });
@@ -1416,7 +1460,7 @@ function createRuntime(festival: FestivalId, variant: WinterVariant, width: numb
           shape: spark ? 'spark' : 'petal',
           color: spark ? pick(PALETTES.gold, rng) : pick(palette, rng),
           size: spark ? 2.2 + rng() * 2 : 2.6 + rng() * 2.4,
-          vy: spark ? 5 + rng() * 6 : 18 + rng() * 18,
+          vy: spark ? 14 + rng() * 10 : 18 + rng() * 18,
           vx: spark ? -4 + rng() * 8 : -8 + rng() * 16,
           alpha: 0.56 + rng() * 0.36,
         });
@@ -1424,18 +1468,18 @@ function createRuntime(festival: FestivalId, variant: WinterVariant, width: numb
       break;
     }
     case 'diwali': {
-      const n = count(58, 15, 68);
+      const n = count(58, 16, 68);
       for (let i = 0; i < n; i++) {
         const spark = i % 3 !== 0;
         addFaller({
-          shape: spark ? 'spark' : 'glow',
+          shape: spark ? 'spark' : 'petal',
           color: pick(PALETTES.diwali, rng),
-          size: spark ? 2 + rng() * 2.3 : 1.6 + rng() * 2.2,
-          vy: spark ? 4 + rng() * 7 : 3 + rng() * 5,
-          vx: -4 + rng() * 8,
-          alpha: 0.36 + rng() * 0.42,
-          sway: 12 + rng() * 20,
-          swayFreq: 0.35 + rng() * 0.7,
+          size: spark ? 2.2 + rng() * 2.2 : 2.6 + rng() * 2.2,
+          vy: spark ? 14 + rng() * 14 : 16 + rng() * 15,
+          vx: -6 + rng() * 12,
+          alpha: 0.58 + rng() * 0.34,
+          sway: 10 + rng() * 16,
+          swayFreq: 0.4 + rng() * 0.75,
         });
       }
       break;
@@ -1448,9 +1492,6 @@ function createRuntime(festival: FestivalId, variant: WinterVariant, width: numb
     case 'onam':
     case 'govardhan-puja':
     case 'bhai-dooj': {
-      // Restrained accent field for the v2.0 additions. Each festival keeps
-      // its own palette, faller mix and corner motifs while the garland
-      // registry supplies the identity ornaments.
       const palettes: Record<string, readonly string[]> = {
         'republic-day': ['#ff9933', '#f8fafc', '#138808', '#38bdf8'],
         'independence-day': ['#ff9933', '#f8fafc', '#138808', '#fbbf24'],
@@ -1462,16 +1503,24 @@ function createRuntime(festival: FestivalId, variant: WinterVariant, width: numb
         'bhai-dooj': ['#fb7185', '#f59e0b', '#fde68a'],
       };
       const palette = palettes[festival] ?? ['#4ade80', '#facc15', '#38bdf8'];
-      const petalMix = festival === 'onam' || festival === 'buddha-purnima' || festival === 'bhai-dooj' || festival === 'children-day';
-      const n = count(38, 11, 50);
+      const n = count(44, 14, 54);
       for (let i = 0; i < n; i++) {
+        const shape: FallerShape =
+          festival === 'children-day'
+            ? i % 3 === 0 ? 'spark' : 'confetti'
+            : festival === 'eid-ul-fitr'
+              ? i % 2 === 0 ? 'spark' : 'petal'
+              : festival === 'onam' || festival === 'govardhan-puja'
+                ? i % 4 === 0 ? 'marigold' : 'petal'
+                : i % 4 === 0 ? 'spark' : 'petal';
         addFaller({
-          shape: i % 4 === 0 ? 'spark' : petalMix && i % 2 === 0 ? 'petal' : 'glow',
+          shape,
           color: pick(palette, rng),
-          size: 1.8 + rng() * 2.4,
-          vy: 4 + rng() * 9,
-          vx: -4 + rng() * 8,
-          alpha: 0.32 + rng() * 0.36,
+          size: shape === 'spark' ? 2.2 + rng() * 2.0 : 2.6 + rng() * 2.4,
+          vy: 16 + rng() * 16,
+          vx: -6 + rng() * 12,
+          alpha: 0.58 + rng() * 0.32,
+          spin: (rng() - 0.5) * 1.2,
         });
       }
       break;
@@ -1526,7 +1575,7 @@ export function createFestivalScene(
     const rect = host.getBoundingClientRect();
     const nextWidth = Math.max(1, rect.width > 0 ? rect.width : window.innerWidth);
     const nextHeight = Math.max(1, rect.height > 0 ? rect.height : window.innerHeight);
-    const nextDpr = clamp(window.devicePixelRatio || 1, 1, 2);
+    const nextDpr = variant === 'popup' ? clamp(window.devicePixelRatio || 1, 1, 1.5) : 1;
     const changed = reset || Math.abs(nextWidth - width) > 0.5 || Math.abs(nextHeight - height) > 0.5 || nextDpr !== dpr;
     width = nextWidth;
     height = nextHeight;
@@ -1557,6 +1606,155 @@ export function createFestivalScene(
       }
     }
   };
+
+  const surfaceCharmNodes: HTMLElement[] = [];
+  const surfaceCleanupListeners: Array<() => void> = [];
+  const respawnTimers: number[] = [];
+
+  const INDIAN_FLAG_SVG =
+    '<svg width="18" height="12" viewBox="0 0 24 16" aria-hidden="true" style="display:block;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,0.3);">' +
+    '<rect width="24" height="5.33" fill="#FF9933"/>' +
+    '<rect y="5.33" width="24" height="5.34" fill="#FFFFFF"/>' +
+    '<rect y="10.67" width="24" height="5.33" fill="#138808"/>' +
+    '<circle cx="12" cy="8" r="2" fill="none" stroke="#000080" stroke-width="0.65"/>' +
+    '<circle cx="12" cy="8" r="0.55" fill="#000080"/>' +
+    '</svg>';
+
+  const SURFACE_CHARM_ICONS: Record<string, readonly string[]> = {
+    ugadi: ['🌿', '🥭', '🌼', '🍃'],
+    sankranti: ['🪁', '🌾', '🌻', '🍯'],
+    'maha-shivaratri': ['🔱', '🌙', '🍃', '✨'],
+    holi: ['🎨', '🌸', '💜', '💛', '🩷', '🩵'],
+    'rama-navami': ['🏹', '🌼', '🪷', '✨'],
+    'raksha-bandhan': ['🧵', '🎀', '🌸', '✨'],
+    janmashtami: ['🦚', '🪈', '🪷', '✨'],
+    'ganesh-chaturthi': ['🌺', '🌼', '🪔', '🍬'],
+    navaratri: ['🪔', '🌺', '✨', '🌼'],
+    dussehra: ['🏹', '🌼', '🔥', '✨'],
+    diwali: ['🪔', '✨', '🎆', '🌼'],
+    'republic-day': ['FLAG_IN', '🟠', '⚪', '🟢', '✨'],
+    'independence-day': ['FLAG_IN', '🪁', '🟠', '🟢', '✨'],
+    'children-day': ['🎈', '🧸', '🎨', '⭐'],
+    'eid-ul-fitr': ['🌙', '🏮', '⭐', '✨'],
+    'buddha-purnima': ['🪷', '🌸', '🌕', '✨'],
+    onam: ['🌼', '🚣', '🌸', '🌿'],
+    'govardhan-puja': ['🏔️', '🌿', '🌼', '🌱'],
+    'bhai-dooj': ['🪔', '🍬', '🌸', '✨'],
+  };
+
+  const mountSurfaceCharms = () => {
+    const icons = SURFACE_CHARM_ICONS[festival];
+    if (!icons || icons.length === 0) return;
+    const targets = document.querySelectorAll<HTMLElement>(
+      '.card, .uninstall-feedback-card, button.primary, .gh-connect-btn, .btn-primary, .uninstall-submit-btn, .uninstall-reinstall-btn',
+    );
+    let seed = 17 + festival.length * 31;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    targets.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 60 || r.height < 24) return;
+      const computedPos = window.getComputedStyle(el).position;
+      if (computedPos === 'static') {
+        el.dataset.aquaCharmPos = 'static';
+        el.style.position = 'relative';
+      }
+      const isCard = el.classList.contains('card') || el.classList.contains('uninstall-feedback-card');
+      const countCharms = isCard
+        ? Math.min(6, Math.max(3, Math.floor(r.width / 125)))
+        : Math.min(2, Math.max(1, Math.floor(r.width / 120)));
+
+      const localCharms: Array<{
+        node: HTMLElement;
+        baseTransform: string;
+        brushOff: (dirX?: number, dirY?: number) => void;
+      }> = [];
+
+      for (let i = 0; i < countCharms; i++) {
+        const frac = clamp((i + 0.5) / countCharms + (rand() - 0.5) * 0.14, 0.08, 0.92);
+        const angle = (rand() - 0.5) * 26;
+        const baseTransform = `translateX(-50%) rotate(${angle.toFixed(1)}deg)`;
+        const symbol = icons[(i + Math.floor(rand() * icons.length)) % icons.length];
+
+        const node = document.createElement('span');
+        node.className = 'aqua-surface-charm';
+        node.dataset.aquaSurfaceCharm = 'true';
+        node.setAttribute('aria-hidden', 'true');
+        node.style.top = isCard ? '-10px' : '-9px';
+        node.style.left = `${(frac * 100).toFixed(1)}%`;
+        node.style.fontSize = isCard ? `${(14 + rand() * 3).toFixed(1)}px` : `${(11 + rand() * 2).toFixed(1)}px`;
+        node.style.transform = baseTransform;
+
+        if (symbol === 'FLAG_IN') {
+          node.innerHTML = INDIAN_FLAG_SVG;
+        } else {
+          node.textContent = symbol;
+        }
+
+        const brushOff = (dirX = (Math.random() - 0.5) * 2, dirY = 1) => {
+          if (reduced || node.classList.contains('is-falling')) return;
+          const pushX = clamp(dirX, -1.6, 1.6) * (28 + Math.random() * 28);
+          const fallY = 78 + Math.random() * 58 + Math.max(0, dirY) * 18;
+          const spin = (dirX >= 0 ? 1 : -1) * (120 + Math.random() * 190);
+          node.classList.add('is-falling');
+          node.style.transform = `translate(calc(-50% + ${pushX.toFixed(0)}px), ${fallY.toFixed(0)}px) rotate(${spin.toFixed(0)}deg) scale(0.85)`;
+          const timer = window.setTimeout(() => {
+            if (disposed) return;
+            node.style.transition = 'none';
+            node.classList.remove('is-falling');
+            node.style.transform = baseTransform;
+            node.style.opacity = '0';
+            void node.offsetWidth;
+            node.style.transition = '';
+            node.style.opacity = '1';
+          }, 3200 + Math.random() * 1400);
+          respawnTimers.push(timer);
+        };
+
+        node.addEventListener('pointerenter', (ev) => {
+          const rect = node.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const dx = ev.clientX < cx ? 1 : -1;
+          brushOff(dx, 1);
+        }, { passive: true });
+
+        el.appendChild(node);
+        surfaceCharmNodes.push(node);
+        localCharms.push({ node, baseTransform, brushOff });
+      }
+
+      if (localCharms.length > 0 && !reduced) {
+        let lastX = 0;
+        let lastY = 0;
+        let hasLast = false;
+        const onPointerMove = (ev: PointerEvent) => {
+          const dirX = hasLast ? clamp((ev.clientX - lastX) / 8, -1.5, 1.5) : 0;
+          const dirY = hasLast ? clamp((ev.clientY - lastY) / 10, -0.5, 1.5) : 1;
+          lastX = ev.clientX;
+          lastY = ev.clientY;
+          hasLast = true;
+          for (const item of localCharms) {
+            if (item.node.classList.contains('is-falling')) continue;
+            const rect = item.node.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const dist = Math.hypot(ev.clientX - cx, ev.clientY - cy);
+            if (dist < 34) {
+              const push = dirX !== 0 ? dirX : ev.clientX < cx ? 1 : -1;
+              item.brushOff(push, dirY);
+            }
+          }
+        };
+        el.addEventListener('pointermove', onPointerMove, { passive: true });
+        surfaceCleanupListeners.push(() => el.removeEventListener('pointermove', onPointerMove));
+      }
+    });
+  };
+
+  mountSurfaceCharms();
 
   const spawnBurst = () => {
     const rng = runtime.rng;
@@ -1614,7 +1812,7 @@ export function createFestivalScene(
     const wind = Math.sin(time * 0.35) * 8;
     for (const f of runtime.fallers) {
       const sway = Math.sin(time * f.swayFreq + f.phase) * f.sway;
-      if (f.shape === 'powder' || f.shape === 'glow') {
+      if (f.shape === 'powder') {
         f.x += (f.vx + Math.cos(time * f.swayFreq + f.phase) * 10 + wind * 0.4) * dt;
         f.y += (f.vy + Math.sin(time * f.swayFreq * 0.8 + f.phase) * 8) * dt;
         if (f.x < -f.size * 1.4) f.x = width + f.size * 1.4;
@@ -1623,7 +1821,7 @@ export function createFestivalScene(
         if (f.y > height + f.size * 1.5) f.y = -f.size * 1.5;
       } else {
         f.x += (f.vx + sway + wind * (0.35 + f.depth * 0.65)) * dt;
-        f.y += f.vy * dt;
+        f.y += Math.max(8, f.vy) * dt;
         f.angle += f.spin * dt;
         const pad = f.size + 10;
         if (f.y > height + pad) {
@@ -2052,6 +2250,19 @@ export function createFestivalScene(
     }
     window.removeEventListener('resize', onResize);
     window.removeEventListener('orientationchange', onResize);
+    for (const t of respawnTimers) window.clearTimeout(t);
+    respawnTimers.length = 0;
+    for (const cleanup of surfaceCleanupListeners) cleanup();
+    surfaceCleanupListeners.length = 0;
+    for (const node of surfaceCharmNodes) {
+      const parent = node.parentElement;
+      node.remove();
+      if (parent && parent.dataset.aquaCharmPos === 'static') {
+        parent.style.position = '';
+        delete parent.dataset.aquaCharmPos;
+      }
+    }
+    surfaceCharmNodes.length = 0;
     document.removeEventListener('visibilitychange', onVisibility);
     if (motionQuery) {
       if (typeof motionQuery.removeEventListener === 'function') motionQuery.removeEventListener('change', onMotion);

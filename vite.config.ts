@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => {
         const source = `manifest/manifest.${target}.json`;
         const manifest = JSON.parse(readFileSync(source, 'utf8'));
         manifest.content_security_policy = {
-          extension_pages: "script-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' https://api.github.com https://github.com",
+          extension_pages: "script-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' https://api.github.com https://github.com https://script.google.com https://script.googleusercontent.com",
         };
         manifest.action.default_icon = {
           16: 'assets/icons/icon16.png',

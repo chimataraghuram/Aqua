@@ -17,9 +17,10 @@ export function useActiveSeasonalTheme(
   registry: readonly SeasonalEvent[] = BUILT_IN_SEASONAL_EVENTS,
   enabled = true,
 ): SeasonalEvent | null {
-  const [activeTheme, setActiveTheme] = useState<SeasonalEvent | null>(() =>
-    enabled ? resolveActiveSeasonalEvent(registry, new Date()) : null,
-  );
+  const [activeTheme, setActiveTheme] = useState<SeasonalEvent | null>(() => {
+    if (!enabled) return null;
+    return resolveActiveSeasonalEvent(registry, new Date());
+  });
 
   useEffect(() => {
     if (!enabled) {
@@ -28,14 +29,18 @@ export function useActiveSeasonalTheme(
     }
 
     let disposed = false;
+    const applyTheme = (theme: SeasonalEvent | null) => {
+      if (disposed) return;
+      setActiveTheme((previous) => {
+        if ((previous?.id ?? null) === (theme?.id ?? null)) return previous;
+        return theme;
+      });
+    };
+
     const monitor = createSeasonalThemeMonitor({
       registry,
       onThemeChange: (theme) => {
-        if (disposed) return;
-        setActiveTheme((previous) => {
-          if ((previous?.id ?? null) === (theme?.id ?? null)) return previous;
-          return theme;
-        });
+        applyTheme(theme);
       },
     });
     monitor.start();

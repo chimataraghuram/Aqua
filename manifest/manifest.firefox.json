@@ -4,7 +4,7 @@
   "short_name": "Aqua",
   "homepage_url": "https://techboy.bbroot.com/aqua/",
   "version": "2.0.0",
-  "description": "Auto-sync accepted solutions from LeetCode, GeeksforGeeks, CodeChef and HackerRank to GitHub. Free, ad-free and private.",
+  "description": "Auto-sync accepted coding solutions to GitHub across 8 coding platforms. Free, ad-free and privacy-focused.",
   "action": {
     "default_popup": "popup.html"
   },

@@ -3,7 +3,7 @@ import '../popup/style.css';
 import { defaults, formatRepositoryName, validRepositoryName, type GitHubConnectionState, type Platform, type Settings } from '../../shared/types';
 import { aquaChromeWebStoreUrl } from '../../shared/utils';
 import { aquaIdentity } from '../../shared/identity';
-import { achievementCopy } from '../../shared/achievements';
+import { achievementCopy, type StoredAchievement } from '../../shared/achievements';
 import { YourProgressCard, INTRODUCTORY_CODING_DAYS_THRESHOLD } from '../components/YourProgressCard';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import AquaBackground from '../components/AquaBackground';
@@ -21,6 +21,7 @@ import AquaShareCard from '../components/AquaShareCard';
 import { IndiaFlag, MonochromeLock } from '../components/DeveloperSignature';
 import { MoreFromTechBoy } from '../components/MoreFromTechBoy';
 import GitHubVerificationCode from '../components/GitHubVerificationCode';
+import DashboardFeedbackModal from '../components/DashboardFeedbackModal';
 import { isDedicatedVerificationState } from '../../shared/verification';
 
 function RepositoryActivity({ label }: { label: string }) {
@@ -286,6 +287,7 @@ function App() {
   const [authAvatar, setAuthAvatar] = useState<string>();
   const [githubConnection, setGitHubConnection] = useState<GitHubConnectionState>();
   const [openingGitHub, setOpeningGitHub] = useState(false);
+  const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
   const [syncOrgTab, setSyncOrgTab] = useState<'overview' | 'pill' | 'structure'>('overview');
   const [syncCollapsed, setSyncCollapsed] = useState(false);
   const [showAllSplitPlatforms, setShowAllSplitPlatforms] = useState(false);
@@ -317,15 +319,11 @@ function App() {
     }).catch(() => {});
     return () => { active = false; };
   }, []);
-  const [progressManuallyOpened, setProgressManuallyOpened] = useState(() => {
-    try { return window.location.hash === '#progress'; } catch { return false; }
-  });
   useEffect(() => {
     let attempts = 0;
     let timer: number | undefined;
     const scrollToProgress = () => {
       if (window.location.hash !== '#progress') return;
-      setProgressManuallyOpened(true);
       const el = document.getElementById('progress');
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -348,10 +346,10 @@ function App() {
   }, []);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [achievements, setAchievements] = useState<{
-    records?: Array<{ id: string; category: 'solution-milestone' | 'streak-milestone'; threshold: number; state: string; earnedAt: number; completedAt?: number; baseline?: boolean }>;
+    records?: StoredAchievement[];
     pending?: boolean;
-    snapshot?: { solved: number; longestStreak: number; currentStreak: number };
-    next?: { solution: number; streak: number };
+    snapshot?: { solved: number; codingDays: number; longestStreak: number; currentStreak: number; dashboardUnlocked: boolean };
+    next?: { solution: number; codingDays: number; streak: number };
   }>();
   const [now, setNow] = useState<number>(() => Date.now());
   const [repos, setRepos] = useState<any[]>([]);
@@ -1005,7 +1003,7 @@ function App() {
   const achievementRecords = achievements?.records ?? [];
   const latestAchievement = [...achievementRecords]
     .filter(record => record.state === 'presented' && !record.baseline)
-    .sort((a, b) => (b.completedAt ?? b.earnedAt) - (a.completedAt ?? a.earnedAt))[0];
+    .sort((a, b) => (b.completedAt ?? b.earnedAt ?? 0) - (a.completedAt ?? a.earnedAt ?? 0))[0];
   const earnedAchievementCount = achievementRecords.filter(record => record.state === 'presented').length;
   const latestAchievementMessage = latestAchievement ? achievementCopy(latestAchievement).message : '';
   const nextAchievement = achievements?.next;
@@ -2593,7 +2591,9 @@ function App() {
         </section>
 
         {(() => {
-          const isProgressQualified = (achievements?.snapshot?.longestStreak ?? 0) >= INTRODUCTORY_CODING_DAYS_THRESHOLD || progressManuallyOpened;
+          const isProgressQualified = Boolean(achievements?.snapshot?.dashboardUnlocked) ||
+            (achievements?.snapshot?.solved ?? 0) >= INTRODUCTORY_CODING_DAYS_THRESHOLD ||
+            (achievements?.snapshot?.codingDays ?? 0) >= INTRODUCTORY_CODING_DAYS_THRESHOLD;
           const showProgressCard = isProgressQualified && !progressHidden;
           const hideProgress = () => {
             setProgressHidden(true);
@@ -2601,7 +2601,6 @@ function App() {
           };
           const reopenProgress = () => {
             setProgressHidden(false);
-            setProgressManuallyOpened(true);
             setProgressCollapsed(false);
             try { localStorage.removeItem('aqua:progress-hidden'); } catch {}
           };
@@ -3144,10 +3143,16 @@ function App() {
                   next={achievements?.next}
                   branch={s.branch || 'main'}
                   repository={s.repository}
+                  userName={authDisplayName || authLogin}
                   collapsed={progressCollapsed}
                   onToggleCollapse={() => setProgressCollapsed((c) => !c)}
                   onHide={hideProgress}
                   onOpenShare={() => void openShareCard()}
+                  onClaimAchievement={async () => {
+                    const result = await msg({ type: 'CLAIM_ACHIEVEMENT', visible: document.visibilityState === 'visible' });
+                    return result?.event;
+                  }}
+                  onAcknowledgeAchievement={(id) => { void msg({ type: 'ACK_ACHIEVEMENT', id }); }}
                   showNewBadge={isProgressQualified && !progressHidden}
                 />
               )}
@@ -3344,22 +3349,22 @@ function App() {
               </svg>
               <span className="feedback-fab-label">LinkedIn</span>
             </a>
-            <a
+            <button
+              type="button"
               className="feedback-fab"
-              href="https://github.com/chimataraghuram/Aqua/issues/new"
-              target="_blank"
-              rel="noreferrer"
               aria-label="Send Feedback"
               title="Feedback"
+              onClick={() => setFeedbackModalOpen(true)}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
               <span className="feedback-fab-label">Feedback</span>
-            </a>
+            </button>
           </div>
         </div>
       </footer>
+      <DashboardFeedbackModal open={feedbackModalOpen} onClose={() => setFeedbackModalOpen(false)} />
       <p
         style={{
           textAlign: 'center',

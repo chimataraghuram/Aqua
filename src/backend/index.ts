@@ -12,17 +12,21 @@ import { dialectSpecificPath } from './sql-path';
 import { shouldReplaceExistingSolution } from './versioning';
 import { createSubmissionJournalEntry, retainedSourceRecoveryEntries, transitionSubmissionJournal } from '../shared/submission-journal';
 import type { ContestHeldSubmission } from '../shared/contest-release';
-import { aquaChromeWebStoreUrl, commitMessage, languageLabel, platformLabel, portfolioAssets, portfolioAssetPaths, portfolioMetadata, portfolioMetadataPath, readme, repoReadme, safePath, solutionPath, type PortfolioProfile } from '../shared/utils';
+import { aquaChromeWebStoreUrl, commitMessage, languageLabel, platformLabel, portfolioMetadata, portfolioMetadataPath, readme, repoReadme, mergeManagedReadme, README_LEGACY_BACKUP_PATH, safePath, solutionPath, type PortfolioProfile } from '../shared/utils';
 import { activityPath, activitySvg, codingActivity } from '../shared/activity';
-import { achievementSnapshot, nextMilestones } from '../shared/achievements';
+import { achievementDefinition, achievementSnapshot, baselineAchievements, nextMilestones, type AchievementBackup, type StoredAchievement } from '../shared/achievements';
 import { progressStats } from '../shared/progress-stats';
+import { repositoryPortfolioAssets } from './portfolio-assets';
 import { AQUA_REPOSITORY_MANIFEST_PATH, isAquaRepositoryManifest, serializeAquaRepositoryManifest } from '../shared/aqua-repository-data';
-import { generateSolvedCatalog } from '../shared/catalog-generator';
+import { generateSolvedCatalog, type GeneratedCatalog } from '../shared/catalog-generator';
 import {
   ACTIVITY_PATHS,
   HERO_HEADER_PATHS,
   MILESTONES_PATHS,
   OVERVIEW_PATHS,
+  PORTFOLIO_DIFFICULTY_PATHS,
+  PORTFOLIO_LANGUAGES_PATHS,
+  PORTFOLIO_OVERVIEW_PATHS,
   PLATFORMS_PATHS,
   README_PLATFORM_REGISTRY,
   README_SIZE_BUDGET_BYTES,
@@ -31,11 +35,12 @@ import {
   gitBlobSha,
   renderActivitySvg,
   renderHeroHeaderSvg,
-  renderMilestonesSvg,
-  renderOverviewSvg,
-  renderPlatformsSvg,
-  renderTopicsLanguagesSvg,
-  selectMilestones,
+  renderPortfolioDifficultySvg,
+  renderPortfolioLanguagesSvg,
+  renderPortfolioOverviewSvg,
+  renderPortfolioDifficultySvg,
+  renderPortfolioLanguagesSvg,
+  renderPortfolioOverviewSvg,
   languageIdentity,
 } from '../shared/readme-theme';
 
@@ -311,7 +316,7 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
     const completed = { ...record, status: 'success', syncOutcome: 'uploaded' as const, recoveryClass: 'resolved' as const, lastConfirmedOutcome: 'uploaded' as const, writeBranch: undefined } as const;
     const prior = record.writeBranch ? [] : await storage.history();
     const progressBranch = record.writeBranch ?? baseBranch;
-    await publishProgress(client, destination, localProgress([completed, ...prior], destination), progressBranch, async (previous, entries) => {
+    await publishProgress(client, destination, localProgress([completed, ...prior], destination), progressBranch, async (previous, entries, timeZone) => {
       try {
         const beforeEntries = mergeProgress(previous, localProgress(prior, destination));
         const now = Date.now();
@@ -320,6 +325,9 @@ async function syncPending(record: SyncRecord, settings: Settings, auth: Auth) {
           scope: progressKey(destination),
           before: achievementSnapshot(beforeEntries, now),
           after: achievementSnapshot(entries, now),
+          beforeEntries,
+          entries,
+          timeZone,
           now,
         });
       } catch {
@@ -544,20 +552,46 @@ function selectedDestination(auth: Auth | null, settings: Settings): SyncDestina
   }
 }
 
+function achievementOwner(sender: chrome.runtime.MessageSender): string {
+  return sender.tab?.id !== undefined ? `tab:${sender.tab.id}` : `page:${sender.url ?? 'extension'}`;
+}
+
 function achievementSummary(
   achievementRecords: Awaited<ReturnType<typeof storage.achievementRecords>>,
   destination: SyncDestination | undefined,
   key: string | undefined,
   entries: readonly ProgressEntry[],
+  achievementState?: AchievementBackup,
+  timeZone?: string,
 ) {
-  const scoped = destination
+  const scopedLocal = destination
     ? achievementRecords.filter(record => record.account === destination.login && record.scope === key)
     : [];
-  const snapshot = achievementSnapshot(entries);
+  const snapshot = achievementSnapshot(entries, Date.now(), timeZone);
+  const derived = destination && key
+    ? baselineAchievements({ account: destination.login, scope: key, snapshot, entries, timeZone })
+    : [];
+  const recordsById = new Map<string, StoredAchievement>();
+  for (const record of achievementState?.records ?? []) {
+    recordsById.set(record.id, { ...record, state: 'presented', baseline: true });
+  }
+  for (const record of derived) {
+    const previous = recordsById.get(record.id);
+    recordsById.set(record.id, previous?.earnedAt !== null && previous?.earnedAt !== undefined
+      ? previous
+      : { ...record, earnedAt: record.earnedAt ?? previous?.earnedAt ?? null });
+  }
+  for (const record of scopedLocal) {
+    if (!achievementDefinition(record.category, record.threshold)) continue;
+    const previous = recordsById.get(record.id);
+    recordsById.set(record.id, { ...previous, ...record, earnedAt: record.earnedAt ?? previous?.earnedAt ?? null });
+  }
+  const records = [...recordsById.values()];
+  const dashboardUnlocked = Boolean(achievementState?.dashboardUnlocked || snapshot.dashboardUnlocked);
   return {
-    records: scoped,
-    pending: scoped.some(record => record.state === 'queued' || record.state === 'claimed'),
-    snapshot,
+    records,
+    pending: records.some(record => record.state === 'queued' || record.state === 'claimed'),
+    snapshot: { ...snapshot, dashboardUnlocked },
     next: nextMilestones(snapshot),
   };
 }
@@ -1027,7 +1061,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       return {
         settings, auth: auth ? { login: auth.login, displayName: auth.displayName, avatarUrl: auth.avatarUrl } : null,
         lastSyncedAt, githubConnection,
-        ...(message.includeAchievements ? { achievements: achievementSummary(achievementRecords, destination, key, entries), progressStats: stats } : {}),
+        ...(message.includeAchievements ? { achievements: achievementSummary(achievementRecords, destination, key, entries, cached?.achievementState, cached?.timeZone), progressStats: stats } : {}),
       };
     }
     case 'GET_STATE': {
@@ -1052,7 +1086,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         settings, auth: auth ? { login: auth.login, displayName: auth.displayName, avatarUrl: auth.avatarUrl } : null,
         history: history.map(withoutCode), pending: pending.map(withoutCode),
         progress, progressKey: key, progressVerifiedAt: cached?.verifiedAt, githubConnection,
-        achievements: achievementSummary(achievementRecords, destination, key, entries),
+        achievements: achievementSummary(achievementRecords, destination, key, entries, cached?.achievementState, cached?.timeZone),
         progressStats: stats,
       };
     }
@@ -1066,9 +1100,8 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
       return { ok: true };
     case 'CLAIM_ACHIEVEMENT':
       return serialize(async () => {
-        if (sender.tab?.id === undefined) return { pending: false };
-        const owner = `tab:${sender.tab.id}`;
-        const visible = Boolean(message.visible && sender.tab.active !== false);
+        const owner = achievementOwner(sender);
+        const visible = Boolean(message.visible && sender.tab?.active !== false);
         const result = await storage.claimAchievement(owner, visible);
         const event = result.event;
         return {
@@ -1079,10 +1112,10 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
         };
       });
     case 'ACK_ACHIEVEMENT':
-      await serialize(() => storage.acknowledgeAchievement(message.id, `tab:${sender.tab?.id ?? 'unknown'}`));
+      await serialize(() => storage.acknowledgeAchievement(message.id, achievementOwner(sender)));
       return { ok: true };
     case 'RELEASE_ACHIEVEMENT':
-      await serialize(() => storage.releaseAchievement(message.id, `tab:${sender.tab?.id ?? 'unknown'}`));
+      await serialize(() => storage.releaseAchievement(message.id, achievementOwner(sender)));
       return { ok: true };
     case 'GET_CAPTURE_STATE': {
       const [auth, settings] = await Promise.all([storage.auth(), storage.settings()]);

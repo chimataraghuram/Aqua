@@ -85,6 +85,19 @@ export const TOPICS_LANGUAGES_PATHS = {
   light: '.aqua/topics-languages-light.svg',
 } as const;
 
+export const PORTFOLIO_OVERVIEW_PATHS = {
+  dark: '.aqua/portfolio/overview-dark.svg',
+  light: '.aqua/portfolio/overview-light.svg',
+} as const;
+export const PORTFOLIO_DIFFICULTY_PATHS = {
+  dark: '.aqua/portfolio/difficulty-dark.svg',
+  light: '.aqua/portfolio/difficulty-light.svg',
+} as const;
+export const PORTFOLIO_LANGUAGES_PATHS = {
+  dark: '.aqua/portfolio/languages-dark.svg',
+  light: '.aqua/portfolio/languages-light.svg',
+} as const;
+
 const TOPIC_NORMALIZATION: Readonly<Record<string, string>> = {
   array: 'Arrays',
   arrays: 'Arrays',
@@ -491,6 +504,7 @@ export function themedPicture(
 export interface HeroHeaderOptions {
   repository: string;
   login?: string;
+  displayName?: string;
   repositoryPrivate?: boolean;
 }
 
@@ -503,6 +517,10 @@ export function renderHeroHeaderSvg(options: HeroHeaderOptions, theme: ReadmeThe
   const repoName = truncateText(rawName, 36);
   const titleFontSize = repoName.length > 26 ? 30 : repoName.length > 18 ? 36 : 42;
   const cx = 600;
+  const displayName = truncateText(options.displayName?.trim() || options.login || '', 44);
+  const identityLine = displayName
+    ? `<text x="${cx}" y="151" text-anchor="middle" font-size="15" font-weight="600" class="m">${xmlEscape(displayName)}${options.login ? ` · @${xmlEscape(options.login)}` : ''}</text>`
+    : options.login ? `<text x="${cx}" y="151" text-anchor="middle" font-size="15" font-weight="600" class="m">@${xmlEscape(options.login)}</text>` : '';
 
   // Compact inline Aqua waterwave "A" mark (zero external refs)
   const logoMark = [
@@ -515,7 +533,7 @@ export function renderHeroHeaderSvg(options: HeroHeaderOptions, theme: ReadmeThe
 
   const privatePill = options.repositoryPrivate
     ? [
-        `<g transform="translate(${cx + 150}, 190)">`,
+        `<g transform="translate(${cx + 150}, 208)">`,
         `<rect x="0" y="0" width="76" height="28" rx="14" fill="${t.privateBg}" stroke="${t.privateBorder}" stroke-width="1.2"/>`,
         `<text x="38" y="18" text-anchor="middle" font-size="12" font-weight="600" fill="${t.privateText}">Private</text>`,
         `</g>`,
@@ -524,12 +542,12 @@ export function renderHeroHeaderSvg(options: HeroHeaderOptions, theme: ReadmeThe
 
   const badgeGroupX = options.repositoryPrivate ? cx - 226 : cx - 184;
   const badges = [
-    `<g transform="translate(${badgeGroupX}, 190)">`,
+    `<g transform="translate(${badgeGroupX}, 208)">`,
     `<rect x="0" y="0" width="142" height="28" rx="14" fill="${t.badgeBg}" stroke="${t.badgeBorder}" stroke-width="1.2"/>`,
     `<circle cx="18" cy="14" r="4" fill="${t.accentSoft}"/>`,
     `<text x="78" y="18" text-anchor="middle" font-size="12.5" font-weight="600" fill="${t.badgeText}">Auto Sync</text>`,
     `</g>`,
-    `<g transform="translate(${badgeGroupX + 156}, 190)">`,
+    `<g transform="translate(${badgeGroupX + 156}, 208)">`,
     `<rect x="0" y="0" width="170" height="28" rx="14" fill="${t.badgeBg}" stroke="${t.badgeBorder}" stroke-width="1.2"/>`,
     `<text x="85" y="18" text-anchor="middle" font-size="12.5" font-weight="600" fill="${t.badgeText}">&lt;/&gt; Coding Portfolio</text>`,
     `</g>`,
@@ -539,9 +557,10 @@ export function renderHeroHeaderSvg(options: HeroHeaderOptions, theme: ReadmeThe
   const body = [
     `<rect x="4" y="4" width="1192" height="240" rx="20" fill="${t.surface}" stroke="${t.border}" stroke-width="1.5"/>`,
     logoMark,
-    `<text x="${cx}" y="126" text-anchor="middle" font-size="${titleFontSize}" font-weight="800" letter-spacing="-0.02em" class="t">${xmlEscape(repoName)}</text>`,
-    `<text x="${cx}" y="152" text-anchor="middle" font-size="16" font-weight="600" class="m">Powered by <tspan class="a" font-weight="700">Aqua</tspan></text>`,
-    `<text x="${cx}" y="174" text-anchor="middle" font-size="13.5" class="m">Automatically synchronised coding portfolio</text>`,
+    `<text x="${cx}" y="105" text-anchor="middle" font-size="${titleFontSize}" font-weight="800" letter-spacing="-0.02em" class="t">${xmlEscape(repoName)}</text>`,
+    identityLine,
+    `<text x="${cx}" y="173" text-anchor="middle" font-size="13.5" class="m">My coding portfolio — accepted solutions, practice and progress</text>`,
+    `<text x="${cx}" y="190" text-anchor="middle" font-size="13.5" class="m">across multiple platforms, automatically maintained by <tspan class="a" font-weight="700">Aqua</tspan>.</text>`,
     badges,
   ].join('');
 
@@ -1046,4 +1065,83 @@ export function renderTopicsLanguagesSvg(
     theme,
     [heading, leftCol, rightCol].join(''),
   );
+}
+
+export interface PortfolioOverviewSvgOptions {
+  solved: number;
+  codingDays: number;
+  primaryLanguage: string;
+  platformsUsed: number;
+  platformsTotal: number;
+}
+
+/** Four README summary cards, using the same values as the progress projection. */
+export function renderPortfolioOverviewSvg(options: PortfolioOverviewSvgOptions, theme: ReadmeThemeName): string {
+  const t = README_THEMES[theme];
+  const cards = [
+    { label: 'Problems Solved', value: Math.max(0, options.solved).toLocaleString('en-US'), color: '#21c98b', icon: '<path d="M-11 -6 L-18 0 L-11 6 M11 -6 L18 0 L11 6 M4 -9 L-4 9" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>' },
+    { label: 'Active Coding Days', value: Math.max(0, options.codingDays).toLocaleString('en-US'), color: '#21b7ed', icon: '<rect x="-13" y="-11" width="26" height="23" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M-13 -4 H13 M-7 -14 V-8 M7 -14 V-8" fill="none" stroke="currentColor" stroke-width="2.4"/>' },
+    { label: 'Primary Language', value: truncateText(options.primaryLanguage || 'Unknown', 20), color: '#be7cf2', icon: '<path d="M-14 -10 H14 V9 H-14 Z M-9 -5 L-4 0 L-9 5 M0 5 H8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' },
+    { label: 'Platforms Used', value: `${Math.max(0, options.platformsUsed)} / ${Math.max(0, options.platformsTotal)}`, color: '#f3aa38', icon: '<path d="M0 -14 L12 -8 V7 L0 14 L-12 7 V-8 Z M-5 0 H5 M0 -5 V5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' },
+  ];
+  const cardMarkup = cards.map((card, index) => {
+    const x = 18 + index * 291;
+    const valueSize = card.value.length > 13 ? 25 : card.value.length > 8 ? 30 : 38;
+    return `<g><rect x="${x}" y="14" width="276" height="130" rx="16" fill="${t.surface}" stroke="${card.color}" stroke-opacity=".85" stroke-width="1.6"/><g transform="translate(${x + 36},50)" style="color:${card.color}">${card.icon}</g><text x="${x + 22}" y="98" font-size="${valueSize}" font-weight="800" fill="${card.color}">${xmlEscape(card.value)}</text><text x="${x + 22}" y="124" font-size="14" font-weight="600" class="m">${xmlEscape(card.label)}</text></g>`;
+  }).join('');
+  return svgDocument(1180, 160, 'Coding overview', `Problems solved ${options.solved}; active coding days ${options.codingDays}; primary language ${options.primaryLanguage}; platforms used ${options.platformsUsed} of ${options.platformsTotal}.`, theme, cardMarkup);
+}
+
+export interface PortfolioDifficultySvgOptions {
+  total: number;
+  easy: number;
+  medium: number;
+  hard: number;
+  unknown: number;
+}
+
+/** Compact donut with an accessible equivalent supplied alongside it in Markdown. */
+export function renderPortfolioDifficultySvg(options: PortfolioDifficultySvgOptions, theme: ReadmeThemeName): string {
+  const t = README_THEMES[theme];
+  const rows = [
+    { label: 'Easy', count: options.easy, color: '#22c779' },
+    { label: 'Medium', count: options.medium, color: '#e9b521' },
+    { label: 'Hard', count: options.hard, color: '#e65455' },
+    { label: 'Unknown / Unclassified', count: options.unknown, color: '#8794a5' },
+  ];
+  const radius = 74;
+  const circumference = 2 * Math.PI * radius;
+  let offset = 0;
+  const arcs = options.total > 0 ? rows.map(row => {
+    const value = circumference * Math.max(0, row.count) / options.total;
+    const markup = `<circle cx="146" cy="145" r="${radius}" fill="none" stroke="${row.color}" stroke-width="25" stroke-dasharray="${value} ${Math.max(0, circumference - value)}" stroke-dashoffset="${-offset}" transform="rotate(-90 146 145)"/>`;
+    offset += value;
+    return markup;
+  }).join('') : `<circle cx="146" cy="145" r="${radius}" fill="none" stroke="${t.border}" stroke-width="25"/>`;
+  const list = rows.map((row, index) => {
+    const y = 71 + index * 43;
+    const percentage = options.total ? (row.count / options.total * 100).toFixed(1) : '0.0';
+    return `<circle cx="310" cy="${y - 5}" r="7" fill="${row.color}"/><text x="330" y="${y}" font-size="16" class="t">${xmlEscape(row.label)}</text><text x="780" y="${y}" text-anchor="end" font-size="16" font-weight="700" class="t">${Math.max(0, row.count).toLocaleString('en-US')}</text><text x="900" y="${y}" text-anchor="end" font-size="15" class="m">${percentage}%</text>`;
+  }).join('');
+  return svgDocument(940, 230, 'Solved problem difficulty breakdown', `${options.total} unique problems: ${rows.map(row => `${row.label} ${row.count}`).join(', ')}.`, theme,
+    `<rect x="4" y="5" width="932" height="218" rx="15" fill="${t.surface}" stroke="${t.border}"/><circle cx="146" cy="145" r="${radius}" fill="none" stroke="${t.border}" stroke-width="25"/>${arcs}<text x="146" y="141" text-anchor="middle" font-size="28" font-weight="800" class="t">${Math.max(0, options.total).toLocaleString('en-US')}</text><text x="146" y="164" text-anchor="middle" font-size="13" class="m">Problems</text>${list}`);
+}
+
+export interface PortfolioLanguageSvgRow { label: string; count: number; }
+
+/** Horizontal bars for every language assigned by the README's documented policy. */
+export function renderPortfolioLanguagesSvg(rows: readonly PortfolioLanguageSvgRow[], total: number, theme: ReadmeThemeName): string {
+  const t = README_THEMES[theme];
+  const ordered = [...rows].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'en'));
+  const height = Math.max(112, 54 + ordered.length * 34);
+  const bars = ordered.map((row, index) => {
+    const y = 40 + index * 34;
+    const width = total > 0 ? Math.min(450, Math.max(0, Math.round(row.count / total * 450))) : 0;
+    const percentage = total ? (row.count / total * 100).toFixed(1) : '0.0';
+    return `<text x="20" y="${y + 4}" font-size="14" font-weight="600" class="t">${xmlEscape(truncateText(row.label, 26))}</text><rect x="290" y="${y - 10}" width="450" height="15" rx="7" fill="${t.surfaceAlt}"/><rect x="290" y="${y - 10}" width="${width}" height="15" rx="7" fill="${t.accent}"/><text x="766" y="${y + 4}" font-size="13" class="m">${row.count.toLocaleString('en-US')} · ${percentage}%</text>`;
+  }).join('');
+  return svgDocument(940, height, 'Programming language usage', ordered.length
+    ? ordered.map(row => `${row.label}: ${row.count} problems`).join('; ')
+    : 'No programming language data recorded.', theme,
+  `<rect x="4" y="5" width="932" height="${height - 10}" rx="15" fill="${t.surface}" stroke="${t.border}"/>${bars || `<text x="24" y="62" font-size="15" class="m">No programming languages recorded yet.</text>`}`);
 }

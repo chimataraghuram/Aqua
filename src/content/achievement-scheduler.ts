@@ -30,7 +30,7 @@ export interface AchievementStore {
   write: (items: StoredAchievement[]) => void;
 }
 
-const MAX_QUEUE = 8;
+const MAX_QUEUE = 40;
 
 export function createAchievementStore(storage: Storage = globalThis.localStorage, key = 'aqua.achievement.queue'): AchievementStore {
   return {
@@ -51,33 +51,14 @@ export class AchievementScheduler {
     const current = this.store.read();
     const known = new Set(current.map(item => item.id));
     const fresh: StoredAchievement[] = [];
-    const highest = new Map<string, AchievementEvent>();
     for (const event of events) {
       if (!event.id || known.has(event.id)) continue;
       known.add(event.id);
-      const key = `${event.account}:${event.scope}:${event.category}`;
-      const previous = highest.get(key);
-      if (!previous || event.threshold > previous.threshold) highest.set(key, event);
-    }
-    const added = new Set<string>();
-    for (const event of events) {
-      if (!event.id || added.has(event.id) || !highest.has(`${event.account}:${event.scope}:${event.category}`)) continue;
-      const key = `${event.account}:${event.scope}:${event.category}`;
-      if (highest.get(key)?.id !== event.id) continue;
-      if (current.some(item => item.id === event.id)) continue;
-      added.add(event.id);
       fresh.push({ ...event, state: 'queued' });
     }
-    // Keep the highest threshold per category when a batch crosses many tiers.
-    const next = [...current, ...fresh].sort((a, b) => b.earnedAt - a.earnedAt).reduce<StoredAchievement[]>((out, item) => {
-      const duplicateCategory = item.state === 'queued' && out.some(existing => existing.account === item.account && existing.scope === item.scope && existing.category === item.category && existing.state === 'queued');
-      if (!duplicateCategory) out.push(item);
-      else {
-        const existing = out.find(existing => existing.account === item.account && existing.scope === item.scope && existing.category === item.category && existing.state === 'queued')!;
-        if (item.threshold > existing.threshold) { existing.threshold = item.threshold; existing.id = item.id; }
-      }
-      return out;
-    }, []).sort((a, b) => a.earnedAt - b.earnedAt).slice(0, MAX_QUEUE);
+    const next = [...current, ...fresh]
+      .sort((a, b) => (a.earnedAt ?? Infinity) - (b.earnedAt ?? Infinity) || a.id.localeCompare(b.id))
+      .slice(0, MAX_QUEUE);
     this.store.write(next);
   }
 

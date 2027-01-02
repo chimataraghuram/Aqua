@@ -1,4 +1,5 @@
 import type { WinterVariant } from '../config';
+import { getNewYearTargetYear } from './engine';
 import type { FestivalId, SeasonalEvent } from './types';
 
 export interface FestivalGarland {
@@ -509,7 +510,21 @@ export function mountFestivalCorners(
       cord.className = 'festival-drop-cord';
       const charm = document.createElement('span');
       charm.className = 'festival-drop-charm';
-      charm.textContent = symbol;
+      if (symbol === '🇮🇳') {
+        charm.innerHTML =
+          '<svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true" style="display:block;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,0.35);">' +
+          '<rect width="24" height="5.33" fill="#FF9933"/>' +
+          '<rect y="5.33" width="24" height="5.34" fill="#FFFFFF"/>' +
+          '<rect y="10.67" width="24" height="5.33" fill="#138808"/>' +
+          '<circle cx="12" cy="8" r="2" fill="none" stroke="#000080" stroke-width="0.65"/>' +
+          '<circle cx="12" cy="8" r="0.55" fill="#000080"/>' +
+          '</svg>';
+      } else {
+        charm.textContent =
+          event.festival === 'new-year' && symbol === '2027'
+            ? String(getNewYearTargetYear(new Date()))
+            : symbol;
+      }
 
       drop.appendChild(cord);
       drop.appendChild(charm);
